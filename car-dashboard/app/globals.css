@@ -44,7 +44,82 @@ a {
   text-decoration: none;
 }
 
-/* ---------- Layout ---------- */
+/* ---------- App shell / Sidebar ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #17102b;
+  color: #e9e3f7;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 16px;
+}
+.sidebar-brand-icon { font-size: 22px; }
+.sidebar-brand-title { font-weight: 700; font-size: 14.5px; letter-spacing: -0.01em; }
+.sidebar-brand-subtitle { font-size: 11.5px; color: #a99cd1; }
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #cabfe8;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.sidebar-link.active { background: #7c3aed; color: #fff; }
+.sidebar-link-icon { font-size: 15px; width: 18px; text-align: center; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-footer-hint {
+  font-size: 11.5px;
+  color: #9a8dc2;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .app-shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; padding: 12px; }
+  .sidebar-brand { border-bottom: none; margin-bottom: 0; padding: 0 12px 0 0; }
+  .sidebar-nav { flex-direction: row; }
+  .sidebar-footer { display: none; }
+}
+
 .page {
   max-width: 1200px;
   margin: 0 auto;
@@ -234,3 +309,29 @@ table.data-table {
   margin-left: 4px;
   opacity: 0.6;
 }
+
+.cell-highlight {
+  background: #fef9c3;
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }

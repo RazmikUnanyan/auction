@@ -1,19 +1,24 @@
 import type { Car as PrismaCar } from "@prisma/client";
 
 // Разобранная версия Car для использования в UI — JSON-строки полей
-// images/features/damage превращены обратно в массивы.
-export type CarWithParsed = Omit<PrismaCar, "images" | "features" | "damage"> & {
+// images/features/damage превращены обратно в массивы. Сами байты
+// reportFileData сюда не попадают (могут быть увесистыми) — вместо них
+// только hasReport; сам файл отдаётся отдельно через /api/cars/[id]/report.
+export type CarWithParsed = Omit<PrismaCar, "images" | "features" | "damage" | "reportFileData"> & {
   images: string[];
   features: string[];
   damage: string[];
+  hasReport: boolean;
 };
 
 export function parseCar(car: PrismaCar): CarWithParsed {
+  const { reportFileData, ...rest } = car;
   return {
-    ...car,
+    ...rest,
     images: safeParseArray(car.images),
     features: safeParseArray(car.features),
     damage: safeParseArray(car.damage),
+    hasReport: Boolean(reportFileData),
   };
 }
 

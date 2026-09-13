@@ -41,6 +41,15 @@ model Car {
   autocheckUrl  String?
   sourceUrl     String?
 
+  // Загруженный вручную файл отчёта (AutoCheck и т.п.) — опционально, чтобы
+  // ИИ-анализ мог учесть его содержимое (для HTML вытаскиваем текст), а
+  // ссылка на сам AutoCheck могла со временем протухнуть. Храним как base64
+  // прямо в базе — для отчётов (обычно десятки-сотни КБ) этого достаточно,
+  // отдельное файловое хранилище (S3/Vercel Blob) пока не подключено.
+  reportFileName String?
+  reportFileType String?
+  reportFileData String?  @db.Text
+
   // new -> собрано с аукциона; listed -> опубликовано в Marketplace; sold -> продано
   status        String   @default("new")
 
