@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {LayoutDashboard, PlusCircle, Sparkles} from "lucide-react";
 
 const NAV_ITEMS = [
-    { href: "/", label: "Дашборд", icon: "" },
-    { href: "/analysis", label: "Анализ ИИ", icon: "" },
-    { href: "/cars/new", label: "Добавить машину", icon: "➕" },
+    { href: "/", label: "Дашборд", icon: LayoutDashboard },
+    { href: "/analysis", label: "Анализ ИИ", icon: Sparkles },
+    { href: "/cars/new", label: "Добавить машину", icon: PlusCircle },
 ];
-
 export default function Sidebar() {
     const pathname = usePathname();
 
@@ -25,13 +25,14 @@ export default function Sidebar() {
             <nav className="sidebar-nav">
                 {NAV_ITEMS.map((item) => {
                     const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                    const Icon = item.icon
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
                             className={"sidebar-link" + (active ? " active" : "")}
                         >
-                            <span className="sidebar-link-icon">{item.icon}</span>
+                            <Icon size={17} className="sidebar-link-icon" />
                             {item.label}
                         </Link>
                     );
