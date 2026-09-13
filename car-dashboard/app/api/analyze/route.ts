@@ -59,7 +59,36 @@ export async function POST(req: NextRequest) {
     }));
 
     try {
+        // ВАЖНО: в carsForAnalysis отправляются только текстовые данные (VIN,
+        // пробег, MMR, список повреждений, текст отчёта) — картинки машин сюда
+        // никогда не попадают и в запрос к Gemini не включаются.
         const results = await analyzeCarsWithGemini(apiKey, carsForAnalysis);
+
+        // Сохраняем результат по каждой машине в базу, чтобы он не терялся
+        // при перезагрузке страницы — /analysis потом просто читает эти поля.
+        await Promise.all(
+            results.map((r) =>
+                prisma.car.update({
+                    where: { id: r.id },
+                    data: {
+                        aiTitleStatus: r.titleStatus,
+                        aiOpenComplaints: r.openComplaints,
+                        aiOwnersCount: r.ownersCount,
+                        aiMinBid: r.minBid,
+                        aiMaxBid: r.maxBid,
+                        aiPurchaseFee: r.purchaseFee,
+                        aiTargetPrice: r.targetPrice,
+                        aiSaleFee: r.saleFee,
+                        aiNetProceeds: r.netProceeds,
+                        aiExpectedProfit: r.expectedProfit,
+                        aiRiskLevel: r.riskLevel,
+                        aiComment: r.comment,
+                        aiAnalyzedAt: new Date(),
+                    },
+                })
+            )
+        );
+
         return NextResponse.json({ results });
     } catch (e) {
         const message = e instanceof Error ? e.message : "Неизвестная ошибка Gemini";

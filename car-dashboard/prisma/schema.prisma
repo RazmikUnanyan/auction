@@ -50,6 +50,23 @@ model Car {
   reportFileType String?
   reportFileData String?  @db.Text
 
+  // Результат последнего ИИ-анализа для этой машины — сохраняется в базу
+  // при каждом запуске "Запустить анализ" на странице /analysis, поэтому
+  // не теряется при перезагрузке страницы или переключении между машинами.
+  aiTitleStatus     String?
+  aiOpenComplaints  String?
+  aiOwnersCount     String?
+  aiMinBid          Float?
+  aiMaxBid          Float?
+  aiPurchaseFee     Float?
+  aiTargetPrice     Float?
+  aiSaleFee         Float?
+  aiNetProceeds     Float?
+  aiExpectedProfit  Float?
+  aiRiskLevel       String?
+  aiComment         String?
+  aiAnalyzedAt      DateTime?
+
   // new -> собрано с аукциона; listed -> опубликовано в Marketplace; sold -> продано
   status        String   @default("new")
 

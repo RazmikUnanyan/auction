@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const NAV_ITEMS = [
     { href: "/", label: "Дашборд", icon: "🚗" },
     { href: "/cars/new", label: "Добавить машину", icon: "➕" },
+    { href: "/analysis", label: "Анализ ИИ", icon: "🤖" },
 ];
 
 export default function Sidebar() {
@@ -39,7 +40,7 @@ export default function Sidebar() {
 
             <div className="sidebar-footer">
                 <div className="sidebar-footer-hint">
-                    🏆 Сравнение и ИИ-анализ доступны прямо из списка машин — выбери 2+ и нажми «Сравнить».
+                    Сравнение и ИИ-анализ доступны прямо из списка машин — выбери 2+ и нажми «Сравнить».
                 </div>
             </div>
         </aside>
