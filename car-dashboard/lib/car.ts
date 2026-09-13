@@ -54,7 +54,34 @@ export type CarInput = {
   autocheckUrl?: string;
   sourceUrl?: string;
   status?: string;
+  // Расширение иногда присылает эти поля вместо sourceUrl — принимаем и их,
+  // но в базу они не пишутся напрямую (см. normalizeCarInput).
+  pageUrl?: string;
 };
+
+// Прибираем "сырые" данные от расширения перед сохранением: берём только
+// известные Prisma-схеме поля (у расширения бывают свои служебные поля вроде
+// id/source/pageUrl, которые `prisma.car.create()` не примет) и приводим
+// разночтения в названиях (pageUrl -> sourceUrl).
+const ALLOWED_KEYS = [
+  "vin", "title", "year", "make", "model", "trim", "mileage",
+  "transmission", "drivetrain", "engine", "body",
+  "exteriorColor", "interiorColor", "location", "price", "mmr",
+  "damage", "features", "images", "description", "autocheckUrl",
+  "sourceUrl", "status",
+] as const;
+
+export function normalizeCarInput(raw: Record<string, unknown>): CarInput {
+  const input = { ...raw } as Record<string, unknown>;
+  if (!input.sourceUrl && typeof input.pageUrl === "string") {
+    input.sourceUrl = input.pageUrl;
+  }
+  const clean: Record<string, unknown> = {};
+  for (const key of ALLOWED_KEYS) {
+    if (input[key] !== undefined) clean[key] = input[key];
+  }
+  return clean as CarInput;
+}
 
 export function serializeCarInput(input: CarInput) {
   return {
