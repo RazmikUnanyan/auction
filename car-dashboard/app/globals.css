@@ -234,3 +234,6 @@ table.data-table {
   margin-left: 4px;
   opacity: 0.6;
 }
+.cell-highlight {
+  background: #fef9c3;
+}

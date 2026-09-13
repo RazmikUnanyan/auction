@@ -137,8 +137,10 @@ function scrapeDetail() {
   // Опции/комплектация
   const features = Array.from(document.querySelectorAll('.feature-item-XZyjuv')).map(li => li.textContent.trim());
 
-  // Ссылка на отчёт AutoCheck (например /autocheck/5XYKW4A24DG326754)
-  const autocheckLink = document.querySelector('a[href*="/autocheck/"]');
+  // Ссылка на отчёт AutoCheck — домен может быть с дефисом (auto-check) или без
+  // (autocheck), плюс на всякий случай fallback по тексту ссылки "History Report".
+  const autocheckLink = document.querySelector('a[href*="auto-check" i], a[href*="autocheck" i]')
+      || Array.from(document.querySelectorAll('a')).find(a => /history report/i.test(a.textContent));
   const autocheckUrl = autocheckLink ? new URL(autocheckLink.getAttribute('href'), window.location.origin).href : '';
 
   // MMR — обычно вписан вручную в поле заметки ("Add a note") вида "MMR 4125".
@@ -152,8 +154,8 @@ function scrapeDetail() {
 
   // Полная галерея фото — берём превью-миниатюры и меняем размер на побольше.
   const images = Array.from(document.querySelectorAll('.thumb-list-w5nYOy img'))
-    .map(img => img.src.replace(/width=\d+&(amp;)?height=\d+/, 'width=1600&height=1200'))
-    .filter((v, i, arr) => arr.indexOf(v) === i);
+      .map(img => img.src.replace(/width=\d+&(amp;)?height=\d+/, 'width=1600&height=1200'))
+      .filter((v, i, arr) => arr.indexOf(v) === i);
 
   const descriptionParts = [];
   if (features.length) descriptionParts.push('Features: ' + features.slice(0, 12).join(', '));

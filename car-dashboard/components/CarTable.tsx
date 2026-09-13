@@ -97,7 +97,7 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
 
   function openCompare() {
     if (selected.size < 2) return;
-    router.push(`/compare?ids=${Array.from(selected).join(",")}`);
+    window.open(`/compare?ids=${Array.from(selected).join(",")}`, "_blank");
   }
 
   async function deleteCar(id: string) {

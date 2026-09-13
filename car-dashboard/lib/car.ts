@@ -1,19 +1,24 @@
 import type { Car as PrismaCar } from "@prisma/client";
 
 // Разобранная версия Car для использования в UI — JSON-строки полей
-// images/features/damage превращены обратно в массивы.
-export type CarWithParsed = Omit<PrismaCar, "images" | "features" | "damage"> & {
+// images/features/damage превращены обратно в массивы. Сами байты
+// reportFileData сюда не попадают (могут быть увесистыми) — вместо них
+// только hasReport; сам файл отдаётся отдельно через /api/cars/[id]/report.
+export type CarWithParsed = Omit<PrismaCar, "images" | "features" | "damage" | "reportFileData"> & {
   images: string[];
   features: string[];
   damage: string[];
+  hasReport: boolean;
 };
 
 export function parseCar(car: PrismaCar): CarWithParsed {
+  const { reportFileData, ...rest } = car;
   return {
-    ...car,
+    ...rest,
     images: safeParseArray(car.images),
     features: safeParseArray(car.features),
     damage: safeParseArray(car.damage),
+    hasReport: Boolean(reportFileData),
   };
 }
 
@@ -54,6 +59,17 @@ export type CarInput = {
   autocheckUrl?: string;
   sourceUrl?: string;
   status?: string;
+  // Поля анализа перспективности (страница /compare) — заполняются частично
+  // вручную (аналитик читает отчёт AutoCheck сам), частично рассчитываются.
+  titleStatus?: string;
+  openComplaints?: string;
+  ownersCount?: string;
+  minBid?: string;
+  maxBid?: string;
+  purchaseFee?: string;
+  targetPrice?: string;
+  saleFee?: string;
+  analystNotes?: string;
   // Расширение иногда присылает эти поля вместо sourceUrl — принимаем и их,
   // но в базу они не пишутся напрямую (см. normalizeCarInput).
   pageUrl?: string;
@@ -69,6 +85,8 @@ const ALLOWED_KEYS = [
   "exteriorColor", "interiorColor", "location", "price", "mmr",
   "damage", "features", "images", "description", "autocheckUrl",
   "sourceUrl", "status",
+  "titleStatus", "openComplaints", "ownersCount", "minBid", "maxBid",
+  "purchaseFee", "targetPrice", "saleFee", "analystNotes",
 ] as const;
 
 export function normalizeCarInput(raw: Record<string, unknown>): CarInput {
