@@ -19,7 +19,7 @@ export default async function Analysis({
         <main className="page" style={{ maxWidth: 1500 }}>
             <div className="page-header">
                 <div>
-                    <div className="page-title">🤖 Анализ ИИ</div>
+                    <div className="page-title">Анализ ИИ</div>
                     <div className="page-subtitle">
                         Выбери машины для сравнения — Gemini оценит риски и перспективность каждой
                     </div>

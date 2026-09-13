@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
-    { href: "/", label: "Дашборд", icon: "🚗" },
+    { href: "/", label: "Дашборд", icon: "" },
+    { href: "/analysis", label: "Анализ ИИ", icon: "" },
     { href: "/cars/new", label: "Добавить машину", icon: "➕" },
-    { href: "/analysis", label: "Анализ ИИ", icon: "🤖" },
 ];
 
 export default function Sidebar() {

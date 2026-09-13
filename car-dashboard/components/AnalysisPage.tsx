@@ -161,7 +161,7 @@ export default function AnalysisPage({
                     отправляются — только текстовые данные (VIN, пробег, MMR, повреждения, отчёт).
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 320, overflowY: "auto" }}>
-                    {cars.map((car) => (
+                    {cars.filter((car) => selected.has(car.id)).map((car) => (
                         <div key={car.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5 }}>
                             <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggle(car.id)} />
                             <span style={{ minWidth: 220 }}>{car.year} {car.make} {car.model} {car.trim}</span>
