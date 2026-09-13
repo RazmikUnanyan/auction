@@ -1,6 +1,6 @@
 // Схема базы данных. Provider — postgresql (Vercel Postgres / Neon / Supabase
 // и т.п.). Если понадобится локальная SQLite-база для разработки без доступа
-// к постгресу — смени provider обратно на "sqlite" и PRISMA_DATABASE_URL в .env
+// к постгресу — смени provider обратно на "sqlite" и DATABASE_URL в .env
 // на "file:./dev.db".
 
 generator client {
@@ -40,28 +40,6 @@ model Car {
   description   String?
   autocheckUrl  String?
   sourceUrl     String?
-
-  // Загруженный вручную файл отчёта (AutoCheck и т.п.), если ссылка со временем
-  // протухнет или отчёт удобнее хранить у себя. Храним как base64 прямо в базе —
-  // для отчётов (обычно десятки-сотни КБ HTML/PDF) этого достаточно, отдельное
-  // файловое хранилище (S3/Vercel Blob) пока не подключено.
-  reportFileName String?
-  reportFileType String?
-  reportFileData String?  @db.Text
-
-  // --- Поля для анализа перспективности сделки (страница /compare) ---
-  // ДТП/титул, отзывы и кол-во владельцев берутся аналитиком вручную из
-  // отчёта AutoCheck (мы не можем распарсить сам отчёт — это отдельная
-  // защищённая токеном страница) и хранятся как обычный текст/число.
-  titleStatus    String?
-  openComplaints String?
-  ownersCount    String?
-  minBid         String?
-  maxBid         String?
-  purchaseFee    String?
-  targetPrice    String?
-  saleFee        String?
-  analystNotes   String?
 
   // new -> собрано с аукциона; listed -> опубликовано в Marketplace; sold -> продано
   status        String   @default("new")
