@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { parseCar, serializeCarInput, type CarInput } from "@/lib/car";
+import { parseCar, serializeCarInput, normalizeCarInput } from "@/lib/car";
 
 // CORS открыт, потому что этот эндпоинт читает браузерное расширение
 // со страницы facebook.com (другой origin), когда заполняет форму
@@ -16,8 +16,8 @@ export async function OPTIONS() {
 }
 
 export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+    _req: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
   const car = await prisma.car.findUnique({ where: { id } });
@@ -28,11 +28,12 @@ export async function GET(
 }
 
 export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+    req: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const body = (await req.json()) as CarInput;
+  const raw = await req.json();
+  const body = normalizeCarInput(raw);
   const updated = await prisma.car.update({
     where: { id },
     data: serializeCarInput(body),
@@ -41,8 +42,8 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+    _req: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
   await prisma.car.delete({ where: { id } });

@@ -2,50 +2,29 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseCar, serializeCarInput, normalizeCarInput } from "@/lib/car";
 
-// CORS открыт, потому что этот эндпоинт читает браузерное расширение
-// со страницы facebook.com (другой origin), когда заполняет форму
-// объявления данными выбранной машины. Отдаём только то, что и так
-// видно в самом dashboard — секретов тут нет.
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-};
-
-export async function OPTIONS() {
-  return new NextResponse(null, { headers: CORS_HEADERS });
+export async function GET() {
+  const cars = await prisma.car.findMany({ orderBy: { createdAt: "desc" } });
+  return NextResponse.json(cars.map(parseCar));
 }
 
-export async function GET(
-    _req: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  const car = await prisma.car.findUnique({ where: { id } });
-  if (!car) {
-    return NextResponse.json({ error: "not found" }, { status: 404, headers: CORS_HEADERS });
-  }
-  return NextResponse.json(parseCar(car), { headers: CORS_HEADERS });
-}
-
-export async function PATCH(
-    req: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
+export async function POST(req: NextRequest) {
   const raw = await req.json();
   const body = normalizeCarInput(raw);
-  const updated = await prisma.car.update({
-    where: { id },
-    data: serializeCarInput(body),
-  });
-  return NextResponse.json(parseCar(updated));
-}
 
-export async function DELETE(
-    _req: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  await prisma.car.delete({ where: { id } });
-  return NextResponse.json({ ok: true });
+  // Если машина с таким VIN уже есть — обновляем её вместо создания дубля.
+  // Это удобно, когда расширение повторно отправляет ту же машину со свежими
+  // фото/описанием.
+  if (body.vin) {
+    const existing = await prisma.car.findUnique({ where: { vin: body.vin } });
+    if (existing) {
+      const updated = await prisma.car.update({
+        where: { vin: body.vin },
+        data: serializeCarInput(body),
+      });
+      return NextResponse.json(parseCar(updated));
+    }
+  }
+
+  const created = await prisma.car.create({ data: serializeCarInput(body) });
+  return NextResponse.json(parseCar(created), { status: 201 });
 }
