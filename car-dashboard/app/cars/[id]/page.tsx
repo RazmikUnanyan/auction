@@ -1,0 +1,99 @@
+import { prisma } from "@/lib/prisma";
+import { parseCar } from "@/lib/car";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import PublishButton from "@/components/PublishButton";
+
+export const dynamic = "force-dynamic";
+
+export default async function CarDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const car = await prisma.car.findUnique({ where: { id } });
+  if (!car) notFound();
+  const parsed = parseCar(car);
+
+  return (
+    <main className="page" style={{ maxWidth: 900 }}>
+      <Link href="/" className="link" style={{ fontSize: 13 }}>← Назад к списку</Link>
+      <h1 className="page-title" style={{ marginTop: 8 }}>
+        {parsed.year} {parsed.make} {parsed.model} {parsed.trim}
+      </h1>
+      <p className="page-subtitle mono">
+        VIN: {parsed.vin} · {parsed.location}
+      </p>
+
+      <div style={{ display: "flex", gap: 8, margin: "16px 0", flexWrap: "wrap" }}>
+        <PublishButton carId={parsed.id} />
+        {parsed.autocheckUrl && (
+          <a href={parsed.autocheckUrl} target="_blank" rel="noreferrer" className="btn btn-outline">
+            Отчёт AutoCheck ↗
+          </a>
+        )}
+        {parsed.sourceUrl && (
+          <a href={parsed.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-outline">
+            Страница аукциона ↗
+          </a>
+        )}
+      </div>
+
+      {parsed.images.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginBottom: 20 }}>
+          {parsed.images.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={src} alt="" style={{ width: "100%", height: 100, objectFit: "cover", borderRadius: 8 }} />
+          ))}
+        </div>
+      )}
+
+      <div className="card" style={{ padding: 20 }}>
+        <table style={{ fontSize: 14, borderCollapse: "collapse", width: "100%" }}>
+          <tbody>
+            {[
+              ["MMR", parsed.mmr ? `$${parsed.mmr}` : null],
+              ["Цена", parsed.price ? `$${parsed.price}` : null],
+              ["Пробег", parsed.mileage ? `${Number(parsed.mileage).toLocaleString()} mi` : null],
+              ["Трансмиссия", parsed.transmission],
+              ["Привод", parsed.drivetrain],
+              ["Двигатель", parsed.engine],
+              ["Кузов", parsed.body],
+              ["Цвет кузова", parsed.exteriorColor],
+              ["Цвет салона", parsed.interiorColor],
+            ].map(([label, value]) => (
+              <tr key={label} style={{ borderBottom: "1px solid var(--border)" }}>
+                <td style={{ padding: "8px 12px 8px 0", color: "var(--text-muted)", width: 160 }}>{label}</td>
+                <td style={{ padding: "8px 0" }}>{value || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {parsed.damage.length > 0 && (
+        <>
+          <h3 style={{ fontSize: 16, marginTop: 24, marginBottom: 8 }}>Повреждения</h3>
+          <ul style={{ fontSize: 14, paddingLeft: 20 }}>
+            {parsed.damage.map((d, i) => <li key={i}>{d}</li>)}
+          </ul>
+        </>
+      )}
+
+      {parsed.features.length > 0 && (
+        <>
+          <h3 style={{ fontSize: 16, marginTop: 24, marginBottom: 8 }}>Опции</h3>
+          <p style={{ fontSize: 14, color: "var(--text-muted)" }}>{parsed.features.join(", ")}</p>
+        </>
+      )}
+
+      {parsed.description && (
+        <>
+          <h3 style={{ fontSize: 16, marginTop: 24, marginBottom: 8 }}>Описание для объявления</h3>
+          <p style={{ fontSize: 14, whiteSpace: "pre-wrap" }}>{parsed.description}</p>
+        </>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Настройки — Auction → FB Marketplace</title>
+<style>
+  body { font-family: -apple-system, Arial, sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; }
+  h2 { font-size: 18px; }
+  label { display: block; margin-top: 16px; font-size: 13px; font-weight: 600; color: #333; }
+  input[type="password"], input[type="text"] {
+    width: 100%; padding: 8px; margin-top: 6px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  button { margin-top: 20px; padding: 10px 16px; border: none; border-radius: 6px; background: #7c3aed;
+           color: #fff; font-size: 14px; cursor: pointer; }
+  #status { margin-top: 12px; font-size: 13px; color: #16a34a; }
+  small { color: #777; }
+</style>
+</head>
+<body>
+  <h2>Настройки Auction → FB Marketplace</h2>
+
+  <label for="apiKey">Gemini API key</label>
+  <input type="password" id="apiKey" placeholder="AIzaSy... или AQ...">
+  <small>Хранится только локально в этом браузере (chrome.storage.local), никуда не отправляется, кроме прямых запросов к Google Gemini API.</small>
+
+  <label for="watermark">Номерной знак (впечатывается на машину через Gemini)</label>
+  <input type="text" id="watermark" placeholder="YHV1354">
+  <small>На фото с аукциона обычно не видно номеров — этот номер Gemini аккуратно добавит на нужное место на самой машине.</small>
+
+  <label for="dashboardUrl">Адрес твоего dashboard (Next.js на Vercel)</label>
+  <input type="text" id="dashboardUrl" placeholder="https://car-dashboard.vercel.app">
+  <small>Сюда расширение будет отправлять собранные машины кнопкой «Отправить в Dashboard».</small>
+
+  <div class="row">
+    <input type="checkbox" id="replaceBackground">
+    <label for="replaceBackground" style="margin:0;">Заменять фон на фото (парковка жилого комплекса с деревьями)</label>
+  </div>
+
+  <button id="save">Сохранить</button>
+  <div id="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>

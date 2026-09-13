@@ -1,0 +1,49 @@
+// Схема базы данных. Provider — postgresql (Vercel Postgres / Neon / Supabase
+// и т.п.). Если понадобится локальная SQLite-база для разработки без доступа
+// к постгресу — смени provider обратно на "sqlite" и DATABASE_URL в .env
+// на "file:./dev.db".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Car {
+  id            String   @id @default(cuid())
+  vin           String?  @unique
+  title         String?
+  year          String?
+  make          String?
+  model         String?
+  trim          String?
+  mileage       String?
+  transmission  String?
+  drivetrain    String?
+  engine        String?
+  body          String?
+  exteriorColor String?
+  interiorColor String?
+  location      String?
+  price         String?
+  mmr           String?
+
+  // Хранятся как JSON-строки (JSON.stringify), парсятся в коде приложения —
+  // так схема одинаково работает и на SQLite, и на Postgres.
+  damage        String?  @default("[]")
+  features      String?  @default("[]")
+  images        String   @default("[]")
+
+  description   String?
+  autocheckUrl  String?
+  sourceUrl     String?
+
+  // new -> собрано с аукциона; listed -> опубликовано в Marketplace; sold -> продано
+  status        String   @default("new")
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
