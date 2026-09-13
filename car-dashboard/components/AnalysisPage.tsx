@@ -24,10 +24,23 @@ function fileToBase64(file: File): Promise<string> {
     });
 }
 
-export default function AnalysisPage({ cars: initialCars }: { cars: CarWithParsed[] }) {
+function publishToFacebook(carId: string) {
+    const apiBase = window.location.origin;
+    const url = `https://www.facebook.com/marketplace/create/vehicle?fillFromApp=${carId}&apiBase=${encodeURIComponent(apiBase)}`;
+    window.open(url, "_blank");
+}
+
+export default function AnalysisPage({
+                                         cars: initialCars,
+                                         initialSelectedIds = [],
+                                     }: {
+    cars: CarWithParsed[];
+    initialSelectedIds?: string[];
+}) {
     const [cars, setCars] = useState(initialCars);
-    const [selected, setSelected] = useState<Set<string>>(new Set());
+    const [selected, setSelected] = useState<Set<string>>(new Set(initialSelectedIds));
     const [uploadingId, setUploadingId] = useState<string | null>(null);
+    const [removingId, setRemovingId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +65,28 @@ export default function AnalysisPage({ cars: initialCars }: { cars: CarWithParse
             setCars((prev) => prev.map((c) => (c.id === carId ? { ...c, hasReport: true } : c)));
         } finally {
             setUploadingId(null);
+        }
+    }
+
+    async function removeFromResults(carId: string) {
+        setRemovingId(carId);
+        try {
+            await fetch(`/api/cars/${carId}/analysis`, { method: "DELETE" });
+            setCars((prev) =>
+                prev.map((c) =>
+                    c.id === carId
+                        ? {
+                            ...c,
+                            aiTitleStatus: null, aiOpenComplaints: null, aiOwnersCount: null,
+                            aiMinBid: null, aiMaxBid: null, aiPurchaseFee: null, aiTargetPrice: null,
+                            aiSaleFee: null, aiNetProceeds: null, aiExpectedProfit: null,
+                            aiRiskLevel: null, aiComment: null,
+                        }
+                        : c
+                )
+            );
+        } finally {
+            setRemovingId(null);
         }
     }
 
@@ -165,7 +200,7 @@ export default function AnalysisPage({ cars: initialCars }: { cars: CarWithParse
 
             {analyzed.length > 0 && (
                 <div className="card table-wrap" style={{ padding: 16, marginTop: 16 }}>
-                    <table className="data-table" style={{ minWidth: 1400 }}>
+                    <table className="data-table" style={{ minWidth: 1500 }}>
                         <thead>
                         <tr>
                             <th style={{ cursor: "default" }}>Ранг</th>
@@ -186,6 +221,7 @@ export default function AnalysisPage({ cars: initialCars }: { cars: CarWithParse
                             <th style={{ cursor: "default" }}>Ожидаемая прибыль</th>
                             <th style={{ cursor: "default" }}>Риск</th>
                             <th style={{ cursor: "default" }}>Комментарий ИИ</th>
+                            <th style={{ cursor: "default" }}></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -222,6 +258,18 @@ export default function AnalysisPage({ cars: initialCars }: { cars: CarWithParse
                     </span>
                                 </td>
                                 <td style={{ minWidth: 220, fontSize: 13 }}>{car.aiComment}</td>
+                                <td style={{ whiteSpace: "nowrap" }}>
+                                    <button className="btn btn-accent btn-sm" style={{ marginRight: 6 }} onClick={() => publishToFacebook(car.id)}>
+                                        В Facebook
+                                    </button>
+                                    <button
+                                        className="btn btn-outline btn-sm"
+                                        onClick={() => removeFromResults(car.id)}
+                                        disabled={removingId === car.id}
+                                    >
+                                        {removingId === car.id ? "…" : "Удалить"}
+                                    </button>
+                                </td>
                             </tr>
                         ))}
                         </tbody>

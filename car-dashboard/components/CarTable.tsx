@@ -97,9 +97,8 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
 
   function openCompare() {
     if (selected.size < 2) return;
-    router.push(`/compare?ids=${Array.from(selected).join(",")}`);
+    router.push(`/analysis?ids=${Array.from(selected).join(",")}`);
   }
-
   async function deleteCar(id: string) {
     if (!confirm("Удалить эту машину из списка?")) return;
     await fetch(`/api/cars/${id}`, { method: "DELETE" });

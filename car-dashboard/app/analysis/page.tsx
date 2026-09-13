@@ -4,7 +4,14 @@ import AnalysisPage from "@/components/AnalysisPage";
 
 export const dynamic = "force-dynamic";
 
-export default async function Analysis() {
+export default async function Analysis({
+                                           searchParams,
+                                       }: {
+    searchParams: Promise<{ ids?: string }>;
+}) {
+    const { ids } = await searchParams;
+    const initialSelectedIds = (ids ?? "").split(",").filter(Boolean);
+
     const cars = await prisma.car.findMany({ orderBy: { createdAt: "desc" } });
     const parsed = cars.map(parseCar);
 
@@ -18,7 +25,7 @@ export default async function Analysis() {
                     </div>
                 </div>
             </div>
-            <AnalysisPage cars={parsed} />
+            <AnalysisPage cars={parsed} initialSelectedIds={initialSelectedIds} />
         </main>
     );
 }
