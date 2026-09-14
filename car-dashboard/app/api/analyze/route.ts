@@ -13,23 +13,43 @@ function safeParseArray(value: string | null): string[] {
     }
 }
 
-// Достаёт читаемый текст из сохранённого файла отчёта, если это HTML/текст.
-// Для PDF и прочего бинарного контента текст не вытаскиваем (нет парсера) —
-// ИИ в этом случае просто не получит содержимое отчёта для этой машины.
-function extractReportText(fileType: string | null, base64Data: string | null): string | null {
+// Достаёт читаемый текст из сохранённого файла отчёта — умеет и HTML/текст,
+// и PDF (через unpdf). Для остальных форматов текст не вытаскиваем.
+async function extractReportText(fileType: string | null, base64Data: string | null): Promise<string | null> {
     if (!base64Data) return null;
-    const isTextLike = !fileType || /html|text/i.test(fileType);
-    if (!isTextLike) return null;
 
-    try {
-        const raw = Buffer.from(base64Data, "base64").toString("utf-8");
-        // Грубая, но достаточная зачистка HTML: убираем теги/скрипты/стили, схлопываем пробелы.
-        const withoutScripts = raw.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "");
-        const text = withoutScripts.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-        return text || null;
-    } catch {
-        return null;
+    const isPdf = fileType ? /pdf/i.test(fileType) : false;
+    const isTextLike = !isPdf && (!fileType || /html|text/i.test(fileType));
+
+    if (isPdf) {
+        try {
+            // unpdf — лёгкая обёртка над pdf.js без зависимости от canvas/DOM API,
+            // работает в обычном Node.js (в отличие от pdf-parse, который тянет
+            // за собой pdfjs-dist с рендерингом через DOMMatrix/canvas).
+            const { extractText, getDocumentProxy } = await import("unpdf");
+            const buffer = Buffer.from(base64Data, "base64");
+            const pdf = await getDocumentProxy(new Uint8Array(buffer));
+            const { text } = await extractText(pdf, { mergePages: true });
+            const cleaned = (Array.isArray(text) ? text.join(" ") : text).replace(/\s+/g, " ").trim();
+            return cleaned || null;
+        } catch (e) {
+            console.error("[analyze] не удалось разобрать PDF отчёта:", e);
+            return null;
+        }
     }
+
+    if (isTextLike) {
+        try {
+            const raw = Buffer.from(base64Data, "base64").toString("utf-8");
+            const withoutScripts = raw.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "");
+            const text = withoutScripts.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+            return text || null;
+        } catch {
+            return null;
+        }
+    }
+
+    return null;
 }
 
 export async function POST(req: NextRequest) {
@@ -48,13 +68,9 @@ export async function POST(req: NextRequest) {
 
     const cars = await prisma.car.findMany({ where: { id: { in: carIds } } });
 
-    // Для пресета "Флипер" считаем рыночный бенчмарк по каждой машине из
-    // таблицы MarketComp (реальные сделки Houston: покупка/MMR -> продажа) —
-    // это и есть точка истины, которую ИИ обязан использовать, а не выдумывать
-    // targetPrice с нуля. Для "Дилер" бенчмарк пока не считаем (заглушка).
     const isFlipper = (preset ?? "flipper") === "flipper";
 
-    const [compsSummary, benchmarks] = await Promise.all([
+    const [compsSummary, benchmarks, reportTexts] = await Promise.all([
         isFlipper ? getCompsSummaryForPrompt() : Promise.resolve(null),
         isFlipper
             ? Promise.all(
@@ -66,7 +82,12 @@ export async function POST(req: NextRequest) {
                 })
             )
             : Promise.resolve(cars.map(() => null)),
+        Promise.all(cars.map((car) => extractReportText(car.reportFileType, car.reportFileData))),
     ]);
+
+    cars.forEach((car, i) => {
+        console.log(`[analyze] ${car.year} ${car.make} ${car.model}: reportText length = ${reportTexts[i]?.length ?? 0}`);
+    });
 
     const carsForAnalysis: CarForAnalysis[] = cars.map((car, i) => {
         const benchmark = benchmarks[i];
@@ -78,16 +99,12 @@ export async function POST(req: NextRequest) {
             mmr: car.mmr,
             damage: safeParseArray(car.damage),
             features: safeParseArray(car.features),
-            reportText: extractReportText(car.reportFileType, car.reportFileData),
-            // Рыночный бенчмарк из реальных сделок Houston (только для "Флипер").
-            // lib/gemini.ts должен вставить это в промпт и попросить модель не
-            // отклоняться от бенчмарка больше чем на ~20% без явной причины
-            // (серьёзные повреждения, плохой отчёт и т.п.).
+            reportText: reportTexts[i],
             marketBenchmark: benchmark
                 ? {
                     suggestedTargetPrice: benchmark.target,
                     markupPctUsed: benchmark.markupPctUsed,
-                    basis: benchmark.basis, // "model" | "make" | "global"
+                    basis: benchmark.basis,
                     sampleSize: benchmark.sampleSize,
                 }
                 : null,
@@ -95,16 +112,11 @@ export async function POST(req: NextRequest) {
     });
 
     try {
-        // ВАЖНО: в carsForAnalysis отправляются только текстовые данные (VIN,
-        // пробег, MMR, список повреждений, текст отчёта, рыночный бенчмарк) —
-        // картинки машин сюда никогда не попадают и в запрос к Gemini не включаются.
         const results = await analyzeCarsWithGemini(apiKey, carsForAnalysis, {
             preset: preset ?? "flipper",
-            marketContext: compsSummary, // сводка по маркам ("FORD: наценка ~94%, n=23" и т.п.) или null для дилера
+            marketContext: compsSummary,
         });
 
-        // Сохраняем результат по каждой машине в базу, чтобы он не терялся
-        // при перезагрузке страницы — /analysis потом просто читает эти поля.
         await Promise.all(
             results.map((r) =>
                 prisma.car.update({
