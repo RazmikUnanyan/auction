@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { parseCar } from "@/lib/car";
+import { getAllComps } from "@/lib/flipper-comps";
 import AnalysisPage from "@/components/AnalysisPage";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,11 @@ export default async function Analysis({
     const cars = await prisma.car.findMany({ orderBy: { createdAt: "desc" } });
     const parsed = cars.map(parseCar);
 
+    // Точка истины по рынку Houston (таблица MarketComp) — для селекта "Флипер"
+    // и дашборда MarketInsights. Если таблица ещё пустая, вернётся [], и дашборд
+    // просто не покажется (MarketInsights возвращает null при comps.length === 0).
+    const comps = await getAllComps();
+
     return (
         <main className="page" style={{ maxWidth: 1500 }}>
             <div className="page-header">
@@ -25,7 +31,7 @@ export default async function Analysis({
                     </div>
                 </div>
             </div>
-            <AnalysisPage cars={parsed} initialSelectedIds={initialSelectedIds} />
+            <AnalysisPage cars={parsed} initialSelectedIds={initialSelectedIds} comps={comps} />
         </main>
     );
 }

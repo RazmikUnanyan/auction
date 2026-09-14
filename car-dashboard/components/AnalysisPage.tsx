@@ -3,12 +3,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { CarWithParsed } from "@/lib/car";
+import type { Comp } from "@/lib/flipper-comps";
+import MarketInsights from "@/components/MarketInsights";
 
 const RISK_LABEL: Record<string, string> = {
     low: "Низкий",
     medium: "Средний",
     high: "Высокий",
 };
+
+type Preset = "flipper" | "dealer";
 
 function fmt(n: number | null | undefined) {
     if (n === null || n === undefined || Number.isNaN(n)) return "—";
@@ -33,9 +37,14 @@ function publishToFacebook(carId: string) {
 export default function AnalysisPage({
                                          cars: initialCars,
                                          initialSelectedIds = [],
+                                         comps = [],
                                      }: {
     cars: CarWithParsed[];
     initialSelectedIds?: string[];
+    // Сырые данные из MarketComp (таблица Houston как точка истины).
+    // Прокинь их из серверного page.tsx через getAllComps() из lib/flipper-comps.ts —
+    // сама эта страница клиентская и Prisma дёргать напрямую не может.
+    comps?: Comp[];
 }) {
     const [cars, setCars] = useState(initialCars);
     const [selected, setSelected] = useState<Set<string>>(new Set(initialSelectedIds));
@@ -43,6 +52,8 @@ export default function AnalysisPage({
     const [removingId, setRemovingId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [preset, setPreset] = useState<Preset>("flipper");
+    const [showInsights, setShowInsights] = useState(false);
 
     function toggle(id: string) {
         setSelected((prev) => {
@@ -77,10 +88,18 @@ export default function AnalysisPage({
                     c.id === carId
                         ? {
                             ...c,
-                            aiTitleStatus: null, aiOpenComplaints: null, aiOwnersCount: null,
-                            aiMinBid: null, aiMaxBid: null, aiPurchaseFee: null, aiTargetPrice: null,
-                            aiSaleFee: null, aiNetProceeds: null, aiExpectedProfit: null,
-                            aiRiskLevel: null, aiComment: null,
+                            aiTitleStatus: null,
+                            aiOpenComplaints: null,
+                            aiOwnersCount: null,
+                            aiMinBid: null,
+                            aiMaxBid: null,
+                            aiPurchaseFee: null,
+                            aiTargetPrice: null,
+                            aiSaleFee: null,
+                            aiNetProceeds: null,
+                            aiExpectedProfit: null,
+                            aiRiskLevel: null,
+                            aiComment: null,
                         }
                         : c
                 )
@@ -98,7 +117,7 @@ export default function AnalysisPage({
             const resp = await fetch("/api/analyze", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ carIds: Array.from(selected) }),
+                body: JSON.stringify({ carIds: Array.from(selected), preset }),
             });
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || "Ошибка анализа");
@@ -110,10 +129,18 @@ export default function AnalysisPage({
                 prev.map((c) => {
                     const r = byId.get(c.id) as
                         | {
-                        titleStatus: string; openComplaints: string; ownersCount: string;
-                        minBid: number; maxBid: number; purchaseFee: number; targetPrice: number;
-                        saleFee: number; netProceeds: number; expectedProfit: number;
-                        riskLevel: string; comment: string;
+                        titleStatus: string;
+                        openComplaints: string;
+                        ownersCount: string;
+                        minBid: number;
+                        maxBid: number;
+                        purchaseFee: number;
+                        targetPrice: number;
+                        saleFee: number;
+                        netProceeds: number;
+                        expectedProfit: number;
+                        riskLevel: string;
+                        comment: string;
                     }
                         | undefined;
                     if (!r) return c;
@@ -155,42 +182,69 @@ export default function AnalysisPage({
     return (
         <div>
             <div className="card" style={{ padding: 16, marginBottom: 16 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
+                    <label style={{ fontSize: 13, color: "var(--text-muted)" }}>Пресет:</label>
+                    <select
+                        value={preset}
+                        onChange={(e) => setPreset(e.target.value as Preset)}
+                        className="select"
+                        style={{ minWidth: 160 }}
+                    >
+                        <option value="flipper">Флипер</option>
+                        <option value="dealer">Дилер</option>
+                    </select>
+                    {preset === "dealer" && (
+                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                            (пока заглушка — логика дилера не подключена)
+                        </span>
+                    )}
+                    {comps.length > 0 && (
+                        <button className="btn btn-outline btn-sm" onClick={() => setShowInsights((v) => !v)}>
+                            {showInsights ? "Скрыть аналитику рынка" : "📊 Аналитика рынка"}
+                        </button>
+                    )}
+                </div>
+
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 12 }}>
                     Отметь машины для сравнения (минимум 2). При желании догрузи файл отчёта (AutoCheck и
                     т.п.) по каждой — если это HTML, ИИ прочитает его текст. Фото машин в анализ не
                     отправляются — только текстовые данные (VIN, пробег, MMR, повреждения, отчёт).
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 320, overflowY: "auto" }}>
-                    {cars.filter((car) => selected.has(car.id)).map((car) => (
-                        <div key={car.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5 }}>
-                            <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggle(car.id)} />
-                            <span style={{ minWidth: 220 }}>{car.year} {car.make} {car.model} {car.trim}</span>
-                            <span style={{ color: "var(--text-muted)" }}>{car.mmr ? `MMR $${car.mmr}` : ""}</span>
-                            {car.hasReport && (
-                                <a href={`/api/cars/${car.id}/report`} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
-                                    📄 Файл ↗
-                                </a>
-                            )}
-                            <label style={{ fontSize: 12, color: "var(--primary)", cursor: "pointer" }}>
-                                {uploadingId === car.id ? "Загружаю…" : car.hasReport ? "Заменить отчёт" : "Загрузить отчёт"}
-                                <input
-                                    type="file"
-                                    accept=".html,.htm,.pdf"
-                                    style={{ display: "none" }}
-                                    onChange={(e) => {
-                                        const file = e.target.files?.[0];
-                                        if (file) uploadReport(car.id, file);
-                                        e.target.value = "";
-                                    }}
-                                />
-                            </label>
-                        </div>
-                    ))}
-                    {cars.length === 0 && (
-                        <p style={{ color: "var(--text-muted)" }}>Машин пока нет.</p>
-                    )}
+                    {cars
+                        .filter((car) => selected.has(car.id))
+                        .map((car) => (
+                            <div key={car.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5 }}>
+                                <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggle(car.id)} />
+                                <span style={{ minWidth: 220 }}>
+                                    {car.year} {car.make} {car.model} {car.trim}
+                                </span>
+                                <span style={{ color: "var(--text-muted)" }}>{car.mmr ? `MMR $${car.mmr}` : ""}</span>
+                                {car.hasReport && (
+                                    <a href={`/api/cars/${car.id}/report`} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
+                                        📄 Файл ↗
+                                    </a>
+                                )}
+                                <label style={{ fontSize: 12, color: "var(--primary)", cursor: "pointer" }}>
+                                    {uploadingId === car.id ? "Загружаю…" : car.hasReport ? "Заменить отчёт" : "Загрузить отчёт"}
+                                    <input
+                                        type="file"
+                                        accept=".html,.htm,.pdf"
+                                        style={{ display: "none" }}
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) uploadReport(car.id, file);
+                                            e.target.value = "";
+                                        }}
+                                    />
+                                </label>
+                            </div>
+                        ))}
+                    {cars.length === 0 && <p style={{ color: "var(--text-muted)" }}>Машин пока нет.</p>}
                 </div>
             </div>
+
+            {showInsights && <MarketInsights comps={comps} />}
 
             <button className="btn btn-primary" onClick={runAnalysis} disabled={loading || selected.size < 2}>
                 {loading ? "Анализирую…" : `🤖 Запустить анализ (${selected.size})`}
@@ -247,19 +301,35 @@ export default function AnalysisPage({
                                 <td className="cell-highlight">{fmt(car.aiTargetPrice)}</td>
                                 <td>{fmt(car.aiSaleFee)}</td>
                                 <td>{fmt(car.aiNetProceeds)}</td>
-                                <td style={{ fontWeight: 700, color: (car.aiExpectedProfit ?? 0) >= 0 ? "var(--success-text)" : "var(--danger-text)" }}>
+                                <td
+                                    style={{
+                                        fontWeight: 700,
+                                        color: (car.aiExpectedProfit ?? 0) >= 0 ? "var(--success-text)" : "var(--danger-text)",
+                                    }}
+                                >
                                     {fmt(car.aiExpectedProfit)}
                                 </td>
                                 <td>
-                    <span className={
-                        "badge " + (car.aiRiskLevel === "low" ? "badge-success" : car.aiRiskLevel === "high" ? "badge-danger" : "badge-neutral")
-                    }>
-                      {RISK_LABEL[car.aiRiskLevel || ""] || "—"}
-                    </span>
+                                        <span
+                                            className={
+                                                "badge " +
+                                                (car.aiRiskLevel === "low"
+                                                    ? "badge-success"
+                                                    : car.aiRiskLevel === "high"
+                                                        ? "badge-danger"
+                                                        : "badge-neutral")
+                                            }
+                                        >
+                                            {RISK_LABEL[car.aiRiskLevel || ""] || "—"}
+                                        </span>
                                 </td>
                                 <td style={{ minWidth: 220, fontSize: 13 }}>{car.aiComment}</td>
                                 <td style={{ whiteSpace: "nowrap" }}>
-                                    <button className="btn btn-accent btn-sm" style={{ marginRight: 6 }} onClick={() => publishToFacebook(car.id)}>
+                                    <button
+                                        className="btn btn-accent btn-sm"
+                                        style={{ marginRight: 6 }}
+                                        onClick={() => publishToFacebook(car.id)}
+                                    >
                                         В Facebook
                                     </button>
                                     <button

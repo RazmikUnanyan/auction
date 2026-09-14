@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { analyzeCarsWithGemini, type CarForAnalysis } from "@/lib/gemini";
+import { estimateRetailTarget, getCompsSummaryForPrompt } from "@/lib/flipper-comps";
 
 function safeParseArray(value: string | null): string[] {
     if (!value) return [];
@@ -40,29 +41,67 @@ export async function POST(req: NextRequest) {
         );
     }
 
-    const { carIds } = (await req.json()) as { carIds: string[] };
+    const { carIds, preset } = (await req.json()) as { carIds: string[]; preset?: "flipper" | "dealer" };
     if (!Array.isArray(carIds) || carIds.length < 2) {
         return NextResponse.json({ error: "Нужно минимум 2 машины для анализа." }, { status: 400 });
     }
 
     const cars = await prisma.car.findMany({ where: { id: { in: carIds } } });
 
-    const carsForAnalysis: CarForAnalysis[] = cars.map((car) => ({
-        id: car.id,
-        title: `${car.year || ""} ${car.make || ""} ${car.model || ""} ${car.trim || ""}`.trim(),
-        vin: car.vin,
-        mileage: car.mileage,
-        mmr: car.mmr,
-        damage: safeParseArray(car.damage),
-        features: safeParseArray(car.features),
-        reportText: extractReportText(car.reportFileType, car.reportFileData),
-    }));
+    // Для пресета "Флипер" считаем рыночный бенчмарк по каждой машине из
+    // таблицы MarketComp (реальные сделки Houston: покупка/MMR -> продажа) —
+    // это и есть точка истины, которую ИИ обязан использовать, а не выдумывать
+    // targetPrice с нуля. Для "Дилер" бенчмарк пока не считаем (заглушка).
+    const isFlipper = (preset ?? "flipper") === "flipper";
+
+    const [compsSummary, benchmarks] = await Promise.all([
+        isFlipper ? getCompsSummaryForPrompt() : Promise.resolve(null),
+        isFlipper
+            ? Promise.all(
+                cars.map((car) => {
+                    const mmrNum = car.mmr ? Number(car.mmr) : NaN;
+                    return Number.isFinite(mmrNum) && mmrNum > 0
+                        ? estimateRetailTarget(car.make ?? "", car.model ?? "", mmrNum)
+                        : Promise.resolve(null);
+                })
+            )
+            : Promise.resolve(cars.map(() => null)),
+    ]);
+
+    const carsForAnalysis: CarForAnalysis[] = cars.map((car, i) => {
+        const benchmark = benchmarks[i];
+        return {
+            id: car.id,
+            title: `${car.year || ""} ${car.make || ""} ${car.model || ""} ${car.trim || ""}`.trim(),
+            vin: car.vin,
+            mileage: car.mileage,
+            mmr: car.mmr,
+            damage: safeParseArray(car.damage),
+            features: safeParseArray(car.features),
+            reportText: extractReportText(car.reportFileType, car.reportFileData),
+            // Рыночный бенчмарк из реальных сделок Houston (только для "Флипер").
+            // lib/gemini.ts должен вставить это в промпт и попросить модель не
+            // отклоняться от бенчмарка больше чем на ~20% без явной причины
+            // (серьёзные повреждения, плохой отчёт и т.п.).
+            marketBenchmark: benchmark
+                ? {
+                    suggestedTargetPrice: benchmark.target,
+                    markupPctUsed: benchmark.markupPctUsed,
+                    basis: benchmark.basis, // "model" | "make" | "global"
+                    sampleSize: benchmark.sampleSize,
+                }
+                : null,
+        };
+    });
 
     try {
         // ВАЖНО: в carsForAnalysis отправляются только текстовые данные (VIN,
-        // пробег, MMR, список повреждений, текст отчёта) — картинки машин сюда
-        // никогда не попадают и в запрос к Gemini не включаются.
-        const results = await analyzeCarsWithGemini(apiKey, carsForAnalysis);
+        // пробег, MMR, список повреждений, текст отчёта, рыночный бенчмарк) —
+        // картинки машин сюда никогда не попадают и в запрос к Gemini не включаются.
+        const results = await analyzeCarsWithGemini(apiKey, carsForAnalysis, {
+            preset: preset ?? "flipper",
+            marketContext: compsSummary, // сводка по маркам ("FORD: наценка ~94%, n=23" и т.п.) или null для дилера
+        });
 
         // Сохраняем результат по каждой машине в базу, чтобы он не терялся
         // при перезагрузке страницы — /analysis потом просто читает эти поля.

@@ -73,3 +73,20 @@ model Car {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+model MarketComp {
+  id       String   @id @default(cuid())
+  year     Int
+  make     String
+  model    String
+  trim     String
+  price    Int      // фактическая розничная цена продажи
+  vin      String   @unique
+  mileage  Int
+  mmr      Int      // оптовая/аукционная стоимость
+  color    String
+  location String
+  createdAt DateTime @default(now())
+
+  @@index([make, model])
+}
