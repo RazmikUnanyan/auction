@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "title": "Car Dashboard",
+    "description": "Дашборд для отслеживания машин с аукционов"
+  },
+  "sidebar": {
+    "brandTitle": "Auction Flip",
+    "brandSubtitle": "Car Dashboard",
+    "nav": {
+      "dashboard": "Дашборд",
+      "analysis": "Анализ ИИ",
+      "market": "Рынок",
+      "addCar": "Добавить машину"
+    },
+    "footerHint": "Сравнение и ИИ-анализ доступны прямо из списка машин — выбери 2+ и нажми «Сравнить».",
+    "openMenu": "Открыть меню",
+    "closeMenu": "Закрыть меню",
+    "logout": "Выйти"
+  },
+  "auth": {
+    "title": "Вход",
+    "subtitle": "Укажи email — пришлём одноразовый код.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Отправить код",
+    "sending": "Отправляю…",
+    "codeSentTo": "Код отправлен на {email}",
+    "codeLabel": "Код из 6 цифр",
+    "codePlaceholder": "000000",
+    "verify": "Войти",
+    "verifying": "Проверяю…",
+    "changeEmail": "Изменить email",
+    "resendCode": "Отправить код ещё раз",
+    "resendIn": "Повторно через {seconds} с",
+    "errors": {
+      "invalidEmail": "Укажи корректный email.",
+      "notAllowed": "У этого email нет доступа к дашборду.",
+      "tooSoon": "Код уже отправлен — проверь почту или подожди немного перед повторной отправкой.",
+      "invalidInput": "Введи код из 6 цифр.",
+      "expired": "Код устарел. Запроси новый.",
+      "tooManyAttempts": "Слишком много попыток. Запроси новый код.",
+      "wrongCode": "Неверный код.",
+      "generic": "Что-то пошло не так. Попробуй ещё раз."
+    }
+  },
+  "statuses": {
+    "new": "Новая",
+    "listed": "Опубликована",
+    "sold": "Продана"
+  },
+  "riskLevels": {
+    "low": "Низкий",
+    "medium": "Средний",
+    "high": "Высокий"
+  },
+  "common": {
+    "backToList": "Назад к списку",
+    "file": "Файл",
+    "delete": "Удалить",
+    "reset": "Сбросить"
+  },
+  "dashboard": {
+    "title": "Мои машины",
+    "subtitleCount": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}} в базе",
+    "addCar": "+ Добавить машину"
+  },
+  "carTable": {
+    "searchPlaceholder": "Поиск: VIN, марка, модель...",
+    "statusTabAll": "Все",
+    "tabWithCount": "{label} ({count})",
+    "makeFilterAll": "Все марки",
+    "compareButton": "Сравнить ({count})",
+    "deleteSelected": "Удалить выбранные ({count})",
+    "resetSelection": "Сбросить",
+    "headers": {
+      "car": "Машина",
+      "vin": "VIN",
+      "year": "Год",
+      "mileage": "Пробег",
+      "mmr": "MMR",
+      "price": "Цена",
+      "status": "Статус"
+    },
+    "noCars": "Машин пока нет. Собери их через расширение Auction → FB Marketplace прямо со страницы аукциона.",
+    "noResults": "Ничего не найдено по этим фильтрам.",
+    "publishToFacebook": "В Facebook",
+    "deleteRow": "Удалить",
+    "deleteConfirmOne": "Удалить эту машину из списка?",
+    "deleteConfirmMany": "Удалить {count, plural, one {# машину} few {# машины} many {# машин} other {# машины}} из списка?"
+  },
+  "carForm": {
+    "title": "Добавить машину",
+    "fields": {
+      "vin": "VIN",
+      "year": "Год",
+      "make": "Марка",
+      "model": "Модель",
+      "trim": "Комплектация",
+      "mileage": "Пробег",
+      "transmission": "Трансмиссия",
+      "drivetrain": "Привод",
+      "engine": "Двигатель",
+      "body": "Кузов",
+      "exteriorColor": "Цвет кузова",
+      "interiorColor": "Цвет салона",
+      "location": "Локация",
+      "price": "Цена",
+      "mmr": "MMR",
+      "autocheckUrl": "Ссылка на AutoCheck",
+      "sourceUrl": "Ссылка на аукцион"
+    },
+    "descriptionLabel": "Описание",
+    "imagesLabel": "Ссылки на фото (по одной на строке)",
+    "submit": "Сохранить",
+    "saving": "Сохраняю..."
+  },
+  "carDetail": {
+    "autocheckReport": "Отчёт AutoCheck",
+    "auctionPage": "Страница аукциона",
+    "publish": "Опубликовать в Facebook",
+    "fields": {
+      "mmr": "MMR",
+      "price": "Цена",
+      "mileage": "Пробег",
+      "transmission": "Трансмиссия",
+      "drivetrain": "Привод",
+      "engine": "Двигатель",
+      "body": "Кузов",
+      "exteriorColor": "Цвет кузова",
+      "interiorColor": "Цвет салона"
+    },
+    "damageHeading": "Повреждения",
+    "featuresHeading": "Опции",
+    "descriptionHeading": "Описание для объявления"
+  },
+  "compare": {
+    "pageTitle": "Сравнение машин",
+    "selectAtLeastTwo": "Выбери минимум 2 машины на главной странице.",
+    "rows": {
+      "vin": "VIN",
+      "year": "Год",
+      "make": "Марка",
+      "model": "Модель",
+      "trim": "Комплектация",
+      "mileage": "Пробег",
+      "mmr": "MMR",
+      "price": "Цена",
+      "transmission": "Трансмиссия",
+      "drivetrain": "Привод",
+      "engine": "Двигатель",
+      "body": "Кузов",
+      "exteriorColor": "Цвет кузова",
+      "interiorColor": "Цвет салона",
+      "location": "Локация"
+    }
+  },
+  "analysis": {
+    "pageTitle": "Анализ ИИ",
+    "pageSubtitle": "Выбери машины для сравнения — Gemini оценит риски и перспективность каждой",
+    "intro": "Отметь машины для сравнения (минимум 2). При желании догрузи файл отчёта (AutoCheck и т.п.) по каждой — если это HTML, ИИ прочитает его текст. Фото машин в анализ не отправляются — только текстовые данные (VIN, пробег, MMR, повреждения, отчёт).",
+    "bulkUploadButton": "Загрузить несколько отчётов сразу",
+    "bulkUploading": "Загружаю…",
+    "bulkUploadHint": "Машина для каждого файла определяется по VIN в его имени",
+    "bulkResult": {
+      "uploaded": "Загружено ({count}): {list}",
+      "ambiguous": "Несколько машин с похожим VIN, пропущено: {list}",
+      "unmatched": "Не нашли машину по VIN в имени файла: {list}"
+    },
+    "noCars": "Машин пока нет.",
+    "mmrLabel": "MMR ${value}",
+    "uploadReport": "Загрузить отчёт",
+    "replaceReport": "Заменить отчёт",
+    "uploading": "Загружаю…",
+    "runAnalysis": "Запустить анализ ({count})",
+    "analyzing": "Анализирую…",
+    "errorFallback": "Неизвестная ошибка",
+    "deleteSelectedResults": "Удалить выбранные ({count})",
+    "deleting": "Удаляю…",
+    "resetSelection": "Сбросить",
+    "removeConfirm": "Убрать {count, plural, one {# машину} few {# машины} many {# машин} other {# машины}} из результатов анализа?",
+    "headers": {
+      "rank": "Ранг",
+      "car": "Авто",
+      "vinLast6": "VIN (посл. 6)",
+      "mileage": "Пробег",
+      "mmr": "MMR",
+      "titleAccident": "ДТП / Титул",
+      "openRecalls": "Открытые отзывы",
+      "owners": "Владельцев",
+      "minBid": "Мин. ставка",
+      "maxBid": "Макс. ставка",
+      "purchaseFee": "Комиссия покупки",
+      "maxCost": "Себестоимость макс.",
+      "targetPrice": "Целевая цена",
+      "saleFee": "Комиссия продажи",
+      "netProceeds": "Чистая выручка",
+      "expectedProfit": "Ожидаемая прибыль",
+      "risk": "Риск",
+      "aiComment": "Комментарий ИИ"
+    },
+    "publishToFacebook": "В Facebook",
+    "marketSearch": "Рынок FB",
+    "deleteRow": "Удалить"
+  },
+  "market": {
+    "pageTitle": "Аналитика рынка",
+    "pageSubtitle": "Реальные сделки Houston — точка истины для оценки цены покупки и продажи",
+    "presetLabel": "Пресет:",
+    "presetFlipper": "Флипер",
+    "presetDealer": "Дилер",
+    "presetStubNote": "(заглушка — пока ни на что не влияет)",
+    "insightsTitle": "Аналитика рынка Houston",
+    "insightsSubtitle": "На основе {count} реальных сделок — точка истины для оценки цены покупки и продажи",
+    "kpi": {
+      "dealsInBase": "Сделок в базе",
+      "avgPurchase": "Средняя покупка (MMR)",
+      "avgSale": "Средняя продажа",
+      "avgSpread": "Средний спред"
+    },
+    "frequencyTitle": "Какие машины встречаются чаще всего",
+    "frequencySubtitle": "Модели с наибольшим числом сделок — по ним больше всего данных для уверенной оценки",
+    "purchaseSaleTitle": "Цена покупки vs цена продажи",
+    "purchaseSaleSubtitle": "Серая часть — сколько стоит на аукционе (MMR), зелёная — насколько дороже уходит в рознице",
+    "mileageTitle": "Распределение по пробегу",
+    "mileageSubtitle": "Где сосредоточена основная масса сделок — там оценка точнее",
+    "bestModelsTitle": "Лучшие модели для перепродажи",
+    "bestModelsSubtitle": "Ранжировано по спреду между покупкой и продажей — это модели, где потенциальная маржа выше всего (при n ≥ 2)",
+    "headers": {
+      "model": "Модель",
+      "deals": "Сделок",
+      "avgMileage": "Ср. пробег",
+      "purchase": "Покупка",
+      "sale": "Продажа",
+      "spread": "Спред"
+    }
+  },
+  "apiErrors": {
+    "geminiKeyMissing": "GEMINI_API_KEY не настроен на сервере (добавь в .env и в переменные окружения Vercel).",
+    "minTwoCars": "Нужно минимум 2 машины для анализа.",
+    "unknownGeminiError": "Неизвестная ошибка Gemini"
+  }
+}

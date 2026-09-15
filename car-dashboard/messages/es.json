@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "title": "Car Dashboard",
+    "description": "Panel para el seguimiento de coches de subasta"
+  },
+  "sidebar": {
+    "brandTitle": "Auction Flip",
+    "brandSubtitle": "Car Dashboard",
+    "nav": {
+      "dashboard": "Panel",
+      "analysis": "Análisis IA",
+      "market": "Mercado",
+      "addCar": "Añadir coche"
+    },
+    "footerHint": "La comparación y el análisis con IA están disponibles directamente desde la lista de coches — selecciona 2 o más y pulsa «Comparar».",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "logout": "Cerrar sesión"
+  },
+  "auth": {
+    "title": "Iniciar sesión",
+    "subtitle": "Indica tu email y te enviaremos un código de un solo uso.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Enviar código",
+    "sending": "Enviando…",
+    "codeSentTo": "Código enviado a {email}",
+    "codeLabel": "Código de 6 dígitos",
+    "codePlaceholder": "000000",
+    "verify": "Entrar",
+    "verifying": "Verificando…",
+    "changeEmail": "Cambiar email",
+    "resendCode": "Reenviar código",
+    "resendIn": "Reenviar en {seconds}s",
+    "errors": {
+      "invalidEmail": "Introduce un email válido.",
+      "notAllowed": "Este email no tiene acceso al panel.",
+      "tooSoon": "Ya tienes un código en camino — revisa tu correo o espera un poco antes de pedir otro.",
+      "invalidInput": "Introduce el código de 6 dígitos.",
+      "expired": "El código ha caducado. Solicita uno nuevo.",
+      "tooManyAttempts": "Demasiados intentos. Solicita un código nuevo.",
+      "wrongCode": "Ese código no es correcto.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "statuses": {
+    "new": "Nuevo",
+    "listed": "Publicado",
+    "sold": "Vendido"
+  },
+  "riskLevels": {
+    "low": "Bajo",
+    "medium": "Medio",
+    "high": "Alto"
+  },
+  "common": {
+    "backToList": "Volver a la lista",
+    "file": "Archivo",
+    "delete": "Eliminar",
+    "reset": "Restablecer"
+  },
+  "dashboard": {
+    "title": "Mis coches",
+    "subtitleCount": "{count, plural, one {# coche} other {# coches}} en la base de datos",
+    "addCar": "+ Añadir coche"
+  },
+  "carTable": {
+    "searchPlaceholder": "Buscar: VIN, marca, modelo...",
+    "statusTabAll": "Todos",
+    "tabWithCount": "{label} ({count})",
+    "makeFilterAll": "Todas las marcas",
+    "compareButton": "Comparar ({count})",
+    "deleteSelected": "Eliminar seleccionados ({count})",
+    "resetSelection": "Restablecer",
+    "headers": {
+      "car": "Coche",
+      "vin": "VIN",
+      "year": "Año",
+      "mileage": "Kilometraje",
+      "mmr": "MMR",
+      "price": "Precio",
+      "status": "Estado"
+    },
+    "noCars": "Todavía no hay coches. Recógelos con la extensión Auction → FB Marketplace directamente desde la página de la subasta.",
+    "noResults": "No se encontró nada con estos filtros.",
+    "publishToFacebook": "A Facebook",
+    "deleteRow": "Eliminar",
+    "deleteConfirmOne": "¿Eliminar este coche de la lista?",
+    "deleteConfirmMany": "¿Eliminar {count, plural, one {# coche} other {# coches}} de la lista?"
+  },
+  "carForm": {
+    "title": "Añadir coche",
+    "fields": {
+      "vin": "VIN",
+      "year": "Año",
+      "make": "Marca",
+      "model": "Modelo",
+      "trim": "Versión",
+      "mileage": "Kilometraje",
+      "transmission": "Transmisión",
+      "drivetrain": "Tracción",
+      "engine": "Motor",
+      "body": "Carrocería",
+      "exteriorColor": "Color exterior",
+      "interiorColor": "Color interior",
+      "location": "Ubicación",
+      "price": "Precio",
+      "mmr": "MMR",
+      "autocheckUrl": "Enlace a AutoCheck",
+      "sourceUrl": "Enlace a la subasta"
+    },
+    "descriptionLabel": "Descripción",
+    "imagesLabel": "Enlaces a fotos (uno por línea)",
+    "submit": "Guardar",
+    "saving": "Guardando..."
+  },
+  "carDetail": {
+    "autocheckReport": "Informe AutoCheck",
+    "auctionPage": "Página de la subasta",
+    "publish": "Publicar en Facebook",
+    "fields": {
+      "mmr": "MMR",
+      "price": "Precio",
+      "mileage": "Kilometraje",
+      "transmission": "Transmisión",
+      "drivetrain": "Tracción",
+      "engine": "Motor",
+      "body": "Carrocería",
+      "exteriorColor": "Color exterior",
+      "interiorColor": "Color interior"
+    },
+    "damageHeading": "Daños",
+    "featuresHeading": "Opciones",
+    "descriptionHeading": "Descripción del anuncio"
+  },
+  "compare": {
+    "pageTitle": "Comparar coches",
+    "selectAtLeastTwo": "Selecciona al menos 2 coches en la página principal.",
+    "rows": {
+      "vin": "VIN",
+      "year": "Año",
+      "make": "Marca",
+      "model": "Modelo",
+      "trim": "Versión",
+      "mileage": "Kilometraje",
+      "mmr": "MMR",
+      "price": "Precio",
+      "transmission": "Transmisión",
+      "drivetrain": "Tracción",
+      "engine": "Motor",
+      "body": "Carrocería",
+      "exteriorColor": "Color exterior",
+      "interiorColor": "Color interior",
+      "location": "Ubicación"
+    }
+  },
+  "analysis": {
+    "pageTitle": "Análisis IA",
+    "pageSubtitle": "Selecciona coches para comparar — Gemini evaluará el riesgo y el potencial de cada uno",
+    "intro": "Marca los coches para comparar (mínimo 2). Si quieres, sube un archivo de informe (AutoCheck, etc.) para cada uno — si es HTML, la IA leerá su texto. Las fotos de los coches no se envían al análisis — solo datos de texto (VIN, kilometraje, MMR, daños, informe).",
+    "bulkUploadButton": "Subir varios informes a la vez",
+    "bulkUploading": "Subiendo…",
+    "bulkUploadHint": "El coche de cada archivo se determina por el VIN en su nombre",
+    "bulkResult": {
+      "uploaded": "Subidos ({count}): {list}",
+      "ambiguous": "Varios coches con VIN similar, omitidos: {list}",
+      "unmatched": "No se encontró coche por el VIN en el nombre del archivo: {list}"
+    },
+    "noCars": "Todavía no hay coches.",
+    "mmrLabel": "MMR ${value}",
+    "uploadReport": "Subir informe",
+    "replaceReport": "Reemplazar informe",
+    "uploading": "Subiendo…",
+    "runAnalysis": "Ejecutar análisis ({count})",
+    "analyzing": "Analizando…",
+    "errorFallback": "Error desconocido",
+    "deleteSelectedResults": "Eliminar seleccionados ({count})",
+    "deleting": "Eliminando…",
+    "resetSelection": "Restablecer",
+    "removeConfirm": "¿Quitar {count, plural, one {# coche} other {# coches}} de los resultados del análisis?",
+    "headers": {
+      "rank": "Rango",
+      "car": "Coche",
+      "vinLast6": "VIN (últ. 6)",
+      "mileage": "Kilometraje",
+      "mmr": "MMR",
+      "titleAccident": "Título / Accidentes",
+      "openRecalls": "Retiradas abiertas",
+      "owners": "Propietarios",
+      "minBid": "Puja mín.",
+      "maxBid": "Puja máx.",
+      "purchaseFee": "Comisión de compra",
+      "maxCost": "Costo máx.",
+      "targetPrice": "Precio objetivo",
+      "saleFee": "Comisión de venta",
+      "netProceeds": "Ingreso neto",
+      "expectedProfit": "Beneficio esperado",
+      "risk": "Riesgo",
+      "aiComment": "Comentario de la IA"
+    },
+    "publishToFacebook": "A Facebook",
+    "marketSearch": "Mercado FB",
+    "deleteRow": "Eliminar"
+  },
+  "market": {
+    "pageTitle": "Análisis de mercado",
+    "pageSubtitle": "Operaciones reales de Houston — la fuente de verdad para estimar el precio de compra y venta",
+    "presetLabel": "Preajuste:",
+    "presetFlipper": "Flipper",
+    "presetDealer": "Concesionario",
+    "presetStubNote": "(marcador de posición — todavía no afecta a nada)",
+    "insightsTitle": "Análisis del mercado de Houston",
+    "insightsSubtitle": "Basado en {count} operaciones reales — la fuente de verdad para estimar el precio de compra y venta",
+    "kpi": {
+      "dealsInBase": "Operaciones en la base",
+      "avgPurchase": "Compra promedio (MMR)",
+      "avgSale": "Venta promedio",
+      "avgSpread": "Margen promedio"
+    },
+    "frequencyTitle": "Los coches más comunes",
+    "frequencySubtitle": "Modelos con más operaciones — más datos para una estimación fiable",
+    "purchaseSaleTitle": "Precio de compra vs precio de venta",
+    "purchaseSaleSubtitle": "Parte gris — costo en subasta (MMR), verde — cuánto más se vende al por menor",
+    "mileageTitle": "Distribución por kilometraje",
+    "mileageSubtitle": "Dónde se concentra la mayoría de las operaciones — ahí la estimación es más precisa",
+    "bestModelsTitle": "Mejores modelos para revender",
+    "bestModelsSubtitle": "Clasificados por el margen entre compra y venta — son los modelos con mayor margen potencial (con n ≥ 2)",
+    "headers": {
+      "model": "Modelo",
+      "deals": "Operaciones",
+      "avgMileage": "Kilometraje prom.",
+      "purchase": "Compra",
+      "sale": "Venta",
+      "spread": "Margen"
+    }
+  },
+  "apiErrors": {
+    "geminiKeyMissing": "GEMINI_API_KEY no está configurada en el servidor (añádela a .env y a las variables de entorno de Vercel).",
+    "minTwoCars": "Se necesitan al menos 2 coches para el análisis.",
+    "unknownGeminiError": "Error desconocido de Gemini"
+  }
+}

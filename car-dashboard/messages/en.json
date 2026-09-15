@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "title": "Car Dashboard",
+    "description": "Dashboard for tracking auction cars"
+  },
+  "sidebar": {
+    "brandTitle": "Auction Flip",
+    "brandSubtitle": "Car Dashboard",
+    "nav": {
+      "dashboard": "Dashboard",
+      "analysis": "AI Analysis",
+      "market": "Market",
+      "addCar": "Add Car"
+    },
+    "footerHint": "Comparison and AI analysis are available right from the car list — select 2+ and click \"Compare\".",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "logout": "Log out"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Enter your email and we'll send you a one-time code.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Send code",
+    "sending": "Sending…",
+    "codeSentTo": "Code sent to {email}",
+    "codeLabel": "6-digit code",
+    "codePlaceholder": "000000",
+    "verify": "Sign in",
+    "verifying": "Verifying…",
+    "changeEmail": "Change email",
+    "resendCode": "Resend code",
+    "resendIn": "Resend in {seconds}s",
+    "errors": {
+      "invalidEmail": "Enter a valid email address.",
+      "notAllowed": "This email doesn't have access to the dashboard.",
+      "tooSoon": "You already have a code on the way — check your inbox or wait a bit before requesting another.",
+      "invalidInput": "Enter the 6-digit code.",
+      "expired": "This code has expired. Request a new one.",
+      "tooManyAttempts": "Too many attempts. Request a new code.",
+      "wrongCode": "That code is incorrect.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "statuses": {
+    "new": "New",
+    "listed": "Listed",
+    "sold": "Sold"
+  },
+  "riskLevels": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "common": {
+    "backToList": "Back to list",
+    "file": "File",
+    "delete": "Delete",
+    "reset": "Reset"
+  },
+  "dashboard": {
+    "title": "My Cars",
+    "subtitleCount": "{count, plural, one {# car} other {# cars}} in the database",
+    "addCar": "+ Add Car"
+  },
+  "carTable": {
+    "searchPlaceholder": "Search: VIN, make, model...",
+    "statusTabAll": "All",
+    "tabWithCount": "{label} ({count})",
+    "makeFilterAll": "All makes",
+    "compareButton": "Compare ({count})",
+    "deleteSelected": "Delete selected ({count})",
+    "resetSelection": "Reset",
+    "headers": {
+      "car": "Car",
+      "vin": "VIN",
+      "year": "Year",
+      "mileage": "Mileage",
+      "mmr": "MMR",
+      "price": "Price",
+      "status": "Status"
+    },
+    "noCars": "No cars yet. Collect them via the Auction → FB Marketplace extension right from the auction page.",
+    "noResults": "Nothing found for these filters.",
+    "publishToFacebook": "To Facebook",
+    "deleteRow": "Delete",
+    "deleteConfirmOne": "Delete this car from the list?",
+    "deleteConfirmMany": "Delete {count, plural, one {# car} other {# cars}} from the list?"
+  },
+  "carForm": {
+    "title": "Add Car",
+    "fields": {
+      "vin": "VIN",
+      "year": "Year",
+      "make": "Make",
+      "model": "Model",
+      "trim": "Trim",
+      "mileage": "Mileage",
+      "transmission": "Transmission",
+      "drivetrain": "Drivetrain",
+      "engine": "Engine",
+      "body": "Body",
+      "exteriorColor": "Exterior color",
+      "interiorColor": "Interior color",
+      "location": "Location",
+      "price": "Price",
+      "mmr": "MMR",
+      "autocheckUrl": "AutoCheck link",
+      "sourceUrl": "Auction link"
+    },
+    "descriptionLabel": "Description",
+    "imagesLabel": "Photo links (one per line)",
+    "submit": "Save",
+    "saving": "Saving..."
+  },
+  "carDetail": {
+    "autocheckReport": "AutoCheck Report",
+    "auctionPage": "Auction Page",
+    "publish": "Publish to Facebook",
+    "fields": {
+      "mmr": "MMR",
+      "price": "Price",
+      "mileage": "Mileage",
+      "transmission": "Transmission",
+      "drivetrain": "Drivetrain",
+      "engine": "Engine",
+      "body": "Body",
+      "exteriorColor": "Exterior color",
+      "interiorColor": "Interior color"
+    },
+    "damageHeading": "Damage",
+    "featuresHeading": "Options",
+    "descriptionHeading": "Listing description"
+  },
+  "compare": {
+    "pageTitle": "Compare Cars",
+    "selectAtLeastTwo": "Select at least 2 cars on the main page.",
+    "rows": {
+      "vin": "VIN",
+      "year": "Year",
+      "make": "Make",
+      "model": "Model",
+      "trim": "Trim",
+      "mileage": "Mileage",
+      "mmr": "MMR",
+      "price": "Price",
+      "transmission": "Transmission",
+      "drivetrain": "Drivetrain",
+      "engine": "Engine",
+      "body": "Body",
+      "exteriorColor": "Exterior color",
+      "interiorColor": "Interior color",
+      "location": "Location"
+    }
+  },
+  "analysis": {
+    "pageTitle": "AI Analysis",
+    "pageSubtitle": "Select cars to compare — Gemini will assess the risk and potential of each",
+    "intro": "Select cars to compare (minimum 2). Optionally upload a report file (AutoCheck etc.) for each — if it's HTML, the AI will read its text. Car photos are not sent for analysis — only text data (VIN, mileage, MMR, damage, report).",
+    "bulkUploadButton": "Upload several reports at once",
+    "bulkUploading": "Uploading…",
+    "bulkUploadHint": "The car for each file is matched by VIN in its name",
+    "bulkResult": {
+      "uploaded": "Uploaded ({count}): {list}",
+      "ambiguous": "Multiple cars with a similar VIN, skipped: {list}",
+      "unmatched": "No car found by VIN in file name: {list}"
+    },
+    "noCars": "No cars yet.",
+    "mmrLabel": "MMR ${value}",
+    "uploadReport": "Upload report",
+    "replaceReport": "Replace report",
+    "uploading": "Uploading…",
+    "runAnalysis": "Run analysis ({count})",
+    "analyzing": "Analyzing…",
+    "errorFallback": "Unknown error",
+    "deleteSelectedResults": "Delete selected ({count})",
+    "deleting": "Deleting…",
+    "resetSelection": "Reset",
+    "removeConfirm": "Remove {count, plural, one {# car} other {# cars}} from analysis results?",
+    "headers": {
+      "rank": "Rank",
+      "car": "Car",
+      "vinLast6": "VIN (last 6)",
+      "mileage": "Mileage",
+      "mmr": "MMR",
+      "titleAccident": "Title / Accidents",
+      "openRecalls": "Open Recalls",
+      "owners": "Owners",
+      "minBid": "Min Bid",
+      "maxBid": "Max Bid",
+      "purchaseFee": "Purchase Fee",
+      "maxCost": "Max Cost",
+      "targetPrice": "Target Price",
+      "saleFee": "Sale Fee",
+      "netProceeds": "Net Proceeds",
+      "expectedProfit": "Expected Profit",
+      "risk": "Risk",
+      "aiComment": "AI Comment"
+    },
+    "publishToFacebook": "To Facebook",
+    "marketSearch": "FB Market",
+    "deleteRow": "Delete"
+  },
+  "market": {
+    "pageTitle": "Market Analytics",
+    "pageSubtitle": "Real Houston deals — the ground truth for estimating purchase and sale price",
+    "presetLabel": "Preset:",
+    "presetFlipper": "Flipper",
+    "presetDealer": "Dealer",
+    "presetStubNote": "(placeholder — doesn't affect anything yet)",
+    "insightsTitle": "Houston Market Analytics",
+    "insightsSubtitle": "Based on {count} real deals — the ground truth for estimating purchase and sale price",
+    "kpi": {
+      "dealsInBase": "Deals in base",
+      "avgPurchase": "Average purchase (MMR)",
+      "avgSale": "Average sale",
+      "avgSpread": "Average spread"
+    },
+    "frequencyTitle": "Most common cars",
+    "frequencySubtitle": "Models with the most deals — most data for a confident estimate",
+    "purchaseSaleTitle": "Purchase price vs sale price",
+    "purchaseSaleSubtitle": "Gray part — auction cost (MMR), green — how much more it sells for at retail",
+    "mileageTitle": "Mileage distribution",
+    "mileageSubtitle": "Where most deals are concentrated — the estimate is more accurate there",
+    "bestModelsTitle": "Best models to flip",
+    "bestModelsSubtitle": "Ranked by spread between purchase and sale — these are the models with the highest potential margin (at n ≥ 2)",
+    "headers": {
+      "model": "Model",
+      "deals": "Deals",
+      "avgMileage": "Avg. mileage",
+      "purchase": "Purchase",
+      "sale": "Sale",
+      "spread": "Spread"
+    }
+  },
+  "apiErrors": {
+    "geminiKeyMissing": "GEMINI_API_KEY is not configured on the server (add it to .env and to the Vercel environment variables).",
+    "minTwoCars": "At least 2 cars are required for analysis.",
+    "unknownGeminiError": "Unknown Gemini error"
+  }
+}
