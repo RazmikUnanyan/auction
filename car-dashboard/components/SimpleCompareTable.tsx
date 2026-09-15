@@ -1,25 +1,16 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import type { CarWithParsed } from "@/lib/car";
 
-const ROWS: { key: keyof CarWithParsed; label: string }[] = [
-    { key: "vin", label: "VIN" },
-    { key: "year", label: "Год" },
-    { key: "make", label: "Марка" },
-    { key: "model", label: "Модель" },
-    { key: "trim", label: "Комплектация" },
-    { key: "mileage", label: "Пробег" },
-    { key: "mmr", label: "MMR" },
-    { key: "price", label: "Цена" },
-    { key: "transmission", label: "Трансмиссия" },
-    { key: "drivetrain", label: "Привод" },
-    { key: "engine", label: "Двигатель" },
-    { key: "body", label: "Кузов" },
-    { key: "exteriorColor", label: "Цвет кузова" },
-    { key: "interiorColor", label: "Цвет салона" },
-    { key: "location", label: "Локация" },
+const ROW_KEYS: (keyof CarWithParsed)[] = [
+    "vin", "year", "make", "model", "trim", "mileage", "mmr", "price",
+    "transmission", "drivetrain", "engine", "body", "exteriorColor",
+    "interiorColor", "location",
 ];
 
-export default function SimpleCompareTable({ cars }: { cars: CarWithParsed[] }) {
+export default async function SimpleCompareTable({ cars }: { cars: CarWithParsed[] }) {
+    const t = await getTranslations("compare.rows");
+
     return (
         <div className="card table-wrap" style={{ padding: 16 }}>
             <table className="data-table" style={{ minWidth: 600 }}>
@@ -40,11 +31,11 @@ export default function SimpleCompareTable({ cars }: { cars: CarWithParsed[] }) 
                 </tr>
                 </thead>
                 <tbody>
-                {ROWS.map((row) => (
-                    <tr key={row.key}>
-                        <td style={{ color: "var(--text-muted)", fontWeight: 600 }}>{row.label}</td>
+                {ROW_KEYS.map((key) => (
+                    <tr key={key}>
+                        <td style={{ color: "var(--text-muted)", fontWeight: 600 }}>{t(key)}</td>
                         {cars.map((car) => (
-                            <td key={car.id}>{String(car[row.key] ?? "—")}</td>
+                            <td key={car.id}>{String(car[key] ?? "—")}</td>
                         ))}
                     </tr>
                 ))}

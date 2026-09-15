@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { BarChart3, Flag, LayoutDashboard, Menu, PlusCircle, Sparkles, X } from "lucide-react";
-
-const NAV_ITEMS = [
-    { href: "/", label: "Дашборд", icon: LayoutDashboard },
-    { href: "/analysis", label: "Анализ ИИ", icon: Sparkles },
-    { href: "/market", label: "Рынок", icon: BarChart3 },
-    { href: "/cars/new", label: "Добавить машину", icon: PlusCircle },
-];
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const t = useTranslations("sidebar");
     const [mobileOpen, setMobileOpen] = useState(false);
+
+    const NAV_ITEMS = [
+        { href: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
+        { href: "/analysis", label: t("nav.analysis"), icon: Sparkles },
+        { href: "/market", label: t("nav.market"), icon: BarChart3 },
+        { href: "/cars/new", label: t("nav.addCar"), icon: PlusCircle },
+    ];
 
     // Закрываем мобильное меню при переходе на другую страницу.
     useEffect(() => {
@@ -44,12 +46,12 @@ export default function Sidebar() {
                     <span className="sidebar-brand-icon">
                         <Flag size={18} />
                     </span>
-                    <div className="sidebar-brand-title">Auction Flip</div>
+                    <div className="sidebar-brand-title">{t("brandTitle")}</div>
                 </div>
                 <button
                     type="button"
                     className="sidebar-menu-btn"
-                    aria-label={mobileOpen ? "Закрыть меню" : "Открыть меню"}
+                    aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
                     aria-expanded={mobileOpen}
                     onClick={() => setMobileOpen((v) => !v)}
                 >
@@ -65,10 +67,12 @@ export default function Sidebar() {
                         <Flag size={20} />
                     </span>
                     <div>
-                        <div className="sidebar-brand-title">Auction Flip</div>
-                        <div className="sidebar-brand-subtitle">Car Dashboard</div>
+                        <div className="sidebar-brand-title">{t("brandTitle")}</div>
+                        <div className="sidebar-brand-subtitle">{t("brandSubtitle")}</div>
                     </div>
                 </div>
+
+                <LanguageSwitcher />
 
                 <nav className="sidebar-nav">
                     {NAV_ITEMS.map((item) => {
@@ -88,9 +92,7 @@ export default function Sidebar() {
                 </nav>
 
                 <div className="sidebar-footer">
-                    <div className="sidebar-footer-hint">
-                        Сравнение и ИИ-анализ доступны прямо из списка машин — выбери 2+ и нажми «Сравнить».
-                    </div>
+                    <div className="sidebar-footer-hint">{t("footerHint")}</div>
                 </div>
             </aside>
         </>

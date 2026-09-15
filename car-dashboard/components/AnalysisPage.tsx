@@ -1,15 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Bot, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
-
-const RISK_LABEL: Record<string, string> = {
-    low: "Низкий",
-    medium: "Средний",
-    high: "Высокий",
-};
 
 function fmt(n: number | null | undefined) {
     if (n === null || n === undefined || Number.isNaN(n)) return "—";
@@ -67,6 +62,10 @@ export default function AnalysisPage({
     cars: CarWithParsed[];
     initialSelectedIds?: string[];
 }) {
+    const t = useTranslations("analysis");
+    const tRisk = useTranslations("riskLevels");
+    const tCommon = useTranslations("common");
+    const locale = useLocale();
     const [cars, setCars] = useState(initialCars);
     const [selected, setSelected] = useState<Set<string>>(new Set(initialSelectedIds));
     const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -177,7 +176,7 @@ export default function AnalysisPage({
 
     async function removeSelectedFromResults() {
         if (resultSelected.size === 0) return;
-        if (!confirm(`Убрать ${resultSelected.size} машин(ы) из результатов анализа?`)) return;
+        if (!confirm(t("removeConfirm", { count: resultSelected.size }))) return;
         setBulkRemoving(true);
         try {
             const ids = Array.from(resultSelected);
@@ -198,10 +197,10 @@ export default function AnalysisPage({
             const resp = await fetch("/api/analyze", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ carIds: Array.from(selected) }),
+                body: JSON.stringify({ carIds: Array.from(selected), locale }),
             });
             const data = await resp.json();
-            if (!resp.ok) throw new Error(data.error || "Ошибка анализа");
+            if (!resp.ok) throw new Error(data.error || t("errorFallback"));
 
             // Результат уже сохранён на сервере — обновляем локальное состояние,
             // чтобы таблица ниже перерисовалась сразу, без перезагрузки страницы.
@@ -243,7 +242,7 @@ export default function AnalysisPage({
                 })
             );
         } catch (e) {
-            setError(e instanceof Error ? e.message : "Неизвестная ошибка");
+            setError(e instanceof Error ? e.message : t("errorFallback"));
         } finally {
             setLoading(false);
         }
@@ -278,9 +277,7 @@ export default function AnalysisPage({
         <div>
             <div className="card" style={{ padding: 16, marginBottom: 16 }}>
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 12 }}>
-                    Отметь машины для сравнения (минимум 2). При желании догрузи файл отчёта (AutoCheck и
-                    т.п.) по каждой — если это HTML, ИИ прочитает его текст. Фото машин в анализ не
-                    отправляются — только текстовые данные (VIN, пробег, MMR, повреждения, отчёт).
+                    {t("intro")}
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
@@ -289,7 +286,7 @@ export default function AnalysisPage({
                         style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
                     >
                         <Paperclip size={14} />
-                        {bulkUploading ? "Загружаю…" : "Загрузить несколько отчётов сразу"}
+                        {bulkUploading ? t("bulkUploading") : t("bulkUploadButton")}
                         <input
                             type="file"
                             accept=".html,.htm,.pdf"
@@ -304,24 +301,24 @@ export default function AnalysisPage({
                         />
                     </label>
                     <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                        Машина для каждого файла определяется по VIN в его имени
+                        {t("bulkUploadHint")}
                     </span>
                 </div>
                 {bulkResult && (
                     <div style={{ fontSize: 12.5, marginBottom: 12, padding: 10, borderRadius: 8, background: "var(--neutral-bg)" }}>
                         {bulkResult.uploaded.length > 0 && (
                             <div style={{ color: "var(--success-text)" }}>
-                                Загружено ({bulkResult.uploaded.length}): {bulkResult.uploaded.join("; ")}
+                                {t("bulkResult.uploaded", { count: bulkResult.uploaded.length, list: bulkResult.uploaded.join("; ") })}
                             </div>
                         )}
                         {bulkResult.ambiguous.length > 0 && (
                             <div style={{ color: "var(--danger-text)" }}>
-                                Несколько машин с похожим VIN, пропущено: {bulkResult.ambiguous.join(", ")}
+                                {t("bulkResult.ambiguous", { list: bulkResult.ambiguous.join(", ") })}
                             </div>
                         )}
                         {bulkResult.unmatched.length > 0 && (
                             <div style={{ color: "var(--danger-text)" }}>
-                                Не нашли машину по VIN в имени файла: {bulkResult.unmatched.join(", ")}
+                                {t("bulkResult.unmatched", { list: bulkResult.unmatched.join(", ") })}
                             </div>
                         )}
                     </div>
@@ -336,7 +333,7 @@ export default function AnalysisPage({
                                 <span style={{ minWidth: 160 }}>
                                     {car.year} {car.make} {car.model} {car.trim}
                                 </span>
-                                <span style={{ color: "var(--text-muted)" }}>{car.mmr ? `MMR $${car.mmr}` : ""}</span>
+                                <span style={{ color: "var(--text-muted)" }}>{car.mmr ? t("mmrLabel", { value: car.mmr }) : ""}</span>
                                 {car.hasReport && (
                                     <a
                                         href={`/api/cars/${car.id}/report`}
@@ -344,11 +341,11 @@ export default function AnalysisPage({
                                         rel="noreferrer"
                                         style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}
                                     >
-                                        <FileText size={12} /> Файл <ExternalLink size={11} />
+                                        <FileText size={12} /> {tCommon("file")} <ExternalLink size={11} />
                                     </a>
                                 )}
                                 <label style={{ fontSize: 12, color: "var(--primary)", cursor: "pointer" }}>
-                                    {uploadingId === car.id ? "Загружаю…" : car.hasReport ? "Заменить отчёт" : "Загрузить отчёт"}
+                                    {uploadingId === car.id ? t("uploading") : car.hasReport ? t("replaceReport") : t("uploadReport")}
                                     <input
                                         type="file"
                                         accept=".html,.htm,.pdf"
@@ -362,7 +359,7 @@ export default function AnalysisPage({
                                 </label>
                             </div>
                         ))}
-                    {cars.length === 0 && <p style={{ color: "var(--text-muted)" }}>Машин пока нет.</p>}
+                    {cars.length === 0 && <p style={{ color: "var(--text-muted)" }}>{t("noCars")}</p>}
                 </div>
             </div>
 
@@ -373,7 +370,7 @@ export default function AnalysisPage({
                 disabled={loading || selected.size < 2}
             >
                 <Bot size={16} />
-                {loading ? "Анализирую…" : `Запустить анализ (${selected.size})`}
+                {loading ? t("analyzing") : t("runAnalysis", { count: selected.size })}
             </button>
 
             {error && <p style={{ color: "var(--danger-text)", fontSize: 13, marginTop: 12 }}>{error}</p>}
@@ -388,10 +385,10 @@ export default function AnalysisPage({
                                 onClick={removeSelectedFromResults}
                                 disabled={bulkRemoving}
                             >
-                                {bulkRemoving ? "Удаляю…" : `Удалить выбранные (${resultSelected.size})`}
+                                {bulkRemoving ? t("deleting") : t("deleteSelectedResults", { count: resultSelected.size })}
                             </button>
                             <button className="btn btn-ghost btn-sm" onClick={() => setResultSelected(new Set())}>
-                                Сбросить
+                                {t("resetSelection")}
                             </button>
                         </div>
                     )}
@@ -401,24 +398,24 @@ export default function AnalysisPage({
                             <th style={{ cursor: "default" }}>
                                 <input type="checkbox" checked={allResultsSelected} onChange={toggleSelectAllResults} />
                             </th>
-                            <th style={{ cursor: "default" }}>Ранг</th>
-                            <th style={{ cursor: "default" }}>Авто</th>
-                            <th style={{ cursor: "default" }}>VIN (посл. 6)</th>
-                            <th style={{ cursor: "default" }}>Пробег</th>
-                            <th style={{ cursor: "default" }}>MMR</th>
-                            <th style={{ cursor: "default" }}>ДТП / Титул</th>
-                            <th style={{ cursor: "default" }}>Открытые отзывы</th>
-                            <th style={{ cursor: "default" }}>Владельцев</th>
-                            <th style={{ cursor: "default" }}>Мин. ставка</th>
-                            <th style={{ cursor: "default" }}>Макс. ставка</th>
-                            <th style={{ cursor: "default" }}>Комиссия покупки</th>
-                            <th style={{ cursor: "default" }}>Себестоимость макс.</th>
-                            <th style={{ cursor: "default" }}>Целевая цена</th>
-                            <th style={{ cursor: "default" }}>Комиссия продажи</th>
-                            <th style={{ cursor: "default" }}>Чистая выручка</th>
-                            <th style={{ cursor: "default" }}>Ожидаемая прибыль</th>
-                            <th style={{ cursor: "default" }}>Риск</th>
-                            <th style={{ cursor: "default" }}>Комментарий ИИ</th>
+                            <th style={{ cursor: "default" }}>{t("headers.rank")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.car")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.vinLast6")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.mileage")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.mmr")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.titleAccident")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.openRecalls")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.owners")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.minBid")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.maxBid")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.purchaseFee")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.maxCost")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.targetPrice")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.saleFee")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.netProceeds")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.expectedProfit")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.risk")}</th>
+                            <th style={{ cursor: "default" }}>{t("headers.aiComment")}</th>
                             <th style={{ cursor: "default" }}></th>
                         </tr>
                         </thead>
@@ -471,7 +468,7 @@ export default function AnalysisPage({
                                                         : "badge-neutral")
                                             }
                                         >
-                                            {RISK_LABEL[car.aiRiskLevel || ""] || "—"}
+                                            {car.aiRiskLevel ? tRisk(car.aiRiskLevel as "low" | "medium" | "high") : "—"}
                                         </span>
                                 </td>
                                 <td style={{ minWidth: 380, maxWidth: 480, fontSize: 13, whiteSpace: "pre-wrap" }}>{car.aiComment}</td>
@@ -481,21 +478,21 @@ export default function AnalysisPage({
                                         style={{ marginRight: 6 }}
                                         onClick={() => publishToFacebook(car.id)}
                                     >
-                                        В Facebook
+                                        {t("publishToFacebook")}
                                     </button>
                                     <button
                                         className="btn btn-outline btn-sm"
                                         style={{ marginRight: 6, display: "inline-flex", alignItems: "center", gap: 4 }}
                                         onClick={() => searchOnFacebookMarketplace(car)}
                                     >
-                                        <Search size={13} /> Рынок FB
+                                        <Search size={13} /> {t("marketSearch")}
                                     </button>
                                     <button
                                         className="btn btn-outline btn-sm"
                                         onClick={() => removeFromResults(car.id)}
                                         disabled={removingId === car.id}
                                     >
-                                        {removingId === car.id ? "…" : "Удалить"}
+                                        {removingId === car.id ? "…" : t("deleteRow")}
                                     </button>
                                 </td>
                             </tr>

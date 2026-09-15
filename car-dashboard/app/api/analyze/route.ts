@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { analyzeCarsWithGemini, type CarForAnalysis } from "@/lib/gemini";
 import { estimateRetailTarget, getCompsSummaryForPrompt } from "@/lib/flipper-comps";
+import { routing } from "@/i18n/routing";
 
 function safeParseArray(value: string | null): string[] {
     if (!value) return [];
@@ -53,17 +56,17 @@ async function extractReportText(fileType: string | null, base64Data: string | n
 }
 
 export async function POST(req: NextRequest) {
+    const { carIds, locale: rawLocale } = (await req.json()) as { carIds: string[]; locale?: string };
+    const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
+    const t = await getTranslations({ locale, namespace: "apiErrors" });
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-        return NextResponse.json(
-            { error: "GEMINI_API_KEY не настроен на сервере (добавь в .env и в переменные окружения Vercel)." },
-            { status: 400 }
-        );
+        return NextResponse.json({ error: t("geminiKeyMissing") }, { status: 400 });
     }
 
-    const { carIds } = (await req.json()) as { carIds: string[] };
     if (!Array.isArray(carIds) || carIds.length < 2) {
-        return NextResponse.json({ error: "Нужно минимум 2 машины для анализа." }, { status: 400 });
+        return NextResponse.json({ error: t("minTwoCars") }, { status: 400 });
     }
 
     const cars = await prisma.car.findMany({ where: { id: { in: carIds } } });
@@ -137,7 +140,7 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({ results });
     } catch (e) {
-        const message = e instanceof Error ? e.message : "Неизвестная ошибка Gemini";
+        const message = e instanceof Error ? e.message : t("unknownGeminiError");
         return NextResponse.json({ error: message }, { status: 500 });
     }
 }

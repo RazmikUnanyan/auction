@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
+import type { CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import type { Comp } from "@/lib/flipper-comps";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 
 interface ModelStat {
     make: string;
@@ -64,6 +66,7 @@ function buildMileageHistogram(comps: Comp[]) {
 }
 
 export default function MarketInsights({ comps }: { comps: Comp[] }) {
+    const t = useTranslations("market");
     const modelStats = useMemo(() => buildModelStats(comps), [comps]);
 
     const byFrequency = useMemo(
@@ -95,9 +98,9 @@ export default function MarketInsights({ comps }: { comps: Comp[] }) {
     return (
         <div className="card" style={{ padding: 20, marginBottom: 16 }}>
             <div style={{ marginBottom: 20 }}>
-                <h3 style={{ margin: 0, fontSize: 17 }}>Аналитика рынка Houston</h3>
+                <h3 style={{ margin: 0, fontSize: 17 }}>{t("insightsTitle")}</h3>
                 <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--text-muted)" }}>
-                    На основе {comps.length} реальных сделок — точка истины для оценки цены покупки и продажи
+                    {t("insightsSubtitle", { count: comps.length })}
                 </p>
             </div>
 
@@ -111,11 +114,11 @@ export default function MarketInsights({ comps }: { comps: Comp[] }) {
                         marginBottom: 24,
                     }}
                 >
-                    <KpiCard label="Сделок в базе" value={String(kpis.count)} />
-                    <KpiCard label="Средняя покупка (MMR)" value={fmtMoney(kpis.avgPurchase)} />
-                    <KpiCard label="Средняя продажа" value={fmtMoney(kpis.avgSale)} />
+                    <KpiCard label={t("kpi.dealsInBase")} value={String(kpis.count)} />
+                    <KpiCard label={t("kpi.avgPurchase")} value={fmtMoney(kpis.avgPurchase)} />
+                    <KpiCard label={t("kpi.avgSale")} value={fmtMoney(kpis.avgSale)} />
                     <KpiCard
-                        label="Средний спред"
+                        label={t("kpi.avgSpread")}
                         value={`+${kpis.avgSpreadPct.toFixed(0)}%`}
                         accent="success"
                     />
@@ -124,8 +127,8 @@ export default function MarketInsights({ comps }: { comps: Comp[] }) {
 
             {/* Топ моделей по частоте — что чаще всего встречается */}
             <SectionTitle
-                title="Какие машины встречаются чаще всего"
-                subtitle="Модели с наибольшим числом сделок — по ним больше всего данных для уверенной оценки"
+                title={t("frequencyTitle")}
+                subtitle={t("frequencySubtitle")}
             />
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 24 }}>
                 {byFrequency.map((s) => (
@@ -135,8 +138,8 @@ export default function MarketInsights({ comps }: { comps: Comp[] }) {
 
             {/* Покупка vs Продажа по топ моделям */}
             <SectionTitle
-                title="Цена покупки vs цена продажи"
-                subtitle="Серая часть — сколько стоит на аукционе (MMR), зелёная — насколько дороже уходит в рознице"
+                title={t("purchaseSaleTitle")}
+                subtitle={t("purchaseSaleSubtitle")}
             />
             <div style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 24 }}>
                 {byFrequency.map((s) => (
@@ -150,8 +153,8 @@ export default function MarketInsights({ comps }: { comps: Comp[] }) {
 
             {/* Распределение пробега */}
             <SectionTitle
-                title="Распределение по пробегу"
-                subtitle="Где сосредоточена основная масса сделок — там оценка точнее"
+                title={t("mileageTitle")}
+                subtitle={t("mileageSubtitle")}
             />
             <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={mileageHist} margin={{ left: 0, right: 16, top: 8 }}>
@@ -164,20 +167,20 @@ export default function MarketInsights({ comps }: { comps: Comp[] }) {
 
             {/* Ранжирование по выгодности flip'а */}
             <SectionTitle
-                title="Лучшие модели для перепродажи"
-                subtitle="Ранжировано по спреду между покупкой и продажей — это модели, где потенциальная маржа выше всего (при n ≥ 2)"
+                title={t("bestModelsTitle")}
+                subtitle={t("bestModelsSubtitle")}
                 style={{ marginTop: 24 }}
             />
             <div className="table-wrap">
                 <table className="data-table" style={{ minWidth: 640 }}>
                     <thead>
                     <tr>
-                        <th style={{ cursor: "default" }}>Модель</th>
-                        <th style={{ cursor: "default" }}>Сделок</th>
-                        <th style={{ cursor: "default" }}>Ср. пробег</th>
-                        <th style={{ cursor: "default" }}>Покупка</th>
-                        <th style={{ cursor: "default" }}>Продажа</th>
-                        <th style={{ cursor: "default" }}>Спред</th>
+                        <th style={{ cursor: "default" }}>{t("headers.model")}</th>
+                        <th style={{ cursor: "default" }}>{t("headers.deals")}</th>
+                        <th style={{ cursor: "default" }}>{t("headers.avgMileage")}</th>
+                        <th style={{ cursor: "default" }}>{t("headers.purchase")}</th>
+                        <th style={{ cursor: "default" }}>{t("headers.sale")}</th>
+                        <th style={{ cursor: "default" }}>{t("headers.spread")}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -241,7 +244,7 @@ function SectionTitle({
                       }: {
     title: string;
     subtitle: string;
-    style?: React.CSSProperties;
+    style?: CSSProperties;
 }) {
     return (
         <div style={{ marginBottom: 10, ...style }}>

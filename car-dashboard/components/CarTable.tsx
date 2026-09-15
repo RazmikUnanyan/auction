@@ -1,16 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
-
-const STATUS_LABELS: Record<string, string> = {
-  new: "Новая",
-  listed: "Опубликована",
-  sold: "Продана",
-};
 
 type SortKey = "createdAt" | "year" | "mileage" | "price" | "mmr" | "make";
 type SortDir = "asc" | "desc";
@@ -21,14 +15,11 @@ function toNumber(value: string | null | undefined): number {
   return Number.isFinite(n) ? n : NaN;
 }
 
-const STATUS_TABS: { value: string; label: string }[] = [
-  { value: "all", label: "Все" },
-  { value: "new", label: "Новые" },
-  { value: "listed", label: "Опубликованные" },
-  { value: "sold", label: "Проданные" },
-];
+const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
 export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] }) {
+  const t = useTranslations("carTable");
+  const tStatus = useTranslations("statuses");
   const [cars, setCars] = useState(initialCars);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
@@ -37,6 +28,11 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const router = useRouter();
+
+  const STATUS_TABS = [
+    { value: "all", label: t("statusTabAll") },
+    ...STATUS_VALUES.map((v) => ({ value: v, label: tStatus(v) })),
+  ];
 
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = { all: cars.length };
@@ -130,7 +126,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
     router.push(`/analysis?ids=${Array.from(selected).join(",")}`);
   }
   async function deleteCar(id: string) {
-    if (!confirm("Удалить эту машину из списка?")) return;
+    if (!confirm(t("deleteConfirmOne"))) return;
     await fetch(`/api/cars/${id}`, { method: "DELETE" });
     setCars((prev) => prev.filter((c) => c.id !== id));
     router.refresh();
@@ -152,7 +148,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
 
   async function deleteSelected() {
     if (selected.size === 0) return;
-    if (!confirm(`Удалить ${selected.size} машин(ы) из списка?`)) return;
+    if (!confirm(t("deleteConfirmMany", { count: selected.size }))) return;
     await Promise.all(Array.from(selected).map((id) => fetch(`/api/cars/${id}`, { method: "DELETE" })));
     const deletedIds = selected;
     setCars((prev) => prev.filter((c) => !deletedIds.has(c.id)));
@@ -169,7 +165,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
   if (!cars.length) {
     return (
       <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 8 }}>
-        Машин пока нет. Собери их через расширение Auction → FB Marketplace прямо со страницы аукциона.
+        {t("noCars")}
       </p>
     );
   }
@@ -183,7 +179,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
             className={"tab-btn" + (statusFilter === tab.value ? " active" : "")}
             onClick={() => setStatusFilter(tab.value)}
           >
-            {tab.label} ({statusCounts[tab.value] ?? 0})
+            {t("tabWithCount", { label: tab.label, count: statusCounts[tab.value] ?? 0 })}
           </button>
         ))}
       </div>
@@ -192,12 +188,12 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
         <input
           className="input"
           style={{ maxWidth: 240 }}
-          placeholder="Поиск: VIN, марка, модель..."
+          placeholder={t("searchPlaceholder")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select className="select" style={{ maxWidth: 160 }} value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
-          <option value="all">Все марки</option>
+          <option value="all">{t("makeFilterAll")}</option>
           {makes.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
 
@@ -208,16 +204,16 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
           onClick={openCompare}
           disabled={selected.size < 2}
         >
-          Сравнить ({selected.size})
+          {t("compareButton", { count: selected.size })}
         </button>
         {selected.size > 0 && (
           <button className="btn btn-outline btn-sm" onClick={deleteSelected} style={{ color: "var(--danger-text)" }}>
-            Удалить выбранные ({selected.size})
+            {t("deleteSelected", { count: selected.size })}
           </button>
         )}
         {selected.size > 0 && (
           <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set())}>
-            Сбросить
+            {t("resetSelection")}
           </button>
         )}
       </div>
@@ -230,13 +226,13 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                 <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
               </th>
               <th style={{ cursor: "default" }}></th>
-              <th onClick={() => toggleSort("make")}>Машина <span className="sort-arrow">{sortArrow("make")}</span></th>
-              <th style={{ cursor: "default" }}>VIN</th>
-              <th onClick={() => toggleSort("year")}>Год <span className="sort-arrow">{sortArrow("year")}</span></th>
-              <th onClick={() => toggleSort("mileage")}>Пробег <span className="sort-arrow">{sortArrow("mileage")}</span></th>
-              <th onClick={() => toggleSort("mmr")}>MMR <span className="sort-arrow">{sortArrow("mmr")}</span></th>
-              <th onClick={() => toggleSort("price")}>Цена <span className="sort-arrow">{sortArrow("price")}</span></th>
-              <th style={{ cursor: "default" }}>Статус</th>
+              <th onClick={() => toggleSort("make")}>{t("headers.car")} <span className="sort-arrow">{sortArrow("make")}</span></th>
+              <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
+              <th onClick={() => toggleSort("year")}>{t("headers.year")} <span className="sort-arrow">{sortArrow("year")}</span></th>
+              <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
+              <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
+              <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
+              <th style={{ cursor: "default" }}>{t("headers.status")}</th>
               <th style={{ cursor: "default" }}></th>
             </tr>
           </thead>
@@ -275,19 +271,19 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                     disabled={statusUpdatingId === car.id}
                     onChange={(e) => updateStatus(car.id, e.target.value)}
                   >
-                    {STATUS_TABS.filter((t) => t.value !== "all").map((t) => (
-                      <option key={t.value} value={t.value}>
-                        {STATUS_LABELS[t.value] ?? t.value}
+                    {STATUS_VALUES.map((v) => (
+                      <option key={v} value={v}>
+                        {tStatus(v)}
                       </option>
                     ))}
                   </select>
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   <button className="btn btn-accent btn-sm" style={{ marginRight: 6 }} onClick={() => publishToFacebook(car)}>
-                    В Facebook
+                    {t("publishToFacebook")}
                   </button>
                   <button className="btn btn-outline btn-sm" onClick={() => deleteCar(car.id)}>
-                    Удалить
+                    {t("deleteRow")}
                   </button>
                 </td>
               </tr>
@@ -296,7 +292,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
         </table>
         {filtered.length === 0 && (
           <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 16, textAlign: "center" }}>
-            Ничего не найдено по этим фильтрам.
+            {t("noResults")}
           </p>
         )}
       </div>
