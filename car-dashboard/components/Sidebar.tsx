@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {LayoutDashboard, PlusCircle, Sparkles} from "lucide-react";
+import {Flag, LayoutDashboard, PlusCircle, Sparkles} from "lucide-react";
 
 const NAV_ITEMS = [
     { href: "/", label: "Дашборд", icon: LayoutDashboard },
@@ -15,7 +15,9 @@ export default function Sidebar() {
     return (
         <aside className="sidebar">
             <div className="sidebar-brand">
-                <span className="sidebar-brand-icon">🏁</span>
+                <span className="sidebar-brand-icon">
+                    <Flag size={20} />
+                </span>
                 <div>
                     <div className="sidebar-brand-title">Auction Flip</div>
                     <div className="sidebar-brand-subtitle">Car Dashboard</div>

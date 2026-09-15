@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { BarChart3, Bot, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import type { Comp } from "@/lib/flipper-comps";
 import MarketInsights from "@/components/MarketInsights";
@@ -28,9 +29,38 @@ function fileToBase64(file: File): Promise<string> {
     });
 }
 
+function normalizeVin(s: string): string {
+    return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+// Ищем машину по VIN, зашитому в имя файла: сначала полное совпадение VIN,
+// затем по последним 8/6 символам (так AutoCheck обычно называет файлы отчётов).
+function matchCarsForFile(fileName: string, cars: CarWithParsed[]): CarWithParsed[] {
+    const norm = normalizeVin(fileName);
+    const withVin = cars.filter((c) => c.vin);
+    for (const len of [0, 8, 6]) {
+        const matches = withVin.filter((c) => {
+            const vin = normalizeVin(c.vin as string);
+            const needle = len ? vin.slice(-len) : vin;
+            return needle.length >= 6 && norm.includes(needle);
+        });
+        if (matches.length > 0) return matches;
+    }
+    return [];
+}
+
 function publishToFacebook(carId: string) {
     const apiBase = window.location.origin;
     const url = `https://www.facebook.com/marketplace/create/vehicle?fillFromApp=${carId}&apiBase=${encodeURIComponent(apiBase)}`;
+    window.open(url, "_blank");
+}
+
+// Поиск похожих объявлений на Marketplace (не создание объявления), чтобы
+// оценить, по какой цене сейчас продаются такие же машины. sortBy=price_descend —
+// параметр самого Facebook для сортировки результатов поиска от дорогих к дешёвым.
+function searchOnFacebookMarketplace(car: CarWithParsed) {
+    const query = [car.year, car.make, car.model].filter(Boolean).join(" ");
+    const url = `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}&sortBy=price_descend`;
     window.open(url, "_blank");
 }
 
@@ -50,6 +80,10 @@ export default function AnalysisPage({
     const [selected, setSelected] = useState<Set<string>>(new Set(initialSelectedIds));
     const [uploadingId, setUploadingId] = useState<string | null>(null);
     const [removingId, setRemovingId] = useState<string | null>(null);
+    const [bulkUploading, setBulkUploading] = useState(false);
+    const [bulkResult, setBulkResult] = useState<{ uploaded: string[]; unmatched: string[]; ambiguous: string[] } | null>(null);
+    const [resultSelected, setResultSelected] = useState<Set<string>>(new Set());
+    const [bulkRemoving, setBulkRemoving] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [preset, setPreset] = useState<Preset>("flipper");
@@ -79,33 +113,91 @@ export default function AnalysisPage({
         }
     }
 
+    async function bulkUploadReports(files: FileList) {
+        setBulkUploading(true);
+        setBulkResult(null);
+        const uploaded: string[] = [];
+        const unmatched: string[] = [];
+        const ambiguous: string[] = [];
+        const updates = new Map<string, boolean>();
+
+        for (const file of Array.from(files)) {
+            const matches = matchCarsForFile(file.name, cars);
+            if (matches.length === 0) {
+                unmatched.push(file.name);
+                continue;
+            }
+            if (matches.length > 1) {
+                ambiguous.push(file.name);
+                continue;
+            }
+            const car = matches[0];
+            const dataBase64 = await fileToBase64(file);
+            await fetch(`/api/cars/${car.id}/report`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ fileName: file.name, fileType: file.type, dataBase64 }),
+            });
+            updates.set(car.id, true);
+            uploaded.push(`${file.name} → ${car.year} ${car.make} ${car.model}`);
+        }
+
+        if (updates.size > 0) {
+            setCars((prev) => prev.map((c) => (updates.has(c.id) ? { ...c, hasReport: true } : c)));
+        }
+        setBulkResult({ uploaded, unmatched, ambiguous });
+        setBulkUploading(false);
+    }
+
+    function clearAiFields<T extends CarWithParsed>(car: T): T {
+        return {
+            ...car,
+            aiTitleStatus: null,
+            aiOpenComplaints: null,
+            aiOwnersCount: null,
+            aiMinBid: null,
+            aiMaxBid: null,
+            aiPurchaseFee: null,
+            aiTargetPrice: null,
+            aiSaleFee: null,
+            aiNetProceeds: null,
+            aiExpectedProfit: null,
+            aiRiskLevel: null,
+            aiComment: null,
+        };
+    }
+
     async function removeFromResults(carId: string) {
         setRemovingId(carId);
         try {
             await fetch(`/api/cars/${carId}/analysis`, { method: "DELETE" });
-            setCars((prev) =>
-                prev.map((c) =>
-                    c.id === carId
-                        ? {
-                            ...c,
-                            aiTitleStatus: null,
-                            aiOpenComplaints: null,
-                            aiOwnersCount: null,
-                            aiMinBid: null,
-                            aiMaxBid: null,
-                            aiPurchaseFee: null,
-                            aiTargetPrice: null,
-                            aiSaleFee: null,
-                            aiNetProceeds: null,
-                            aiExpectedProfit: null,
-                            aiRiskLevel: null,
-                            aiComment: null,
-                        }
-                        : c
-                )
-            );
+            setCars((prev) => prev.map((c) => (c.id === carId ? clearAiFields(c) : c)));
         } finally {
             setRemovingId(null);
+        }
+    }
+
+    function toggleResultSelect(id: string) {
+        setResultSelected((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    }
+
+    async function removeSelectedFromResults() {
+        if (resultSelected.size === 0) return;
+        if (!confirm(`Убрать ${resultSelected.size} машин(ы) из результатов анализа?`)) return;
+        setBulkRemoving(true);
+        try {
+            const ids = Array.from(resultSelected);
+            await Promise.all(ids.map((id) => fetch(`/api/cars/${id}/analysis`, { method: "DELETE" })));
+            const idSet = new Set(ids);
+            setCars((prev) => prev.map((c) => (idSet.has(c.id) ? clearAiFields(c) : c)));
+            setResultSelected(new Set());
+        } finally {
+            setBulkRemoving(false);
         }
     }
 
@@ -179,6 +271,20 @@ export default function AnalysisPage({
         [cars]
     );
 
+    const allResultsSelected = analyzed.length > 0 && analyzed.every((c) => resultSelected.has(c.id));
+
+    function toggleSelectAllResults() {
+        setResultSelected((prev) => {
+            const next = new Set(prev);
+            if (allResultsSelected) {
+                analyzed.forEach((c) => next.delete(c.id));
+            } else {
+                analyzed.forEach((c) => next.add(c.id));
+            }
+            return next;
+        });
+    }
+
     return (
         <div>
             <div className="card" style={{ padding: 16, marginBottom: 16 }}>
@@ -199,8 +305,13 @@ export default function AnalysisPage({
                         </span>
                     )}
                     {comps.length > 0 && (
-                        <button className="btn btn-outline btn-sm" onClick={() => setShowInsights((v) => !v)}>
-                            {showInsights ? "Скрыть аналитику рынка" : "📊 Аналитика рынка"}
+                        <button
+                            className="btn btn-outline btn-sm"
+                            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                            onClick={() => setShowInsights((v) => !v)}
+                        >
+                            <BarChart3 size={14} />
+                            {showInsights ? "Скрыть аналитику рынка" : "Аналитика рынка"}
                         </button>
                     )}
                 </div>
@@ -210,6 +321,51 @@ export default function AnalysisPage({
                     т.п.) по каждой — если это HTML, ИИ прочитает его текст. Фото машин в анализ не
                     отправляются — только текстовые данные (VIN, пробег, MMR, повреждения, отчёт).
                 </div>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                    <label
+                        className="btn btn-outline btn-sm"
+                        style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
+                    >
+                        <Paperclip size={14} />
+                        {bulkUploading ? "Загружаю…" : "Загрузить несколько отчётов сразу"}
+                        <input
+                            type="file"
+                            accept=".html,.htm,.pdf"
+                            multiple
+                            disabled={bulkUploading}
+                            style={{ display: "none" }}
+                            onChange={(e) => {
+                                const files = e.target.files;
+                                if (files && files.length > 0) bulkUploadReports(files);
+                                e.target.value = "";
+                            }}
+                        />
+                    </label>
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                        Машина для каждого файла определяется по VIN в его имени
+                    </span>
+                </div>
+                {bulkResult && (
+                    <div style={{ fontSize: 12.5, marginBottom: 12, padding: 10, borderRadius: 8, background: "var(--neutral-bg)" }}>
+                        {bulkResult.uploaded.length > 0 && (
+                            <div style={{ color: "var(--success-text)" }}>
+                                Загружено ({bulkResult.uploaded.length}): {bulkResult.uploaded.join("; ")}
+                            </div>
+                        )}
+                        {bulkResult.ambiguous.length > 0 && (
+                            <div style={{ color: "var(--danger-text)" }}>
+                                Несколько машин с похожим VIN, пропущено: {bulkResult.ambiguous.join(", ")}
+                            </div>
+                        )}
+                        {bulkResult.unmatched.length > 0 && (
+                            <div style={{ color: "var(--danger-text)" }}>
+                                Не нашли машину по VIN в имени файла: {bulkResult.unmatched.join(", ")}
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 320, overflowY: "auto" }}>
                     {cars
                         .filter((car) => selected.has(car.id))
@@ -221,8 +377,13 @@ export default function AnalysisPage({
                                 </span>
                                 <span style={{ color: "var(--text-muted)" }}>{car.mmr ? `MMR $${car.mmr}` : ""}</span>
                                 {car.hasReport && (
-                                    <a href={`/api/cars/${car.id}/report`} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
-                                        📄 Файл ↗
+                                    <a
+                                        href={`/api/cars/${car.id}/report`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 4 }}
+                                    >
+                                        <FileText size={12} /> Файл <ExternalLink size={11} />
                                     </a>
                                 )}
                                 <label style={{ fontSize: 12, color: "var(--primary)", cursor: "pointer" }}>
@@ -246,17 +407,41 @@ export default function AnalysisPage({
 
             {showInsights && <MarketInsights comps={comps} />}
 
-            <button className="btn btn-primary" onClick={runAnalysis} disabled={loading || selected.size < 2}>
-                {loading ? "Анализирую…" : `🤖 Запустить анализ (${selected.size})`}
+            <button
+                className="btn btn-primary"
+                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                onClick={runAnalysis}
+                disabled={loading || selected.size < 2}
+            >
+                <Bot size={16} />
+                {loading ? "Анализирую…" : `Запустить анализ (${selected.size})`}
             </button>
 
             {error && <p style={{ color: "var(--danger-text)", fontSize: 13, marginTop: 12 }}>{error}</p>}
 
             {analyzed.length > 0 && (
                 <div className="card table-wrap" style={{ padding: 16, marginTop: 16 }}>
+                    {resultSelected.size > 0 && (
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                            <button
+                                className="btn btn-outline btn-sm"
+                                style={{ color: "var(--danger-text)" }}
+                                onClick={removeSelectedFromResults}
+                                disabled={bulkRemoving}
+                            >
+                                {bulkRemoving ? "Удаляю…" : `Удалить выбранные (${resultSelected.size})`}
+                            </button>
+                            <button className="btn btn-ghost btn-sm" onClick={() => setResultSelected(new Set())}>
+                                Сбросить
+                            </button>
+                        </div>
+                    )}
                     <table className="data-table" style={{ minWidth: 1500 }}>
                         <thead>
                         <tr>
+                            <th style={{ cursor: "default" }}>
+                                <input type="checkbox" checked={allResultsSelected} onChange={toggleSelectAllResults} />
+                            </th>
                             <th style={{ cursor: "default" }}>Ранг</th>
                             <th style={{ cursor: "default" }}>Авто</th>
                             <th style={{ cursor: "default" }}>VIN (посл. 6)</th>
@@ -281,6 +466,13 @@ export default function AnalysisPage({
                         <tbody>
                         {analyzed.map((car, i) => (
                             <tr key={car.id}>
+                                <td>
+                                    <input
+                                        type="checkbox"
+                                        checked={resultSelected.has(car.id)}
+                                        onChange={() => toggleResultSelect(car.id)}
+                                    />
+                                </td>
                                 <td style={{ fontWeight: 700 }}>{i + 1}</td>
                                 <td>
                                     <Link href={`/cars/${car.id}`} className="link">
@@ -331,6 +523,13 @@ export default function AnalysisPage({
                                         onClick={() => publishToFacebook(car.id)}
                                     >
                                         В Facebook
+                                    </button>
+                                    <button
+                                        className="btn btn-outline btn-sm"
+                                        style={{ marginRight: 6, display: "inline-flex", alignItems: "center", gap: 4 }}
+                                        onClick={() => searchOnFacebookMarketplace(car)}
+                                    >
+                                        <Search size={13} /> Рынок FB
                                     </button>
                                     <button
                                         className="btn btn-outline btn-sm"

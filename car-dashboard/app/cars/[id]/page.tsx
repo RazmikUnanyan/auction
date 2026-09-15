@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { parseCar } from "@/lib/car";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import PublishButton from "@/components/PublishButton";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,9 @@ export default async function CarDetailPage({
 
     return (
         <main className="page" style={{ maxWidth: 900 }}>
-            <Link href="/" className="link" style={{ fontSize: 13 }}>← Назад к списку</Link>
+            <Link href="/" className="link" style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <ArrowLeft size={13} /> Назад к списку
+            </Link>
             <h1 className="page-title" style={{ marginTop: 8 }}>
                 {parsed.year} {parsed.make} {parsed.model} {parsed.trim}
             </h1>
@@ -29,13 +32,25 @@ export default async function CarDetailPage({
             <div style={{ display: "flex", gap: 8, margin: "16px 0", flexWrap: "wrap" }}>
                 <PublishButton carId={parsed.id} />
                 {parsed.autocheckUrl && (
-                    <a href={parsed.autocheckUrl} target="_blank" rel="noreferrer" className="btn btn-outline">
-                        Отчёт AutoCheck ↗
+                    <a
+                        href={parsed.autocheckUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-outline"
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                    >
+                        Отчёт AutoCheck <ExternalLink size={13} />
                     </a>
                 )}
                 {parsed.sourceUrl && (
-                    <a href={parsed.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-outline">
-                        Страница аукциона ↗
+                    <a
+                        href={parsed.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-outline"
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                    >
+                        Страница аукциона <ExternalLink size={13} />
                     </a>
                 )}
             </div>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ChevronUp, ChevronDown } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -82,8 +83,8 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
   }
 
   function sortArrow(key: SortKey) {
-    if (sortKey !== key) return "";
-    return sortDir === "asc" ? "▲" : "▼";
+    if (sortKey !== key) return null;
+    return sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />;
   }
 
   function toggleSelect(id: string) {
@@ -95,6 +96,20 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
     });
   }
 
+  const allFilteredSelected = filtered.length > 0 && filtered.every((c) => selected.has(c.id));
+
+  function toggleSelectAll() {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allFilteredSelected) {
+        filtered.forEach((c) => next.delete(c.id));
+      } else {
+        filtered.forEach((c) => next.add(c.id));
+      }
+      return next;
+    });
+  }
+
   function openCompare() {
     if (selected.size < 2) return;
     router.push(`/analysis?ids=${Array.from(selected).join(",")}`);
@@ -102,6 +117,14 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
   async function deleteCar(id: string) {
     if (!confirm("Удалить эту машину из списка?")) return;
     await fetch(`/api/cars/${id}`, { method: "DELETE" });
+    router.refresh();
+  }
+
+  async function deleteSelected() {
+    if (selected.size === 0) return;
+    if (!confirm(`Удалить ${selected.size} машин(ы) из списка?`)) return;
+    await Promise.all(Array.from(selected).map((id) => fetch(`/api/cars/${id}`, { method: "DELETE" })));
+    setSelected(new Set());
     router.refresh();
   }
 
@@ -150,6 +173,11 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
           Сравнить ({selected.size})
         </button>
         {selected.size > 0 && (
+          <button className="btn btn-outline btn-sm" onClick={deleteSelected} style={{ color: "var(--danger-text)" }}>
+            Удалить выбранные ({selected.size})
+          </button>
+        )}
+        {selected.size > 0 && (
           <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set())}>
             Сбросить
           </button>
@@ -160,7 +188,9 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
         <table className="data-table">
           <thead>
             <tr>
-              <th style={{ cursor: "default" }}></th>
+              <th style={{ cursor: "default" }}>
+                <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
+              </th>
               <th style={{ cursor: "default" }}></th>
               <th onClick={() => toggleSort("make")}>Машина <span className="sort-arrow">{sortArrow("make")}</span></th>
               <th style={{ cursor: "default" }}>VIN</th>

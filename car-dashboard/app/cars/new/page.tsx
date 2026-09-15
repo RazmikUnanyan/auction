@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 const FIELDS: { name: string; label: string }[] = [
   { name: "vin", label: "VIN" },
@@ -45,7 +46,9 @@ export default function NewCarPage() {
 
   return (
     <main className="page" style={{ maxWidth: 640 }}>
-      <Link href="/" className="link" style={{ fontSize: 13 }}>← Назад к списку</Link>
+      <Link href="/" className="link" style={{ fontSize: 13, display: "inline-flex", alignItems: "center", gap: 4 }}>
+        <ArrowLeft size={13} /> Назад к списку
+      </Link>
       <h1 className="page-title" style={{ margin: "8px 0 20px" }}>Добавить машину</h1>
       <form onSubmit={handleSubmit} className="card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }}>

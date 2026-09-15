@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npx prisma studio)",
+      "Bash(npx prisma migrate dev)",
+      "Bash(npx prisma generate)",
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git log)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(git push --force*)",
+      "Bash(npx prisma migrate reset*)",
+      "Read(.env*)",
+      "Read(**/*.pem)"
+    ]
+  }
+}
