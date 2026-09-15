@@ -2,18 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BarChart3, Bot, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
+import { Bot, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
-import type { Comp } from "@/lib/flipper-comps";
-import MarketInsights from "@/components/MarketInsights";
 
 const RISK_LABEL: Record<string, string> = {
     low: "Низкий",
     medium: "Средний",
     high: "Высокий",
 };
-
-type Preset = "flipper" | "dealer";
 
 function fmt(n: number | null | undefined) {
     if (n === null || n === undefined || Number.isNaN(n)) return "—";
@@ -56,25 +52,20 @@ function publishToFacebook(carId: string) {
 }
 
 // Поиск похожих объявлений на Marketplace (не создание объявления), чтобы
-// оценить, по какой цене сейчас продаются такие же машины. sortBy=price_descend —
-// параметр самого Facebook для сортировки результатов поиска от дорогих к дешёвым.
+// оценить, по какой цене сейчас продаются такие же машины. sortBy=creation_time_descend —
+// параметр самого Facebook для сортировки результатов поиска от самых новых к старым.
 function searchOnFacebookMarketplace(car: CarWithParsed) {
     const query = [car.year, car.make, car.model].filter(Boolean).join(" ");
-    const url = `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}&sortBy=price_descend`;
+    const url = `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}&sortBy=creation_time_descend`;
     window.open(url, "_blank");
 }
 
 export default function AnalysisPage({
                                          cars: initialCars,
                                          initialSelectedIds = [],
-                                         comps = [],
                                      }: {
     cars: CarWithParsed[];
     initialSelectedIds?: string[];
-    // Сырые данные из MarketComp (таблица Houston как точка истины).
-    // Прокинь их из серверного page.tsx через getAllComps() из lib/flipper-comps.ts —
-    // сама эта страница клиентская и Prisma дёргать напрямую не может.
-    comps?: Comp[];
 }) {
     const [cars, setCars] = useState(initialCars);
     const [selected, setSelected] = useState<Set<string>>(new Set(initialSelectedIds));
@@ -86,8 +77,6 @@ export default function AnalysisPage({
     const [bulkRemoving, setBulkRemoving] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [preset, setPreset] = useState<Preset>("flipper");
-    const [showInsights, setShowInsights] = useState(false);
 
     function toggle(id: string) {
         setSelected((prev) => {
@@ -209,7 +198,7 @@ export default function AnalysisPage({
             const resp = await fetch("/api/analyze", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ carIds: Array.from(selected), preset }),
+                body: JSON.stringify({ carIds: Array.from(selected) }),
             });
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || "Ошибка анализа");
@@ -288,41 +277,13 @@ export default function AnalysisPage({
     return (
         <div>
             <div className="card" style={{ padding: 16, marginBottom: 16 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
-                    <label style={{ fontSize: 13, color: "var(--text-muted)" }}>Пресет:</label>
-                    <select
-                        value={preset}
-                        onChange={(e) => setPreset(e.target.value as Preset)}
-                        className="select"
-                        style={{ minWidth: 160 }}
-                    >
-                        <option value="flipper">Флипер</option>
-                        <option value="dealer">Дилер</option>
-                    </select>
-                    {preset === "dealer" && (
-                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                            (пока заглушка — логика дилера не подключена)
-                        </span>
-                    )}
-                    {comps.length > 0 && (
-                        <button
-                            className="btn btn-outline btn-sm"
-                            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-                            onClick={() => setShowInsights((v) => !v)}
-                        >
-                            <BarChart3 size={14} />
-                            {showInsights ? "Скрыть аналитику рынка" : "Аналитика рынка"}
-                        </button>
-                    )}
-                </div>
-
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 12 }}>
                     Отметь машины для сравнения (минимум 2). При желании догрузи файл отчёта (AutoCheck и
                     т.п.) по каждой — если это HTML, ИИ прочитает его текст. Фото машин в анализ не
                     отправляются — только текстовые данные (VIN, пробег, MMR, повреждения, отчёт).
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
                     <label
                         className="btn btn-outline btn-sm"
                         style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
@@ -370,9 +331,9 @@ export default function AnalysisPage({
                     {cars
                         .filter((car) => selected.has(car.id))
                         .map((car) => (
-                            <div key={car.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5 }}>
+                            <div key={car.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5, flexWrap: "wrap" }}>
                                 <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggle(car.id)} />
-                                <span style={{ minWidth: 220 }}>
+                                <span style={{ minWidth: 160 }}>
                                     {car.year} {car.make} {car.model} {car.trim}
                                 </span>
                                 <span style={{ color: "var(--text-muted)" }}>{car.mmr ? `MMR $${car.mmr}` : ""}</span>
@@ -404,8 +365,6 @@ export default function AnalysisPage({
                     {cars.length === 0 && <p style={{ color: "var(--text-muted)" }}>Машин пока нет.</p>}
                 </div>
             </div>
-
-            {showInsights && <MarketInsights comps={comps} />}
 
             <button
                 className="btn btn-primary"
@@ -515,7 +474,7 @@ export default function AnalysisPage({
                                             {RISK_LABEL[car.aiRiskLevel || ""] || "—"}
                                         </span>
                                 </td>
-                                <td style={{ minWidth: 220, fontSize: 13 }}>{car.aiComment}</td>
+                                <td style={{ minWidth: 380, maxWidth: 480, fontSize: 13, whiteSpace: "pre-wrap" }}>{car.aiComment}</td>
                                 <td style={{ whiteSpace: "nowrap" }}>
                                     <button
                                         className="btn btn-accent btn-sm"

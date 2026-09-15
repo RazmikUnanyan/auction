@@ -51,7 +51,7 @@ export default function NewCarPage() {
       </Link>
       <h1 className="page-title" style={{ margin: "8px 0 20px" }}>Добавить машину</h1>
       <form onSubmit={handleSubmit} className="card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14 }}>
           {FIELDS.map((f) => (
             <label key={f.name}>
               <span className="field-label">{f.label}</span>

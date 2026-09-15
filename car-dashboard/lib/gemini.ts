@@ -2,14 +2,11 @@
 // Работает только на сервере (использует process.env.GEMINI_API_KEY — не
 // NEXT_PUBLIC_, ключ никогда не попадает в браузер).
 //
-// Для пресета "Флипер" targetPrice больше не выдумывается моделью с нуля —
-// каждая машина приходит с marketBenchmark, посчитанным из реальных сделок
-// Houston (таблица MarketComp, см. lib/flipper-comps.ts). Модели явно
-// запрещено отклоняться от него больше чем на ~20% без указанной в comment
-// причины (серьёзные повреждения, плохой отчёт и т.п.).
-//
-// Для пресета "Дилер" бенчмарк не считается (заглушка) — модель работает как
-// раньше, на общих знаниях о рынке.
+// targetPrice больше не выдумывается моделью с нуля — каждая машина приходит
+// с marketBenchmark, посчитанным из реальных сделок Houston (таблица
+// MarketComp, см. lib/flipper-comps.ts). Модели явно запрещено отклоняться
+// от него больше чем на ~20% без указанной в comment причины (серьёзные
+// повреждения, плохой отчёт и т.п.).
 
 const GEMINI_MODEL = "gemini-3.1-flash-lite"; // при желании можно заменить на более мощную модель
 
@@ -29,7 +26,7 @@ export interface CarForAnalysis {
     damage: string[];
     features: string[];
     reportText: string | null; // текст отчёта (если загружен HTML-файл), может быть null
-    marketBenchmark?: MarketBenchmark | null; // только для пресета "Флипер"
+    marketBenchmark?: MarketBenchmark | null;
 }
 
 export interface AiAnalysisResult {
@@ -49,8 +46,7 @@ export interface AiAnalysisResult {
 }
 
 export interface AnalysisOptions {
-    preset?: "flipper" | "dealer";
-    marketContext?: string | null; // сводка по маркам ("FORD: наценка ~94%, n=23", ...) для "Флипер", либо null
+    marketContext?: string | null; // сводка по маркам ("FORD: наценка ~94%, n=23", ...), либо null
 }
 
 export async function analyzeCarsWithGemini(
@@ -58,8 +54,7 @@ export async function analyzeCarsWithGemini(
     cars: CarForAnalysis[],
     options: AnalysisOptions = {}
 ): Promise<AiAnalysisResult[]> {
-    const preset = options.preset ?? "flipper";
-    const prompt = buildPrompt(cars, preset, options.marketContext ?? null);
+    const prompt = buildPrompt(cars, options.marketContext ?? null);
 
     const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -97,7 +92,7 @@ export async function analyzeCarsWithGemini(
     return parsed.results;
 }
 
-function buildPrompt(cars: CarForAnalysis[], preset: "flipper" | "dealer", marketContext: string | null): string {
+function buildPrompt(cars: CarForAnalysis[], marketContext: string | null): string {
     const carsJson = JSON.stringify(
         cars.map((c) => ({
             id: c.id,
@@ -114,9 +109,7 @@ function buildPrompt(cars: CarForAnalysis[], preset: "flipper" | "dealer", marke
         2
     );
 
-    const benchmarkInstructions =
-        preset === "flipper"
-            ? `
+    const benchmarkInstructions = `
 GROUND TRUTH — REAL HOUSTON MARKET DATA (this overrides your general knowledge):
 Each car may include a "marketBenchmark" object computed from actual completed sales in Houston
 (field "suggestedTargetPrice" = realistic resale price derived from real comps, "basis" tells you
@@ -134,10 +127,6 @@ Rules for targetPrice when marketBenchmark is present:
   should trust suggestedTargetPrice as-is.
 - If marketBenchmark is null (no MMR or no matching comps), fall back to your general market knowledge
   and say so implicitly by keeping the comment focused on condition/risk rather than market comps.
-`
-            : `
-No verified market benchmark is attached for this preset (dealer mode is a stub for now) — estimate
-targetPrice from your general knowledge of used car values in Texas, same as before.
 `;
 
     return `You are an expert used-car flipping analyst in the US (Texas). You are given a list of cars sourced from a dealer auction (CarMax Auctions / ADESA). For EACH car, estimate a realistic flip plan and rank all cars from the BEST deal to the WORST by expected profit.
@@ -153,7 +142,21 @@ For each car, produce:
 - netProceeds: targetPrice - saleFee.
 - expectedProfit: netProceeds - (maxBid + purchaseFee).
 - riskLevel: "low" | "medium" | "high" based on title issues, damage, mileage, complaints.
-- comment: one short honest sentence (max ~20 words) explaining the ranking rationale (e.g. risks, margin, market demand, or the market-benchmark basis used).
+- comment: NOT a narrative summary — a dense list of concrete FACTS from "reportExcerpt" (the vehicle
+  history report) and "knownDamage", IN RUSSIAN (always Russian, regardless of source language). Format as
+  short fact lines separated by " • " (no filler sentences, no "в целом", no restating the ranking logic).
+  Prioritize in this order:
+  1. Самое важное/подозрительное первым: серьёзные ДТП, повреждение рамы/подушек безопасности, salvage/
+     rebuilt/flood/lemon title, расхождения одометра (rollback, TMU/"exceeds mechanical limits", разные
+     показания в разных записях), неустранённые recalls, коммерческое использование (такси/каршеринг/аренда)
+     — если такое есть, это должно стоять в начале.
+  2. Дальше — прочие факты по делу: конкретные даты/места ДТП если есть, тип повреждения (перед/зад/бок,
+     серьёзность), число владельцев, пробег vs возраст машины, статус title если чистый.
+  3. Не пиши общих фраз без фактов ("были некоторые повреждения") — называй конкретику из отчёта, либо не
+     упоминай пункт вовсе.
+  If reportExcerpt is missing or too thin, write just: "Отчёт по истории недоступен — ДТП и пробег не
+  проверены" plus any facts available from knownDamage. Never invent facts not present in the input data.
+  Keep it compact: facts only, no summary sentence at the end.
 
 Return ONLY strict JSON, no markdown, in this exact shape:
 {"results": [{"id": "...", "titleStatus": "...", "openComplaints": "...", "ownersCount": "...", "minBid": 0, "maxBid": 0, "purchaseFee": 0, "targetPrice": 0, "saleFee": 0, "netProceeds": 0, "expectedProfit": 0, "riskLevel": "low", "comment": "..."}]}

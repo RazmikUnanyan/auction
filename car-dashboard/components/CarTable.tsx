@@ -21,13 +21,28 @@ function toNumber(value: string | null | undefined): number {
   return Number.isFinite(n) ? n : NaN;
 }
 
-export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
+const STATUS_TABS: { value: string; label: string }[] = [
+  { value: "all", label: "Все" },
+  { value: "new", label: "Новые" },
+  { value: "listed", label: "Опубликованные" },
+  { value: "sold", label: "Проданные" },
+];
+
+export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] }) {
+  const [cars, setCars] = useState(initialCars);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const router = useRouter();
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: cars.length };
+    for (const car of cars) counts[car.status] = (counts[car.status] ?? 0) + 1;
+    return counts;
+  }, [cars]);
 
   const makes = useMemo(
     () => Array.from(new Set(cars.map((c) => c.make).filter(Boolean))) as string[],
@@ -117,13 +132,30 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
   async function deleteCar(id: string) {
     if (!confirm("Удалить эту машину из списка?")) return;
     await fetch(`/api/cars/${id}`, { method: "DELETE" });
+    setCars((prev) => prev.filter((c) => c.id !== id));
     router.refresh();
+  }
+
+  async function updateStatus(id: string, status: string) {
+    setStatusUpdatingId(id);
+    try {
+      await fetch(`/api/cars/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      setCars((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
+    } finally {
+      setStatusUpdatingId(null);
+    }
   }
 
   async function deleteSelected() {
     if (selected.size === 0) return;
     if (!confirm(`Удалить ${selected.size} машин(ы) из списка?`)) return;
     await Promise.all(Array.from(selected).map((id) => fetch(`/api/cars/${id}`, { method: "DELETE" })));
+    const deletedIds = selected;
+    setCars((prev) => prev.filter((c) => !deletedIds.has(c.id)));
     setSelected(new Set());
     router.refresh();
   }
@@ -144,6 +176,18 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
 
   return (
     <div>
+      <div className="tabs">
+        {STATUS_TABS.map((tab) => (
+          <button
+            key={tab.value}
+            className={"tab-btn" + (statusFilter === tab.value ? " active" : "")}
+            onClick={() => setStatusFilter(tab.value)}
+          >
+            {tab.label} ({statusCounts[tab.value] ?? 0})
+          </button>
+        ))}
+      </div>
+
       <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <input
           className="input"
@@ -152,12 +196,6 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select className="select" style={{ maxWidth: 160 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="all">Все статусы</option>
-          <option value="new">Новые</option>
-          <option value="listed">Опубликованные</option>
-          <option value="sold">Проданные</option>
-        </select>
         <select className="select" style={{ maxWidth: 160 }} value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
           <option value="all">Все марки</option>
           {makes.map((m) => <option key={m} value={m}>{m}</option>)}
@@ -185,7 +223,7 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
       </div>
 
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table" style={{ minWidth: 900 }}>
           <thead>
             <tr>
               <th style={{ cursor: "default" }}>
@@ -228,11 +266,21 @@ export default function CarTable({ cars }: { cars: CarWithParsed[] }) {
                 <td>{car.mmr ? `$${Number(toNumber(car.mmr)).toLocaleString()}` : "—"}</td>
                 <td>{car.price ? `$${Number(toNumber(car.price)).toLocaleString()}` : "—"}</td>
                 <td>
-                  <span className={
-                    "badge " + (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
-                  }>
-                    {STATUS_LABELS[car.status] ?? car.status}
-                  </span>
+                  <select
+                    className={
+                      "select select-sm badge-select " +
+                      (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
+                    }
+                    value={car.status}
+                    disabled={statusUpdatingId === car.id}
+                    onChange={(e) => updateStatus(car.id, e.target.value)}
+                  >
+                    {STATUS_TABS.filter((t) => t.value !== "all").map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {STATUS_LABELS[t.value] ?? t.value}
+                      </option>
+                    ))}
+                  </select>
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   <button className="btn btn-accent btn-sm" style={{ marginRight: 6 }} onClick={() => publishToFacebook(car)}>

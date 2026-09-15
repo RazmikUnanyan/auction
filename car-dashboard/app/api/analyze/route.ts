@@ -61,27 +61,23 @@ export async function POST(req: NextRequest) {
         );
     }
 
-    const { carIds, preset } = (await req.json()) as { carIds: string[]; preset?: "flipper" | "dealer" };
+    const { carIds } = (await req.json()) as { carIds: string[] };
     if (!Array.isArray(carIds) || carIds.length < 2) {
         return NextResponse.json({ error: "Нужно минимум 2 машины для анализа." }, { status: 400 });
     }
 
     const cars = await prisma.car.findMany({ where: { id: { in: carIds } } });
 
-    const isFlipper = (preset ?? "flipper") === "flipper";
-
     const [compsSummary, benchmarks, reportTexts] = await Promise.all([
-        isFlipper ? getCompsSummaryForPrompt() : Promise.resolve(null),
-        isFlipper
-            ? Promise.all(
-                cars.map((car) => {
-                    const mmrNum = car.mmr ? Number(car.mmr) : NaN;
-                    return Number.isFinite(mmrNum) && mmrNum > 0
-                        ? estimateRetailTarget(car.make ?? "", car.model ?? "", mmrNum)
-                        : Promise.resolve(null);
-                })
-            )
-            : Promise.resolve(cars.map(() => null)),
+        getCompsSummaryForPrompt(),
+        Promise.all(
+            cars.map((car) => {
+                const mmrNum = car.mmr ? Number(car.mmr) : NaN;
+                return Number.isFinite(mmrNum) && mmrNum > 0
+                    ? estimateRetailTarget(car.make ?? "", car.model ?? "", mmrNum)
+                    : Promise.resolve(null);
+            })
+        ),
         Promise.all(cars.map((car) => extractReportText(car.reportFileType, car.reportFileData))),
     ]);
 
@@ -113,7 +109,6 @@ export async function POST(req: NextRequest) {
 
     try {
         const results = await analyzeCarsWithGemini(apiKey, carsForAnalysis, {
-            preset: preset ?? "flipper",
             marketContext: compsSummary,
         });
 

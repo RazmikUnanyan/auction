@@ -303,7 +303,7 @@ function FrequencyRow({ stat, maxCount }: { stat: ModelStat; maxCount: number })
     const widthPct = Math.max(6, (stat.count / maxCount) * 100);
     return (
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 170, fontSize: 13, flexShrink: 0 }}>
+            <div style={{ width: "clamp(90px, 26vw, 170px)", fontSize: 13, flexShrink: 0 }}>
                 {stat.make} {stat.model}
             </div>
             <div style={{ flex: 1, background: "var(--border)", borderRadius: 4, height: 18, position: "relative" }}>
