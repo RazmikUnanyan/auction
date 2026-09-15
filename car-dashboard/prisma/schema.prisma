@@ -74,6 +74,26 @@ model Car {
   updatedAt     DateTime @updatedAt
 }
 
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+// Одноразовые коды входа, отправляемые на почту. Храним хэш кода, а не сам
+// код — на случай утечки БД коды нельзя будет использовать напрямую.
+model LoginCode {
+  id         String    @id @default(cuid())
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email])
+}
+
 model MarketComp {
   id       String   @id @default(cuid())
   year     Int

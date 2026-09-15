@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { BarChart3, Flag, LayoutDashboard, Menu, PlusCircle, Sparkles, X } from "lucide-react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { BarChart3, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, Sparkles, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const router = useRouter();
     const t = useTranslations("sidebar");
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
 
     const NAV_ITEMS = [
         { href: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
@@ -38,6 +40,18 @@ export default function Sidebar() {
             document.body.style.overflow = prevOverflow;
         };
     }, [mobileOpen]);
+
+    async function handleLogout() {
+        setLoggingOut(true);
+        try {
+            await fetch("/api/auth/logout", { method: "POST" });
+        } finally {
+            router.push("/login");
+            router.refresh();
+        }
+    }
+
+    if (pathname === "/login") return null;
 
     return (
         <>
@@ -92,6 +106,10 @@ export default function Sidebar() {
                 </nav>
 
                 <div className="sidebar-footer">
+                    <button type="button" className="btn btn-ghost btn-sm sidebar-logout" onClick={handleLogout} disabled={loggingOut}>
+                        <LogOut size={15} />
+                        {t("logout")}
+                    </button>
                     <div className="sidebar-footer-hint">{t("footerHint")}</div>
                 </div>
             </aside>
