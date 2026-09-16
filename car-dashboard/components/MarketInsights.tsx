@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import type { Comp } from "@/lib/flipper-comps";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
+import { KpiCard, SectionTitle } from "@/components/ui/Kpi";
 
 interface ModelStat {
     make: string;
@@ -201,55 +201,6 @@ export default function MarketInsights({ comps }: { comps: Comp[] }) {
                     </tbody>
                 </table>
             </div>
-        </div>
-    );
-}
-
-function KpiCard({
-                     label,
-                     value,
-                     accent,
-                 }: {
-    label: string;
-    value: string;
-    accent?: "success";
-}) {
-    return (
-        <div
-            style={{
-                border: "1px solid var(--border)",
-                borderRadius: 10,
-                padding: "12px 14px",
-                background: "var(--surface-muted, transparent)",
-            }}
-        >
-            <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 4 }}>{label}</div>
-            <div
-                style={{
-                    fontSize: 20,
-                    fontWeight: 700,
-                    color: accent === "success" ? "var(--success-text)" : "inherit",
-                }}
-            >
-                {value}
-            </div>
-        </div>
-    );
-}
-
-function SectionTitle({
-                          title,
-                          subtitle,
-                          style,
-                      }: {
-    title: string;
-    subtitle: string;
-    style?: CSSProperties;
-}) {
-    return (
-        <div style={{ marginBottom: 10, ...style }}>
-            <div style={{ fontSize: 14, fontWeight: 600 }}>{title}</div>
-            <div style={{ fontSize: 12.5, color: "var(--text-muted)" }}>{subtitle}</div>
         </div>
     );
 }

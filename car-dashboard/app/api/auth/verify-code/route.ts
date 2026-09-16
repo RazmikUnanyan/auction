@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isAllowedEmail } from "@/lib/auth/allowlist";
 import { hashOtp, isValidEmail, normalizeEmail, OTP_MAX_ATTEMPTS } from "@/lib/auth/otp";
 import { createSessionValue, SESSION_COOKIE } from "@/lib/auth/session";
+import { touchUserActivity } from "@/lib/auth/activity";
 
 const CODE_RE = /^\d{6}$/;
 
@@ -49,6 +50,7 @@ export async function POST(req: NextRequest) {
     update: {},
     create: { email },
   });
+  await touchUserActivity(user.id);
 
   const { value, expiresAt } = await createSessionValue(user.id);
   const store = await cookies();

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Auction \u2192 FB Marketplace",
-  "version": "0.9.0",
-  "description": "\u0421\u043e\u0431\u0438\u0440\u0430\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0435 \u043e \u043c\u0430\u0448\u0438\u043d\u0435 \u0438 \u0444\u043e\u0442\u043e \u0441\u043e \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b \u0430\u0443\u043a\u0446\u0438\u043e\u043d\u0430 (CarMax / ADESA), \u043e\u0431\u0440\u0430\u0431\u0430\u0442\u044b\u0432\u0430\u0435\u0442 \u0438\u0445 \u0447\u0435\u0440\u0435\u0437 Gemini AI \u0438 \u0430\u0432\u0442\u043e\u0437\u0430\u043f\u043e\u043b\u043d\u044f\u0435\u0442 \u0444\u043e\u0440\u043c\u0443 \u0441\u043e\u0437\u0434\u0430\u043d\u0438\u044f \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u044f \u0432 Facebook Marketplace.",
+  "default_locale": "ru",
+  "name": "__MSG_extName__",
+  "version": "0.10.0",
+  "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs"],
   "host_permissions": [
     "https://*.carmaxauctions.com/*",
@@ -10,12 +11,13 @@
     "https://*.adesa.com/*",
     "https://www.facebook.com/*",
     "https://generativelanguage.googleapis.com/*",
-    "https://*.vercel.app/*"
+    "https://*.vercel.app/*",
+    "https://vpic.nhtsa.dot.gov/*"
   ],
   "options_page": "options.html",
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Auction \u2192 FB Marketplace",
+    "default_title": "__MSG_extName__",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -38,7 +40,7 @@
     },
     {
       "matches": ["https://www.facebook.com/marketplace/create/vehicle*"],
-      "js": ["content-scripts/fb-fill.js"],
+      "js": ["content-scripts/fb-field-mappings.js", "content-scripts/fb-fill.js"],
       "run_at": "document_idle"
     }
   ]

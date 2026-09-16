@@ -1,0 +1,134 @@
+{
+  "extName": {
+    "message": "Auction → FB Marketplace"
+  },
+  "extDescription": {
+    "message": "Recoge los datos y las fotos del coche desde la página de la subasta (CarMax / ADESA), los procesa con Gemini AI y autocompleta el formulario de publicación en Facebook Marketplace."
+  },
+
+  "openSettingsLink": {
+    "message": "⚙ Ajustes (clave API de Gemini, matrícula)"
+  },
+  "grabButton": {
+    "message": "1. Recoger la lista de coches de esta página"
+  },
+  "processButton": {
+    "message": "2. Procesar con Gemini (descripción + fotos)"
+  },
+  "sendToDashboardButton": {
+    "message": "3. Enviar al Dashboard"
+  },
+  "postButton": {
+    "message": "4. Abrir Marketplace y rellenar con el coche seleccionado"
+  },
+  "photoPickerLabel": {
+    "message": "Elige qué fotos procesar con Gemini (haz clic en la foto):"
+  },
+  "emptyCarList": {
+    "message": "La lista está vacía. Pulsa \"Recoger lista\"."
+  },
+
+  "statusCollectingList": {
+    "message": "Recogiendo la lista de coches de la página..."
+  },
+  "statusNoCarsFound": {
+    "message": "No encontré ningún coche en esta página. Abre una lista (watch list / resultados de búsqueda) en CarMax Auctions."
+  },
+  "statusFoundCars": {
+    "message": "Se encontraron $COUNT$ coche(s). Elige el que necesitas y pulsa \"Abrir Marketplace\".",
+    "placeholders": { "count": { "content": "$1", "example": "5" } }
+  },
+  "statusScrapeError": {
+    "message": "Error: $MESSAGE$\nEsta página no es compatible con la extensión.",
+    "placeholders": { "message": { "content": "$1", "example": "Timeout" } }
+  },
+  "statusSelectCarFirst": {
+    "message": "Primero recoge la lista y elige un coche."
+  },
+  "statusSelectPhotoFirst": {
+    "message": "Elige al menos una foto para procesar (haz clic en la miniatura de arriba)."
+  },
+  "statusSetApiKeyFirst": {
+    "message": "Primero indica tu clave API de Gemini en los ajustes (⚙ arriba)."
+  },
+  "statusProcessingStarted": {
+    "message": "El procesamiento se inició en segundo plano — puedes cerrar este popup, el trabajo no se detendrá. Vuelve a abrir el popup más tarde para ver el progreso."
+  },
+  "statusProcessingDone": {
+    "message": "¡Listo! Descripción generada, fotos procesadas. Ya puedes abrir Marketplace."
+  },
+  "statusProcessingDoneRestore": {
+    "message": "Procesamiento terminado. Ya puedes abrir Marketplace."
+  },
+  "statusErrorPrefix": {
+    "message": "Error: $MESSAGE$",
+    "placeholders": { "message": { "content": "$1", "example": "Gemini API error" } }
+  },
+  "statusSetDashboardUrlFirst": {
+    "message": "Primero indica la dirección de tu dashboard en los ajustes (⚙ arriba)."
+  },
+  "statusSendingToDashboard": {
+    "message": "Enviando el coche al dashboard..."
+  },
+  "statusSentToDashboard": {
+    "message": "¡Listo! Coche guardado en el dashboard."
+  },
+  "statusSendError": {
+    "message": "Error al enviar al dashboard: $MESSAGE$\nComprueba la dirección en los ajustes y que el dashboard esté accesible (no localhost, si el sitio de CarMax está abierto en otro ordenador).",
+    "placeholders": { "message": { "content": "$1", "example": "HTTP 500" } }
+  },
+  "statusOpeningMarketplace": {
+    "message": "Abriendo Facebook Marketplace..."
+  },
+
+  "optionsDocTitle": {
+    "message": "Ajustes — Auction → FB Marketplace"
+  },
+  "optionsHeading": {
+    "message": "Ajustes de Auction → FB Marketplace"
+  },
+  "apiKeyLabel": {
+    "message": "Clave API de Gemini"
+  },
+  "apiKeyPlaceholder": {
+    "message": "AIzaSy... o AQ..."
+  },
+  "apiKeyHint": {
+    "message": "Se guarda solo localmente en este navegador (chrome.storage.local), no se envía a ningún sitio salvo en las solicitudes directas a la API de Google Gemini."
+  },
+  "plateLabel": {
+    "message": "Matrícula (se añade al coche mediante Gemini, difuminada)"
+  },
+  "plateHint": {
+    "message": "En las fotos de la subasta normalmente no se ve la matrícula — si rellenas esto, Gemini añadirá una matrícula en el lugar correcto del coche, pero muy difuminada: no se podrá distinguir ninguna cifra ni letra. Este valor solo actúa como interruptor de \"añadir matrícula o no\" — las fotos se publican en Facebook y la matrícula real no debe aparecer ahí."
+  },
+  "dashboardUrlLabel": {
+    "message": "Dirección de tu dashboard (Next.js en Vercel)"
+  },
+  "dashboardUrlHint": {
+    "message": "Aquí es donde la extensión enviará los coches recogidos con el botón «Enviar al Dashboard»."
+  },
+  "replaceBackgroundLabel": {
+    "message": "Reemplazar el fondo de la foto (aparcamiento de un complejo de apartamentos con árboles)"
+  },
+  "saveButton": {
+    "message": "Guardar"
+  },
+  "savedStatus": {
+    "message": "Guardado."
+  },
+
+  "backgroundCarNotFound": {
+    "message": "coche no encontrado en la lista"
+  },
+  "backgroundGeneratingDescription": {
+    "message": "Generando descripción con Gemini..."
+  },
+  "backgroundProcessingPhoto": {
+    "message": "Procesando foto $CURRENT$ de $TOTAL$...",
+    "placeholders": {
+      "current": { "content": "$1", "example": "1" },
+      "total": { "content": "$2", "example": "3" }
+    }
+  }
+}

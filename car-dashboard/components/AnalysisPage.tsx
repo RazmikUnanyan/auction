@@ -58,9 +58,13 @@ function searchOnFacebookMarketplace(car: CarWithParsed) {
 export default function AnalysisPage({
                                          cars: initialCars,
                                          initialSelectedIds = [],
+                                         initialBidMarkupOverMmr = 1500,
+                                         initialTargetMarkupOverCost = 2500,
                                      }: {
     cars: CarWithParsed[];
     initialSelectedIds?: string[];
+    initialBidMarkupOverMmr?: number;
+    initialTargetMarkupOverCost?: number;
 }) {
     const t = useTranslations("analysis");
     const tRisk = useTranslations("riskLevels");
@@ -76,6 +80,32 @@ export default function AnalysisPage({
     const [bulkRemoving, setBulkRemoving] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [purchaseFee, setPurchaseFee] = useState(600);
+    const [saleFee, setSaleFee] = useState(600);
+    const [bidMarkupOverMmr, setBidMarkupOverMmr] = useState(initialBidMarkupOverMmr);
+    const [targetMarkupOverCost, setTargetMarkupOverCost] = useState(initialTargetMarkupOverCost);
+    const [savedMarkup, setSavedMarkup] = useState({ bidMarkupOverMmr: initialBidMarkupOverMmr, targetMarkupOverCost: initialTargetMarkupOverCost });
+    const [savingMarkup, setSavingMarkup] = useState(false);
+    const markupDirty = bidMarkupOverMmr !== savedMarkup.bidMarkupOverMmr || targetMarkupOverCost !== savedMarkup.targetMarkupOverCost;
+
+    async function saveMarkupSettings() {
+        setSavingMarkup(true);
+        try {
+            const resp = await fetch("/api/analysis-settings", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ bidMarkupOverMmr, targetMarkupOverCost }),
+            });
+            const data = await resp.json();
+            if (resp.ok) {
+                setBidMarkupOverMmr(data.bidMarkupOverMmr);
+                setTargetMarkupOverCost(data.targetMarkupOverCost);
+                setSavedMarkup({ bidMarkupOverMmr: data.bidMarkupOverMmr, targetMarkupOverCost: data.targetMarkupOverCost });
+            }
+        } finally {
+            setSavingMarkup(false);
+        }
+    }
 
     function toggle(id: string) {
         setSelected((prev) => {
@@ -197,7 +227,7 @@ export default function AnalysisPage({
             const resp = await fetch("/api/analyze", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ carIds: Array.from(selected), locale }),
+                body: JSON.stringify({ carIds: Array.from(selected), locale, purchaseFee, saleFee }),
             });
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || t("errorFallback"));
@@ -360,6 +390,72 @@ export default function AnalysisPage({
                             </div>
                         ))}
                     {cars.length === 0 && <p style={{ color: "var(--text-muted)" }}>{t("noCars")}</p>}
+                </div>
+            </div>
+
+            <div className="card" style={{ padding: 16, marginBottom: 16 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>{t("settings.title")}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+                    <div style={{ minWidth: 200 }}>
+                        <label className="field-label">{t("settings.purchaseFeeLabel")}</label>
+                        <input
+                            className="input"
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            value={purchaseFee}
+                            onChange={(e) => setPurchaseFee(e.target.value === "" ? 0 : Number(e.target.value))}
+                        />
+                    </div>
+                    <div style={{ minWidth: 200 }}>
+                        <label className="field-label">{t("settings.saleFeeLabel")}</label>
+                        <input
+                            className="input"
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            value={saleFee}
+                            onChange={(e) => setSaleFee(e.target.value === "" ? 0 : Number(e.target.value))}
+                        />
+                    </div>
+                </div>
+                <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>{t("settings.hint")}</div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
+                    <div style={{ minWidth: 200 }}>
+                        <label className="field-label">{t("settings.bidMarkupLabel")}</label>
+                        <input
+                            className="input"
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            value={bidMarkupOverMmr}
+                            onChange={(e) => setBidMarkupOverMmr(e.target.value === "" ? 0 : Number(e.target.value))}
+                        />
+                    </div>
+                    <div style={{ minWidth: 200 }}>
+                        <label className="field-label">{t("settings.targetMarkupLabel")}</label>
+                        <input
+                            className="input"
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            value={targetMarkupOverCost}
+                            onChange={(e) => setTargetMarkupOverCost(e.target.value === "" ? 0 : Number(e.target.value))}
+                        />
+                    </div>
+                    <div style={{ display: "flex", alignItems: "flex-end" }}>
+                        <button
+                            className="btn btn-outline btn-sm"
+                            onClick={saveMarkupSettings}
+                            disabled={savingMarkup || !markupDirty}
+                        >
+                            {savingMarkup ? t("settings.savingMarkup") : markupDirty ? t("settings.saveMarkup") : t("settings.markupSaved")}
+                        </button>
+                    </div>
+                </div>
+                <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
+                    {t("settings.markupHint", { bidMarkup: bidMarkupOverMmr, targetMarkup: targetMarkupOverCost })}
                 </div>
             </div>
 

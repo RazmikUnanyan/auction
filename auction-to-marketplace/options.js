@@ -21,7 +21,7 @@ document.getElementById('save').addEventListener('click', async () => {
     dashboardUrl: dashboardUrlEl.value.trim().replace(/\/$/, ''),
     replaceBackground: replaceBackgroundEl.checked
   });
-  statusEl.textContent = 'Сохранено.';
+  statusEl.textContent = chrome.i18n.getMessage('savedStatus');
   setTimeout(() => (statusEl.textContent = ''), 2000);
 });
 

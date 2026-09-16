@@ -15,7 +15,7 @@ async function processCar(carId, apiKey, watermarkText, replaceBackground, selec
   const { carList } = await chrome.storage.local.get('carList');
   const car = (carList || []).find(c => c.id === carId);
   if (!car) {
-    await setProgress(carId, 'error: машина не найдена в списке');
+    await setProgress(carId, 'error: ' + chrome.i18n.getMessage('backgroundCarNotFound'));
     return;
   }
 
@@ -25,7 +25,7 @@ async function processCar(carId, apiKey, watermarkText, replaceBackground, selec
       : [0, 1, 2].filter(i => i < car.images.length)
   );
 
-  await setProgress(carId, 'Генерирую описание через Gemini...');
+  await setProgress(carId, chrome.i18n.getMessage('backgroundGeneratingDescription'));
   try {
     car.description = await self.__geminiPipeline.generateDescription(apiKey, car);
   } catch (e) {
@@ -41,7 +41,7 @@ async function processCar(carId, apiKey, watermarkText, replaceBackground, selec
   for (let i = 0; i < total; i++) {
     if (indicesToProcess.has(i)) {
       doneCount++;
-      await setProgress(carId, `Обрабатываю фото ${doneCount} из ${toProcessCount}...`);
+      await setProgress(carId, chrome.i18n.getMessage('backgroundProcessingPhoto', [String(doneCount), String(toProcessCount)]));
       try {
         const processed = await self.__geminiPipeline.processPhoto(
           apiKey, car.images[i], watermarkText, replaceBackground

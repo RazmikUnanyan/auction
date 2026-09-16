@@ -16,6 +16,11 @@ export default async function Analysis({
     const cars = await prisma.car.findMany({ orderBy: { createdAt: "desc" } });
     const parsed = cars.map(parseCar);
     const t = await getTranslations("analysis");
+    const analysisSettings = await prisma.analysisSettings.upsert({
+        where: { id: 1 },
+        update: {},
+        create: { id: 1 },
+    });
 
     return (
         <main className="page" style={{ maxWidth: 1500 }}>
@@ -25,7 +30,12 @@ export default async function Analysis({
                     <div className="page-subtitle">{t("pageSubtitle")}</div>
                 </div>
             </div>
-            <AnalysisPage cars={parsed} initialSelectedIds={initialSelectedIds} />
+            <AnalysisPage
+                cars={parsed}
+                initialSelectedIds={initialSelectedIds}
+                initialBidMarkupOverMmr={analysisSettings.bidMarkupOverMmr}
+                initialTargetMarkupOverCost={analysisSettings.targetMarkupOverCost}
+            />
         </main>
     );
 }

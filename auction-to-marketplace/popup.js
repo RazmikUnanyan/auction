@@ -21,7 +21,7 @@ function renderPhotoPicker() {
     photoPickerEl.innerHTML = '';
     return;
   }
-  photoPickerEl.innerHTML = '<div id="photoPickerLabel">Выбери, какие фото обработать через Gemini (клик по фото):</div>';
+  photoPickerEl.innerHTML = `<div id="photoPickerLabel">${chrome.i18n.getMessage('photoPickerLabel')}</div>`;
   const grid = document.createElement('div');
   grid.style.display = 'contents';
   car.images.forEach((src, i) => {
@@ -39,7 +39,7 @@ function renderPhotoPicker() {
 
 function renderCarList() {
   if (!cars.length) {
-    carListEl.innerHTML = '<div style="font-size:12px;color:#777;">Список пуст. Нажми "Собрать список".</div>';
+    carListEl.innerHTML = `<div style="font-size:12px;color:#777;">${chrome.i18n.getMessage('emptyCarList')}</div>`;
     photoPickerEl.innerHTML = '';
     return;
   }
@@ -70,7 +70,7 @@ function renderCarList() {
 }
 
 document.getElementById('grab').addEventListener('click', async () => {
-  setStatus('Собираю список машин со страницы...');
+  setStatus(chrome.i18n.getMessage('statusCollectingList'));
   const tab = await getActiveTab();
   try {
     const [{ result }] = await chrome.scripting.executeScript({
@@ -78,7 +78,7 @@ document.getElementById('grab').addEventListener('click', async () => {
       func: () => window.__auctionScraper ? window.__auctionScraper() : null
     });
     if (!result || !result.cars || !result.cars.length) {
-      setStatus('Не нашёл ни одной машины на этой странице. Открой список (watch list / результаты поиска) на CarMax Auctions.');
+      setStatus(chrome.i18n.getMessage('statusNoCarsFound'));
       cars = [];
       renderCarList();
       return;
@@ -88,9 +88,9 @@ document.getElementById('grab').addEventListener('click', async () => {
     selectedPhotoIndices = new Set(cars[0].images.slice(0, 3).map((_, i) => i));
     await chrome.storage.local.set({ carList: cars });
     renderCarList();
-    setStatus(`Нашёл ${cars.length} машин(ы). Выбери нужную и жми "Открыть Marketplace".`);
+    setStatus(chrome.i18n.getMessage('statusFoundCars', [String(cars.length)]));
   } catch (e) {
-    setStatus('Ошибка: ' + e.message + '\nЭта страница не поддерживается расширением.');
+    setStatus(chrome.i18n.getMessage('statusScrapeError', [e.message]));
   }
 });
 
@@ -101,18 +101,18 @@ document.getElementById('openSettings').addEventListener('click', (e) => {
 
 document.getElementById('process').addEventListener('click', async () => {
   if (!selectedId) {
-    setStatus('Сначала собери список и выбери машину.');
+    setStatus(chrome.i18n.getMessage('statusSelectCarFirst'));
     return;
   }
   if (!selectedPhotoIndices.size) {
-    setStatus('Выбери хотя бы одно фото для обработки (клик по превью выше).');
+    setStatus(chrome.i18n.getMessage('statusSelectPhotoFirst'));
     return;
   }
   const { geminiApiKey, watermarkText, replaceBackground } = await chrome.storage.local.get([
     'geminiApiKey', 'watermarkText', 'replaceBackground'
   ]);
   if (!geminiApiKey) {
-    setStatus('Сначала укажи API-ключ Gemini в настройках (⚙ вверху).');
+    setStatus(chrome.i18n.getMessage('statusSetApiKeyFirst'));
     return;
   }
 
@@ -124,7 +124,7 @@ document.getElementById('process').addEventListener('click', async () => {
     replaceBackground,
     selectedIndices: Array.from(selectedPhotoIndices)
   });
-  setStatus('Обработка запущена в фоне — можно закрыть попап, работа не прервётся. Открой попап позже, чтобы увидеть прогресс.');
+  setStatus(chrome.i18n.getMessage('statusProcessingStarted'));
 });
 
 // Следим за прогрессом обработки, даже если попап открыли уже после старта.
@@ -135,9 +135,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes[progressKey]) {
     const val = changes[progressKey].newValue;
     if (val === 'done') {
-      setStatus('Готово! Описание сгенерировано, фото обработаны. Можно открывать Marketplace.');
+      setStatus(chrome.i18n.getMessage('statusProcessingDone'));
     } else if (typeof val === 'string' && val.startsWith('error:')) {
-      setStatus('Ошибка: ' + val.slice(6));
+      setStatus(chrome.i18n.getMessage('statusErrorPrefix', [val.slice(6)]));
     } else {
       setStatus(val);
     }
@@ -151,16 +151,16 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 document.getElementById('sendToDashboard').addEventListener('click', async () => {
   if (!selectedId) {
-    setStatus('Сначала собери список и выбери машину.');
+    setStatus(chrome.i18n.getMessage('statusSelectCarFirst'));
     return;
   }
   const { dashboardUrl } = await chrome.storage.local.get('dashboardUrl');
   if (!dashboardUrl) {
-    setStatus('Сначала укажи адрес dashboard в настройках (⚙ вверху).');
+    setStatus(chrome.i18n.getMessage('statusSetDashboardUrlFirst'));
     return;
   }
   const car = cars.find(c => c.id === selectedId);
-  setStatus('Отправляю машину в dashboard...');
+  setStatus(chrome.i18n.getMessage('statusSendingToDashboard'));
   try {
     const resp = await fetch(`${dashboardUrl}/api/cars`, {
       method: 'POST',
@@ -171,20 +171,20 @@ document.getElementById('sendToDashboard').addEventListener('click', async () =>
     const saved = await resp.json();
     car.dashboardId = saved.id;
     await chrome.storage.local.set({ carList: cars });
-    setStatus('Готово! Машина сохранена в dashboard.');
+    setStatus(chrome.i18n.getMessage('statusSentToDashboard'));
   } catch (e) {
-    setStatus('Ошибка отправки в dashboard: ' + e.message + '\nПроверь адрес в настройках и что dashboard доступен (не localhost, если сайт CarMax открыт не на этом же компьютере).');
+    setStatus(chrome.i18n.getMessage('statusSendError', [e.message]));
   }
 });
 
 document.getElementById('post').addEventListener('click', async () => {
   if (!selectedId) {
-    setStatus('Сначала собери список и выбери машину.');
+    setStatus(chrome.i18n.getMessage('statusSelectCarFirst'));
     return;
   }
   const carData = cars.find(c => c.id === selectedId);
   await chrome.storage.local.set({ carData });
-  setStatus('Открываю Facebook Marketplace...');
+  setStatus(chrome.i18n.getMessage('statusOpeningMarketplace'));
   chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/create/vehicle' });
   window.close();
 });
@@ -202,7 +202,7 @@ document.getElementById('post').addEventListener('click', async () => {
     if (progress && progress !== 'done') {
       setStatus(progress);
     } else if (progress === 'done') {
-      setStatus('Обработка завершена. Можно открывать Marketplace.');
+      setStatus(chrome.i18n.getMessage('statusProcessingDoneRestore'));
     }
   } else {
     renderCarList();

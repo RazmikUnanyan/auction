@@ -56,8 +56,15 @@ async function extractReportText(fileType: string | null, base64Data: string | n
 }
 
 export async function POST(req: NextRequest) {
-    const { carIds, locale: rawLocale } = (await req.json()) as { carIds: string[]; locale?: string };
+    const { carIds, locale: rawLocale, purchaseFee: rawPurchaseFee, saleFee: rawSaleFee } = (await req.json()) as {
+        carIds: string[];
+        locale?: string;
+        purchaseFee?: number;
+        saleFee?: number;
+    };
     const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
+    const purchaseFee = Number.isFinite(rawPurchaseFee) && (rawPurchaseFee as number) >= 0 ? (rawPurchaseFee as number) : 600;
+    const saleFee = Number.isFinite(rawSaleFee) && (rawSaleFee as number) >= 0 ? (rawSaleFee as number) : 600;
     const t = await getTranslations({ locale, namespace: "apiErrors" });
 
     const apiKey = process.env.GEMINI_API_KEY;
@@ -71,7 +78,8 @@ export async function POST(req: NextRequest) {
 
     const cars = await prisma.car.findMany({ where: { id: { in: carIds } } });
 
-    const [compsSummary, benchmarks, reportTexts] = await Promise.all([
+    const [analysisSettings, compsSummary, benchmarks, reportTexts] = await Promise.all([
+        prisma.analysisSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } }),
         getCompsSummaryForPrompt(),
         Promise.all(
             cars.map((car) => {
@@ -113,6 +121,10 @@ export async function POST(req: NextRequest) {
     try {
         const results = await analyzeCarsWithGemini(apiKey, carsForAnalysis, {
             marketContext: compsSummary,
+            purchaseFee,
+            saleFee,
+            bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr,
+            targetMarkupOverCost: analysisSettings.targetMarkupOverCost,
         });
 
         await Promise.all(

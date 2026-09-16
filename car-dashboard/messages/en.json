@@ -8,11 +8,13 @@
     "brandSubtitle": "Car Dashboard",
     "nav": {
       "dashboard": "Dashboard",
-      "analysis": "AI Analysis",
+      "analysis": "Analysis",
+      "expenses": "Expenses",
       "market": "Market",
-      "addCar": "Add Car"
+      "addCar": "Add Car",
+      "admin": "Admin"
     },
-    "footerHint": "Comparison and AI analysis are available right from the car list — select 2+ and click \"Compare\".",
+    "footerHint": "Comparison and analysis are available right from the car list — select 2+ and click \"Compare\".",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "logout": "Log out"
@@ -62,7 +64,8 @@
   "dashboard": {
     "title": "My Cars",
     "subtitleCount": "{count, plural, one {# car} other {# cars}} in the database",
-    "addCar": "+ Add Car"
+    "addCar": "+ Add Car",
+    "hint": "Want to check demand before buying? Run an analysis and publish the car to Facebook Marketplace before you buy it."
   },
   "carTable": {
     "searchPlaceholder": "Search: VIN, make, model...",
@@ -83,7 +86,6 @@
     },
     "noCars": "No cars yet. Collect them via the Auction → FB Marketplace extension right from the auction page.",
     "noResults": "Nothing found for these filters.",
-    "publishToFacebook": "To Facebook",
     "deleteRow": "Delete",
     "deleteConfirmOne": "Delete this car from the list?",
     "deleteConfirmMany": "Delete {count, plural, one {# car} other {# cars}} from the list?"
@@ -155,9 +157,9 @@
     }
   },
   "analysis": {
-    "pageTitle": "AI Analysis",
+    "pageTitle": "Analysis",
     "pageSubtitle": "Select cars to compare — Gemini will assess the risk and potential of each",
-    "intro": "Select cars to compare (minimum 2). Optionally upload a report file (AutoCheck etc.) for each — if it's HTML, the AI will read its text. Car photos are not sent for analysis — only text data (VIN, mileage, MMR, damage, report).",
+    "intro": "Select cars to compare (minimum 2). Optionally upload a report file (AutoCheck etc.) for each — if it's HTML, I'll read its text. Car photos are not sent for analysis — only text data (VIN, mileage, MMR, damage, report).",
     "bulkUploadButton": "Upload several reports at once",
     "bulkUploading": "Uploading…",
     "bulkUploadHint": "The car for each file is matched by VIN in its name",
@@ -167,6 +169,18 @@
       "unmatched": "No car found by VIN in file name: {list}"
     },
     "noCars": "No cars yet.",
+    "settings": {
+      "title": "Before running the analysis",
+      "purchaseFeeLabel": "Purchase fee ($)",
+      "saleFeeLabel": "Sale fee ($)",
+      "hint": "These amounts are used for every car when calculating profit, instead of guessing them.",
+      "bidMarkupLabel": "Markup over MMR for max bid ($)",
+      "targetMarkupLabel": "Markup over cost basis for target price ($)",
+      "saveMarkup": "Save",
+      "savingMarkup": "Saving…",
+      "markupSaved": "Saved",
+      "markupHint": "Min bid = MMR, max bid = MMR + ${bidMarkup}. Target sale price = max bid + purchase fee + ${targetMarkup}. These values are saved in the database and shared by everyone analyzing cars."
+    },
     "mmrLabel": "MMR ${value}",
     "uploadReport": "Upload report",
     "replaceReport": "Replace report",
@@ -196,11 +210,46 @@
       "netProceeds": "Net Proceeds",
       "expectedProfit": "Expected Profit",
       "risk": "Risk",
-      "aiComment": "AI Comment"
+      "aiComment": "Comment"
     },
     "publishToFacebook": "To Facebook",
     "marketSearch": "FB Market",
     "deleteRow": "Delete"
+  },
+  "expenses": {
+    "pageTitle": "Expenses",
+    "pageSubtitle": "Sold cars grouped by the month they were sold — expenses, sale price and profit",
+    "noCars": "No sold cars yet",
+    "noCarsHint": "Switch a car's status to \"Sold\" on the dashboard — it'll show up here, filed under the month it sold.",
+    "monthNoCars": "Nothing here yet",
+    "monthNoCarsHint": "Pick another month above, or another year — sold cars will show up here automatically.",
+    "yearLabel": "Year:",
+    "yearSummary": {
+      "spent": "Spent this year",
+      "earned": "Earned this year",
+      "profit": "Profit this year",
+      "sold": "Cars sold"
+    },
+    "headers": {
+      "car": "Car",
+      "vin": "VIN",
+      "soldDate": "Sold on",
+      "purchasePrice": "Purchase price",
+      "expenses": "Expenses",
+      "totalCost": "Total cost",
+      "soldPrice": "Sold for",
+      "profit": "Profit"
+    },
+    "totals": {
+      "label": "Month total:"
+    },
+    "purchasePricePlaceholder": "$ Price",
+    "soldPricePlaceholder": "$ Sold for",
+    "notesPlaceholder": "Jot down every expense as it comes, I'll total it up:\n\nbrake pads — $120\ntowing — $80\ndetailing — $150\ninterior cleaning — 60",
+    "recalcButton": "Calculate",
+    "recalculating": "Calculating…",
+    "recalcError": "Couldn't calculate the total",
+    "aiTotalLabel": "Calculated:"
   },
   "market": {
     "pageTitle": "Market Analytics",
@@ -232,6 +281,32 @@
       "purchase": "Purchase",
       "sale": "Sale",
       "spread": "Spread"
+    }
+  },
+  "admin": {
+    "pageTitle": "Admin · Users",
+    "pageSubtitle": "{count, plural, one {# user} other {# users}} total",
+    "periods": {
+      "day": "Today",
+      "week": "This week",
+      "month": "This month",
+      "year": "This year"
+    },
+    "signupsTitle": "Sign-ups",
+    "signupsSubtitle": "New users per period and per day (last 30 days)",
+    "activesTitle": "Active users",
+    "activesSubtitle": "Users active per period and DAU per day (last 30 days)",
+    "monthlyTrendTitle": "Sign-ups by month",
+    "monthlyTrendSubtitle": "User base growth trend over the last 12 months",
+    "vc": {
+      "title": "Investor metrics",
+      "subtitle": "What a venture investor looks at first in growth and retention metrics",
+      "dauMau": "DAU/MAU (stickiness)",
+      "wauMau": "WAU/MAU",
+      "signupGrowthWoW": "Sign-up growth WoW",
+      "signupGrowthMoM": "Sign-up growth MoM",
+      "retention30d": "30-day retention",
+      "avgActiveDays": "Active days out of 30 (active users)"
     }
   },
   "apiErrors": {

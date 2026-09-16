@@ -29,6 +29,12 @@ interface CompsCache {
 let cache: CompsCache | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 минут — уменьши, если компы добавляются часто
 
+// Наблюдение по факту: машины уходят в среднем минимум на $1500 выше MMR,
+// даже когда посчитанная по компам % наценка (по модели/марке/глобально)
+// даёт меньше. Используется как ПОЛ поверх процентного расчёта в
+// estimateRetailTarget — не подменяет его, а не даёт цене уйти ниже.
+export const MIN_MARKUP_OVER_MMR_USD = 1500;
+
 function median(nums: number[]): number {
     const s = [...nums].sort((a, b) => a - b);
     const mid = Math.floor(s.length / 2);
@@ -108,9 +114,12 @@ export async function estimateRetailTarget(make: string, model: string, mmr: num
     }
 
     const clipped = Math.min(Math.max(markupPct, 40), 180);
-    const target = Math.round(mmr * (1 + clipped / 100));
+    const target = Math.max(Math.round(mmr * (1 + clipped / 100)), Math.round(mmr + MIN_MARKUP_OVER_MMR_USD));
+    // Пересчитываем markupPctUsed от итогового target (после пола), чтобы это
+    // поле не расходилось с реальной цифрой, которую видит модель и юзер.
+    const markupPctUsed = Math.round(((target - mmr) / mmr) * 100);
 
-    return { target, markupPctUsed: Math.round(clipped), basis, sampleSize: sameModel.length };
+    return { target, markupPctUsed, basis, sampleSize: sameModel.length };
 }
 
 export async function getCompsSummaryForPrompt(): Promise<string> {

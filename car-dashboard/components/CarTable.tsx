@@ -156,12 +156,6 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
     router.refresh();
   }
 
-  function publishToFacebook(car: CarWithParsed) {
-    const apiBase = window.location.origin;
-    const url = `https://www.facebook.com/marketplace/create/vehicle?fillFromApp=${car.id}&apiBase=${encodeURIComponent(apiBase)}`;
-    window.open(url, "_blank");
-  }
-
   if (!cars.length) {
     return (
       <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 8 }}>
@@ -200,7 +194,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
         <div style={{ flex: 1 }} />
 
         <button
-          className="btn btn-outline btn-sm"
+          className="btn btn-primary btn-sm"
           onClick={openCompare}
           disabled={selected.size < 2}
         >
@@ -279,9 +273,6 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                   </select>
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>
-                  <button className="btn btn-accent btn-sm" style={{ marginRight: 6 }} onClick={() => publishToFacebook(car)}>
-                    {t("publishToFacebook")}
-                  </button>
                   <button className="btn btn-outline btn-sm" onClick={() => deleteCar(car.id)}>
                     {t("deleteRow")}
                   </button>

@@ -34,9 +34,22 @@ export async function PATCH(
   const { id } = await params;
   const raw = await req.json();
   const body = normalizeCarInput(raw);
+  const data: ReturnType<typeof serializeCarInput> & { soldAt?: Date | null } = serializeCarInput(body);
+
+  // soldAt выставляется автоматически по переходу статуса, а не руками —
+  // это дата, по которой машина попадает в нужный месяц на странице /expenses.
+  if (body.status !== undefined) {
+    const current = await prisma.car.findUnique({ where: { id }, select: { status: true } });
+    if (body.status === "sold" && current?.status !== "sold") {
+      data.soldAt = new Date();
+    } else if (body.status !== "sold" && current?.status === "sold") {
+      data.soldAt = null;
+    }
+  }
+
   const updated = await prisma.car.update({
     where: { id },
-    data: serializeCarInput(body),
+    data,
   });
   return NextResponse.json(parseCar(updated));
 }

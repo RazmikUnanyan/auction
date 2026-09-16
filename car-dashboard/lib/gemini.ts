@@ -10,6 +10,19 @@
 
 const GEMINI_MODEL = "gemini-3.1-flash-lite"; // при желании можно заменить на более мощную модель
 
+// Фиксированная стратегия ставок: когда у машины есть MMR, minBid/maxBid
+// считаются НАПРЯМУЮ от MMR по формуле, а не додумываются моделью — так они
+// предсказуемы и одинаковы для каждой машины с известным MMR (см. хардкод
+// после ответа Gemini в analyzeCarsWithGemini).
+// minBid = MMR, maxBid = MMR + bidMarkupOverMmr.
+// targetPrice — от себестоимости, а не от MMR: maxBid + purchaseFee + targetMarkupOverCost.
+// Сами коэффициенты редактируются на /analysis (карточка "Перед анализом") и
+// хранятся в БД — см. AnalysisSettings в schema.prisma и
+// app/api/analysis-settings/route.ts. Значения ниже — дефолт на случай,
+// если вызывающий код их не передал.
+const DEFAULT_BID_MARKUP_OVER_MMR_USD = 1500;
+const DEFAULT_TARGET_MARKUP_OVER_COST_USD = 2500;
+
 export interface MarketBenchmark {
     suggestedTargetPrice: number;
     markupPctUsed: number;
@@ -47,6 +60,10 @@ export interface AiAnalysisResult {
 
 export interface AnalysisOptions {
     marketContext?: string | null; // сводка по маркам ("FORD: наценка ~94%, n=23", ...), либо null
+    purchaseFee?: number; // комиссия при покупке в USD, задаётся пользователем на странице /analysis перед запуском
+    saleFee?: number; // комиссия при продаже в USD, задаётся пользователем на странице /analysis перед запуском
+    bidMarkupOverMmr?: number; // maxBid = MMR + это значение (из AnalysisSettings в БД)
+    targetMarkupOverCost?: number; // targetPrice = maxBid + purchaseFee + это значение (из AnalysisSettings в БД)
 }
 
 export async function analyzeCarsWithGemini(
@@ -54,7 +71,11 @@ export async function analyzeCarsWithGemini(
     cars: CarForAnalysis[],
     options: AnalysisOptions = {}
 ): Promise<AiAnalysisResult[]> {
-    const prompt = buildPrompt(cars, options.marketContext ?? null);
+    const purchaseFee = options.purchaseFee ?? 600;
+    const saleFee = options.saleFee ?? 600;
+    const bidMarkupOverMmr = options.bidMarkupOverMmr ?? DEFAULT_BID_MARKUP_OVER_MMR_USD;
+    const targetMarkupOverCost = options.targetMarkupOverCost ?? DEFAULT_TARGET_MARKUP_OVER_COST_USD;
+    const prompt = buildPrompt(cars, options.marketContext ?? null, purchaseFee, saleFee, bidMarkupOverMmr, targetMarkupOverCost);
 
     const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -89,10 +110,82 @@ export async function analyzeCarsWithGemini(
         throw new Error("Ответ Gemini не содержит массив results");
     }
 
-    return parsed.results;
+    // Комиссии — заданы пользователем, а не придуманы моделью, поэтому не
+    // доверяем тому, что Gemini честно подставила именно эти цифры: жёстко
+    // проставляем их и пересчитываем зависящие от них поля сами. То же самое
+    // с minBid/maxBid/targetPrice, когда у машины есть MMR — считаем их по
+    // фиксированной формуле в коде, а не доверяем догадке модели.
+    const mmrById = new Map(cars.map((c) => [c.id, c.mmr ? Number(c.mmr) : NaN]));
+
+    return parsed.results.map((r) => {
+        const mmr = mmrById.get(r.id);
+        const hasMmr = mmr !== undefined && Number.isFinite(mmr) && mmr > 0;
+
+        const minBid = hasMmr ? mmr : r.minBid;
+        const maxBid = hasMmr ? mmr + bidMarkupOverMmr : r.maxBid;
+        const targetPrice = maxBid + purchaseFee + targetMarkupOverCost;
+
+        const netProceeds = targetPrice - saleFee;
+        const expectedProfit = netProceeds - (maxBid + purchaseFee);
+        return { ...r, minBid, maxBid, purchaseFee, targetPrice, saleFee, netProceeds, expectedProfit };
+    });
 }
 
-function buildPrompt(cars: CarForAnalysis[], marketContext: string | null): string {
+// Пользователь хаотично набирает расходы по машине в текстовом виде на
+// странице /expenses ("тормозные колодки 120, буксировка $80...") — эта
+// функция вытаскивает из этого текста сумму всех потраченных денег.
+export async function estimateExpensesTotal(apiKey: string, notes: string): Promise<number> {
+    const prompt = `You are given free-form notes a used-car flipper typed about expenses on ONE vehicle (repairs, parts, towing, detailing, fees, etc). The notes may be in Russian or English, informal, with inconsistent currency formatting.
+
+Sum up ONLY the amounts that represent money actually spent. Ignore numbers that are not costs (mileage, dates, quantities, phone numbers, etc).
+
+Return ONLY strict JSON, no markdown, in this exact shape: {"total": 0}
+The total must be a plain number in USD (no currency symbols), rounded to the nearest whole dollar. If no costs are found, return {"total": 0}.
+
+Notes:
+${notes}`;
+
+    const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json" },
+            }),
+        }
+    );
+
+    const data = await resp.json();
+    if (!resp.ok) {
+        throw new Error(data?.error?.message || "Ошибка Gemini API");
+    }
+
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) {
+        throw new Error("Gemini не вернул текст ответа");
+    }
+
+    let parsed: { total?: number };
+    try {
+        parsed = JSON.parse(text);
+    } catch {
+        throw new Error("Не удалось разобрать JSON от Gemini: " + text.slice(0, 300));
+    }
+
+    const total = Number(parsed.total);
+    return Number.isFinite(total) ? total : 0;
+}
+
+function buildPrompt(
+    cars: CarForAnalysis[],
+    marketContext: string | null,
+    purchaseFee: number,
+    saleFee: number,
+    bidMarkupOverMmr: number,
+    targetMarkupOverCost: number
+): string {
     const carsJson = JSON.stringify(
         cars.map((c) => ({
             id: c.id,
@@ -110,35 +203,44 @@ function buildPrompt(cars: CarForAnalysis[], marketContext: string | null): stri
     );
 
     const benchmarkInstructions = `
-GROUND TRUTH — REAL HOUSTON MARKET DATA (this overrides your general knowledge):
+GROUND TRUTH — REAL HOUSTON MARKET DATA (context for your comment/riskLevel judgement only —
+minBid/maxBid/targetPrice are computed separately by fixed formula, see below, do not try to
+override them):
 Each car may include a "marketBenchmark" object computed from actual completed sales in Houston
 (field "suggestedTargetPrice" = realistic resale price derived from real comps, "basis" tells you
 whether it was matched on exact model, on make average, or a global fallback, "sampleSize" is how
-many real comps back it up).
+many real comps back it up). Use it only to note in "comment" when a car's fixed target price looks
+unusually high or low relative to typical real-world comps for that model — not to compute the price.
 
 Aggregate markup-over-MMR by make, from the same real dataset:
 ${marketContext ?? "(нет данных)"}
-
-Rules for targetPrice when marketBenchmark is present:
-- Treat "suggestedTargetPrice" as your starting point, NOT a suggestion to ignore.
-- Adjust it based on this car's specific condition (damage, report, mileage vs typical), but do NOT
-  deviate from suggestedTargetPrice by more than ~20% unless you name the specific reason in "comment".
-- The higher "sampleSize" and the more specific "basis" ("model" > "make" > "global"), the more you
-  should trust suggestedTargetPrice as-is.
-- If marketBenchmark is null (no MMR or no matching comps), fall back to your general market knowledge
-  and say so implicitly by keeping the comment focused on condition/risk rather than market comps.
 `;
 
-    return `You are an expert used-car flipping analyst in the US (Texas). You are given a list of cars sourced from a dealer auction (CarMax Auctions / ADESA). For EACH car, estimate a realistic flip plan and rank all cars from the BEST deal to the WORST by expected profit.
-${benchmarkInstructions}
+    const bidFormulaInstructions = `
+FIXED BIDDING FORMULA — do NOT estimate these yourself, just echo the math (the server recomputes
+them anyway, so getting this exactly right matters less than getting titleStatus/riskLevel/comment right):
+- If mmr is provided: minBid = mmr, maxBid = mmr + ${bidMarkupOverMmr}.
+- If mmr is missing: estimate minBid/maxBid from general market knowledge instead.
+- targetPrice = maxBid + purchaseFee + ${targetMarkupOverCost} (target price is total cost basis plus a fixed margin — NOT based on mmr directly).
+`;
+
+    const feeInstructions = `
+FIXED FEES — the user set these before running the analysis. Use EXACTLY these two numbers for
+EVERY car, do not guess your own, do not vary them car-to-car:
+- purchaseFee = ${purchaseFee} USD
+- saleFee = ${saleFee} USD
+`;
+
+    return `You are an expert used-car flipping analyst in the US (Texas). You are given a list of cars sourced from a dealer auction (CarMax Auctions / ADESA). For EACH car, estimate a realistic flip plan. Since minBid/maxBid/targetPrice follow a fixed formula (see below) and purchaseFee/saleFee are fixed too, expectedProfit will come out identical for every car that has an mmr — so rank cars from BEST to WORST primarily by riskLevel/titleStatus/openComplaints (lowest risk first), using expectedProfit only as a tiebreaker.
+${benchmarkInstructions}${bidFormulaInstructions}${feeInstructions}
 For each car, produce:
 - titleStatus: short summary of title/accident status. Use the "knownDamage" list and "reportExcerpt" (an AutoCheck-style report, if provided) to judge this. If no data at all, say "Unknown — check AutoCheck".
 - openComplaints: short summary of any open recalls/complaints found in reportExcerpt, or "Unknown" if not available.
 - ownersCount: number of previous owners if it can be inferred from reportExcerpt, else "Unknown".
-- minBid / maxBid: a realistic auction bidding range in USD, informed by mmr (if given) and condition/risk.
-- purchaseFee: typical buyer's auction fee in USD (default to 600 if unsure).
-- targetPrice: a realistic resale price in USD for this exact year/make/model/trim/mileage/condition in Texas. When marketBenchmark is present, follow the rules above; otherwise use your general knowledge of used car values.
-- saleFee: any selling cost/fee in USD (default to 600 if you assume detailing/recon costs, or 0 if none).
+- minBid / maxBid: follow the FIXED BIDDING FORMULA above.
+- purchaseFee: exactly ${purchaseFee} (the fixed fee above).
+- targetPrice: follow the FIXED BIDDING FORMULA above.
+- saleFee: exactly ${saleFee} (the fixed fee above).
 - netProceeds: targetPrice - saleFee.
 - expectedProfit: netProceeds - (maxBid + purchaseFee).
 - riskLevel: "low" | "medium" | "high" based on title issues, damage, mileage, complaints.
@@ -161,7 +263,7 @@ For each car, produce:
 Return ONLY strict JSON, no markdown, in this exact shape:
 {"results": [{"id": "...", "titleStatus": "...", "openComplaints": "...", "ownersCount": "...", "minBid": 0, "maxBid": 0, "purchaseFee": 0, "targetPrice": 0, "saleFee": 0, "netProceeds": 0, "expectedProfit": 0, "riskLevel": "low", "comment": "..."}]}
 
-The "results" array MUST be sorted from the highest expectedProfit (best deal) to the lowest (worst deal). Include every car id from the input, exactly once.
+The "results" array MUST be sorted from the BEST deal to the WORST, per the ranking rule above (risk-first, expectedProfit as tiebreaker). Include every car id from the input, exactly once.
 
 Cars:
 ${carsJson}`;

@@ -6,6 +6,9 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Sidebar from "@/components/Sidebar";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { touchUserActivity } from "@/lib/auth/activity";
+import { isAdminEmail } from "@/lib/auth/admin";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -38,12 +41,19 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const messages = await getMessages();
 
+  // Залогиненный юзер — отмечаем сегодняшнюю активность для /admin-аналитики
+  // и решаем, показывать ли пункт "Admin" в сайдбаре. На /login юзера нет —
+  // getCurrentUser() вернёт null, ничего не делаем.
+  const user = await getCurrentUser();
+  if (user) await touchUserActivity(user.id);
+  const isAdmin = isAdminEmail(user?.email);
+
   return (
       <html lang={locale}>
       <body>
       <NextIntlClientProvider messages={messages}>
         <div className="app-shell">
-          <Sidebar />
+          <Sidebar isAdmin={isAdmin} />
           <div className="app-content">{children}</div>
         </div>
       </NextIntlClientProvider>

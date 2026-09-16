@@ -61,10 +61,13 @@ function dataUrlParts(dataUrl) {
   return { mimeType: match[1], base64: match[2] };
 }
 
-// Один запрос на редактирование фото: по необходимости (1) вписывает
-// настоящий номерной знак на машину в нужном месте под правильным углом,
-// и/или (2) заменяет фон на привлекательную парковку жилого комплекса
-// с деревьями. Машина сама по себе не должна меняться.
+// Один запрос на редактирование фото: по необходимости (1) добавляет на
+// машину номерной знак в нужном месте под правильным углом — НО максимально
+// заблюренный, так чтобы ни одну цифру или букву нельзя было разобрать
+// (публикуем фото на Facebook Marketplace, реальный номер туда попадать не
+// должен — блюр нужен для приватности, сам факт наличия знака только для
+// реалистичности фото), и/или (2) заменяет фон на привлекательную парковку
+// жилого комплекса с деревьями. Машина сама по себе не должна меняться.
 async function geminiEditPhoto(apiKey, imageDataUrl, plateNumber, replaceBackground) {
   const parts = dataUrlParts(imageDataUrl);
   if (!parts) return null;
@@ -72,7 +75,7 @@ async function geminiEditPhoto(apiKey, imageDataUrl, plateNumber, replaceBackgro
   const instructions = [];
   if (plateNumber) {
     instructions.push(
-      `This vehicle has no visible license plate in this photo. Add a realistic Texas license plate reading exactly "${plateNumber}" mounted in the correct location for this angle (front or rear plate bracket, whichever is visible), sized, angled and lit naturally to match the vehicle and photo perspective.`
+      'This vehicle has no visible license plate in this photo. Add a plate-shaped license plate mount in the correct location for this angle (front or rear plate bracket, whichever is visible), sized, angled and lit naturally to match the vehicle and photo perspective. IMPORTANT: the plate itself must be heavily blurred/out-of-focus, like a strong privacy blur or motion blur — it must be completely illegible, with no readable digits, letters, or sharp character edges whatsoever, just a plausible blurred plate-colored rectangle. Do not render any specific, legible characters or text on it — the goal is that nobody can tell what the plate number is.'
     );
   }
   if (replaceBackground) {

@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { BarChart3, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, Sparkles, X } from "lucide-react";
+import { BarChart3, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
-export default function Sidebar() {
+export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
     const pathname = usePathname();
     const router = useRouter();
     const t = useTranslations("sidebar");
@@ -16,8 +16,10 @@ export default function Sidebar() {
     const NAV_ITEMS = [
         { href: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
         { href: "/analysis", label: t("nav.analysis"), icon: Sparkles },
-        { href: "/market", label: t("nav.market"), icon: BarChart3 },
-        { href: "/cars/new", label: t("nav.addCar"), icon: PlusCircle },
+        { href: "/expenses", label: t("nav.expenses"), icon: Wallet },
+        // { href: "/market", label: t("nav.market"), icon: BarChart3 },
+        // { href: "/cars/new", label: t("nav.addCar"), icon: PlusCircle },
+        ...(isAdmin ? [{ href: "/admin", label: t("nav.admin"), icon: ShieldCheck }] : []),
     ];
 
     // Закрываем мобильное меню при переходе на другую страницу.

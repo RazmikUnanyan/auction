@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Car" ADD COLUMN     "expenses" DOUBLE PRECISION DEFAULT 0,
+ADD COLUMN     "soldAt" TIMESTAMP(3),
+ADD COLUMN     "soldPrice" DOUBLE PRECISION;

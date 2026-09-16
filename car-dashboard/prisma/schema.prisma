@@ -70,6 +70,17 @@ model Car {
   // new -> собрано с аукциона; listed -> опубликовано в Marketplace; sold -> продано
   status        String   @default("new")
 
+  // Расходы, итоговая цена продажи и дата продажи — забиваются на странице
+  // /expenses. expensesNotes — вольный текст ("тормозные колодки $120,
+  // буксировка $80..."), expensesTotal — сумма, которую из этого текста
+  // считает Gemini (см. POST /api/cars/[id]/expenses-total). soldAt
+  // выставляется автоматически при переходе status -> "sold" (см. PATCH
+  // /api/cars/[id]) и используется, чтобы отнести машину к месяцу продажи.
+  expensesNotes String?
+  expensesTotal Float?   @default(0)
+  soldPrice     Float?
+  soldAt        DateTime?
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
@@ -78,6 +89,21 @@ model User {
   id        String   @id @default(cuid())
   email     String   @unique
   createdAt DateTime @default(now())
+}
+
+// Лёгкий лог активности для админ-аналитики (/admin, только для
+// ADMIN_EMAIL) — максимум одна запись на пользователя в календарный день
+// (UTC), пишется через touchUserActivity() при каждом рендере layout.tsx у
+// залогиненного юзера (см. lib/auth/activity.ts). День, а не точное время —
+// этого достаточно для DAU/WAU/MAU/YAU и не раздувает таблицу.
+model UserActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  day       DateTime // полночь UTC того дня, когда юзер был активен
+  createdAt DateTime @default(now())
+
+  @@unique([userId, day])
+  @@index([day])
 }
 
 // Одноразовые коды входа, отправляемые на почту. Храним хэш кода, а не сам
@@ -92,6 +118,18 @@ model LoginCode {
   createdAt  DateTime  @default(now())
 
   @@index([email])
+}
+
+// Синглтон-таблица (всегда одна строка с id=1) с настройками формулы
+// ставок/целевой цены на странице /analysis — редактируется прямо там
+// (карточка "Перед анализом"), см. app/api/analysis-settings/route.ts.
+// bidMarkupOverMmr: maxBid = MMR + bidMarkupOverMmr.
+// targetMarkupOverCost: targetPrice = maxBid + purchaseFee + targetMarkupOverCost.
+model AnalysisSettings {
+  id                   Int      @id @default(1)
+  bidMarkupOverMmr     Int      @default(1500)
+  targetMarkupOverCost Int      @default(2500)
+  updatedAt            DateTime @updatedAt
 }
 
 model MarketComp {

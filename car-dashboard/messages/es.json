@@ -8,11 +8,13 @@
     "brandSubtitle": "Car Dashboard",
     "nav": {
       "dashboard": "Panel",
-      "analysis": "Análisis IA",
+      "analysis": "Análisis",
+      "expenses": "Gastos",
       "market": "Mercado",
-      "addCar": "Añadir coche"
+      "addCar": "Añadir coche",
+      "admin": "Admin"
     },
-    "footerHint": "La comparación y el análisis con IA están disponibles directamente desde la lista de coches — selecciona 2 o más y pulsa «Comparar».",
+    "footerHint": "La comparación y el análisis están disponibles directamente desde la lista de coches — selecciona 2 o más y pulsa «Comparar».",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "logout": "Cerrar sesión"
@@ -62,7 +64,8 @@
   "dashboard": {
     "title": "Mis coches",
     "subtitleCount": "{count, plural, one {# coche} other {# coches}} en la base de datos",
-    "addCar": "+ Añadir coche"
+    "addCar": "+ Añadir coche",
+    "hint": "¿Quieres comprobar la demanda antes de comprar? Haz un análisis y publica el coche en Facebook Marketplace antes de comprarlo."
   },
   "carTable": {
     "searchPlaceholder": "Buscar: VIN, marca, modelo...",
@@ -83,7 +86,6 @@
     },
     "noCars": "Todavía no hay coches. Recógelos con la extensión Auction → FB Marketplace directamente desde la página de la subasta.",
     "noResults": "No se encontró nada con estos filtros.",
-    "publishToFacebook": "A Facebook",
     "deleteRow": "Eliminar",
     "deleteConfirmOne": "¿Eliminar este coche de la lista?",
     "deleteConfirmMany": "¿Eliminar {count, plural, one {# coche} other {# coches}} de la lista?"
@@ -155,9 +157,9 @@
     }
   },
   "analysis": {
-    "pageTitle": "Análisis IA",
+    "pageTitle": "Análisis",
     "pageSubtitle": "Selecciona coches para comparar — Gemini evaluará el riesgo y el potencial de cada uno",
-    "intro": "Marca los coches para comparar (mínimo 2). Si quieres, sube un archivo de informe (AutoCheck, etc.) para cada uno — si es HTML, la IA leerá su texto. Las fotos de los coches no se envían al análisis — solo datos de texto (VIN, kilometraje, MMR, daños, informe).",
+    "intro": "Marca los coches para comparar (mínimo 2). Si quieres, sube un archivo de informe (AutoCheck, etc.) para cada uno — si es HTML, leeré su texto. Las fotos de los coches no se envían al análisis — solo datos de texto (VIN, kilometraje, MMR, daños, informe).",
     "bulkUploadButton": "Subir varios informes a la vez",
     "bulkUploading": "Subiendo…",
     "bulkUploadHint": "El coche de cada archivo se determina por el VIN en su nombre",
@@ -167,6 +169,18 @@
       "unmatched": "No se encontró coche por el VIN en el nombre del archivo: {list}"
     },
     "noCars": "Todavía no hay coches.",
+    "settings": {
+      "title": "Antes de analizar",
+      "purchaseFeeLabel": "Comisión de compra ($)",
+      "saleFeeLabel": "Comisión de venta ($)",
+      "hint": "Uso estos importes para cada coche al calcular el beneficio, en lugar de adivinarlos.",
+      "bidMarkupLabel": "Margen sobre el MMR para la puja máx. ($)",
+      "targetMarkupLabel": "Margen sobre el costo base para el precio objetivo ($)",
+      "saveMarkup": "Guardar",
+      "savingMarkup": "Guardando…",
+      "markupSaved": "Guardado",
+      "markupHint": "Puja mín. = MMR, puja máx. = MMR + ${bidMarkup}. Precio objetivo de venta = puja máx. + comisión de compra + ${targetMarkup}. Estos valores se guardan en la base de datos y son comunes para todos los que analizan coches."
+    },
     "mmrLabel": "MMR ${value}",
     "uploadReport": "Subir informe",
     "replaceReport": "Reemplazar informe",
@@ -196,11 +210,46 @@
       "netProceeds": "Ingreso neto",
       "expectedProfit": "Beneficio esperado",
       "risk": "Riesgo",
-      "aiComment": "Comentario de la IA"
+      "aiComment": "Comentario"
     },
     "publishToFacebook": "A Facebook",
     "marketSearch": "Mercado FB",
     "deleteRow": "Eliminar"
+  },
+  "expenses": {
+    "pageTitle": "Gastos",
+    "pageSubtitle": "Coches vendidos agrupados por el mes de venta — gastos, precio de venta y beneficio",
+    "noCars": "Todavía no hay coches vendidos",
+    "noCarsHint": "Cambia el estado de un coche a «Vendido» en el panel — aparecerá aquí, en el mes en que se vendió.",
+    "monthNoCars": "Todavía no hay nada aquí",
+    "monthNoCarsHint": "Elige otro mes arriba, u otro año — los coches vendidos aparecerán aquí automáticamente.",
+    "yearLabel": "Año:",
+    "yearSummary": {
+      "spent": "Gastado este año",
+      "earned": "Ganado este año",
+      "profit": "Beneficio este año",
+      "sold": "Coches vendidos"
+    },
+    "headers": {
+      "car": "Coche",
+      "vin": "VIN",
+      "soldDate": "Fecha de venta",
+      "purchasePrice": "Precio de compra",
+      "expenses": "Gastos",
+      "totalCost": "Costo total",
+      "soldPrice": "Vendido por",
+      "profit": "Beneficio"
+    },
+    "totals": {
+      "label": "Total del mes:"
+    },
+    "purchasePricePlaceholder": "$ Precio",
+    "soldPricePlaceholder": "$ Vendido por",
+    "notesPlaceholder": "Apunta aquí todos los gastos tal cual, yo haré la suma:\n\npastillas de freno — $120\nremolque — $80\ndetallado — $150\nlimpieza de interior — 60",
+    "recalcButton": "Calcular",
+    "recalculating": "Calculando…",
+    "recalcError": "No se pudo calcular el total",
+    "aiTotalLabel": "Calculado:"
   },
   "market": {
     "pageTitle": "Análisis de mercado",
@@ -232,6 +281,32 @@
       "purchase": "Compra",
       "sale": "Venta",
       "spread": "Margen"
+    }
+  },
+  "admin": {
+    "pageTitle": "Admin · Usuarios",
+    "pageSubtitle": "{count, plural, one {# usuario} other {# usuarios}} en total",
+    "periods": {
+      "day": "Hoy",
+      "week": "Esta semana",
+      "month": "Este mes",
+      "year": "Este año"
+    },
+    "signupsTitle": "Registros",
+    "signupsSubtitle": "Nuevos usuarios por periodo y por día (últimos 30 días)",
+    "activesTitle": "Usuarios activos",
+    "activesSubtitle": "Usuarios activos por periodo y DAU por día (últimos 30 días)",
+    "monthlyTrendTitle": "Registros por mes",
+    "monthlyTrendSubtitle": "Tendencia de crecimiento de la base de usuarios en los últimos 12 meses",
+    "vc": {
+      "title": "Métricas para inversores",
+      "subtitle": "Lo primero que mira un inversor de capital riesgo en métricas de crecimiento y retención",
+      "dauMau": "DAU/MAU (stickiness)",
+      "wauMau": "WAU/MAU",
+      "signupGrowthWoW": "Crecimiento de registros WoW",
+      "signupGrowthMoM": "Crecimiento de registros MoM",
+      "retention30d": "Retención a 30 días",
+      "avgActiveDays": "Días activos de 30 (usuarios activos)"
     }
   },
   "apiErrors": {

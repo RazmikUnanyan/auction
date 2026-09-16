@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
 <meta charset="UTF-8">
-<title>Auction → FB Marketplace</title>
+<title data-i18n="extName">Auction → FB Marketplace</title>
 <style>
   body { font-family: -apple-system, Arial, sans-serif; width: 340px; padding: 12px; }
   h3 { margin: 0 0 8px; font-size: 15px; }
@@ -30,15 +30,16 @@
 </style>
 </head>
 <body>
-  <h3>Auction → FB Marketplace</h3>
-  <a href="#" id="openSettings" style="display:block; font-size:12px; margin-bottom:8px; color:#7c3aed;">⚙ Настройки (API-ключ Gemini, номер)</a>
-  <button id="grab" class="primary">1. Собрать список машин с этой страницы</button>
+  <h3 data-i18n="extName">Auction → FB Marketplace</h3>
+  <a href="#" id="openSettings" data-i18n="openSettingsLink" style="display:block; font-size:12px; margin-bottom:8px; color:#7c3aed;">⚙ Настройки (API-ключ Gemini, номер)</a>
+  <button id="grab" class="primary" data-i18n="grabButton">1. Собрать список машин с этой страницы</button>
   <div id="carList"></div>
   <div id="photoPicker"></div>
-  <button id="process" class="primary" style="background:#0891b2;">2. Обработать через Gemini (описание + фото)</button>
-  <button id="sendToDashboard" class="primary" style="background:#16a34a;">3. Отправить в Dashboard</button>
-  <button id="post" class="primary post">4. Открыть Marketplace и заполнить выбранной машиной</button>
+  <button id="process" class="primary" style="background:#0891b2;" data-i18n="processButton">2. Обработать через Gemini (описание + фото)</button>
+  <button id="sendToDashboard" class="primary" style="background:#16a34a;" data-i18n="sendToDashboardButton">3. Отправить в Dashboard</button>
+  <button id="post" class="primary post" data-i18n="postButton">4. Открыть Marketplace и заполнить выбранной машиной</button>
   <div id="status"></div>
+  <script src="i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

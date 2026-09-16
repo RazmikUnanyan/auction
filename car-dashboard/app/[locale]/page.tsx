@@ -21,6 +21,10 @@ export default async function DashboardPage() {
         <Link href="/cars/new" className="btn btn-primary">{t("addCar")}</Link>
       </div>
 
+      <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>
+        {t("hint")}
+      </div>
+
       <div className="card" style={{ padding: 16 }}>
         <CarTable cars={parsed} />
       </div>

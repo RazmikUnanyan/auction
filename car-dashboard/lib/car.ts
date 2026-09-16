@@ -59,6 +59,12 @@ export type CarInput = {
   autocheckUrl?: string;
   sourceUrl?: string;
   status?: string;
+  // Забиваются руками на странице /expenses. expensesNotes — вольный текст,
+  // expensesTotal — сумма, которую Gemini считает из этого текста
+  // (см. /api/cars/[id]/expenses-total).
+  expensesNotes?: string | null;
+  expensesTotal?: number | null;
+  soldPrice?: number | null;
   // Расширение иногда присылает эти поля вместо sourceUrl — принимаем и их,
   // но в базу они не пишутся напрямую (см. normalizeCarInput).
   pageUrl?: string;
@@ -73,7 +79,7 @@ const ALLOWED_KEYS = [
   "transmission", "drivetrain", "engine", "body",
   "exteriorColor", "interiorColor", "location", "price", "mmr",
   "damage", "features", "images", "description", "autocheckUrl",
-  "sourceUrl", "status",
+  "sourceUrl", "status", "expensesNotes", "expensesTotal", "soldPrice",
 ] as const;
 
 export function normalizeCarInput(raw: Record<string, unknown>): CarInput {
