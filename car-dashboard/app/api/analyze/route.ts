@@ -76,7 +76,16 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: t("minTwoCars") }, { status: 400 });
     }
 
-    const cars = await prisma.car.findMany({ where: { id: { in: carIds } } });
+    // Явный select: этому роуту не нужны images (base64-фото) и прочие поля
+    // списков — только то, что реально идёт в промпт Gemini.
+    const cars = await prisma.car.findMany({
+        where: { id: { in: carIds } },
+        select: {
+            id: true, year: true, make: true, model: true, trim: true, vin: true,
+            mileage: true, mmr: true, damage: true, features: true,
+            reportFileType: true, reportFileData: true,
+        },
+    });
 
     const [analysisSettings, compsSummary, benchmarks, reportTexts] = await Promise.all([
         prisma.analysisSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } }),

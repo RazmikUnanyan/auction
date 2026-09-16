@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { CalendarOff, PiggyBank, Sparkles } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
+import CarThumb from "@/components/ui/CarThumb";
 
 function toNumber(value: string | null | undefined): number {
     if (!value) return 0;
@@ -294,12 +295,7 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                             {monthRows.map(({ car, purchasePrice, expensesTotal, totalCost, soldPrice, profit }) => (
                                 <tr key={car.id} style={{ verticalAlign: "top" }}>
                                     <td>
-                                        {car.images[0] ? (
-                                            // eslint-disable-next-line @next/next/no-img-element
-                                            <img src={car.images[0]} alt="" className="thumb" />
-                                        ) : (
-                                            <div className="thumb" style={{ background: "var(--neutral-bg)" }} />
-                                        )}
+                                        <CarThumb carId={car.id} />
                                     </td>
                                     <td>
                                         <Link href={`/cars/${car.id}`} className="link">

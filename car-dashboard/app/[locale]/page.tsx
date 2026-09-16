@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { parseCar } from "@/lib/car";
+import { CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
 import { Link } from "@/i18n/navigation";
 
@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const t = await getTranslations("dashboard");
-  const cars = await prisma.car.findMany({ orderBy: { createdAt: "desc" } });
-  const parsed = cars.map(parseCar);
+  const cars = await prisma.car.findMany({ orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
+  const parsed = cars.map(parseCarListItem);
 
   return (
     <main className="page">

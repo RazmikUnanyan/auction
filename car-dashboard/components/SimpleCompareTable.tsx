@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { CarWithParsed } from "@/lib/car";
+import CarThumb from "@/components/ui/CarThumb";
 
 const ROW_KEYS: (keyof CarWithParsed)[] = [
     "vin", "year", "make", "model", "trim", "mileage", "mmr", "price",
@@ -19,10 +20,11 @@ export default async function SimpleCompareTable({ cars }: { cars: CarWithParsed
                     <th style={{ cursor: "default" }}></th>
                     {cars.map((car) => (
                         <th key={car.id} style={{ cursor: "default", minWidth: 180, textTransform: "none" }}>
-                            {car.images[0] && (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={car.images[0]} alt="" style={{ width: "100%", height: 100, objectFit: "cover", borderRadius: 8, marginBottom: 6 }} />
-                            )}
+                            <CarThumb
+                                carId={car.id}
+                                className=""
+                                style={{ width: "100%", height: 100, objectFit: "cover", borderRadius: 8, marginBottom: 6 }}
+                            />
                             <Link href={`/cars/${car.id}`} className="link" style={{ fontSize: 14 }}>
                                 {car.year} {car.make} {car.model}
                             </Link>

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { parseCar } from "@/lib/car";
+import { CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import SimpleCompareTable from "@/components/SimpleCompareTable";
@@ -14,11 +14,11 @@ export default async function ComparePage({
 }) {
     const { ids } = await searchParams;
     const idList = (ids ?? "").split(",").filter(Boolean);
-    const cars = await prisma.car.findMany({ where: { id: { in: idList } } });
+    const cars = await prisma.car.findMany({ where: { id: { in: idList } }, select: CAR_LIST_SELECT });
     const parsed = idList
         .map((id) => cars.find((c) => c.id === id))
         .filter((c): c is NonNullable<typeof c> => Boolean(c))
-        .map(parseCar);
+        .map(parseCarListItem);
     const t = await getTranslations("compare");
     const tCommon = await getTranslations("common");
 

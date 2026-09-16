@@ -49,6 +49,14 @@ model Car {
   reportFileName String?
   reportFileType String?
   reportFileData String?  @db.Text
+  // Денормализованный флаг "есть ли отчёт" — специально ОТДЕЛЬНО от
+  // reportFileData. Списковые страницы (/, /analysis, /expenses, /compare)
+  // раньше вычисляли hasReport как Boolean(reportFileData) на лету, а для
+  // этого Prisma приходилось тянуть ВЕСЬ base64-блоб отчёта на каждый
+  // findMany() — в паре с images это и раздувало RSC-payload при переходах
+  // между страницами. Теперь списки select'ят только этот булев флаг.
+  // Держится в синхроне вручную в app/api/cars/[id]/report/route.ts.
+  hasReport      Boolean  @default(false)
 
   // Результат последнего ИИ-анализа для этой машины — сохраняется в базу
   // при каждом запуске "Запустить анализ" на странице /analysis, поэтому

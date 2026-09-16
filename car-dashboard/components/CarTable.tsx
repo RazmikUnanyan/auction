@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
+import CarThumb from "@/components/ui/CarThumb";
 
 type SortKey = "createdAt" | "year" | "mileage" | "price" | "mmr" | "make";
 type SortDir = "asc" | "desc";
@@ -237,12 +238,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                   <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggleSelect(car.id)} />
                 </td>
                 <td>
-                  {car.images[0] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={car.images[0]} alt="" className="thumb" />
-                  ) : (
-                    <div className="thumb" style={{ background: "var(--neutral-bg)" }} />
-                  )}
+                  <CarThumb carId={car.id} />
                 </td>
                 <td>
                   <Link href={`/cars/${car.id}`} className="link">

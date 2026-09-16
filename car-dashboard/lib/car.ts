@@ -1,24 +1,68 @@
-import type { Car as PrismaCar } from "@prisma/client";
+import type { Car as PrismaCar, Prisma } from "@prisma/client";
 
 // Разобранная версия Car для использования в UI — JSON-строки полей
 // images/features/damage превращены обратно в массивы. Сами байты
 // reportFileData сюда не попадают (могут быть увесистыми) — вместо них
-// только hasReport; сам файл отдаётся отдельно через /api/cars/[id]/report.
+// только hasReport (настоящая колонка в БД, см. schema.prisma); сам файл
+// отдаётся отдельно через /api/cars/[id]/report.
 export type CarWithParsed = Omit<PrismaCar, "images" | "features" | "damage" | "reportFileData"> & {
   images: string[];
   features: string[];
   damage: string[];
-  hasReport: boolean;
 };
 
+// Для страницы одной машины (/cars/[id]) и других мест, которым реально
+// нужны все поля разом — тянет CAR-модель целиком (кроме самого блоба
+// reportFileData). НЕ использовать в списках/на страницах с прыжками между
+// машинами — там нужен parseCarListItem ниже.
 export function parseCar(car: PrismaCar): CarWithParsed {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- reportFileData сознательно выкидываем из rest, дальше не используем
   const { reportFileData, ...rest } = car;
   return {
     ...rest,
     images: safeParseArray(car.images),
     features: safeParseArray(car.features),
     damage: safeParseArray(car.damage),
-    hasReport: Boolean(reportFileData),
+  };
+}
+
+// Набор полей для СПИСКОВЫХ страниц (/, /analysis, /expenses, /compare) —
+// сознательно БЕЗ images/damage/features/description/reportFileData и т.п.:
+// это как раз то, что раздувало RSC-payload при каждом переходе между
+// страницами (base64-фото и base64-отчёты, целиком тянущиеся из Prisma без
+// select и целиком же сериализующиеся в пропсы клиентских компонентов).
+// Превью машины в списках показывается через отдельный HTTP-эндпоинт
+// /api/cars/[id]/thumbnail, а не встраивается в дерево компонентов.
+export const CAR_LIST_SELECT = {
+  id: true, vin: true, title: true, year: true, make: true, model: true, trim: true,
+  mileage: true, transmission: true, drivetrain: true, engine: true, body: true,
+  exteriorColor: true, interiorColor: true, location: true, price: true, mmr: true,
+  status: true, hasReport: true,
+  expensesNotes: true, expensesTotal: true, soldPrice: true, soldAt: true,
+  aiTitleStatus: true, aiOpenComplaints: true, aiOwnersCount: true, aiMinBid: true,
+  aiMaxBid: true, aiPurchaseFee: true, aiTargetPrice: true, aiSaleFee: true,
+  aiNetProceeds: true, aiExpectedProfit: true, aiRiskLevel: true, aiComment: true,
+  aiAnalyzedAt: true,
+  createdAt: true, updatedAt: true,
+} as const satisfies Prisma.CarSelect;
+
+export type CarListRow = Prisma.CarGetPayload<{ select: typeof CAR_LIST_SELECT }>;
+
+// Достраивает CarListRow до формы CarWithParsed для переиспользования общих
+// компонентов/типов — поля, которых нет в CAR_LIST_SELECT, получают пустые
+// заглушки (компоненты списков их не читают; единственное реальное
+// изображение показывается через /api/cars/[id]/thumbnail по car.id).
+export function parseCarListItem(car: CarListRow): CarWithParsed {
+  return {
+    ...car,
+    images: [],
+    features: [],
+    damage: [],
+    description: null,
+    autocheckUrl: null,
+    sourceUrl: null,
+    reportFileName: null,
+    reportFileType: null,
   };
 }
 

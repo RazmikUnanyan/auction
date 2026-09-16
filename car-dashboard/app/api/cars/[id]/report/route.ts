@@ -21,6 +21,7 @@ export async function POST(
             reportFileName: fileName || "report",
             reportFileType: fileType || "application/octet-stream",
             reportFileData: dataBase64,
+            hasReport: true,
         },
     });
 
@@ -59,7 +60,7 @@ export async function DELETE(
     const { id } = await params;
     await prisma.car.update({
         where: { id },
-        data: { reportFileName: null, reportFileType: null, reportFileData: null },
+        data: { reportFileName: null, reportFileType: null, reportFileData: null, hasReport: false },
     });
     return NextResponse.json({ ok: true });
 }
