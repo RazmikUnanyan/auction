@@ -17,27 +17,15 @@
   .car-row img { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
   .car-row .info { font-size: 12px; line-height: 1.3; }
   .car-row .info b { font-size: 13px; }
-  #photoPicker { margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 220px; overflow: auto; }
-  .photo-pick { position: relative; cursor: pointer; }
-  .photo-pick img { width: 100%; height: 56px; object-fit: cover; border-radius: 4px; display: block;
-                     border: 2px solid transparent; opacity: 0.5; }
-  .photo-pick.checked img { border-color: #0891b2; opacity: 1; }
-  .photo-pick .check-badge { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px;
-                              border-radius: 50%; background: #0891b2; color: #fff; font-size: 11px;
-                              display: none; align-items: center; justify-content: center; }
-  .photo-pick.checked .check-badge { display: flex; }
-  #photoPickerLabel { font-size: 11px; color: #777; margin-top: 8px; }
 </style>
 </head>
 <body>
   <h3 data-i18n="extName">Auction → FB Marketplace</h3>
-  <a href="#" id="openSettings" data-i18n="openSettingsLink" style="display:block; font-size:12px; margin-bottom:8px; color:#7c3aed;">⚙ Настройки (API-ключ Gemini, номер)</a>
+  <a href="#" id="openSettings" data-i18n="openSettingsLink" style="display:block; font-size:12px; margin-bottom:8px; color:#7c3aed;">⚙ Настройки</a>
   <button id="grab" class="primary" data-i18n="grabButton">1. Собрать список машин с этой страницы</button>
   <div id="carList"></div>
-  <div id="photoPicker"></div>
-  <button id="process" class="primary" style="background:#0891b2;" data-i18n="processButton">2. Обработать через Gemini (описание + фото)</button>
-  <button id="sendToDashboard" class="primary" style="background:#16a34a;" data-i18n="sendToDashboardButton">3. Отправить в Dashboard</button>
-  <button id="post" class="primary post" data-i18n="postButton">4. Открыть Marketplace и заполнить выбранной машиной</button>
+  <button id="sendToDashboard" class="primary" style="background:#16a34a;" data-i18n="sendToDashboardButton">2. Отправить в Dashboard</button>
+  <button id="post" class="primary post" data-i18n="postButton">3. Открыть Marketplace и заполнить выбранной машиной</button>
   <div id="status"></div>
   <script src="i18n.js"></script>
   <script src="popup.js"></script>

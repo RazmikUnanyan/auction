@@ -121,7 +121,6 @@
   "carDetail": {
     "autocheckReport": "Informe AutoCheck",
     "auctionPage": "Página de la subasta",
-    "publish": "Publicar en Facebook",
     "fields": {
       "mmr": "MMR",
       "price": "Precio",
@@ -224,11 +223,22 @@
       "loadError": "No se pudieron cargar los datos del auto",
       "descriptionErrorFallback": "No se pudo generar la descripción",
       "generating": "Generando...",
-      "regenerate": "Generar descripción con IA",
-      "photosLabel": "Fotos del anuncio: {selected} de {total} seleccionadas",
+      "regenerate": "Generar descripción",
+      "fieldsSectionTitle": "Datos del anuncio",
+      "photosLabel": "Fotos: la casilla de la izquierda la incluye en el anuncio, el icono de la varita a la derecha la marca para retocar. {selected} de {total} seleccionadas.",
+      "includeInListing": "Incluir en el anuncio",
+      "markForProcessing": "Marcar para retocar",
       "sendError": "No se pudieron guardar los cambios",
       "sending": "Abriendo...",
-      "send": "Enviar a Facebook"
+      "send": "Enviar a Facebook",
+      "photoEditSectionTitle": "Edición de fotos",
+      "photoEditIntro": "Elige las fotos que voy a retocar para probar cómo va la venta.",
+      "photoEditMaxHint": "Puedes elegir hasta {max}.",
+      "processSelectedPhotos": "Procesar seleccionadas ({count})",
+      "processPhoto": "Procesar",
+      "processing": "Procesando...",
+      "photoEditErrorFallback": "No se pudo procesar la foto",
+      "useProcessed": "Usar en el anuncio"
     }
   },
   "expenses": {
@@ -327,6 +337,7 @@
   "apiErrors": {
     "geminiKeyMissing": "GEMINI_API_KEY no está configurada en el servidor (añádela a .env y a las variables de entorno de Vercel).",
     "minOneCar": "Selecciona al menos un coche para el análisis.",
+    "photoEditNoImage": "No se envió ninguna foto para editar.",
     "unknownGeminiError": "Error desconocido de Gemini"
   }
 }

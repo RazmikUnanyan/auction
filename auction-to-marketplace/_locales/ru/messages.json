@@ -3,26 +3,20 @@
     "message": "Auction → FB Marketplace"
   },
   "extDescription": {
-    "message": "Собирает данные о машине и фото со страницы аукциона (CarMax / ADESA), обрабатывает их через Gemini AI и автозаполняет форму создания объявления в Facebook Marketplace."
+    "message": "Собирает данные о машине и фото со страницы аукциона (CarMax / ADESA) и автозаполняет форму создания объявления в Facebook Marketplace."
   },
 
   "openSettingsLink": {
-    "message": "⚙ Настройки (API-ключ Gemini, номер)"
+    "message": "⚙ Настройки"
   },
   "grabButton": {
     "message": "1. Собрать список машин с этой страницы"
   },
-  "processButton": {
-    "message": "2. Обработать через Gemini (описание + фото)"
-  },
   "sendToDashboardButton": {
-    "message": "3. Отправить в Dashboard"
+    "message": "2. Отправить в Dashboard"
   },
   "postButton": {
-    "message": "4. Открыть Marketplace и заполнить выбранной машиной"
-  },
-  "photoPickerLabel": {
-    "message": "Выбери, какие фото обработать через Gemini (клик по фото):"
+    "message": "3. Открыть Marketplace и заполнить выбранной машиной"
   },
   "emptyCarList": {
     "message": "Список пуст. Нажми \"Собрать список\"."
@@ -44,25 +38,6 @@
   },
   "statusSelectCarFirst": {
     "message": "Сначала собери список и выбери машину."
-  },
-  "statusSelectPhotoFirst": {
-    "message": "Выбери хотя бы одно фото для обработки (клик по превью выше)."
-  },
-  "statusSetApiKeyFirst": {
-    "message": "Сначала укажи API-ключ Gemini в настройках (⚙ вверху)."
-  },
-  "statusProcessingStarted": {
-    "message": "Обработка запущена в фоне — можно закрыть попап, работа не прервётся. Открой попап позже, чтобы увидеть прогресс."
-  },
-  "statusProcessingDone": {
-    "message": "Готово! Описание сгенерировано, фото обработаны. Можно открывать Marketplace."
-  },
-  "statusProcessingDoneRestore": {
-    "message": "Обработка завершена. Можно открывать Marketplace."
-  },
-  "statusErrorPrefix": {
-    "message": "Ошибка: $MESSAGE$",
-    "placeholders": { "message": { "content": "$1", "example": "Gemini API error" } }
   },
   "statusSetDashboardUrlFirst": {
     "message": "Сначала укажи адрес dashboard в настройках (⚙ вверху)."
@@ -87,48 +62,16 @@
   "optionsHeading": {
     "message": "Настройки Auction → FB Marketplace"
   },
-  "apiKeyLabel": {
-    "message": "Gemini API key"
-  },
-  "apiKeyPlaceholder": {
-    "message": "AIzaSy... или AQ..."
-  },
-  "apiKeyHint": {
-    "message": "Хранится только локально в этом браузере (chrome.storage.local), никуда не отправляется, кроме прямых запросов к Google Gemini API."
-  },
-  "plateLabel": {
-    "message": "Номерной знак (добавляется на машину через Gemini, заблюренным)"
-  },
-  "plateHint": {
-    "message": "На фото с аукциона обычно не видно номеров — если здесь что-то указано, Gemini добавит номерной знак на нужное место на самой машине, но максимально заблюренным: ни одну цифру или букву будет не разобрать. Сам номер нужен только как переключатель \"добавлять знак или нет\" — фото публикуются на Facebook, реальный номер туда попадать не должен."
-  },
   "dashboardUrlLabel": {
     "message": "Адрес твоего dashboard (Next.js на Vercel)"
   },
   "dashboardUrlHint": {
     "message": "Сюда расширение будет отправлять собранные машины кнопкой «Отправить в Dashboard»."
   },
-  "replaceBackgroundLabel": {
-    "message": "Заменять фон на фото (парковка жилого комплекса с деревьями)"
-  },
   "saveButton": {
     "message": "Сохранить"
   },
   "savedStatus": {
     "message": "Сохранено."
-  },
-
-  "backgroundCarNotFound": {
-    "message": "машина не найдена в списке"
-  },
-  "backgroundGeneratingDescription": {
-    "message": "Генерирую описание через Gemini..."
-  },
-  "backgroundProcessingPhoto": {
-    "message": "Обрабатываю фото $CURRENT$ из $TOTAL$...",
-    "placeholders": {
-      "current": { "content": "$1", "example": "1" },
-      "total": { "content": "$2", "example": "3" }
-    }
   }
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, ChevronDown, ChevronUp, Loader2, Wand2, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 
 const EDITABLE_FIELDS = [
@@ -11,6 +11,20 @@ const EDITABLE_FIELDS = [
 ] as const;
 type EditableField = (typeof EDITABLE_FIELDS)[number];
 type FieldState = Record<EditableField, string>;
+
+type PhotoEditState = {
+    status: "idle" | "loading" | "done" | "error";
+    dataUrl?: string;
+    error?: string;
+    useProcessed?: boolean;
+};
+
+const MAX_PROCESS_SELECTION = 4;
+
+// Статичные фото-примеры "было/стало" (сама модель ничего не генерирует для
+// них) — положи файлы по этим путям в car-dashboard/public/examples/.
+const EXAMPLE_BEFORE_SRC = "/examples/photo-before.jpg";
+const EXAMPLE_AFTER_SRC = "/examples/photo-after.jpg";
 
 function shortTitleStatus(status: string | null | undefined): string | null {
     if (!status) return null;
@@ -38,6 +52,39 @@ function buildHeaderLines(f: FieldState, titleStatus: string | null | undefined)
     return [titleLine, priceLine, vinLine, mileageLine].filter((l): l is string => Boolean(l));
 }
 
+// Свёрнутая по умолчанию секция модалки — крупные примеры/фото не занимают
+// места, пока пользователь сам не откроет нужный раздел.
+function Section({
+    title,
+    icon,
+    defaultOpen = true,
+    children,
+}: {
+    title: string;
+    icon?: React.ReactNode;
+    defaultOpen?: boolean;
+    children: React.ReactNode;
+}) {
+    const [open, setOpen] = useState(defaultOpen);
+    return (
+        <div style={{ marginTop: 14 }}>
+            <button
+                type="button"
+                onClick={() => setOpen((o) => !o)}
+                className="fb-section-title"
+                style={{ width: "100%", background: "none", border: "none", padding: 0, cursor: "pointer", justifyContent: "space-between" }}
+            >
+                <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    {icon}
+                    {title}
+                </span>
+                {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {open && <div style={{ marginTop: 8 }}>{children}</div>}
+        </div>
+    );
+}
+
 export default function PublishToFacebookModal({
                                                      carId,
                                                      onClose,
@@ -60,6 +107,8 @@ export default function PublishToFacebookModal({
     const [selectedImages, setSelectedImages] = useState<Set<number>>(new Set());
     const [sending, setSending] = useState(false);
     const [sendError, setSendError] = useState<string | null>(null);
+    const [photoEdits, setPhotoEdits] = useState<Record<number, PhotoEditState>>({});
+    const [processSelection, setProcessSelection] = useState<Set<number>>(new Set());
 
     useEffect(() => {
         let cancelled = false;
@@ -87,7 +136,7 @@ export default function PublishToFacebookModal({
                 setCar(data);
                 setFields(initialFields);
                 setDescription(data.description ?? "");
-                setSelectedImages(new Set(data.images.map((_, i) => i)));
+                setSelectedImages(new Set());
 
                 // Автогенерация один раз при открытии, только если у машины ещё нет
                 // сохранённого описания — не перезаписываем то, что уже есть/отредактировано.
@@ -129,6 +178,51 @@ export default function PublishToFacebookModal({
         }
     }
 
+    async function processPhoto(i: number) {
+        if (!car) return;
+        setPhotoEdits((prev) => ({ ...prev, [i]: { status: "loading" } }));
+        try {
+            const resp = await fetch(`/api/cars/${carId}/photo-edit`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ imageUrl: car.images[i], locale }),
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || t("photoEditErrorFallback"));
+            setPhotoEdits((prev) => ({ ...prev, [i]: { status: "done", dataUrl: data.dataUrl, useProcessed: false } }));
+        } catch (e) {
+            setPhotoEdits((prev) => ({
+                ...prev,
+                [i]: { status: "error", error: e instanceof Error ? e.message : t("photoEditErrorFallback") },
+            }));
+        }
+    }
+
+    async function processSelectedPhotos() {
+        await Promise.all(Array.from(processSelection).map((i) => processPhoto(i)));
+    }
+
+    function toggleUseProcessed(i: number) {
+        setPhotoEdits((prev) => {
+            const entry = prev[i];
+            if (!entry || entry.status !== "done") return prev;
+            return { ...prev, [i]: { ...entry, useProcessed: !entry.useProcessed } };
+        });
+    }
+
+    function toggleProcessSelection(i: number) {
+        setProcessSelection((prev) => {
+            const next = new Set(prev);
+            if (next.has(i)) {
+                next.delete(i);
+            } else {
+                if (next.size >= MAX_PROCESS_SELECTION) return prev;
+                next.add(i);
+            }
+            return next;
+        });
+    }
+
     function toggleImage(i: number) {
         setSelectedImages((prev) => {
             const next = new Set(prev);
@@ -143,14 +237,27 @@ export default function PublishToFacebookModal({
     }
 
     async function saveAndSend() {
-        if (!fields) return;
+        if (!fields || !car) return;
         setSending(true);
         setSendError(null);
         try {
+            // Обработанные фото, для которых пользователь оставил галочку
+            // "использовать в объявлении", подменяют оригинал по тому же
+            // индексу — сохраняем их в карточку машины, чтобы расширение
+            // получило именно их через GET /api/cars/[id].
+            const hasProcessedInUse = Object.values(photoEdits).some((e) => e.status === "done" && e.useProcessed);
+            const body: Record<string, unknown> = { ...fields, description };
+            if (hasProcessedInUse) {
+                body.images = car.images.map((src, i) => {
+                    const edit = photoEdits[i];
+                    return edit && edit.status === "done" && edit.useProcessed && edit.dataUrl ? edit.dataUrl : src;
+                });
+            }
+
             const resp = await fetch(`/api/cars/${carId}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...fields, description }),
+                body: JSON.stringify(body),
             });
             if (!resp.ok) throw new Error("HTTP " + resp.status);
 
@@ -193,26 +300,25 @@ export default function PublishToFacebookModal({
                 {!loadingCar && car && fields && (
                     <>
                         <div className="modal-body">
-                            <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 14 }}>{t("intro")}</div>
+                            <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12 }}>{t("intro")}</div>
 
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
-                                {EDITABLE_FIELDS.map((key) => (
-                                    <div key={key}>
-                                        <label className="field-label">{tFields(`fields.${key}`)}</label>
-                                        <input
-                                            className="input"
-                                            value={fields[key]}
-                                            onChange={(e) => setField(key, e.target.value)}
-                                        />
-                                    </div>
-                                ))}
-                            </div>
+                            <Section title={t("fieldsSectionTitle")}>
+                                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(128px, 1fr))", gap: 8 }}>
+                                    {EDITABLE_FIELDS.map((key) => (
+                                        <div key={key}>
+                                            <label className="field-label">{tFields(`fields.${key}`)}</label>
+                                            <input
+                                                className="input"
+                                                value={fields[key]}
+                                                onChange={(e) => setField(key, e.target.value)}
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            </Section>
 
-                            <div style={{ marginTop: 18 }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 10, flexWrap: "wrap" }}>
-                                    <label className="field-label" style={{ marginBottom: 0 }}>
-                                        {tFields("descriptionLabel")}
-                                    </label>
+                            <Section title={tFields("descriptionLabel")}>
+                                <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 6 }}>
                                     <button className="btn btn-outline btn-sm" onClick={() => generateDescription()} disabled={generating}>
                                         {generating ? t("generating") : t("regenerate")}
                                     </button>
@@ -222,20 +328,38 @@ export default function PublishToFacebookModal({
                                 )}
                                 <textarea
                                     className="input"
-                                    style={{ minHeight: 220, fontFamily: "inherit", resize: "vertical", whiteSpace: "pre-wrap" }}
+                                    style={{ minHeight: 170, fontFamily: "inherit", resize: "vertical", whiteSpace: "pre-wrap" }}
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                 />
-                            </div>
+                            </Section>
 
                             {car.images.length > 0 && (
-                                <div style={{ marginTop: 18 }}>
+                                <Section title={t("photoEditSectionTitle")} icon={<Wand2 size={13} />}>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12, padding: 10, background: "var(--neutral-bg)", borderRadius: 8, flexWrap: "wrap" }}>
+                                        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+                                            {/* eslint-disable-next-line @next/next/no-img-element -- статичный пример, лежит в public/examples */}
+                                            <img src={EXAMPLE_BEFORE_SRC} alt="" style={{ width: 170, height: 128, objectFit: "cover", borderRadius: 8, display: "block" }} />
+                                            <ArrowRight size={20} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
+                                            {/* eslint-disable-next-line @next/next/no-img-element -- статичный пример, лежит в public/examples */}
+                                            <img src={EXAMPLE_AFTER_SRC} alt="" style={{ width: 170, height: 128, objectFit: "cover", borderRadius: 8, display: "block" }} />
+                                        </div>
+                                        <div style={{ fontSize: 12.5, color: "var(--text-muted)", flex: 1, minWidth: 160 }}>
+                                            {t("photoEditIntro")} {t("photoEditMaxHint", { max: MAX_PROCESS_SELECTION })}
+                                        </div>
+                                    </div>
+
                                     <label className="field-label">
                                         {t("photosLabel", { selected: selectedImages.size, total: car.images.length })}
                                     </label>
-                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", gap: 8 }}>
+                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))", gap: 8 }}>
                                         {car.images.map((src, i) => {
-                                            const checked = selectedImages.has(i);
+                                            const included = selectedImages.has(i);
+                                            const marked = processSelection.has(i);
+                                            const edit = photoEdits[i];
+                                            const capped = !marked && processSelection.size >= MAX_PROCESS_SELECTION;
+                                            const usingProcessed = edit?.status === "done" && edit.useProcessed && !!edit.dataUrl;
+                                            const displaySrc = usingProcessed ? (edit?.dataUrl as string) : src;
                                             return (
                                                 <label
                                                     key={i}
@@ -245,26 +369,148 @@ export default function PublishToFacebookModal({
                                                         cursor: "pointer",
                                                         borderRadius: 8,
                                                         overflow: "hidden",
-                                                        border: checked ? "2px solid var(--primary)" : "2px solid transparent",
+                                                        border: included ? "2px solid var(--primary)" : "2px solid transparent",
                                                     }}
                                                 >
                                                     {/* eslint-disable-next-line @next/next/no-img-element -- превью произвольных источников (CDN аукциона / data: URL), next/image тут не подходит */}
                                                     <img
-                                                        src={src}
+                                                        src={displaySrc}
                                                         alt=""
-                                                        style={{ width: "100%", height: 80, objectFit: "cover", display: "block", opacity: checked ? 1 : 0.35 }}
+                                                        style={{ width: "100%", height: 72, objectFit: "cover", display: "block", opacity: included ? 1 : 0.35 }}
                                                     />
                                                     <input
                                                         type="checkbox"
-                                                        checked={checked}
+                                                        checked={included}
                                                         onChange={() => toggleImage(i)}
+                                                        title={t("includeInListing")}
                                                         style={{ position: "absolute", top: 4, left: 4 }}
                                                     />
+                                                    <button
+                                                        type="button"
+                                                        title={t("markForProcessing")}
+                                                        disabled={capped}
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            toggleProcessSelection(i);
+                                                        }}
+                                                        style={{
+                                                            position: "absolute",
+                                                            top: 4,
+                                                            right: 4,
+                                                            width: 20,
+                                                            height: 20,
+                                                            display: "inline-flex",
+                                                            alignItems: "center",
+                                                            justifyContent: "center",
+                                                            borderRadius: 5,
+                                                            border: "none",
+                                                            background: marked ? "var(--primary)" : "rgba(15, 23, 42, 0.55)",
+                                                            color: "#fff",
+                                                            cursor: capped ? "not-allowed" : "pointer",
+                                                            opacity: capped ? 0.4 : 1,
+                                                        }}
+                                                    >
+                                                        <Wand2 size={11} />
+                                                    </button>
+                                                    {usingProcessed && (
+                                                        <span
+                                                            title={t("useProcessed")}
+                                                            style={{
+                                                                position: "absolute",
+                                                                bottom: 4,
+                                                                right: 4,
+                                                                width: 16,
+                                                                height: 16,
+                                                                display: "inline-flex",
+                                                                alignItems: "center",
+                                                                justifyContent: "center",
+                                                                borderRadius: "50%",
+                                                                background: "var(--primary)",
+                                                                color: "#fff",
+                                                            }}
+                                                        >
+                                                            <Check size={10} />
+                                                        </span>
+                                                    )}
                                                 </label>
                                             );
                                         })}
                                     </div>
-                                </div>
+
+                                    {processSelection.size > 0 && (
+                                        <div style={{ marginTop: 12 }}>
+                                            <button className="btn btn-outline btn-sm" onClick={processSelectedPhotos} style={{ marginBottom: 10 }}>
+                                                {t("processSelectedPhotos", { count: processSelection.size })}
+                                            </button>
+
+                                            {Array.from(processSelection)
+                                                .sort((a, b) => a - b)
+                                                .map((i) => {
+                                                    const edit = photoEdits[i];
+                                                    return (
+                                                        <div key={i} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: 10, background: "var(--neutral-bg)", borderRadius: 8, marginBottom: 8 }}>
+                                                            {/* eslint-disable-next-line @next/next/no-img-element -- превью произвольных источников, next/image тут не подходит */}
+                                                            <img
+                                                                src={car.images[i]}
+                                                                alt=""
+                                                                style={{ width: 130, height: 98, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0 }}
+                                                            />
+                                                            <ArrowRight size={18} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
+                                                            {edit?.status === "done" && edit.dataUrl ? (
+                                                                // eslint-disable-next-line @next/next/no-img-element -- data: URL из Gemini, next/image тут не подходит
+                                                                <img
+                                                                    src={edit.dataUrl}
+                                                                    alt=""
+                                                                    style={{ width: 130, height: 98, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0 }}
+                                                                />
+                                                            ) : (
+                                                                <div
+                                                                    style={{
+                                                                        width: 130,
+                                                                        height: 98,
+                                                                        borderRadius: 8,
+                                                                        border: "1px dashed var(--border)",
+                                                                        display: "flex",
+                                                                        alignItems: "center",
+                                                                        justifyContent: "center",
+                                                                        flexShrink: 0,
+                                                                        color: "var(--text-muted)",
+                                                                    }}
+                                                                    title={edit?.status === "error" ? edit.error : undefined}
+                                                                >
+                                                                    {edit?.status === "loading" && <Loader2 size={20} />}
+                                                                    {edit?.status === "error" && <AlertCircle size={20} style={{ color: "var(--danger-text)" }} />}
+                                                                </div>
+                                                            )}
+                                                            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", flex: 1, minWidth: 140 }}>
+                                                                <button
+                                                                    className="btn btn-outline btn-sm"
+                                                                    onClick={() => processPhoto(i)}
+                                                                    disabled={edit?.status === "loading"}
+                                                                >
+                                                                    {edit?.status === "loading" ? t("processing") : t("processPhoto")}
+                                                                </button>
+                                                                {edit?.status === "done" && (
+                                                                    <label style={{ fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5, cursor: "pointer" }}>
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={!!edit.useProcessed}
+                                                                            onChange={() => toggleUseProcessed(i)}
+                                                                        />
+                                                                        {t("useProcessed")}
+                                                                    </label>
+                                                                )}
+                                                                {edit?.status === "error" && (
+                                                                    <span style={{ fontSize: 11.5, color: "var(--danger-text)" }}>{edit.error}</span>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                        </div>
+                                    )}
+                                </Section>
                             )}
 
                             {sendError && <div style={{ color: "var(--danger-text)", fontSize: 13, marginTop: 14 }}>{sendError}</div>}

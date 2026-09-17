@@ -514,6 +514,16 @@ thead .col-sticky {
   flex-shrink: 0;
 }
 
+.fb-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
 /* ---------- Empty states ---------- */
 .empty-state {
   padding: 48px 24px;

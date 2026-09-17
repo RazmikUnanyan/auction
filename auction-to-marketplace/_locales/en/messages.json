@@ -3,26 +3,20 @@
     "message": "Auction → FB Marketplace"
   },
   "extDescription": {
-    "message": "Collects vehicle data and photos from an auction page (CarMax / ADESA), processes them with Gemini AI, and auto-fills the listing form on Facebook Marketplace."
+    "message": "Collects vehicle data and photos from an auction page (CarMax / ADESA) and auto-fills the listing form on Facebook Marketplace."
   },
 
   "openSettingsLink": {
-    "message": "⚙ Settings (Gemini API key, plate)"
+    "message": "⚙ Settings"
   },
   "grabButton": {
     "message": "1. Collect car list from this page"
   },
-  "processButton": {
-    "message": "2. Process with Gemini (description + photos)"
-  },
   "sendToDashboardButton": {
-    "message": "3. Send to Dashboard"
+    "message": "2. Send to Dashboard"
   },
   "postButton": {
-    "message": "4. Open Marketplace and fill with selected car"
-  },
-  "photoPickerLabel": {
-    "message": "Pick which photos to process with Gemini (click a photo):"
+    "message": "3. Open Marketplace and fill with selected car"
   },
   "emptyCarList": {
     "message": "List is empty. Click \"Collect list\"."
@@ -44,25 +38,6 @@
   },
   "statusSelectCarFirst": {
     "message": "First collect the list and pick a car."
-  },
-  "statusSelectPhotoFirst": {
-    "message": "Pick at least one photo to process (click a thumbnail above)."
-  },
-  "statusSetApiKeyFirst": {
-    "message": "First set your Gemini API key in settings (⚙ above)."
-  },
-  "statusProcessingStarted": {
-    "message": "Processing started in the background — you can close this popup, the work won't stop. Reopen the popup later to see progress."
-  },
-  "statusProcessingDone": {
-    "message": "Done! Description generated, photos processed. You can open Marketplace now."
-  },
-  "statusProcessingDoneRestore": {
-    "message": "Processing finished. You can open Marketplace now."
-  },
-  "statusErrorPrefix": {
-    "message": "Error: $MESSAGE$",
-    "placeholders": { "message": { "content": "$1", "example": "Gemini API error" } }
   },
   "statusSetDashboardUrlFirst": {
     "message": "First set your dashboard address in settings (⚙ above)."
@@ -87,48 +62,16 @@
   "optionsHeading": {
     "message": "Auction → FB Marketplace settings"
   },
-  "apiKeyLabel": {
-    "message": "Gemini API key"
-  },
-  "apiKeyPlaceholder": {
-    "message": "AIzaSy... or AQ..."
-  },
-  "apiKeyHint": {
-    "message": "Stored only locally in this browser (chrome.storage.local), never sent anywhere except direct requests to the Google Gemini API."
-  },
-  "plateLabel": {
-    "message": "License plate (added onto the car via Gemini, blurred)"
-  },
-  "plateHint": {
-    "message": "Auction photos usually don't show the plate — if you fill this in, Gemini will add a plate onto the car in the right spot, but heavily blurred so no digit or letter can be made out. This value is only a switch for \"add a plate or not\" — photos get posted on Facebook, the real plate number should never end up there."
-  },
   "dashboardUrlLabel": {
     "message": "Your dashboard address (Next.js on Vercel)"
   },
   "dashboardUrlHint": {
     "message": "The extension will send collected cars here via the \"Send to Dashboard\" button."
   },
-  "replaceBackgroundLabel": {
-    "message": "Replace the photo background (apartment complex parking lot with trees)"
-  },
   "saveButton": {
     "message": "Save"
   },
   "savedStatus": {
     "message": "Saved."
-  },
-
-  "backgroundCarNotFound": {
-    "message": "car not found in the list"
-  },
-  "backgroundGeneratingDescription": {
-    "message": "Generating description with Gemini..."
-  },
-  "backgroundProcessingPhoto": {
-    "message": "Processing photo $CURRENT$ of $TOTAL$...",
-    "placeholders": {
-      "current": { "content": "$1", "example": "1" },
-      "total": { "content": "$2", "example": "3" }
-    }
   }
 }

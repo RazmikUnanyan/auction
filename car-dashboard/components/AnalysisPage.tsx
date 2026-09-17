@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Bot, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
+import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 
 function fmt(n: number | null | undefined) {
@@ -39,15 +40,6 @@ function matchCarsForFile(fileName: string, cars: CarWithParsed[]): CarWithParse
         if (matches.length > 0) return matches;
     }
     return [];
-}
-
-// Поиск похожих объявлений на Marketplace (не создание объявления), чтобы
-// оценить, по какой цене сейчас продаются такие же машины. sortBy=best_match —
-// параметр самого Facebook для сортировки результатов поиска по "Предложено для вас".
-function searchOnFacebookMarketplace(car: CarWithParsed) {
-    const query = [car.year, car.make, car.model].filter(Boolean).join(" ");
-    const url = `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}&sortBy=best_match`;
-    window.open(url, "_blank");
 }
 
 export default function AnalysisPage({

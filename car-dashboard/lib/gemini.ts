@@ -9,6 +9,7 @@
 // повреждения, плохой отчёт и т.п.).
 
 const GEMINI_MODEL = "gemini-3.1-flash-lite"; // при желании можно заменить на более мощную модель
+const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
 
 // Фиксированная стратегия ставок: когда у машины есть MMR, minBid/maxBid
 // считаются НАПРЯМУЮ от MMR по формуле, а не додумываются моделью — так они
@@ -326,4 +327,73 @@ The "results" array MUST be sorted from the BEST deal to the WORST, per the rank
 
 Cars:
 ${carsJson}`;
+}
+
+// Перенесено сюда из расширения auction-to-marketplace-extension (раньше жило
+// в его gemini.js и требовало, чтобы пользователь вручную вписывал Gemini API
+// key в настройки расширения) — теперь фото правятся прямо в модалке
+// "Отправить в Facebook" на дашборде, используя уже настроенный на сервере
+// GEMINI_API_KEY. Номерной знак больше не добавляется — единственная опция,
+// которая осталась, это замена фона, поэтому здесь нет настраиваемых
+// параметров: функция всегда делает ровно одно и то же.
+async function fetchImageAsDataUrl(url: string): Promise<string> {
+    if (url.startsWith("data:")) return url;
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error("Не удалось скачать фото: HTTP " + resp.status);
+    const buffer = Buffer.from(await resp.arrayBuffer());
+    const contentType = resp.headers.get("content-type") || "image/jpeg";
+    return `data:${contentType};base64,${buffer.toString("base64")}`;
+}
+
+function dataUrlParts(dataUrl: string): { mimeType: string; base64: string } | null {
+    const match = dataUrl.match(/^data:([^;]+);base64,([\s\S]*)$/);
+    if (!match) return null;
+    return { mimeType: match[1], base64: match[2] };
+}
+
+// Заменяет фон фото на привлекательную парковку жилого комплекса с
+// деревьями — машина сама по себе не должна меняться (тот же угол, цвета,
+// форма, освещение).
+export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<string> {
+    const instructions = [
+        "Replace only the background of this photo with an attractive apartment complex parking lot setting — clean paved parking area, nicely landscaped with lush green trees and soft natural daylight.",
+        "Keep the vehicle itself completely unchanged otherwise: same angle, same colors, same shape, same body lighting and reflections. Do not add any other text, logos, or watermarks.",
+    ];
+
+    const dataUrl = await fetchImageAsDataUrl(imageUrl);
+    const parts = dataUrlParts(dataUrl);
+    if (!parts) {
+        throw new Error("Не удалось прочитать исходное фото");
+    }
+
+    const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                contents: [
+                    {
+                        parts: [
+                            { text: instructions.join(" ") },
+                            { inlineData: { mimeType: parts.mimeType, data: parts.base64 } },
+                        ],
+                    },
+                ],
+                generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
+            }),
+        }
+    );
+
+    const data = await resp.json();
+    if (!resp.ok) {
+        throw new Error(data?.error?.message || "Ошибка Gemini API");
+    }
+
+    const outParts: Array<{ inlineData?: { mimeType: string; data: string } }> = data?.candidates?.[0]?.content?.parts || [];
+    const imgPart = outParts.find((p) => p.inlineData);
+    if (!imgPart || !imgPart.inlineData) {
+        throw new Error("Gemini не вернул обработанное изображение");
+    }
+    return `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}`;
 }

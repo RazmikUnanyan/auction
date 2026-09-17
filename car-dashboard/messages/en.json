@@ -121,7 +121,6 @@
   "carDetail": {
     "autocheckReport": "AutoCheck Report",
     "auctionPage": "Auction Page",
-    "publish": "Publish to Facebook",
     "fields": {
       "mmr": "MMR",
       "price": "Price",
@@ -224,11 +223,22 @@
       "loadError": "Failed to load the car data",
       "descriptionErrorFallback": "Failed to generate the description",
       "generating": "Generating...",
-      "regenerate": "Generate description with AI",
-      "photosLabel": "Listing photos: {selected} of {total} selected",
+      "regenerate": "Generate description",
+      "fieldsSectionTitle": "Listing info",
+      "photosLabel": "Photos: checkbox on the left includes it in the listing, the wand icon on the right marks it for touch-up. {selected} of {total} selected.",
+      "includeInListing": "Include in listing",
+      "markForProcessing": "Mark for touch-up",
       "sendError": "Failed to save the changes",
       "sending": "Opening...",
-      "send": "Send to Facebook"
+      "send": "Send to Facebook",
+      "photoEditSectionTitle": "Photo touch-up",
+      "photoEditIntro": "Pick the photos I'll touch up to test how the sale goes.",
+      "photoEditMaxHint": "You can pick up to {max}.",
+      "processSelectedPhotos": "Process selected ({count})",
+      "processPhoto": "Process",
+      "processing": "Processing...",
+      "photoEditErrorFallback": "Failed to process the photo",
+      "useProcessed": "Use in listing"
     }
   },
   "expenses": {
@@ -327,6 +337,7 @@
   "apiErrors": {
     "geminiKeyMissing": "GEMINI_API_KEY is not configured on the server (add it to .env and to the Vercel environment variables).",
     "minOneCar": "Select at least one car for analysis.",
+    "photoEditNoImage": "No photo was provided to edit.",
     "unknownGeminiError": "Unknown Gemini error"
   }
 }

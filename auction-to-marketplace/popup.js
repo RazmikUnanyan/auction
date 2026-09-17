@@ -1,10 +1,8 @@
 const statusEl = document.getElementById('status');
 const carListEl = document.getElementById('carList');
-const photoPickerEl = document.getElementById('photoPicker');
 
 let cars = [];
 let selectedId = null;
-let selectedPhotoIndices = new Set();
 
 function setStatus(text) {
   statusEl.textContent = text;
@@ -15,32 +13,9 @@ async function getActiveTab() {
   return tab;
 }
 
-function renderPhotoPicker() {
-  const car = cars.find(c => c.id === selectedId);
-  if (!car || !car.images || !car.images.length) {
-    photoPickerEl.innerHTML = '';
-    return;
-  }
-  photoPickerEl.innerHTML = `<div id="photoPickerLabel">${chrome.i18n.getMessage('photoPickerLabel')}</div>`;
-  const grid = document.createElement('div');
-  grid.style.display = 'contents';
-  car.images.forEach((src, i) => {
-    const cell = document.createElement('div');
-    cell.className = 'photo-pick' + (selectedPhotoIndices.has(i) ? ' checked' : '');
-    cell.innerHTML = `<img src="${src}" alt=""><div class="check-badge">✓</div>`;
-    cell.addEventListener('click', () => {
-      if (selectedPhotoIndices.has(i)) selectedPhotoIndices.delete(i);
-      else selectedPhotoIndices.add(i);
-      renderPhotoPicker();
-    });
-    photoPickerEl.appendChild(cell);
-  });
-}
-
 function renderCarList() {
   if (!cars.length) {
     carListEl.innerHTML = `<div style="font-size:12px;color:#777;">${chrome.i18n.getMessage('emptyCarList')}</div>`;
-    photoPickerEl.innerHTML = '';
     return;
   }
   carListEl.innerHTML = '';
@@ -56,17 +31,11 @@ function renderCarList() {
       </div>
     `;
     row.addEventListener('click', () => {
-      if (selectedId !== car.id) {
-        selectedId = car.id;
-        // По умолчанию отмечаем первые 3 фото новой выбранной машины.
-        selectedPhotoIndices = new Set(car.images.slice(0, 3).map((_, i) => i));
-      }
+      selectedId = car.id;
       renderCarList();
-      renderPhotoPicker();
     });
     carListEl.appendChild(row);
   });
-  renderPhotoPicker();
 }
 
 document.getElementById('grab').addEventListener('click', async () => {
@@ -85,7 +54,6 @@ document.getElementById('grab').addEventListener('click', async () => {
     }
     cars = result.cars;
     selectedId = cars[0].id;
-    selectedPhotoIndices = new Set(cars[0].images.slice(0, 3).map((_, i) => i));
     await chrome.storage.local.set({ carList: cars });
     renderCarList();
     setStatus(chrome.i18n.getMessage('statusFoundCars', [String(cars.length)]));
@@ -99,50 +67,10 @@ document.getElementById('openSettings').addEventListener('click', (e) => {
   chrome.runtime.openOptionsPage();
 });
 
-document.getElementById('process').addEventListener('click', async () => {
-  if (!selectedId) {
-    setStatus(chrome.i18n.getMessage('statusSelectCarFirst'));
-    return;
-  }
-  if (!selectedPhotoIndices.size) {
-    setStatus(chrome.i18n.getMessage('statusSelectPhotoFirst'));
-    return;
-  }
-  const { geminiApiKey, watermarkText, replaceBackground } = await chrome.storage.local.get([
-    'geminiApiKey', 'watermarkText', 'replaceBackground'
-  ]);
-  if (!geminiApiKey) {
-    setStatus(chrome.i18n.getMessage('statusSetApiKeyFirst'));
-    return;
-  }
-
-  await chrome.runtime.sendMessage({
-    type: 'PROCESS_CAR',
-    carId: selectedId,
-    apiKey: geminiApiKey,
-    watermarkText,
-    replaceBackground,
-    selectedIndices: Array.from(selectedPhotoIndices)
-  });
-  setStatus(chrome.i18n.getMessage('statusProcessingStarted'));
-});
-
-// Следим за прогрессом обработки, даже если попап открыли уже после старта.
+// Следим за списком машин, даже если он поменялся из другого места (сейчас
+// пишет только сам этот popup, но так переживаем и его переоткрытие).
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !selectedId) return;
-
-  const progressKey = `progress_${selectedId}`;
-  if (changes[progressKey]) {
-    const val = changes[progressKey].newValue;
-    if (val === 'done') {
-      setStatus(chrome.i18n.getMessage('statusProcessingDone'));
-    } else if (typeof val === 'string' && val.startsWith('error:')) {
-      setStatus(chrome.i18n.getMessage('statusErrorPrefix', [val.slice(6)]));
-    } else {
-      setStatus(val);
-    }
-  }
-
+  if (area !== 'local') return;
   if (changes.carList) {
     cars = changes.carList.newValue || [];
     renderCarList();
@@ -195,16 +123,6 @@ document.getElementById('post').addEventListener('click', async () => {
   if (carList && carList.length) {
     cars = carList;
     selectedId = cars[0].id;
-    selectedPhotoIndices = new Set(cars[0].images.slice(0, 3).map((_, i) => i));
-    renderCarList();
-
-    const { [`progress_${selectedId}`]: progress } = await chrome.storage.local.get(`progress_${selectedId}`);
-    if (progress && progress !== 'done') {
-      setStatus(progress);
-    } else if (progress === 'done') {
-      setStatus(chrome.i18n.getMessage('statusProcessingDoneRestore'));
-    }
-  } else {
-    renderCarList();
   }
+  renderCarList();
 })();

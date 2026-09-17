@@ -121,7 +121,6 @@
   "carDetail": {
     "autocheckReport": "Отчёт AutoCheck",
     "auctionPage": "Страница аукциона",
-    "publish": "Опубликовать в Facebook",
     "fields": {
       "mmr": "MMR",
       "price": "Цена",
@@ -224,11 +223,22 @@
       "loadError": "Не удалось загрузить данные машины",
       "descriptionErrorFallback": "Не удалось сгенерировать описание",
       "generating": "Генерирую…",
-      "regenerate": "Сгенерировать описание через ИИ",
-      "photosLabel": "Фото для объявления: выбрано {selected} из {total}",
+      "regenerate": "Сгенерировать описание",
+      "fieldsSectionTitle": "Информация для объявления",
+      "photosLabel": "Фото: галочка слева — включить в объявление, значок палочки справа — отметить для обработки. Выбрано {selected} из {total}.",
+      "includeInListing": "Включить в объявление",
+      "markForProcessing": "Отметить для обработки",
       "sendError": "Не удалось сохранить правки",
       "sending": "Открываю…",
-      "send": "Отправить в Facebook"
+      "send": "Отправить в Facebook",
+      "photoEditSectionTitle": "Обработка фото",
+      "photoEditIntro": "Выбери фотографии, которые я подправлю для тестирования продажи.",
+      "photoEditMaxHint": "Можно выбрать максимум {max}.",
+      "processSelectedPhotos": "Обработать выбранные ({count})",
+      "processPhoto": "Обработать",
+      "processing": "Обрабатываю…",
+      "photoEditErrorFallback": "Не удалось обработать фото",
+      "useProcessed": "Использовать в объявлении"
     }
   },
   "expenses": {
@@ -327,6 +337,7 @@
   "apiErrors": {
     "geminiKeyMissing": "GEMINI_API_KEY не настроен на сервере (добавь в .env и в переменные окружения Vercel).",
     "minOneCar": "Нужно выбрать хотя бы одну машину для анализа.",
+    "photoEditNoImage": "Не передано фото для обработки.",
     "unknownGeminiError": "Неизвестная ошибка Gemini"
   }
 }

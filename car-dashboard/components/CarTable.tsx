@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronUp, ChevronDown, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
+import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import CarThumb from "@/components/ui/CarThumb";
+import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 
 type SortKey = "createdAt" | "year" | "mileage" | "price" | "mmr" | "make";
 type SortDir = "asc" | "desc";
@@ -21,8 +23,10 @@ const STATUS_VALUES = ["new", "listed", "sold"] as const;
 export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] }) {
   const t = useTranslations("carTable");
   const tStatus = useTranslations("statuses");
+  const tAnalysis = useTranslations("analysis");
   const [cars, setCars] = useState(initialCars);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
@@ -269,6 +273,20 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                   </select>
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>
+                  <button
+                    className="btn btn-accent btn-sm"
+                    style={{ marginRight: 6 }}
+                    onClick={() => setFbModalCarId(car.id)}
+                  >
+                    {tAnalysis("publishToFacebook")}
+                  </button>
+                  <button
+                    className="btn btn-outline btn-sm"
+                    style={{ marginRight: 6, display: "inline-flex", alignItems: "center", gap: 4 }}
+                    onClick={() => searchOnFacebookMarketplace(car)}
+                  >
+                    <Search size={13} /> {tAnalysis("marketSearch")}
+                  </button>
                   <button className="btn btn-outline btn-sm" onClick={() => deleteCar(car.id)}>
                     {t("deleteRow")}
                   </button>
@@ -283,6 +301,10 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
           </p>
         )}
       </div>
+
+      {fbModalCarId && (
+        <PublishToFacebookModal carId={fbModalCarId} onClose={() => setFbModalCarId(null)} />
+      )}
     </div>
   );
 }

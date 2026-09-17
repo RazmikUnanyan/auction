@@ -4,7 +4,6 @@ import { parseCar } from "@/lib/car";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import PublishButton from "@/components/PublishButton";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +32,6 @@ export default async function CarDetailPage({
             </p>
 
             <div style={{ display: "flex", gap: 8, margin: "16px 0", flexWrap: "wrap" }}>
-                <PublishButton carId={parsed.id} />
                 {parsed.autocheckUrl && (
                     <a
                         href={parsed.autocheckUrl}
