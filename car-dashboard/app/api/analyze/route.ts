@@ -72,8 +72,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: t("geminiKeyMissing") }, { status: 400 });
     }
 
-    if (!Array.isArray(carIds) || carIds.length < 2) {
-        return NextResponse.json({ error: t("minTwoCars") }, { status: 400 });
+    if (!Array.isArray(carIds) || carIds.length < 1) {
+        return NextResponse.json({ error: t("minOneCar") }, { status: 400 });
     }
 
     // Явный select: этому роуту не нужны images (base64-фото) и прочие поля

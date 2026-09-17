@@ -122,8 +122,8 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
     });
   }
 
-  function openCompare() {
-    if (selected.size < 2) return;
+  function openAnalysis() {
+    if (selected.size < 1) return;
     router.push(`/analysis?ids=${Array.from(selected).join(",")}`);
   }
   async function deleteCar(id: string) {
@@ -196,10 +196,10 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
 
         <button
           className="btn btn-primary btn-sm"
-          onClick={openCompare}
-          disabled={selected.size < 2}
+          onClick={openAnalysis}
+          disabled={selected.size < 1}
         >
-          {t("compareButton", { count: selected.size })}
+          {t("analysisButton", { count: selected.size })}
         </button>
         {selected.size > 0 && (
           <button className="btn btn-outline btn-sm" onClick={deleteSelected} style={{ color: "var(--danger-text)" }}>

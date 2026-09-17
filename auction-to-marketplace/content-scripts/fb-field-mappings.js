@@ -11,21 +11,28 @@
 // Чтобы добавить новую формулировку с аукциона — просто добавь ключ
 // (строчными буквами) в нужный *_MAP ниже, значение перезаписывать не нужно.
 
+// Facebook перерисовал форму "Vehicle for sale" — большинство полей теперь
+// ищутся по ТОЧНОМУ видимому тексту подписи (см. findLabelByText/
+// findComboboxByText в fb-fill.js), а не по подстроке в aria-label/
+// placeholder, как раньше. Поэтому тут — одна каноничная строка на поле,
+// а не массив словечек-вариантов.
+// Исключение — cleanTitle: чекбокс, похоже, разметку не поменял, так что
+// для него сохранён старый формат (массив подстрок для widened substring-поиска
+// по aria-label/aria-labelledby) — см. findCheckboxByWords в fb-fill.js.
 const FIELD_LABELS = {
-  vehicleType: ['vehicle type'],
-  year: ['year'],
-  make: ['make'],
-  model: ['model'],
-  mileage: ['mileage'],
-  price: ['price'],
-  description: ['description'],
-  vin: ['vin'],
-  bodyStyle: ['body style'],
-  exteriorColor: ['exterior color'],
-  interiorColor: ['interior color'],
-  transmission: ['transmission'],
-  condition: ['vehicle condition', 'condition'],
-  fuelType: ['fuel type'],
+  vehicleType: 'Vehicle type',
+  year: 'Year',
+  make: 'Make',
+  model: 'Model',
+  mileage: 'Mileage',
+  price: 'Price',
+  bodyStyle: 'Body style',
+  exteriorColor: 'Exterior color',
+  interiorColor: 'Interior color',
+  vehicleCondition: 'Vehicle condition',
+  fuelType: 'Fuel type',
+  transmission: 'Transmission',
+  description: 'Description',
   cleanTitle: ['clean title']
 };
 

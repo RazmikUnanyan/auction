@@ -14,7 +14,7 @@
       "addCar": "Añadir coche",
       "admin": "Admin"
     },
-    "footerHint": "La comparación y el análisis están disponibles directamente desde la lista de coches — selecciona 2 o más y pulsa «Comparar».",
+    "footerHint": "El análisis está disponible directamente desde la lista de coches — selecciona un coche (puede ser solo uno) y pulsa «Análisis».",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "logout": "Cerrar sesión"
@@ -59,7 +59,9 @@
     "backToList": "Volver a la lista",
     "file": "Archivo",
     "delete": "Eliminar",
-    "reset": "Restablecer"
+    "reset": "Restablecer",
+    "cancel": "Cancelar",
+    "loading": "Cargando..."
   },
   "dashboard": {
     "title": "Mis coches",
@@ -72,7 +74,7 @@
     "statusTabAll": "Todos",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "Todas las marcas",
-    "compareButton": "Comparar ({count})",
+    "analysisButton": "Análisis ({count})",
     "deleteSelected": "Eliminar seleccionados ({count})",
     "resetSelection": "Restablecer",
     "headers": {
@@ -158,8 +160,8 @@
   },
   "analysis": {
     "pageTitle": "Análisis",
-    "pageSubtitle": "Selecciona coches para comparar — Gemini evaluará el riesgo y el potencial de cada uno",
-    "intro": "Marca los coches para comparar (mínimo 2). Si quieres, sube un archivo de informe (AutoCheck, etc.) para cada uno — si es HTML, leeré su texto. Las fotos de los coches no se envían al análisis — solo datos de texto (VIN, kilometraje, MMR, daños, informe).",
+    "pageSubtitle": "Selecciona coches para el análisis — Gemini evaluará el riesgo y el potencial de cada uno",
+    "intro": "Marca los coches para el análisis (puede ser solo uno). Si quieres, sube un archivo de informe (AutoCheck, etc.) para cada uno — si es HTML, leeré su texto. Las fotos de los coches no se envían al análisis — solo datos de texto (VIN, kilometraje, MMR, daños, informe).",
     "bulkUploadButton": "Subir varios informes a la vez",
     "bulkUploading": "Subiendo…",
     "bulkUploadHint": "El coche de cada archivo se determina por el VIN en su nombre",
@@ -214,7 +216,20 @@
     },
     "publishToFacebook": "A Facebook",
     "marketSearch": "Mercado FB",
-    "deleteRow": "Eliminar"
+    "deleteRow": "Eliminar",
+    "actionsHint": "\"A Facebook\" - publica el anuncio con las fotos ya preparadas para comprobar la demanda. \"Mercado FB\" - abre Marketplace y muestra qué autos similares se están vendiendo ahora y a qué precio.",
+    "fbModal": {
+      "title": "Publicar en Facebook Marketplace",
+      "intro": "Revisa y ajusta si hace falta los campos que la extensión completará en el formulario de Facebook, elige las fotos y pulsa \"Enviar a Facebook\". Los cambios se guardan en la ficha del auto.",
+      "loadError": "No se pudieron cargar los datos del auto",
+      "descriptionErrorFallback": "No se pudo generar la descripción",
+      "generating": "Generando...",
+      "regenerate": "Generar descripción con IA",
+      "photosLabel": "Fotos del anuncio: {selected} de {total} seleccionadas",
+      "sendError": "No se pudieron guardar los cambios",
+      "sending": "Abriendo...",
+      "send": "Enviar a Facebook"
+    }
   },
   "expenses": {
     "pageTitle": "Gastos",
@@ -311,7 +326,7 @@
   },
   "apiErrors": {
     "geminiKeyMissing": "GEMINI_API_KEY no está configurada en el servidor (añádela a .env y a las variables de entorno de Vercel).",
-    "minTwoCars": "Se necesitan al menos 2 coches para el análisis.",
+    "minOneCar": "Selecciona al menos un coche para el análisis.",
     "unknownGeminiError": "Error desconocido de Gemini"
   }
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Bot, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
+import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 
 function fmt(n: number | null | undefined) {
     if (n === null || n === undefined || Number.isNaN(n)) return "—";
@@ -40,18 +41,12 @@ function matchCarsForFile(fileName: string, cars: CarWithParsed[]): CarWithParse
     return [];
 }
 
-function publishToFacebook(carId: string) {
-    const apiBase = window.location.origin;
-    const url = `https://www.facebook.com/marketplace/create/vehicle?fillFromApp=${carId}&apiBase=${encodeURIComponent(apiBase)}`;
-    window.open(url, "_blank");
-}
-
 // Поиск похожих объявлений на Marketplace (не создание объявления), чтобы
-// оценить, по какой цене сейчас продаются такие же машины. sortBy=creation_time_descend —
-// параметр самого Facebook для сортировки результатов поиска от самых новых к старым.
+// оценить, по какой цене сейчас продаются такие же машины. sortBy=best_match —
+// параметр самого Facebook для сортировки результатов поиска по "Предложено для вас".
 function searchOnFacebookMarketplace(car: CarWithParsed) {
     const query = [car.year, car.make, car.model].filter(Boolean).join(" ");
-    const url = `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}&sortBy=creation_time_descend`;
+    const url = `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}&sortBy=best_match`;
     window.open(url, "_blank");
 }
 
@@ -80,6 +75,13 @@ export default function AnalysisPage({
     const [bulkRemoving, setBulkRemoving] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [carColScrolled, setCarColScrolled] = useState(false);
+    const tableWrapRef = useRef<HTMLDivElement>(null);
+    const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
+
+    function handleTableScroll(e: React.UIEvent<HTMLDivElement>) {
+        setCarColScrolled(e.currentTarget.scrollLeft > 0);
+    }
     const [purchaseFee, setPurchaseFee] = useState(600);
     const [saleFee, setSaleFee] = useState(600);
     const [bidMarkupOverMmr, setBidMarkupOverMmr] = useState(initialBidMarkupOverMmr);
@@ -220,7 +222,7 @@ export default function AnalysisPage({
     }
 
     async function runAnalysis() {
-        if (selected.size < 2) return;
+        if (selected.size < 1) return;
         setLoading(true);
         setError(null);
         try {
@@ -463,7 +465,7 @@ export default function AnalysisPage({
                 className="btn btn-primary"
                 style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                 onClick={runAnalysis}
-                disabled={loading || selected.size < 2}
+                disabled={loading || selected.size < 1}
             >
                 <Bot size={16} />
                 {loading ? t("analyzing") : t("runAnalysis", { count: selected.size })}
@@ -472,7 +474,10 @@ export default function AnalysisPage({
             {error && <p style={{ color: "var(--danger-text)", fontSize: 13, marginTop: 12 }}>{error}</p>}
 
             {analyzed.length > 0 && (
-                <div className="card table-wrap" style={{ padding: 16, marginTop: 16 }}>
+                <div className="card" style={{ padding: 16, marginTop: 16 }}>
+                    <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 12 }}>
+                        {t("actionsHint")}
+                    </div>
                     {resultSelected.size > 0 && (
                         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
                             <button
@@ -488,14 +493,19 @@ export default function AnalysisPage({
                             </button>
                         </div>
                     )}
-                    <table className="data-table" style={{ minWidth: 1500 }}>
+                    <div
+                        ref={tableWrapRef}
+                        onScroll={handleTableScroll}
+                        className={"table-wrap" + (carColScrolled ? " is-scrolled" : "")}
+                    >
+                        <table className="data-table" style={{ minWidth: 1500 }}>
                         <thead>
                         <tr>
                             <th style={{ cursor: "default" }}>
                                 <input type="checkbox" checked={allResultsSelected} onChange={toggleSelectAllResults} />
                             </th>
                             <th style={{ cursor: "default" }}>{t("headers.rank")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.car")}</th>
+                            <th className="col-sticky" style={{ cursor: "default" }}>{t("headers.car")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.vinLast6")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.mileage")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.mmr")}</th>
@@ -526,11 +536,26 @@ export default function AnalysisPage({
                                     />
                                 </td>
                                 <td style={{ fontWeight: 700 }}>{i + 1}</td>
-                                <td>
+                                <td className="col-sticky" style={{ minWidth: 220 }}>
                                     <Link href={`/cars/${car.id}`} className="link">
                                         {car.year} {car.make} {car.model}
                                     </Link>
                                     {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
+                                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                                        <button
+                                            className="btn btn-accent btn-sm"
+                                            onClick={() => setFbModalCarId(car.id)}
+                                        >
+                                            {t("publishToFacebook")}
+                                        </button>
+                                        <button
+                                            className="btn btn-outline btn-sm"
+                                            style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                                            onClick={() => searchOnFacebookMarketplace(car)}
+                                        >
+                                            <Search size={13} /> {t("marketSearch")}
+                                        </button>
+                                    </div>
                                 </td>
                                 <td className="mono">{(car.vin || "").slice(-6) || "—"}</td>
                                 <td>{car.mileage ? Number(car.mileage).toLocaleString() : "—"}</td>
@@ -570,20 +595,6 @@ export default function AnalysisPage({
                                 <td style={{ minWidth: 380, maxWidth: 480, fontSize: 13, whiteSpace: "pre-wrap" }}>{car.aiComment}</td>
                                 <td style={{ whiteSpace: "nowrap" }}>
                                     <button
-                                        className="btn btn-accent btn-sm"
-                                        style={{ marginRight: 6 }}
-                                        onClick={() => publishToFacebook(car.id)}
-                                    >
-                                        {t("publishToFacebook")}
-                                    </button>
-                                    <button
-                                        className="btn btn-outline btn-sm"
-                                        style={{ marginRight: 6, display: "inline-flex", alignItems: "center", gap: 4 }}
-                                        onClick={() => searchOnFacebookMarketplace(car)}
-                                    >
-                                        <Search size={13} /> {t("marketSearch")}
-                                    </button>
-                                    <button
                                         className="btn btn-outline btn-sm"
                                         onClick={() => removeFromResults(car.id)}
                                         disabled={removingId === car.id}
@@ -594,8 +605,13 @@ export default function AnalysisPage({
                             </tr>
                         ))}
                         </tbody>
-                    </table>
+                        </table>
+                    </div>
                 </div>
+            )}
+
+            {fbModalCarId && (
+                <PublishToFacebookModal carId={fbModalCarId} onClose={() => setFbModalCarId(null)} />
             )}
         </div>
     );

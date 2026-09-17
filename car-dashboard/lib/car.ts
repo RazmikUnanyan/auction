@@ -66,7 +66,7 @@ export function parseCarListItem(car: CarListRow): CarWithParsed {
   };
 }
 
-function safeParseArray(value: string | null): string[] {
+export function safeParseArray(value: string | null): string[] {
   if (!value) return [];
   try {
     const parsed = JSON.parse(value);

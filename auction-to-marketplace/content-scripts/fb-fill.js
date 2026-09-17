@@ -1,11 +1,20 @@
 // Автозаполнение формы "Создать объявление о транспортном средстве" на FB Marketplace.
 //
-// ВАЖНО: Facebook не всегда ставит aria-label напрямую на поле — часто это
-// <label role="combobox" aria-labelledby="ID_ДРУГОГО_ЭЛЕМЕНТА">, где сам текст
-// названия поля лежит в отдельном span/id. Поэтому ищем название поля и через
-// aria-label/placeholder, и через aria-labelledby.
+// ВАЖНО (обновлено после того, как Facebook перерисовал разметку формы):
+// большинство простых полей (VIN/Model/Mileage/Price/Location/Description)
+// теперь вообще НЕ имеют aria-label/aria-labelledby на самом input/textarea —
+// подпись живёт только как видимый текст в <span> внутри обёртывающего их
+// <label>. Поэтому ищем поле по ТОЧНОМУ тексту этого span'а (см.
+// findLabelByText), а не по aria-атрибутам. Комбобоксы (Year/Make/Body
+// style/цвета/Transmission/Fuel type/Vehicle condition и т.п.) остались
+// <label role="combobox">, но текст подписи у них тоже не всегда в
+// aria-label самого элемента — матчим по всему textContent лейбла.
 //
-// Также форма пошаговая: Make/Model/Mileage/Price/Description и т.д. рендерятся
+// НИКОГДА не хардкодим DOM id вида "_r_1p_" — Facebook генерирует их заново
+// при каждой загрузке страницы (React useId). Все поля ищем только по
+// видимому тексту подписи/структуре DOM.
+//
+// Форма пошаговая: Make/Model/Mileage/Price/Description и т.д. рендерятся
 // в DOM только ПОСЛЕ того, как выбраны Vehicle Type и Year. Поэтому вместо
 // одного фиксированного sleep используем поллинг (ждём появления поля).
 //
@@ -15,15 +24,6 @@
 
 function sleep(ms) {
   return new Promise(res => setTimeout(res, ms));
-}
-
-function resolveLabelledByText(el) {
-  const ids = el.getAttribute('aria-labelledby');
-  if (!ids) return '';
-  return ids.split(/\s+/).map(id => {
-    const labelEl = document.getElementById(id);
-    return labelEl ? labelEl.textContent : '';
-  }).join(' ');
 }
 
 function setNativeValue(element, value) {
@@ -38,49 +38,55 @@ function setNativeValue(element, value) {
   element.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-const DEFAULT_FIELD_SELECTOR = 'input, textarea, [role="combobox"], [contenteditable="true"]';
-
-function findFieldByLabel(labelWords, selector = DEFAULT_FIELD_SELECTOR) {
-  const candidates = Array.from(document.querySelectorAll(selector));
-  for (const el of candidates) {
-    const aria = (el.getAttribute('aria-label') || '').toLowerCase();
-    const placeholder = (el.getAttribute('placeholder') || '').toLowerCase();
-    const labelledBy = resolveLabelledByText(el).toLowerCase();
-    const haystack = `${aria} ${placeholder} ${labelledBy}`;
-    if (labelWords.some(w => haystack.includes(w))) {
-      return el;
-    }
-  }
-  return null;
+function normalizeLabelText(s) {
+  return (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-// Ждём появления поля в DOM (форма подгружает новые поля по шагам).
-async function waitForField(labelWords, timeoutMs = 6000, selector) {
+// Находит <label>, внутри которого есть <span> с точным текстом подписи
+// (например "VIN", "Model", "Mileage") — так теперь размечены простые поля
+// формы. startsWith допускает варианты вроде "VIN (optional)"/"Model *".
+function findLabelByText(labelText) {
+  const target = normalizeLabelText(labelText);
+  const spans = Array.from(document.querySelectorAll('label span'));
+  const span = spans.find(s => {
+    const text = normalizeLabelText(s.textContent);
+    return text === target || text.startsWith(target);
+  });
+  return span ? span.closest('label') : null;
+}
+
+async function waitForLabelByText(labelText, timeoutMs = 6000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
-    const el = findFieldByLabel(labelWords, selector);
-    if (el) return el;
+    const label = findLabelByText(labelText);
+    if (label) return label;
     await sleep(200);
   }
   return null;
 }
 
-// Возвращает true при успехе, false если поле искали, но не нашли/не
-// сматчили вариант, и null если заполнять было нечего (нет значения —
-// это не ошибка, просто у машины нет этих данных).
-async function fillTextField(labelWords, value) {
+// Тип A/C по терминологии задачи — обычный <input>/<textarea>, обёрнутый в
+// <label><span>Текст подписи</span>...<input/textarea></label>.
+// Возвращает true при успехе, false если поле искали, но не нашли, и null
+// если заполнять было нечего (нет значения — это не ошибка).
+async function fillTextField(labelText, value) {
   if (value === undefined || value === null || value === '') return null;
-  const el = await waitForField(labelWords);
-  if (!el) {
-    console.warn('[auction-fill] поле не найдено (timeout):', labelWords);
+  const label = await waitForLabelByText(labelText);
+  if (!label) {
+    console.warn('[auction-fill] поле не найдено (timeout):', labelText);
     return false;
   }
-  el.focus();
-  if (el.getAttribute('contenteditable') === 'true') {
-    el.textContent = String(value);
-    el.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  const field = label.querySelector('input, textarea, [contenteditable="true"]');
+  if (!field) {
+    console.warn('[auction-fill] внутри лейбла не нашли input/textarea:', labelText);
+    return false;
+  }
+  field.focus();
+  if (field.getAttribute('contenteditable') === 'true') {
+    field.textContent = String(value);
+    field.dispatchEvent(new InputEvent('input', { bubbles: true }));
   } else {
-    setNativeValue(el, String(value));
+    setNativeValue(field, String(value));
   }
   await sleep(150);
   return true;
@@ -124,28 +130,50 @@ function findBestOption(options, value) {
   return bestScore >= 30 ? best : null;
 }
 
-// Комбобокс на FB часто реализован как <label role="combobox"> (не <input>!).
-// Клик по нему открывает выпадающий список [role="option"], где fuzzy-матчим
-// нужное значение и кликаем по найденной опции.
-async function fillComboField(labelWords, value) {
+// Ищет <label role="combobox"> (или любой [role="combobox"]), чей общий
+// textContent содержит текст подписи — у комбобоксов подпись не всегда
+// вынесена в отдельный span с ровно этим текстом (внутри часто ещё лежит
+// текущее выбранное значение/плейсхолдер), поэтому тут — includes, а не
+// точное совпадение, как в findLabelByText для простых полей.
+function findComboboxByText(labelText) {
+  const target = normalizeLabelText(labelText);
+  const combos = Array.from(document.querySelectorAll('label[role="combobox"], [role="combobox"]'));
+  return combos.find(c => normalizeLabelText(c.textContent).includes(target)) || null;
+}
+
+async function waitForComboboxByText(labelText, timeoutMs = 6000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const combo = findComboboxByText(labelText);
+    if (combo) return combo;
+    await sleep(200);
+  }
+  return null;
+}
+
+// Тип B — кастомный combobox (<label role="combobox">, не <select>!). Клик
+// по нему открывает выпадающий список role="listbox" с role="option" внутри,
+// где fuzzy-матчим нужное значение и кликаем по найденной опции. Клик через
+// .click() — обычный DOM-клик, срабатывает и на React-обработчиках.
+async function fillComboField(labelText, value) {
   if (!value) return null;
-  const el = await waitForField(labelWords);
-  if (!el) {
-    console.warn('[auction-fill] combobox не найден (timeout):', labelWords);
+  const combo = await waitForComboboxByText(labelText);
+  if (!combo) {
+    console.warn('[auction-fill] combobox не найден (timeout):', labelText);
     return false;
   }
-  el.click();
+  combo.click();
   await sleep(300);
 
   // Если внутри есть настоящий input (некоторые комбобоксы дают печатать) —
   // печатаем значение, чтобы отфильтровать список.
-  const innerInput = el.tagName === 'INPUT' ? el : el.querySelector('input');
+  const innerInput = combo.tagName === 'INPUT' ? combo : combo.querySelector('input');
   if (innerInput) {
     setNativeValue(innerInput, String(value));
     await sleep(400);
   }
 
-  // Ждём появления опций.
+  // Ждём появления опций (Facebook рендерит их асинхронно).
   let options = [];
   const optStart = Date.now();
   while (Date.now() - optStart < 3000) {
@@ -155,13 +183,54 @@ async function fillComboField(labelWords, value) {
   }
 
   const match = findBestOption(options, value);
-  if (match) {
-    match.click();
-    await sleep(300);
-    return true;
+  if (!match) {
+    console.warn('[auction-fill] вариант не найден в выпадающем списке:', labelText, value, 'доступные варианты:', options.map(o => o.textContent.trim()));
+    // Закрываем список кликом мимо, чтобы он не перекрывал следующие поля.
+    document.body.click();
+    await sleep(150);
+    return false;
   }
-  console.warn('[auction-fill] вариант не найден в выпадающем списке:', labelWords, value, 'доступные варианты:', options.map(o => o.textContent.trim()));
-  return false;
+  match.click();
+  await sleep(300);
+  return true;
+}
+
+// ---- Ниже — механика ТОЛЬКО для чекбокса "clean title". У него, в отличие
+// от остальных полей, судя по всему, разметка не поменялась (обычный
+// input[type=checkbox]/[role=checkbox] с доступным aria-label/aria-labelledby),
+// поэтому оставляем старый, более широкий substring-поиск по нескольким
+// словам-вариантам, а не переводим его на findLabelByText/findComboboxByText.
+
+function resolveLabelledByText(el) {
+  const ids = el.getAttribute('aria-labelledby');
+  if (!ids) return '';
+  return ids.split(/\s+/).map(id => {
+    const labelEl = document.getElementById(id);
+    return labelEl ? labelEl.textContent : '';
+  }).join(' ');
+}
+
+function findCheckboxByWords(labelWords) {
+  const candidates = Array.from(document.querySelectorAll('input[type="checkbox"], [role="checkbox"]'));
+  for (const el of candidates) {
+    const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+    const labelledBy = resolveLabelledByText(el).toLowerCase();
+    const haystack = `${aria} ${labelledBy}`;
+    if (labelWords.some(w => haystack.includes(w))) {
+      return el;
+    }
+  }
+  return null;
+}
+
+async function waitForCheckboxByWords(labelWords, timeoutMs = 6000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const el = findCheckboxByWords(labelWords);
+    if (el) return el;
+    await sleep(200);
+  }
+  return null;
 }
 
 // Чекбокс ("This vehicle has a clean title" и т.п.). shouldCheck решается
@@ -171,7 +240,7 @@ async function fillComboField(labelWords, value) {
 // галочку, которую пользователь мог уже поставить руками.
 async function setCheckboxField(labelWords, shouldCheck) {
   if (!shouldCheck) return null;
-  const el = await waitForField(labelWords, 6000, 'input[type="checkbox"], [role="checkbox"]');
+  const el = await waitForCheckboxByWords(labelWords);
   if (!el) {
     console.warn('[auction-fill] чекбокс не найден (timeout):', labelWords);
     return false;
@@ -310,21 +379,27 @@ async function fillForm() {
   }
 
   // Форма пошаговая: сначала Vehicle Type и Year, только после этого
-  // подгружаются Make/Model и всё остальное.
+  // подгружаются Make/Model и всё остальное. Year/Make остались
+  // комбобоксами, а Model на текущей разметке FB — уже обычный текстовый
+  // input (Type A), не combobox.
   await safeFill('vehicleType', () => fillComboField(FIELD_LABELS.vehicleType, 'Car/Truck'));
   await safeFill('year', () => fillComboField(FIELD_LABELS.year, carData.year));
   await safeFill('make', () => fillComboField(FIELD_LABELS.make, carData.make));
-  await safeFill('model', () => fillComboField(FIELD_LABELS.model, carData.model));
+  await safeFill('model', () => fillTextField(FIELD_LABELS.model, carData.model));
 
   await safeFill('mileage', () => fillTextField(FIELD_LABELS.mileage, carData.mileage));
   await safeFill('price', () => fillTextField(FIELD_LABELS.price, carData.price));
-  await safeFill('vin', () => fillTextField(FIELD_LABELS.vin, carData.vin));
-  await safeFill('bodyStyle', () => fillComboField(FIELD_LABELS.bodyStyle, carData.body));
+  // normalizeBodyStyle/normalizeTransmission сводят "сырую" формулировку с
+  // аукциона (например "Sport Utility (4 doors)") к короткому слову, которое
+  // реально есть среди опций FB ("SUV") — без этого findBestOption не находит
+  // пересечения слов и поле остаётся незаполненным (см. BODY_STYLE_MAP выше).
+  // Если словарь не распознал значение, пробуем сырое — вдруг сматчится само.
+  await safeFill('bodyStyle', () => fillComboField(FIELD_LABELS.bodyStyle, normalizeBodyStyle(carData.body) || carData.body));
   await safeFill('exteriorColor', () => fillComboField(FIELD_LABELS.exteriorColor, carData.exteriorColor));
   await safeFill('interiorColor', () => fillComboField(FIELD_LABELS.interiorColor, carData.interiorColor));
-  await safeFill('transmission', () => fillComboField(FIELD_LABELS.transmission, carData.transmission));
-  await safeFill('fuelType', () => fillComboField(FIELD_LABELS.fuelType, carData.fuelType));
-  await safeFill('condition', () => fillComboField(FIELD_LABELS.condition, carData.condition));
+  await safeFill('transmission', () => fillComboField(FIELD_LABELS.transmission, normalizeTransmission(carData.transmission) || carData.transmission));
+  await safeFill('fuelType', () => fillComboField(FIELD_LABELS.fuelType, normalizeFuelType(carData.fuelType) || carData.fuelType));
+  await safeFill('vehicleCondition', () => fillComboField(FIELD_LABELS.vehicleCondition, carData.condition));
   await safeFill('cleanTitle', () => setCheckboxField(FIELD_LABELS.cleanTitle, isCleanTitle(carData.aiTitleStatus)));
   await safeFill('description', () => fillTextField(FIELD_LABELS.description, carData.description || carData.title));
 
@@ -348,6 +423,18 @@ async function loadCarData() {
       const resp = await fetch(`${apiBase}/api/cars/${carId}`);
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const carData = await resp.json();
+
+      // Дашборд может передать, какие именно фото пользователь отметил в
+      // модалке "Отправить в Facebook" (?images=0,2,5) — индексы в исходном
+      // carData.images. Без параметра шлём все фото машины, как раньше.
+      const imagesParam = params.get('images');
+      if (imagesParam && Array.isArray(carData.images)) {
+        const indices = imagesParam.split(',').map((s) => parseInt(s, 10)).filter((n) => !Number.isNaN(n));
+        if (indices.length) {
+          carData.images = indices.map((i) => carData.images[i]).filter(Boolean);
+        }
+      }
+
       console.log('[auction-fill] данные машины получены из dashboard:', carData);
       return carData;
     } catch (e) {
@@ -361,7 +448,10 @@ async function loadCarData() {
 }
 
 const observer = new MutationObserver(() => {
-  const hasForm = document.querySelector('input[aria-label], [role="combobox"]');
+  // [role="combobox"] всё ещё надёжный маркер того, что форма отрендерилась
+  // (Vehicle Type/Year остались комбобоксами), даже несмотря на то, что
+  // простые поля вроде Model/VIN больше не имеют aria-label.
+  const hasForm = document.querySelector('[role="combobox"], input[aria-label]');
   if (hasForm) {
     observer.disconnect();
     fillForm();

@@ -12,13 +12,41 @@
 const GEMINI_TEXT_MODEL = 'gemini-3.1-flash-lite';
 const GEMINI_IMAGE_MODEL = 'gemini-3.1-flash-image';
 
-async function geminiGenerateDescription(apiKey, carData) {
-  const prompt = `Write an appealing, honest Facebook Marketplace listing description for a used car, written as a private seller (do not mention any auction). Keep it under 130 words, plain text, no emojis, no headers.
+// Короткий статус тайтла для заголовка ("Clean Title" и т.п.) — только если
+// он реально известен из данных, никогда не придумываем.
+function shortTitleStatus(carData) {
+  const status = carData.aiTitleStatus || carData.titleStatus || '';
+  if (!status) return null;
+  if (/clean/i.test(status)) return 'Clean Title';
+  if (/salvage/i.test(status)) return 'Salvage Title';
+  if (/rebuilt/i.test(status)) return 'Rebuilt Title';
+  if (/flood/i.test(status)) return 'Flood Title';
+  return null;
+}
 
-Year: ${carData.year || ''}
-Make: ${carData.make || ''}
-Model: ${carData.model || ''} ${carData.trim || ''}
-Mileage: ${carData.mileage || ''} miles
+function formatNumber(value) {
+  const n = Number(value);
+  return value && Number.isFinite(n) ? n.toLocaleString() : value;
+}
+
+// Шапка объявления собирается кодом, а не моделью (чтобы цена/VIN/пробег
+// никогда не были искажены ИИ) — формат зафиксирован под пример:
+// "2017 Nissan Pathfinder S - Clean Title" / "Price: $6,750" / "VIN: ..." / "93,869 miles"
+function buildDescriptionHeader(carData) {
+  const carLine = [carData.year, carData.make, carData.model, carData.trim].filter(Boolean).join(' ');
+  const status = shortTitleStatus(carData);
+  const titleLine = status ? [carLine, status].filter(Boolean).join(' - ') : carLine;
+  const priceLine = carData.price ? `Price: $${formatNumber(carData.price)}` : null;
+  const vinLine = carData.vin ? `VIN: ${carData.vin}` : null;
+  const mileageLine = carData.mileage ? `${formatNumber(carData.mileage)} miles` : null;
+  return [titleLine, priceLine, vinLine, mileageLine].filter(Boolean).join('\n');
+}
+
+async function geminiGenerateParagraph(apiKey, carData) {
+  const prompt = `Write ONE short paragraph (3-5 sentences, under 100 words) for the body of a Facebook Marketplace car listing, in the voice of a real private owner selling their own car (e.g. "has been a great vehicle for our family", "we've taken good care of it") — warm and honest, never mention an auction, dealer, or wholesale.
+
+Do NOT restate price, VIN, or mileage — those are shown separately above this paragraph. Do NOT invent any concrete fact (accident history, number of owners, specific issues) that is not present in the data below — only use what's given. Naturally weave in 2-4 concrete features from the list instead of dumping the whole list. If "Known cosmetic issues" lists anything, honestly note it in one short sentence (like "Please note there is some cosmetic wear on ..."). End with one short reassuring closing sentence. No emojis, no markdown, no headers — plain text only.
+
 Transmission: ${carData.transmission || ''}
 Drivetrain: ${carData.drivetrain || ''}
 Engine: ${carData.engine || ''}
@@ -26,7 +54,7 @@ Body style: ${carData.body || ''}
 Exterior color: ${carData.exteriorColor || ''}
 Interior color: ${carData.interiorColor || ''}
 Notable features: ${(carData.features || []).slice(0, 15).join(', ') || 'none listed'}
-Known cosmetic issues to mention honestly: ${(carData.damage || []).join('; ') || 'none reported'}`;
+Known cosmetic issues: ${(carData.damage || []).join('; ') || 'none reported'}`;
 
   const resp = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -42,6 +70,12 @@ Known cosmetic issues to mention honestly: ${(carData.damage || []).join('; ') |
     throw new Error(data?.error?.message || 'Gemini text API error');
   }
   return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+}
+
+async function geminiGenerateDescription(apiKey, carData) {
+  const header = buildDescriptionHeader(carData);
+  const paragraph = await geminiGenerateParagraph(apiKey, carData);
+  return [header, paragraph].filter(Boolean).join('\n\n');
 }
 
 async function fetchAsDataUrl(url) {

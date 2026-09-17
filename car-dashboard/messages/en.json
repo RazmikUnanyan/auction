@@ -14,7 +14,7 @@
       "addCar": "Add Car",
       "admin": "Admin"
     },
-    "footerHint": "Comparison and analysis are available right from the car list — select 2+ and click \"Compare\".",
+    "footerHint": "Analysis is available right from the car list — select a car (even just one) and click \"Analysis\".",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "logout": "Log out"
@@ -59,7 +59,9 @@
     "backToList": "Back to list",
     "file": "File",
     "delete": "Delete",
-    "reset": "Reset"
+    "reset": "Reset",
+    "cancel": "Cancel",
+    "loading": "Loading..."
   },
   "dashboard": {
     "title": "My Cars",
@@ -72,7 +74,7 @@
     "statusTabAll": "All",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "All makes",
-    "compareButton": "Compare ({count})",
+    "analysisButton": "Analysis ({count})",
     "deleteSelected": "Delete selected ({count})",
     "resetSelection": "Reset",
     "headers": {
@@ -158,8 +160,8 @@
   },
   "analysis": {
     "pageTitle": "Analysis",
-    "pageSubtitle": "Select cars to compare — Gemini will assess the risk and potential of each",
-    "intro": "Select cars to compare (minimum 2). Optionally upload a report file (AutoCheck etc.) for each — if it's HTML, I'll read its text. Car photos are not sent for analysis — only text data (VIN, mileage, MMR, damage, report).",
+    "pageSubtitle": "Select cars for analysis — Gemini will assess the risk and potential of each",
+    "intro": "Select cars for analysis (even just one). Optionally upload a report file (AutoCheck etc.) for each — if it's HTML, I'll read its text. Car photos are not sent for analysis — only text data (VIN, mileage, MMR, damage, report).",
     "bulkUploadButton": "Upload several reports at once",
     "bulkUploading": "Uploading…",
     "bulkUploadHint": "The car for each file is matched by VIN in its name",
@@ -214,7 +216,20 @@
     },
     "publishToFacebook": "To Facebook",
     "marketSearch": "FB Market",
-    "deleteRow": "Delete"
+    "deleteRow": "Delete",
+    "actionsHint": "\"To Facebook\" - publish a listing with the prepared photos to gauge demand. \"FB Market\" - open Marketplace and see which similar cars are currently listed and at what price.",
+    "fbModal": {
+      "title": "Publish to Facebook Marketplace",
+      "intro": "Review and adjust the fields the extension will fill into the Facebook listing form, pick the photos, then hit \"Send to Facebook\". Your edits are saved to the car's record.",
+      "loadError": "Failed to load the car data",
+      "descriptionErrorFallback": "Failed to generate the description",
+      "generating": "Generating...",
+      "regenerate": "Generate description with AI",
+      "photosLabel": "Listing photos: {selected} of {total} selected",
+      "sendError": "Failed to save the changes",
+      "sending": "Opening...",
+      "send": "Send to Facebook"
+    }
   },
   "expenses": {
     "pageTitle": "Expenses",
@@ -311,7 +326,7 @@
   },
   "apiErrors": {
     "geminiKeyMissing": "GEMINI_API_KEY is not configured on the server (add it to .env and to the Vercel environment variables).",
-    "minTwoCars": "At least 2 cars are required for analysis.",
+    "minOneCar": "Select at least one car for analysis.",
     "unknownGeminiError": "Unknown Gemini error"
   }
 }
