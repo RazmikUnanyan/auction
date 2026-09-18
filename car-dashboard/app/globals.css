@@ -387,10 +387,21 @@ table.data-table {
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
+  transition: background-color 0.12s ease;
 }
 
-.data-table tbody tr:hover {
-  background: #fafafa;
+/* :not(.cell-highlight) — иначе строка hover'а перекрасила бы и "жёлтые"
+   ключевые ячейки в серый, стирая их выделение именно когда на них смотрят. */
+.data-table tbody tr:hover td:not(.cell-highlight) {
+  background: var(--neutral-bg);
+}
+
+/* Числовые колонки — выравниваем по правому краю и фиксируем ширину цифр,
+   чтобы суммы в разных строках было легко сравнивать друг с другом, а не
+   искать взглядом среди текста, выровненного по левому краю. */
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .col-sticky {
@@ -398,7 +409,7 @@ table.data-table {
   left: 0;
   z-index: 2;
   background: var(--surface);
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow 0.2s ease, background-color 0.12s ease;
 }
 
 thead .col-sticky {
@@ -406,7 +417,7 @@ thead .col-sticky {
 }
 
 .data-table tbody tr:hover .col-sticky {
-  background: #fafafa;
+  background: var(--neutral-bg);
 }
 
 .table-wrap.is-scrolled .col-sticky {
@@ -441,7 +452,8 @@ thead .col-sticky {
 }
 
 .cell-highlight {
-  background: #fef9c3;
+  background: var(--primary-soft);
+  font-weight: 600;
 }
 
 .input-cell {
@@ -484,7 +496,7 @@ thead .col-sticky {
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
   width: 100%;
-  max-width: 720px;
+  max-width: 900px;
   max-height: calc(100vh - 40px);
   display: flex;
   flex-direction: column;
@@ -514,14 +526,25 @@ thead .col-sticky {
   flex-shrink: 0;
 }
 
-.fb-section-title {
+/* Полоса шагов визарда — вне .modal-body, чтобы не уезжала при скролле
+   длинного шага. */
+.modal-stepper {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--text);
-  margin-bottom: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
 }
 
 /* ---------- Empty states ---------- */

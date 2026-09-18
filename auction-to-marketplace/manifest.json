@@ -29,12 +29,12 @@
   "content_scripts": [
     {
       "matches": ["https://*.carmaxauctions.com/*", "https://carmaxauctions.com/*"],
-      "js": ["content-scripts/carmax.js"],
+      "js": ["content-scripts/carmax.js", "content-scripts/save-to-dashboard-button.js"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://*.adesa.com/*"],
-      "js": ["content-scripts/adesa.js"],
+      "js": ["content-scripts/adesa.js", "content-scripts/save-to-dashboard-button.js"],
       "run_at": "document_idle"
     },
     {

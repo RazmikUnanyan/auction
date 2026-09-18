@@ -73,5 +73,25 @@
   },
   "savedStatus": {
     "message": "Сохранено."
+  },
+
+  "saveToDashboardButton": {
+    "message": "+ В Dashboard"
+  },
+  "saveToDashboardSending": {
+    "message": "Отправляю…"
+  },
+  "saveToDashboardDone": {
+    "message": "✓ Добавлено"
+  },
+  "saveToDashboardNoCar": {
+    "message": "Не нашёл машину на странице"
+  },
+  "saveToDashboardErrorPrefix": {
+    "message": "Ошибка: $MESSAGE$",
+    "placeholders": { "message": { "content": "$1", "example": "HTTP 500" } }
+  },
+  "saveToDashboardUnknownError": {
+    "message": "неизвестная ошибка"
   }
 }

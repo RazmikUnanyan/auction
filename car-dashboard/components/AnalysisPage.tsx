@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Bot, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
+import { Bot, ChevronLeft, ChevronRight, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
@@ -68,11 +68,24 @@ export default function AnalysisPage({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [carColScrolled, setCarColScrolled] = useState(false);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
     const tableWrapRef = useRef<HTMLDivElement>(null);
     const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
 
+    function updateScrollButtons(el: HTMLDivElement) {
+        setCanScrollLeft(el.scrollLeft > 0);
+        setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }
+
     function handleTableScroll(e: React.UIEvent<HTMLDivElement>) {
-        setCarColScrolled(e.currentTarget.scrollLeft > 0);
+        const el = e.currentTarget;
+        setCarColScrolled(el.scrollLeft > 0);
+        updateScrollButtons(el);
+    }
+
+    function scrollTableBy(amount: number) {
+        tableWrapRef.current?.scrollBy({ left: amount, behavior: "smooth" });
     }
     const [purchaseFee, setPurchaseFee] = useState(600);
     const [saleFee, setSaleFee] = useState(600);
@@ -283,6 +296,18 @@ export default function AnalysisPage({
         [cars]
     );
 
+    // Пересчитываем доступность кнопок-стрелок при монтировании и при любом
+    // изменении размеров таблицы (новые строки, ресайз окна) — без этого
+    // кнопки не знали бы, есть ли ещё куда скроллить, до первого scroll-события.
+    useEffect(() => {
+        const el = tableWrapRef.current;
+        if (!el) return;
+        updateScrollButtons(el);
+        const observer = new ResizeObserver(() => updateScrollButtons(el));
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [analyzed.length]);
+
     const allResultsSelected = analyzed.length > 0 && analyzed.every((c) => resultSelected.has(c.id));
 
     function toggleSelectAllResults() {
@@ -485,33 +510,57 @@ export default function AnalysisPage({
                             </button>
                         </div>
                     )}
-                    <div
-                        ref={tableWrapRef}
-                        onScroll={handleTableScroll}
-                        className={"table-wrap" + (carColScrolled ? " is-scrolled" : "")}
-                    >
+                    <div style={{ display: "flex", alignItems: "stretch" }}>
+                        <button
+                            type="button"
+                            onClick={() => scrollTableBy(-400)}
+                            disabled={!canScrollLeft}
+                            aria-label={t("scrollTableLeft")}
+                            style={{
+                                flexShrink: 0,
+                                width: 30,
+                                marginRight: 6,
+                                border: "none",
+                                borderRadius: 8,
+                                background: "rgba(15,23,42,0.22)",
+                                color: "#fff",
+                                cursor: canScrollLeft ? "pointer" : "default",
+                                opacity: canScrollLeft ? 1 : 0.35,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                            }}
+                        >
+                            <ChevronLeft size={20} />
+                        </button>
+                        <div
+                            ref={tableWrapRef}
+                            onScroll={handleTableScroll}
+                            className={"table-wrap" + (carColScrolled ? " is-scrolled" : "")}
+                            style={{ flex: 1, minWidth: 0 }}
+                        >
                         <table className="data-table" style={{ minWidth: 1500 }}>
                         <thead>
                         <tr>
                             <th style={{ cursor: "default" }}>
                                 <input type="checkbox" checked={allResultsSelected} onChange={toggleSelectAllResults} />
                             </th>
-                            <th style={{ cursor: "default" }}>{t("headers.rank")}</th>
+                            <th style={{ cursor: "default", textAlign: "center" }}>{t("headers.rank")}</th>
                             <th className="col-sticky" style={{ cursor: "default" }}>{t("headers.car")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.vinLast6")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.mileage")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.mmr")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.mileage")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.mmr")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.titleAccident")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.openRecalls")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.owners")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.minBid")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.maxBid")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.purchaseFee")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.maxCost")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.targetPrice")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.saleFee")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.netProceeds")}</th>
-                            <th style={{ cursor: "default" }}>{t("headers.expectedProfit")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.minBid")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.maxBid")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.purchaseFee")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.maxCost")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.targetPrice")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.saleFee")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.netProceeds")}</th>
+                            <th className="num" style={{ cursor: "default" }}>{t("headers.expectedProfit")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.risk")}</th>
                             <th style={{ cursor: "default" }}>{t("headers.aiComment")}</th>
                             <th style={{ cursor: "default" }}></th>
@@ -527,7 +576,24 @@ export default function AnalysisPage({
                                         onChange={() => toggleResultSelect(car.id)}
                                     />
                                 </td>
-                                <td style={{ fontWeight: 700 }}>{i + 1}</td>
+                                <td style={{ textAlign: "center" }}>
+                                    <span
+                                        style={{
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            width: 24,
+                                            height: 24,
+                                            borderRadius: "50%",
+                                            fontSize: 12.5,
+                                            fontWeight: 700,
+                                            background: i === 0 ? "var(--primary)" : "var(--neutral-bg)",
+                                            color: i === 0 ? "#fff" : "var(--neutral-text)",
+                                        }}
+                                    >
+                                        {i + 1}
+                                    </span>
+                                </td>
                                 <td className="col-sticky" style={{ minWidth: 220 }}>
                                     <Link href={`/cars/${car.id}`} className="link">
                                         {car.year} {car.make} {car.model}
@@ -550,19 +616,20 @@ export default function AnalysisPage({
                                     </div>
                                 </td>
                                 <td className="mono">{(car.vin || "").slice(-6) || "—"}</td>
-                                <td>{car.mileage ? Number(car.mileage).toLocaleString() : "—"}</td>
-                                <td>{car.mmr ? `$${car.mmr}` : "—"}</td>
+                                <td className="num">{car.mileage ? Number(car.mileage).toLocaleString() : "—"}</td>
+                                <td className="num">{car.mmr ? `$${car.mmr}` : "—"}</td>
                                 <td style={{ minWidth: 160 }}>{car.aiTitleStatus}</td>
                                 <td style={{ minWidth: 140 }}>{car.aiOpenComplaints}</td>
                                 <td>{car.aiOwnersCount}</td>
-                                <td className="cell-highlight">{fmt(car.aiMinBid)}</td>
-                                <td className="cell-highlight">{fmt(car.aiMaxBid)}</td>
-                                <td>{fmt(car.aiPurchaseFee)}</td>
-                                <td>{fmt((car.aiMaxBid ?? 0) + (car.aiPurchaseFee ?? 0))}</td>
-                                <td className="cell-highlight">{fmt(car.aiTargetPrice)}</td>
-                                <td>{fmt(car.aiSaleFee)}</td>
-                                <td>{fmt(car.aiNetProceeds)}</td>
+                                <td className="num cell-highlight">{fmt(car.aiMinBid)}</td>
+                                <td className="num cell-highlight">{fmt(car.aiMaxBid)}</td>
+                                <td className="num">{fmt(car.aiPurchaseFee)}</td>
+                                <td className="num">{fmt((car.aiMaxBid ?? 0) + (car.aiPurchaseFee ?? 0))}</td>
+                                <td className="num cell-highlight">{fmt(car.aiTargetPrice)}</td>
+                                <td className="num">{fmt(car.aiSaleFee)}</td>
+                                <td className="num">{fmt(car.aiNetProceeds)}</td>
                                 <td
+                                    className="num"
                                     style={{
                                         fontWeight: 700,
                                         color: (car.aiExpectedProfit ?? 0) >= 0 ? "var(--success-text)" : "var(--danger-text)",
@@ -584,7 +651,7 @@ export default function AnalysisPage({
                                             {car.aiRiskLevel ? tRisk(car.aiRiskLevel as "low" | "medium" | "high") : "—"}
                                         </span>
                                 </td>
-                                <td style={{ minWidth: 380, maxWidth: 480, fontSize: 13, whiteSpace: "pre-wrap" }}>{car.aiComment}</td>
+                                <td style={{ minWidth: 380, maxWidth: 480, fontSize: 12.5, lineHeight: 1.5, color: "var(--text-muted)", whiteSpace: "pre-wrap" }}>{car.aiComment}</td>
                                 <td style={{ whiteSpace: "nowrap" }}>
                                     <button
                                         className="btn btn-outline btn-sm"
@@ -598,6 +665,29 @@ export default function AnalysisPage({
                         ))}
                         </tbody>
                         </table>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => scrollTableBy(400)}
+                            disabled={!canScrollRight}
+                            aria-label={t("scrollTableRight")}
+                            style={{
+                                flexShrink: 0,
+                                width: 30,
+                                marginLeft: 6,
+                                border: "none",
+                                borderRadius: 8,
+                                background: "rgba(15,23,42,0.22)",
+                                color: "#fff",
+                                cursor: canScrollRight ? "pointer" : "default",
+                                opacity: canScrollRight ? 1 : 0.35,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                            }}
+                        >
+                            <ChevronRight size={20} />
+                        </button>
                     </div>
                 </div>
             )}

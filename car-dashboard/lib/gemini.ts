@@ -352,11 +352,14 @@ function dataUrlParts(dataUrl: string): { mimeType: string; base64: string } | n
 }
 
 // Заменяет фон фото на привлекательную парковку жилого комплекса с
-// деревьями — машина сама по себе не должна меняться (тот же угол, цвета,
-// форма, освещение).
+// деревьями и заботится о номерном знаке (либо заблюривает уже видимый,
+// либо добавляет заблюренный на штатное место, если его не видно) —
+// машина сама по себе не должна меняться (тот же угол, цвета, форма,
+// освещение).
 export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<string> {
     const instructions = [
         "Replace only the background of this photo with an attractive apartment complex parking lot setting — clean paved parking area, nicely landscaped with lush green trees and soft natural daylight.",
+        "Handle the license plate: if this photo shows a visible license plate, make it heavily blurred/out-of-focus so that no digit or letter is readable. If no plate is visible, add a plate-shaped mount in the correct standard location for this angle (front or rear plate bracket, whichever applies), sized, angled and lit naturally to match the vehicle and photo perspective, and make that added plate heavily blurred too — just a plausible blurred plate-colored rectangle, with no specific legible characters rendered on it. Either way, nobody should be able to read any plate number in the final image.",
         "Keep the vehicle itself completely unchanged otherwise: same angle, same colors, same shape, same body lighting and reflections. Do not add any other text, logos, or watermarks.",
     ];
 

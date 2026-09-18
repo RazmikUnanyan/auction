@@ -73,5 +73,25 @@
   },
   "savedStatus": {
     "message": "Guardado."
+  },
+
+  "saveToDashboardButton": {
+    "message": "+ Al Dashboard"
+  },
+  "saveToDashboardSending": {
+    "message": "Enviando..."
+  },
+  "saveToDashboardDone": {
+    "message": "✓ Añadido"
+  },
+  "saveToDashboardNoCar": {
+    "message": "No encontré un coche en esta página"
+  },
+  "saveToDashboardErrorPrefix": {
+    "message": "Error: $MESSAGE$",
+    "placeholders": { "message": { "content": "$1", "example": "HTTP 500" } }
+  },
+  "saveToDashboardUnknownError": {
+    "message": "error desconocido"
   }
 }
