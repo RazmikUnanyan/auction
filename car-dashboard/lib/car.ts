@@ -43,6 +43,14 @@ export const CAR_LIST_SELECT = {
   aiMaxBid: true, aiPurchaseFee: true, aiTargetPrice: true, aiSaleFee: true,
   aiNetProceeds: true, aiExpectedProfit: true, aiRiskLevel: true, aiComment: true,
   aiAnalyzedAt: true,
+  // Структурированные данные AutoCheck — все скалярные, ничего тяжёлого вроде
+  // images/reportFileData, поэтому спокойно тянем целиком в списки (нужны и
+  // для бейджа в таблице, и для риск-флагов на /compare, см. lib/autocheck.ts).
+  hasAutoCheck: true, autoCheckVin: true, autoCheckClass: true, autoCheckAge: true,
+  autoCheckLastState: true, autoCheckTitleNumber: true, autoCheckOwnerStartDate: true,
+  autoCheckLastEventDate: true, autoCheckOdometer: true, autoCheckOdometerDate: true,
+  autoCheckRecordCount: true, autoCheckProblems: true, autoCheckFetchedAt: true,
+  autoCheckRecalls: true, autoCheckOdometerChecks: true, autoCheckHistoryEvents: true,
   createdAt: true, updatedAt: true,
 } as const satisfies Prisma.CarSelect;
 

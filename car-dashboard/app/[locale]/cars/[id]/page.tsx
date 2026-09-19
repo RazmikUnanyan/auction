@@ -7,6 +7,21 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
+// Добавляет ?carId=<id> к ссылке на отчёт AutoCheck — по нему content script
+// расширения (content-scripts/autocheck.js) на странице отчёта понимает, для
+// какой машины дашборда парсить и сохранять данные (см. POST
+// /api/cars/[id]/autocheck). Адрес самого дашборда расширение уже знает из
+// своих настроек — сюда его прокидывать не нужно.
+function withCarId(url: string, carId: string): string {
+    try {
+        const u = new URL(url);
+        u.searchParams.set("carId", carId);
+        return u.toString();
+    } catch {
+        return url;
+    }
+}
+
 export default async function CarDetailPage({
                                                 params,
                                             }: {
@@ -34,7 +49,7 @@ export default async function CarDetailPage({
             <div style={{ display: "flex", gap: 8, margin: "16px 0", flexWrap: "wrap" }}>
                 {parsed.autocheckUrl && (
                     <a
-                        href={parsed.autocheckUrl}
+                        href={withCarId(parsed.autocheckUrl, parsed.id)}
                         target="_blank"
                         rel="noreferrer"
                         className="btn btn-outline"

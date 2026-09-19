@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "ru",
   "name": "__MSG_extName__",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs"],
   "host_permissions": [
@@ -11,7 +11,8 @@
     "https://*.adesa.com/*",
     "https://www.facebook.com/*",
     "https://*.vercel.app/*",
-    "https://vpic.nhtsa.dot.gov/*"
+    "https://vpic.nhtsa.dot.gov/*",
+    "https://*.autocheck.com/*"
   ],
   "options_page": "options.html",
   "action": {
@@ -41,6 +42,12 @@
       "matches": ["https://www.facebook.com/marketplace/create/vehicle*"],
       "js": ["content-scripts/fb-field-mappings.js", "content-scripts/fb-fill.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.autocheck.com/*"],
+      "js": ["content-scripts/autocheck.js"],
+      "run_at": "document_idle",
+      "all_frames": true
     }
   ]
 }

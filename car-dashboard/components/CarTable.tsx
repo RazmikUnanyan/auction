@@ -6,8 +6,10 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ChevronUp, ChevronDown, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
+import { isAutoCheckRisky } from "@/lib/autocheck";
 import CarThumb from "@/components/ui/CarThumb";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
+import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 
 type SortKey = "createdAt" | "year" | "mileage" | "price" | "mmr" | "make";
 type SortDir = "asc" | "desc";
@@ -24,9 +26,11 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
   const t = useTranslations("carTable");
   const tStatus = useTranslations("statuses");
   const tAnalysis = useTranslations("analysis");
+  const tAutoCheck = useTranslations("autocheck");
   const [cars, setCars] = useState(initialCars);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
+  const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
@@ -232,6 +236,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
               <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.status")}</th>
+              <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
               <th style={{ cursor: "default" }}></th>
             </tr>
           </thead>
@@ -272,6 +277,19 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                     ))}
                   </select>
                 </td>
+                <td>
+                  {car.hasAutoCheck ? (
+                    <button
+                      className={"badge " + (isAutoCheckRisky(car) ? "badge-danger" : "badge-success")}
+                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
+                      onClick={() => setAutoCheckCarId(car.id)}
+                    >
+                      {isAutoCheckRisky(car) ? tAutoCheck("badgeRisk") : tAutoCheck("badgeYes")}
+                    </button>
+                  ) : (
+                    <span className="badge badge-neutral">{tAutoCheck("badgeNo")}</span>
+                  )}
+                </td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   <button
                     className="btn btn-accent btn-sm"
@@ -305,6 +323,11 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
       {fbModalCarId && (
         <PublishToFacebookModal carId={fbModalCarId} onClose={() => setFbModalCarId(null)} />
       )}
+
+      {autoCheckCarId && (() => {
+        const car = cars.find((c) => c.id === autoCheckCarId);
+        return car ? <AutoCheckDetailsModal car={car} onClose={() => setAutoCheckCarId(null)} /> : null;
+      })()}
     </div>
   );
 }
