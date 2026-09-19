@@ -15,6 +15,8 @@ export default async function DashboardPage() {
   const t = await getTranslations("dashboard");
   const cars = await prisma.car.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
   const parsed = cars.map(parseCarListItem);
+  const inquiryGroups = await prisma.fbInquiry.groupBy({ by: ["carId"], where: { userId: user.id }, _count: { _all: true } });
+  const inquiryCounts = Object.fromEntries(inquiryGroups.map((g) => [g.carId, g._count._all]));
 
   return (
     <main className="page">
@@ -31,7 +33,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="card" style={{ padding: 16 }}>
-        <CarTable cars={parsed} />
+        <CarTable cars={parsed} inquiryCounts={inquiryCounts} />
       </div>
     </main>
   );

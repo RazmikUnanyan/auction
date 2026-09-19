@@ -36,7 +36,7 @@ function parseLot(location: string | null | undefined): { label: string; letter:
 
 const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
-export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] }) {
+export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number> }) {
   const t = useTranslations("carTable");
   const tStatus = useTranslations("statuses");
   const tAnalysis = useTranslations("analysis");
@@ -263,6 +263,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.status")}</th>
               <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
+              <th style={{ cursor: "default" }} title={t("headers.demandHint")}>{t("headers.demand")}</th>
               <th style={{ cursor: "default" }}></th>
             </tr>
           </thead>
@@ -319,6 +320,13 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                   ) : (
                     <span className="badge badge-neutral">{tAutoCheck("badgeNo")}</span>
                   )}
+                </td>
+                <td>
+                  {car.status === "listed" || inquiryCounts[car.id] ? (
+                    <Link href={`/cars/${car.id}`} className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}>
+                      {inquiryCounts[car.id] ?? 0}
+                    </Link>
+                  ) : "—"}
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   <div style={{ display: "flex", gap: 4 }}>

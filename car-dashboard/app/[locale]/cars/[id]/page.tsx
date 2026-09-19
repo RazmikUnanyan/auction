@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import CarDescriptionSection from "@/components/CarDescriptionSection";
+import FbDemandCard from "@/components/FbDemandCard";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,11 @@ export default async function CarDetailPage({
     const car = await prisma.car.findFirst({ where: { id, userId: user.id } });
     if (!car) notFound();
     const parsed = parseCar(car);
+    const inquiries = await prisma.fbInquiry.findMany({
+        where: { carId: id, userId: user.id },
+        orderBy: [{ lastMessageAt: { sort: "desc", nulls: "last" } }, { firstSeenAt: "desc" }],
+        select: { id: true, buyerName: true, lastMessage: true, lastMessageAt: true, firstSeenAt: true },
+    });
     const t = await getTranslations("carDetail");
     const tCommon = await getTranslations("common");
 
@@ -107,6 +113,15 @@ export default async function CarDetailPage({
                     </tbody>
                 </table>
             </div>
+
+            <FbDemandCard
+                inquiries={inquiries.map((i) => ({
+                    id: i.id,
+                    buyerName: i.buyerName,
+                    lastMessage: i.lastMessage,
+                    at: (i.lastMessageAt ?? i.firstSeenAt).toISOString(),
+                }))}
+            />
 
             {parsed.damage.length > 0 && (
                 <>

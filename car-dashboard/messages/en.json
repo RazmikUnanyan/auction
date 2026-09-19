@@ -85,7 +85,9 @@
       "mmr": "MMR",
       "price": "Price",
       "status": "Status",
-      "autocheck": "AutoCheck"
+      "autocheck": "AutoCheck",
+      "demand": "Demand",
+      "demandHint": "Facebook Marketplace conversations"
     },
     "noCars": "No cars yet. Collect them via the Auction → FB Marketplace extension right from the auction page.",
     "noResults": "Nothing found for these filters.",
@@ -397,5 +399,12 @@
     "minOneCar": "Select at least one car for analysis.",
     "photoEditNoImage": "No photo was provided to edit.",
     "unknownGeminiError": "Unknown Gemini error"
+  },
+  "fbDemand": {
+    "title": "Facebook demand",
+    "count": "{count, plural, one {# conversation} other {# conversations}}",
+    "empty": "No conversations yet. Open Marketplace → Selling inbox with the extension installed — threads sync automatically.",
+    "last": "Last: {date}",
+    "unknown": "Unknown buyer"
   }
 }

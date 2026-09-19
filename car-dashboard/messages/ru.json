@@ -85,7 +85,9 @@
       "mmr": "MMR",
       "price": "Цена",
       "status": "Статус",
-      "autocheck": "AutoCheck"
+      "autocheck": "AutoCheck",
+      "demand": "Спрос",
+      "demandHint": "Диалоги в Facebook Marketplace"
     },
     "noCars": "Машин пока нет. Собери их через расширение Auction → FB Marketplace прямо со страницы аукциона.",
     "noResults": "Ничего не найдено по этим фильтрам.",
@@ -397,5 +399,12 @@
     "minOneCar": "Нужно выбрать хотя бы одну машину для анализа.",
     "photoEditNoImage": "Не передано фото для обработки.",
     "unknownGeminiError": "Неизвестная ошибка Gemini"
+  },
+  "fbDemand": {
+    "title": "Спрос в Facebook",
+    "count": "{count, plural, one {# диалог} few {# диалога} many {# диалогов} other {# диалога}}",
+    "empty": "Пока нет диалогов. Откройте входящие Marketplace → «Продажа» с установленным расширением — треды синхронизируются автоматически.",
+    "last": "Последний: {date}",
+    "unknown": "Неизвестный покупатель"
   }
 }

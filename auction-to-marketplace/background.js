@@ -81,6 +81,30 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true; // держим канал открытым для асинхронного sendResponse
   }
 
+  // Снимок инбокса Marketplace от content-scripts/fb-inbox.js -> дашборд
+  // (POST /api/fb-inquiries). Сервер сам привязывает треды к машинам по названию.
+  if (msg && msg.type === 'SYNC_FB_INBOX') {
+    (async () => {
+      const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
+      if (!dashboardUrl || !apiKey) {
+        sendResponse({ ok: false, error: 'dashboard URL / API key not set' });
+        return;
+      }
+      try {
+        const resp = await fetch(`${dashboardUrl}/api/fb-inquiries`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({ threads: msg.threads })
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        sendResponse({ ok: true, result: await resp.json() });
+      } catch (e) {
+        sendResponse({ ok: false, error: e.message });
+      }
+    })();
+    return true;
+  }
+
   if (msg && msg.type === 'AUTOCHECK_DONE' && sender.tab) {
     closeAutoCheckTab(sender.tab.id);
   }

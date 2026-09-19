@@ -122,7 +122,32 @@ model Car {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  fbInquiries FbInquiry[]
+
   @@unique([userId, vin])
+  @@index([userId])
+}
+
+// Один тред покупателя во входящих Marketplace (facebook.com/marketplace/inbox,
+// раздел Selling) по объявлению нашей машины — по числу таких тредов
+// оцениваем спрос. Расширение (content-scripts/fb-inbox.js) шлёт снимок
+// инбокса на POST /api/fb-inquiries, сервер привязывает тред к машине по
+// заголовку объявления (см. lib/fb-inquiries.ts). Уникальность —
+// (carId, threadId): повторная синхронизация обновляет запись, а не плодит дубли.
+model FbInquiry {
+  id            String    @id @default(cuid())
+  userId        String
+  carId         String
+  car           Car       @relation(fields: [carId], references: [id], onDelete: Cascade)
+  threadId      String
+  buyerName     String?
+  listingTitle  String?
+  lastMessage   String?
+  lastMessageAt DateTime?
+  firstSeenAt   DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([carId, threadId])
   @@index([userId])
 }
 

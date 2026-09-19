@@ -85,7 +85,9 @@
       "mmr": "MMR",
       "price": "Precio",
       "status": "Estado",
-      "autocheck": "AutoCheck"
+      "autocheck": "AutoCheck",
+      "demand": "Demanda",
+      "demandHint": "Conversaciones en Facebook Marketplace"
     },
     "noCars": "Todavía no hay coches. Recógelos con la extensión Auction → FB Marketplace directamente desde la página de la subasta.",
     "noResults": "No se encontró nada con estos filtros.",
@@ -397,5 +399,12 @@
     "minOneCar": "Selecciona al menos un coche para el análisis.",
     "photoEditNoImage": "No se envió ninguna foto para editar.",
     "unknownGeminiError": "Error desconocido de Gemini"
+  },
+  "fbDemand": {
+    "title": "Demanda en Facebook",
+    "count": "{count, plural, one {# conversación} other {# conversaciones}}",
+    "empty": "Aún no hay conversaciones. Abre la bandeja de Marketplace → Ventas con la extensión instalada: los hilos se sincronizan solos.",
+    "last": "Última: {date}",
+    "unknown": "Comprador desconocido"
   }
 }
