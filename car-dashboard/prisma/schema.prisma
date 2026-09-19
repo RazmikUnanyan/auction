@@ -13,8 +13,10 @@ datasource db {
 }
 
 model Car {
-  id            String   @id @default(cuid())
-  vin           String?  @unique
+  id            String  @id @default(cuid())
+  userId        String
+  user          User    @relation(fields: [userId], references: [id])
+  vin           String?
   title         String?
   year          String?
   make          String?
@@ -33,13 +35,13 @@ model Car {
 
   // Хранятся как JSON-строки (JSON.stringify), парсятся в коде приложения —
   // так схема одинаково работает и на SQLite, и на Postgres.
-  damage        String?  @default("[]")
-  features      String?  @default("[]")
-  images        String   @default("[]")
+  damage   String? @default("[]")
+  features String? @default("[]")
+  images   String  @default("[]")
 
-  description   String?
-  autocheckUrl  String?
-  sourceUrl     String?
+  description  String?
+  autocheckUrl String?
+  sourceUrl    String?
 
   // Загруженный вручную файл отчёта (AutoCheck и т.п.) — опционально, чтобы
   // ИИ-анализ мог учесть его содержимое (для HTML вытаскиваем текст), а
@@ -48,7 +50,7 @@ model Car {
   // отдельное файловое хранилище (S3/Vercel Blob) пока не подключено.
   reportFileName String?
   reportFileType String?
-  reportFileData String?  @db.Text
+  reportFileData String? @db.Text
   // Денормализованный флаг "есть ли отчёт" — специально ОТДЕЛЬНО от
   // reportFileData. Списковые страницы (/, /analysis, /expenses, /compare)
   // раньше вычисляли hasReport как Boolean(reportFileData) на лету, а для
@@ -56,7 +58,7 @@ model Car {
   // findMany() — в паре с images это и раздувало RSC-payload при переходах
   // между страницами. Теперь списки select'ят только этот булев флаг.
   // Держится в синхроне вручную в app/api/cars/[id]/report/route.ts.
-  hasReport      Boolean  @default(false)
+  hasReport      Boolean @default(false)
 
   // Структурированные данные из отчёта AutoCheck (в отличие от reportFileData
   // выше — это не сам загруженный файл, а распарсенные расширением поля с
@@ -89,22 +91,22 @@ model Car {
   // Результат последнего ИИ-анализа для этой машины — сохраняется в базу
   // при каждом запуске "Запустить анализ" на странице /analysis, поэтому
   // не теряется при перезагрузке страницы или переключении между машинами.
-  aiTitleStatus     String?
-  aiOpenComplaints  String?
-  aiOwnersCount     String?
-  aiMinBid          Float?
-  aiMaxBid          Float?
-  aiPurchaseFee     Float?
-  aiTargetPrice     Float?
-  aiSaleFee         Float?
-  aiNetProceeds     Float?
-  aiExpectedProfit  Float?
-  aiRiskLevel       String?
-  aiComment         String?
-  aiAnalyzedAt      DateTime?
+  aiTitleStatus    String?
+  aiOpenComplaints String?
+  aiOwnersCount    String?
+  aiMinBid         Float?
+  aiMaxBid         Float?
+  aiPurchaseFee    Float?
+  aiTargetPrice    Float?
+  aiSaleFee        Float?
+  aiNetProceeds    Float?
+  aiExpectedProfit Float?
+  aiRiskLevel      String?
+  aiComment        String?
+  aiAnalyzedAt     DateTime?
 
   // new -> собрано с аукциона; listed -> опубликовано в Marketplace; sold -> продано
-  status        String   @default("new")
+  status String @default("new")
 
   // Расходы, итоговая цена продажи и дата продажи — забиваются на странице
   // /expenses. expensesNotes — вольный текст ("тормозные колодки $120,
@@ -113,18 +115,27 @@ model Car {
   // выставляется автоматически при переходе status -> "sold" (см. PATCH
   // /api/cars/[id]) и используется, чтобы отнести машину к месяцу продажи.
   expensesNotes String?
-  expensesTotal Float?   @default(0)
+  expensesTotal Float?    @default(0)
   soldPrice     Float?
   soldAt        DateTime?
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, vin])
+  @@index([userId])
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  email      String   @unique
+  // Хэш персонального API-ключа (не сам ключ — см. hashApiKey в
+  // lib/auth/api-key.ts, тот же подход, что и с кодами входа в LoginCode).
+  // Им расширение аутентифицируется на /api/cars* вместо сессионной куки,
+  // которой у него нет. Генерируется/перегенерируется на странице /settings.
+  apiKeyHash String?  @unique
+  createdAt  DateTime @default(now())
+  cars       Car[]
 }
 
 // Лёгкий лог активности для админ-аналитики (/admin, только для
@@ -169,17 +180,17 @@ model AnalysisSettings {
 }
 
 model MarketComp {
-  id       String   @id @default(cuid())
-  year     Int
-  make     String
-  model    String
-  trim     String
-  price    Int      // фактическая розничная цена продажи
-  vin      String   @unique
-  mileage  Int
-  mmr      Int      // оптовая/аукционная стоимость
-  color    String
-  location String
+  id        String   @id @default(cuid())
+  year      Int
+  make      String
+  model     String
+  trim      String
+  price     Int // фактическая розничная цена продажи
+  vin       String   @unique
+  mileage   Int
+  mmr       Int // оптовая/аукционная стоимость
+  color     String
+  location  String
   createdAt DateTime @default(now())
 
   @@index([make, model])

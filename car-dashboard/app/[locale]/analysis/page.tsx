@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import AnalysisPage from "@/components/AnalysisPage";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +12,13 @@ export default async function Analysis({
                                        }: {
     searchParams: Promise<{ ids?: string }>;
 }) {
+    const user = await getCurrentUser();
+    if (!user) redirect("/login");
+
     const { ids } = await searchParams;
     const initialSelectedIds = (ids ?? "").split(",").filter(Boolean);
 
-    const cars = await prisma.car.findMany({ orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
+    const cars = await prisma.car.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
     const parsed = cars.map(parseCarListItem);
     const t = await getTranslations("analysis");
     const analysisSettings = await prisma.analysisSettings.upsert({

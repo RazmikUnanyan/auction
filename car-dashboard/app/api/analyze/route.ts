@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { analyzeCarsWithGemini, type CarForAnalysis } from "@/lib/gemini";
 import { estimateRetailTarget, getCompsSummaryForPrompt } from "@/lib/flipper-comps";
 import { routing } from "@/i18n/routing";
+import { getRequestUserId } from "@/lib/auth/request-user";
 
 function safeParseArray(value: string | null): string[] {
     if (!value) return [];
@@ -56,6 +57,11 @@ async function extractReportText(fileType: string | null, base64Data: string | n
 }
 
 export async function POST(req: NextRequest) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
     const { carIds, locale: rawLocale, purchaseFee: rawPurchaseFee, saleFee: rawSaleFee } = (await req.json()) as {
         carIds: string[];
         locale?: string;
@@ -79,7 +85,7 @@ export async function POST(req: NextRequest) {
     // Явный select: этому роуту не нужны images (base64-фото) и прочие поля
     // списков — только то, что реально идёт в промпт Gemini.
     const cars = await prisma.car.findMany({
-        where: { id: { in: carIds } },
+        where: { id: { in: carIds }, userId },
         select: {
             id: true, year: true, make: true, model: true, trim: true, vin: true,
             mileage: true, mmr: true, damage: true, features: true,

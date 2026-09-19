@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import SimpleCompareTable from "@/components/SimpleCompareTable";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +14,12 @@ export default async function ComparePage({
                                           }: {
     searchParams: Promise<{ ids?: string }>;
 }) {
+    const user = await getCurrentUser();
+    if (!user) redirect("/login");
+
     const { ids } = await searchParams;
     const idList = (ids ?? "").split(",").filter(Boolean);
-    const cars = await prisma.car.findMany({ where: { id: { in: idList } }, select: CAR_LIST_SELECT });
+    const cars = await prisma.car.findMany({ where: { id: { in: idList }, userId: user.id }, select: CAR_LIST_SELECT });
     const parsed = idList
         .map((id) => cars.find((c) => c.id === id))
         .filter((c): c is NonNullable<typeof c> => Boolean(c))

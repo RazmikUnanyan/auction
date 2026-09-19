@@ -82,9 +82,13 @@ document.getElementById('sendToDashboard').addEventListener('click', async () =>
     setStatus(chrome.i18n.getMessage('statusSelectCarFirst'));
     return;
   }
-  const { dashboardUrl } = await chrome.storage.local.get('dashboardUrl');
+  const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
   if (!dashboardUrl) {
     setStatus(chrome.i18n.getMessage('statusSetDashboardUrlFirst'));
+    return;
+  }
+  if (!apiKey) {
+    setStatus(chrome.i18n.getMessage('statusSetApiKeyFirst'));
     return;
   }
   const car = cars.find(c => c.id === selectedId);
@@ -92,7 +96,7 @@ document.getElementById('sendToDashboard').addEventListener('click', async () =>
   try {
     const resp = await fetch(`${dashboardUrl}/api/cars`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
       body: JSON.stringify(car)
     });
     if (!resp.ok) throw new Error('HTTP ' + resp.status);

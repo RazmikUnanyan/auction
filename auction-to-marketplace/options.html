@@ -24,6 +24,10 @@
   <input type="text" id="dashboardUrl" placeholder="https://car-dashboard.vercel.app">
   <small data-i18n="dashboardUrlHint">Сюда расширение будет отправлять собранные машины кнопкой «Отправить в Dashboard».</small>
 
+  <label for="apiKey" data-i18n="apiKeyLabel">API-ключ (со страницы /settings на dashboard)</label>
+  <input type="password" id="apiKey" placeholder="">
+  <small data-i18n="apiKeyHint">Нужен, чтобы машины сохранялись в твой аккаунт на dashboard, а не в чужой.</small>
+
   <button id="save" data-i18n="saveButton">Сохранить</button>
   <div id="status"></div>
 

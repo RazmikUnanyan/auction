@@ -42,6 +42,9 @@
   "statusSetDashboardUrlFirst": {
     "message": "First set your dashboard address in settings (⚙ above)."
   },
+  "statusSetApiKeyFirst": {
+    "message": "First set your API key in settings (⚙ above) — get it from the /settings page on the dashboard."
+  },
   "statusSendingToDashboard": {
     "message": "Sending the car to the dashboard..."
   },
@@ -67,6 +70,12 @@
   },
   "dashboardUrlHint": {
     "message": "The extension will send collected cars here via the \"Send to Dashboard\" button."
+  },
+  "apiKeyLabel": {
+    "message": "API key (from the /settings page on the dashboard)"
+  },
+  "apiKeyHint": {
+    "message": "Needed so cars are saved to your dashboard account, not someone else's."
   },
   "saveButton": {
     "message": "Save"

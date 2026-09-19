@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getRequestUserId } from "@/lib/auth/request-user";
 
 // Загрузка файла отчёта: {fileName, fileType, dataBase64} в JSON.
 // Файл читается на клиенте через FileReader.readAsDataURL и base64-часть
@@ -8,6 +9,11 @@ export async function POST(
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const { fileName, fileType, dataBase64 } = await req.json();
 
@@ -15,8 +21,8 @@ export async function POST(
         return NextResponse.json({ error: "dataBase64 обязателен" }, { status: 400 });
     }
 
-    await prisma.car.update({
-        where: { id },
+    const result = await prisma.car.updateMany({
+        where: { id, userId },
         data: {
             reportFileName: fileName || "report",
             reportFileType: fileType || "application/octet-stream",
@@ -24,6 +30,9 @@ export async function POST(
             hasReport: true,
         },
     });
+    if (result.count === 0) {
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
 
     return NextResponse.json({ ok: true });
 }
@@ -31,12 +40,17 @@ export async function POST(
 // Отдаёт сохранённый файл отчёта с правильным Content-Type, чтобы браузер
 // сразу открыл его (HTML — как страницу, PDF — во встроенном просмотрщике).
 export async function GET(
-    _req: NextRequest,
+    req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
-    const car = await prisma.car.findUnique({
-        where: { id },
+    const car = await prisma.car.findFirst({
+        where: { id, userId },
         select: { reportFileData: true, reportFileType: true, reportFileName: true },
     });
 
@@ -54,13 +68,21 @@ export async function GET(
 }
 
 export async function DELETE(
-    _req: NextRequest,
+    req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
-    await prisma.car.update({
-        where: { id },
+    const result = await prisma.car.updateMany({
+        where: { id, userId },
         data: { reportFileName: null, reportFileType: null, reportFileData: null, hasReport: false },
     });
+    if (result.count === 0) {
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
     return NextResponse.json({ ok: true });
 }

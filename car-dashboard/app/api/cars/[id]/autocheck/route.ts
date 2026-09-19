@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getRequestUserId } from "@/lib/auth/request-user";
 
 // CORS открыт (и с preflight под POST+JSON), потому что этот эндпоинт
 // вызывает браузерное расширение прямо со страницы отчёта AutoCheck
-// (другой origin) после того, как распарсит её. Отдаём только служебный
-// {ok:true} — секретов тут нет, машина уже принадлежит этому же аккаунту
-// дашборда.
+// (другой origin) после того, как распарсит её. Authorization в
+// Allow-Headers — под API-ключ расширения (см. lib/auth/api-key.ts), без
+// него браузер срежет заголовок на preflight-запросе.
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 export async function OPTIONS() {
@@ -25,6 +26,11 @@ export async function POST(
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: CORS_HEADERS });
+    }
+
     const { id } = await params;
     const data = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     console.log("[autocheck] payload received for car", id, data);
@@ -32,7 +38,7 @@ export async function POST(
         return NextResponse.json({ error: "invalid JSON body" }, { status: 400, headers: CORS_HEADERS });
     }
 
-    const existing = await prisma.car.findUnique({ where: { id }, select: { id: true } });
+    const existing = await prisma.car.findFirst({ where: { id, userId }, select: { id: true } });
     if (!existing) {
         console.warn("[autocheck] car not found:", id);
         return NextResponse.json({ error: "not found" }, { status: 404, headers: CORS_HEADERS });

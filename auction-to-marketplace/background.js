@@ -53,15 +53,19 @@ function closeAutoCheckTab(tabId) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === 'SAVE_CAR_TO_DASHBOARD') {
     (async () => {
-      const { dashboardUrl } = await chrome.storage.local.get('dashboardUrl');
+      const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
       if (!dashboardUrl) {
         sendResponse({ ok: false, error: chrome.i18n.getMessage('statusSetDashboardUrlFirst') });
+        return;
+      }
+      if (!apiKey) {
+        sendResponse({ ok: false, error: chrome.i18n.getMessage('statusSetApiKeyFirst') });
         return;
       }
       try {
         const resp = await fetch(`${dashboardUrl}/api/cars`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
           body: JSON.stringify(msg.car)
         });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);

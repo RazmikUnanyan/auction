@@ -14,7 +14,11 @@ function getClient() {
 export async function sendLoginCodeEmail(email: string, code: string) {
   const from = process.env.EMAIL_FROM ?? "Auction Flip <onboarding@resend.dev>";
 
-  await getClient().emails.send({
+  // Resend SDK не кидает исключение при ошибке — возвращает { data, error }.
+  // Раньше это игнорировалось, и роут отвечал 200, даже если письмо не ушло
+  // (например, тестовый аккаунт Resend без подтверждённого домена шлёт
+  // только на email владельца аккаунта — см. request-code/route.ts).
+  const { error } = await getClient().emails.send({
     from,
     to: email,
     subject: `${code} — код для входа в Auction Flip`,
@@ -27,4 +31,8 @@ export async function sendLoginCodeEmail(email: string, code: string) {
       </div>
     `,
   });
+
+  if (error) {
+    throw new Error(error.message ?? "Resend send failed");
+  }
 }

@@ -420,7 +420,13 @@ async function loadCarData() {
 
   if (carId && apiBase) {
     try {
-      const resp = await fetch(`${apiBase}/api/cars/${carId}`);
+      // apiKey — не из URL (утекал бы в логи/историю facebook.com), а прямо
+      // из хранилища расширения (доступно content script'у напрямую, как и
+      // dashboardUrl в content-scripts/autocheck.js).
+      const { apiKey } = await chrome.storage.local.get('apiKey');
+      const resp = await fetch(`${apiBase}/api/cars/${carId}`, {
+        headers: apiKey ? { 'Authorization': `Bearer ${apiKey}` } : {},
+      });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const carData = await resp.json();
 

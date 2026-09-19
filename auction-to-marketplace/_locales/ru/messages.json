@@ -42,6 +42,9 @@
   "statusSetDashboardUrlFirst": {
     "message": "Сначала укажи адрес dashboard в настройках (⚙ вверху)."
   },
+  "statusSetApiKeyFirst": {
+    "message": "Сначала укажи API-ключ в настройках (⚙ вверху) — возьми его на странице /settings на dashboard."
+  },
   "statusSendingToDashboard": {
     "message": "Отправляю машину в dashboard..."
   },
@@ -67,6 +70,12 @@
   },
   "dashboardUrlHint": {
     "message": "Сюда расширение будет отправлять собранные машины кнопкой «Отправить в Dashboard»."
+  },
+  "apiKeyLabel": {
+    "message": "API-ключ (со страницы /settings на dashboard)"
+  },
+  "apiKeyHint": {
+    "message": "Нужен, чтобы машины сохранялись в твой аккаунт на dashboard, а не в чужой."
   },
   "saveButton": {
     "message": "Сохранить"

@@ -42,6 +42,9 @@
   "statusSetDashboardUrlFirst": {
     "message": "Primero indica la dirección de tu dashboard en los ajustes (⚙ arriba)."
   },
+  "statusSetApiKeyFirst": {
+    "message": "Primero indica tu clave API en los ajustes (⚙ arriba) — consíguela en la página /settings del dashboard."
+  },
   "statusSendingToDashboard": {
     "message": "Enviando el coche al dashboard..."
   },
@@ -67,6 +70,12 @@
   },
   "dashboardUrlHint": {
     "message": "Aquí es donde la extensión enviará los coches recogidos con el botón «Enviar al Dashboard»."
+  },
+  "apiKeyLabel": {
+    "message": "Clave API (de la página /settings del dashboard)"
+  },
+  "apiKeyHint": {
+    "message": "Necesaria para que los coches se guarden en tu cuenta del dashboard y no en la de otra persona."
   },
   "saveButton": {
     "message": "Guardar"

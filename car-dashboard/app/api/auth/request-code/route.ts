@@ -39,7 +39,18 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  await sendLoginCodeEmail(email, code);
+  try {
+    await sendLoginCodeEmail(email, code);
+  } catch (e) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("[auth] не удалось отправить код на", email, e);
+      return NextResponse.json({ error: "generic" }, { status: 500 });
+    }
+    // Локальный dev / тестовый аккаунт Resend без подтверждённого домена
+    // шлёт письма только на email владельца аккаунта — чтобы это не блокировало
+    // тестирование входа под другими адресами, печатаем код в консоль сервера.
+    console.warn(`[auth] письмо не отправлено (${e instanceof Error ? e.message : e}) — код для ${email}: ${code}`);
+  }
 
   return NextResponse.json({ ok: true });
 }

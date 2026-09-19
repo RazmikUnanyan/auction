@@ -12,6 +12,7 @@
       "expenses": "Expenses",
       "market": "Market",
       "addCar": "Add Car",
+      "settings": "Settings",
       "admin": "Admin"
     },
     "footerHint": "Analysis is available right from the car list — select a car (even just one) and click \"Analysis\".",
@@ -376,6 +377,20 @@
       "signupGrowthMoM": "Sign-up growth MoM",
       "retention30d": "30-day retention",
       "avgActiveDays": "Active days out of 30 (active users)"
+    }
+  },
+  "settings": {
+    "pageTitle": "Settings",
+    "apiKey": {
+      "title": "Extension API key",
+      "hint": "Paste this key into the Auction → FB Marketplace extension's options — so it saves cars to your account instead of someone else's.",
+      "hasKey": "A key is already set up. Regenerate if you need to replace it (the old one stops working immediately).",
+      "shownOnce": "Copy it now — this key won't be shown again.",
+      "generate": "Generate key",
+      "regenerate": "Regenerate key",
+      "copy": "Copy",
+      "copied": "Copied",
+      "errorFallback": "Couldn't generate a key"
     }
   },
   "apiErrors": {

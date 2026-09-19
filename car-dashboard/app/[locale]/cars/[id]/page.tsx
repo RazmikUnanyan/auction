@@ -1,10 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { parseCar } from "@/lib/car";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import CarDescriptionSection from "@/components/CarDescriptionSection";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +29,11 @@ export default async function CarDetailPage({
                                             }: {
     params: Promise<{ id: string }>;
 }) {
+    const user = await getCurrentUser();
+    if (!user) redirect("/login");
+
     const { id } = await params;
-    const car = await prisma.car.findUnique({ where: { id } });
+    const car = await prisma.car.findFirst({ where: { id, userId: user.id } });
     if (!car) notFound();
     const parsed = parseCar(car);
     const t = await getTranslations("carDetail");

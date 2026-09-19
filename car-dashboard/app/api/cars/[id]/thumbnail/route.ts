@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getRequestUserId } from "@/lib/auth/request-user";
 
 // Превью машины для списков (CarTable/ExpensesPage/SimpleCompareTable) —
 // отдаётся отдельным HTTP-запросом вместо того, чтобы base64-картинки ехали
@@ -8,11 +9,16 @@ import { prisma } from "@/lib/prisma";
 // кэширует картинку по обычным HTTP-правилам и запрашивает её только для
 // реально видимых строк (img loading="lazy" в CarThumb).
 export async function GET(
-    _req: NextRequest,
+    req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return new NextResponse(null, { status: 401 });
+    }
+
     const { id } = await params;
-    const car = await prisma.car.findUnique({ where: { id }, select: { images: true } });
+    const car = await prisma.car.findFirst({ where: { id, userId }, select: { images: true } });
 
     let images: string[] = [];
     try {

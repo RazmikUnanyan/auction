@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { parseCar } from "@/lib/car";
 import { estimateExpensesTotal } from "@/lib/gemini";
 import { routing } from "@/i18n/routing";
+import { getRequestUserId } from "@/lib/auth/request-user";
 
 // Считает expensesTotal по вольному тексту в expensesNotes (уже сохранённому
 // PATCH-запросом на /api/cars/[id]) — отдельный эндпоинт, чтобы не дёргать
@@ -13,6 +14,11 @@ export async function POST(
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const { locale: rawLocale } = (await req.json().catch(() => ({}))) as { locale?: string };
     const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
@@ -23,7 +29,7 @@ export async function POST(
         return NextResponse.json({ error: t("geminiKeyMissing") }, { status: 400 });
     }
 
-    const car = await prisma.car.findUnique({ where: { id } });
+    const car = await prisma.car.findFirst({ where: { id, userId } });
     if (!car) {
         return NextResponse.json({ error: "not found" }, { status: 404 });
     }

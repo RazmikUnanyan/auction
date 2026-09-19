@@ -329,11 +329,11 @@ function scrapeAutoCheck() {
   return scrapeAutoCheckFull() || scrapeAutoCheckSummary();
 }
 
-async function sendToDashboard(carId, dashboardUrl, data) {
+async function sendToDashboard(carId, dashboardUrl, apiKey, data) {
   try {
     const resp = await fetch(`${dashboardUrl}/api/cars/${carId}/autocheck`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
       body: JSON.stringify(data),
     });
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -352,11 +352,13 @@ async function sendToDashboard(carId, dashboardUrl, data) {
 // долетает. Поэтому если ?carId= нет, ищем машину на дашборде по VIN,
 // который только что сами же распознали со страницы отчёта — это надёжнее,
 // чем полагаться на то, что query-параметр переживёт чужую SPA-навигацию.
-async function resolveCarId(urlCarId, dashboardUrl, vin) {
+async function resolveCarId(urlCarId, dashboardUrl, apiKey, vin) {
   if (urlCarId) return urlCarId;
   if (!vin) return null;
   try {
-    const resp = await fetch(`${dashboardUrl}/api/cars?vin=${encodeURIComponent(vin)}`);
+    const resp = await fetch(`${dashboardUrl}/api/cars?vin=${encodeURIComponent(vin)}`, {
+      headers: { 'Authorization': `Bearer ${apiKey}` },
+    });
     if (!resp.ok) return null;
     const car = await resp.json();
     return car && car.id ? car.id : null;
@@ -383,9 +385,13 @@ function notifyDone() {
 
 (async () => {
   try {
-    const { dashboardUrl } = await chrome.storage.local.get('dashboardUrl');
+    const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
     if (!dashboardUrl) {
       console.warn('[autocheck] в настройках расширения не указан адрес dashboard.');
+      return;
+    }
+    if (!apiKey) {
+      console.warn('[autocheck] в настройках расширения не указан API-ключ.');
       return;
     }
 
@@ -407,13 +413,13 @@ function notifyDone() {
     console.log('[autocheck] распознанные данные:', data);
 
     const params = new URLSearchParams(window.location.search);
-    const carId = await resolveCarId(params.get('carId'), dashboardUrl, data.vin);
+    const carId = await resolveCarId(params.get('carId'), dashboardUrl, apiKey, data.vin);
     if (!carId) {
       console.warn(`[autocheck] не смог определить машину дашборда: нет ?carId= в адресе и в дашборде не нашлась машина с VIN ${data.vin}. Сначала сохрани эту машину в дашборд.`);
       return;
     }
 
-    await sendToDashboard(carId, dashboardUrl, data);
+    await sendToDashboard(carId, dashboardUrl, apiKey, data);
   } finally {
     notifyDone();
   }
