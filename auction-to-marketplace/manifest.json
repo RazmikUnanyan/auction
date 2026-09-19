@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "ru",
   "name": "__MSG_extName__",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs"],
   "host_permissions": [
@@ -44,7 +44,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://*.autocheck.com/*"],
+      "matches": ["https://*.autocheck.com/*", "https://*.carmaxauctions.com/autocheck/*"],
       "js": ["content-scripts/autocheck.js"],
       "run_at": "document_idle",
       "all_frames": true
