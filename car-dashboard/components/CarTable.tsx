@@ -255,7 +255,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                   </Link>
                   {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
                 </td>
-                <td className="mono">{car.vin || "—"}</td>
+                <td className="mono" title={car.vin || undefined}>{car.vin ? car.vin.slice(-6) : "—"}</td>
                 <td>{car.year || "—"}</td>
                 <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
                 <td>{car.mmr ? `$${Number(toNumber(car.mmr)).toLocaleString()}` : "—"}</td>
