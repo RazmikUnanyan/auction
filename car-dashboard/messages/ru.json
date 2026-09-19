@@ -95,6 +95,7 @@
   },
   "autocheck": {
     "badgeYes": "✓ Есть",
+    "badgeCleanTitle": "✓ Чистый тайтл",
     "badgeRisk": "⚠ Риски",
     "badgeNo": "—",
     "modalTitle": "Отчёт AutoCheck",

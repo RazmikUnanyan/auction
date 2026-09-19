@@ -98,7 +98,7 @@ export function getMileageDiscrepancy(car: AutoCheckCar): number | null {
 // отзывные кампании и т.п. — нет (бесплатно чинятся у дилера). Поэтому при
 // чистом тайтле бейдж в таблице всегда зелёный, даже если есть recall'ы или
 // расхождение пробега.
-function hasCleanTitle(car: AutoCheckCar): boolean {
+export function hasCleanTitle(car: AutoCheckCar): boolean {
     const problems = asAutoCheckProblems(car.autoCheckProblems);
     const titleBrand = problems?.["State Title Brand"];
     return typeof titleBrand === "string" && /^clean$/i.test(titleBrand.trim());

@@ -6,7 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ChevronUp, ChevronDown, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
-import { isAutoCheckRisky } from "@/lib/autocheck";
+import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
 import CarThumb from "@/components/ui/CarThumb";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
@@ -284,7 +284,11 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                       style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
                       onClick={() => setAutoCheckCarId(car.id)}
                     >
-                      {isAutoCheckRisky(car) ? tAutoCheck("badgeRisk") : tAutoCheck("badgeYes")}
+                      {isAutoCheckRisky(car)
+                        ? tAutoCheck("badgeRisk")
+                        : hasCleanTitle(car)
+                          ? tAutoCheck("badgeCleanTitle")
+                          : tAutoCheck("badgeYes")}
                     </button>
                   ) : (
                     <span className="badge badge-neutral">{tAutoCheck("badgeNo")}</span>

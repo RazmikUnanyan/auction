@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { CarWithParsed } from "@/lib/car";
-import { getFlaggedProblems, getMileageDiscrepancy, isAutoCheckRisky } from "@/lib/autocheck";
+import { getFlaggedProblems, getMileageDiscrepancy, hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
 import CarThumb from "@/components/ui/CarThumb";
 
 const ROW_KEYS: (keyof CarWithParsed)[] = [
@@ -75,8 +75,10 @@ export default async function SimpleCompareTable({ cars }: { cars: CarWithParsed
                         }
                         return (
                             <td key={car.id}>
-                                {flagged.length === 0 && mileageDiff === null ? (
-                                    <span className="badge badge-success">{tAutoCheck("badgeYes")}</span>
+                                {!isAutoCheckRisky(car) ? (
+                                    <span className="badge badge-success">
+                                        {hasCleanTitle(car) ? tAutoCheck("badgeCleanTitle") : tAutoCheck("badgeYes")}
+                                    </span>
                                 ) : (
                                     <div style={{ fontSize: 12.5, color: "var(--danger-text)" }}>
                                         {flagged.map((name) => (

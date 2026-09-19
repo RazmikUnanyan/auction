@@ -95,6 +95,7 @@
   },
   "autocheck": {
     "badgeYes": "✓ Sí",
+    "badgeCleanTitle": "✓ Título limpio",
     "badgeRisk": "⚠ Riesgos",
     "badgeNo": "—",
     "modalTitle": "Informe AutoCheck",
