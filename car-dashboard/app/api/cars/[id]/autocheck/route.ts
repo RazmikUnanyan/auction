@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 // CORS открыт (и с preflight под POST+JSON), потому что этот эндпоинт
@@ -42,7 +43,7 @@ export async function POST(
         return v !== undefined && v !== null && v !== "" && Number.isFinite(n) ? Math.round(n) : null;
     };
     const toStr = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
-    const toArr = (v: unknown): unknown[] | undefined => (Array.isArray(v) ? v : undefined);
+    const toArr = (v: unknown): Prisma.InputJsonValue[] | undefined => (Array.isArray(v) ? (v as Prisma.InputJsonValue[]) : undefined);
 
     // reportHtml — base64 полного HTML страницы отчёта, захваченный расширением
     // прямо из залогиненной вкладки (см. captureReportHtml() в
