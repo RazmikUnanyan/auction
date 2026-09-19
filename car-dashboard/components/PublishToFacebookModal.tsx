@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, ArrowRight, Check, Loader2, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
+import { buildHeaderLines } from "@/lib/description";
 
 const EDITABLE_FIELDS = [
     "year", "make", "model", "trim", "mileage", "price", "vin",
@@ -33,15 +34,6 @@ const MAX_PROCESS_SELECTION = 3;
 const EXAMPLE_BEFORE_SRC = "/examples/photo-before.jpg";
 const EXAMPLE_AFTER_SRC = "/examples/photo-after.jpg";
 
-function shortTitleStatus(status: string | null | undefined): string | null {
-    if (!status) return null;
-    if (/clean/i.test(status)) return "Clean Title";
-    if (/salvage/i.test(status)) return "Salvage Title";
-    if (/rebuilt/i.test(status)) return "Rebuilt Title";
-    if (/flood/i.test(status)) return "Flood Title";
-    return null;
-}
-
 // Единый стиль превью-плиток с фото во всех трёх фото-гридах модалки —
 // рамка плавно подсвечивается при выборе, чекбокс крупнее нативного дефолта
 // и в цвет бренда (accentColor), чтобы не выглядеть как случайный элемент
@@ -67,23 +59,6 @@ const thumbCheckboxStyle: React.CSSProperties = {
     accentColor: "var(--primary)",
     cursor: "pointer",
 };
-
-function formatNumber(value: string): string {
-    const n = Number(value);
-    return value && Number.isFinite(n) ? n.toLocaleString() : value;
-}
-
-// Формат шапки фиксирован под пример:
-// "2017 Nissan Pathfinder S - Clean Title" / "Price: $6,750" / "VIN: ..." / "93,869 miles"
-function buildHeaderLines(f: FieldState, titleStatus: string | null | undefined): string[] {
-    const carLine = [f.year, f.make, f.model, f.trim].filter(Boolean).join(" ");
-    const status = shortTitleStatus(titleStatus);
-    const titleLine = status ? [carLine, status].filter(Boolean).join(" - ") : carLine;
-    const priceLine = f.price ? `Price: $${formatNumber(f.price)}` : null;
-    const vinLine = f.vin ? `VIN: ${f.vin}` : null;
-    const mileageLine = f.mileage ? `${formatNumber(f.mileage)} miles` : null;
-    return [titleLine, priceLine, vinLine, mileageLine].filter((l): l is string => Boolean(l));
-}
 
 // Визуальный индикатор шагов визарда — живёт вне .modal-body (см. разметку
 // ниже), поэтому виден постоянно, даже если содержимое текущего шага длинное
