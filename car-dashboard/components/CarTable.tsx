@@ -11,13 +11,27 @@ import CarThumb from "@/components/ui/CarThumb";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 
-type SortKey = "createdAt" | "year" | "mileage" | "price" | "mmr" | "make";
+type SortKey = "createdAt" | "lot" | "mileage" | "price" | "mmr" | "make";
 type SortDir = "asc" | "desc";
 
 function toNumber(value: string | null | undefined): number {
   if (!value) return NaN;
   const n = Number(String(value).replace(/[^\d.]/g, ""));
   return Number.isFinite(n) ? n : NaN;
+}
+
+// Номер лота на аукционе — первый сегмент в car.location до "•", вида
+// "A/82" (буква ряда + номер), см. carmax.js/adesa.js в auction-to-marketplace.
+// Строго проверяем форму, чтобы не принять за лот город/штат из старых
+// записей, у которых location — просто "Conroe, TX" без номера лота.
+const LOT_PATTERN = /^([A-Za-z]{0,3})\s*\/?\s*(\d+)\s*$/;
+
+function parseLot(location: string | null | undefined): { label: string; letter: string; num: number } | null {
+  if (!location) return null;
+  const first = location.split("•")[0].trim();
+  const m = first.match(LOT_PATTERN);
+  if (!m) return null;
+  return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
 }
 
 const STATUS_VALUES = ["new", "listed", "sold"] as const;
@@ -69,15 +83,27 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
     });
 
     list = [...list].sort((a, b) => {
-      const numericKeys: SortKey[] = ["year", "mileage", "price", "mmr"];
+      const numericKeys: SortKey[] = ["mileage", "price", "mmr"];
       if (numericKeys.includes(sortKey)) {
-        const av = toNumber(a[sortKey] as string | null | undefined);
-        const bv = toNumber(b[sortKey] as string | null | undefined);
+        const key = sortKey as "mileage" | "price" | "mmr";
+        const av = toNumber(a[key]);
+        const bv = toNumber(b[key]);
         // Пустые значения всегда уходят в конец списка, независимо от направления сортировки.
         if (Number.isNaN(av) && Number.isNaN(bv)) return 0;
         if (Number.isNaN(av)) return 1;
         if (Number.isNaN(bv)) return -1;
         return sortDir === "asc" ? av - bv : bv - av;
+      }
+
+      if (sortKey === "lot") {
+        const al = parseLot(a.location);
+        const bl = parseLot(b.location);
+        // Пустые (нет номера лота) — всегда в конец, независимо от направления сортировки.
+        if (!al && !bl) return 0;
+        if (!al) return 1;
+        if (!bl) return -1;
+        const cmp = al.letter.localeCompare(bl.letter) || al.num - bl.num;
+        return sortDir === "asc" ? cmp : -cmp;
       }
 
       if (sortKey === "make") {
@@ -231,7 +257,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
               <th style={{ cursor: "default" }}></th>
               <th onClick={() => toggleSort("make")}>{t("headers.car")} <span className="sort-arrow">{sortArrow("make")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
-              <th onClick={() => toggleSort("year")}>{t("headers.year")} <span className="sort-arrow">{sortArrow("year")}</span></th>
+              <th onClick={() => toggleSort("lot")}>{t("headers.lot")} <span className="sort-arrow">{sortArrow("lot")}</span></th>
               <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
               <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
@@ -256,7 +282,7 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                   {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
                 </td>
                 <td className="mono" title={car.vin || undefined}>{car.vin ? car.vin.slice(-6) : "—"}</td>
-                <td>{car.year || "—"}</td>
+                <td className="mono">{parseLot(car.location)?.label || "—"}</td>
                 <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
                 <td>{car.mmr ? `$${Number(toNumber(car.mmr)).toLocaleString()}` : "—"}</td>
                 <td>{car.price ? `$${Number(toNumber(car.price)).toLocaleString()}` : "—"}</td>

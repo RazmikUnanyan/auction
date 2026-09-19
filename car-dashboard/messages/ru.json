@@ -80,7 +80,7 @@
     "headers": {
       "car": "Машина",
       "vin": "VIN",
-      "year": "Год",
+      "lot": "№ лота",
       "mileage": "Пробег",
       "mmr": "MMR",
       "price": "Цена",
@@ -95,7 +95,7 @@
   },
   "autocheck": {
     "badgeYes": "✓ Есть",
-    "badgeCleanTitle": "✓ Чистый тайтл",
+    "badgeCleanTitle": "Clean Title",
     "badgeRisk": "⚠ Риски",
     "badgeNo": "—",
     "modalTitle": "Отчёт AutoCheck",

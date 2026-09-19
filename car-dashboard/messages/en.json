@@ -80,7 +80,7 @@
     "headers": {
       "car": "Car",
       "vin": "VIN",
-      "year": "Year",
+      "lot": "Lot #",
       "mileage": "Mileage",
       "mmr": "MMR",
       "price": "Price",
@@ -95,7 +95,7 @@
   },
   "autocheck": {
     "badgeYes": "✓ Yes",
-    "badgeCleanTitle": "✓ Clean Title",
+    "badgeCleanTitle": "Clean Title",
     "badgeRisk": "⚠ Risks",
     "badgeNo": "—",
     "modalTitle": "AutoCheck report",

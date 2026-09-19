@@ -80,7 +80,7 @@
     "headers": {
       "car": "Coche",
       "vin": "VIN",
-      "year": "Año",
+      "lot": "N.º de lote",
       "mileage": "Kilometraje",
       "mmr": "MMR",
       "price": "Precio",
@@ -95,7 +95,7 @@
   },
   "autocheck": {
     "badgeYes": "✓ Sí",
-    "badgeCleanTitle": "✓ Título limpio",
+    "badgeCleanTitle": "Clean Title",
     "badgeRisk": "⚠ Riesgos",
     "badgeNo": "—",
     "modalTitle": "Informe AutoCheck",
