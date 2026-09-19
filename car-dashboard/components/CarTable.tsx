@@ -11,7 +11,7 @@ import CarThumb from "@/components/ui/CarThumb";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 
-type SortKey = "createdAt" | "lot" | "mileage" | "price" | "mmr" | "make";
+type SortKey = "createdAt" | "lot" | "mileage" | "price" | "mmr" | "make" | "demand";
 type SortDir = "asc" | "desc";
 
 function toNumber(value: string | null | undefined): number {
@@ -106,6 +106,11 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
         return sortDir === "asc" ? cmp : -cmp;
       }
 
+      if (sortKey === "demand") {
+        const cmp = (inquiryCounts[a.id] ?? 0) - (inquiryCounts[b.id] ?? 0);
+        return sortDir === "asc" ? cmp : -cmp;
+      }
+
       if (sortKey === "make") {
         const cmp = (a.make || "").localeCompare(b.make || "");
         return sortDir === "asc" ? cmp : -cmp;
@@ -117,7 +122,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
     });
 
     return list;
-  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir]);
+  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -263,7 +268,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.status")}</th>
               <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
-              <th style={{ cursor: "default" }} title={t("headers.demandHint")}>{t("headers.demand")}</th>
+              <th onClick={() => toggleSort("demand")} title={t("headers.demandHint")}>{t("headers.demand")} <span className="sort-arrow">{sortArrow("demand")}</span></th>
               <th style={{ cursor: "default" }}></th>
             </tr>
           </thead>
