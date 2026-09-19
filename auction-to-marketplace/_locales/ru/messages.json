@@ -102,5 +102,23 @@
   },
   "saveToDashboardUnknownError": {
     "message": "неизвестная ошибка"
+  },
+  "syncInboxButton": {
+    "message": "Синхронизировать входящие Facebook (спрос)"
+  },
+  "statusInboxOpened": {
+    "message": "Открываю входящие Marketplace — синхронизация пройдёт сама после загрузки. Перейдите на вкладку «Продажа»."
+  },
+  "statusInboxSyncing": {
+    "message": "Синхронизирую входящие..."
+  },
+  "statusInboxSynced": {
+    "message": "Готово: $1 из $2 тредов привязано к вашим машинам."
+  },
+  "statusInboxNoThreads": {
+    "message": "На странице не найдено тредов Marketplace. Откройте вкладку «Продажа» во входящих."
+  },
+  "statusInboxReload": {
+    "message": "Обновите вкладку Facebook и попробуйте снова."
   }
 }

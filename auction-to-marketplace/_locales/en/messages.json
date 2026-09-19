@@ -102,5 +102,23 @@
   },
   "saveToDashboardUnknownError": {
     "message": "unknown error"
+  },
+  "syncInboxButton": {
+    "message": "Sync Facebook inbox (demand)"
+  },
+  "statusInboxOpened": {
+    "message": "Opening the Marketplace inbox — it will sync automatically once loaded. Go to the \"Selling\" tab."
+  },
+  "statusInboxSyncing": {
+    "message": "Syncing inbox..."
+  },
+  "statusInboxSynced": {
+    "message": "Synced: $1 of $2 threads matched to your cars."
+  },
+  "statusInboxNoThreads": {
+    "message": "No Marketplace threads found on the page. Open the \"Selling\" tab of the inbox."
+  },
+  "statusInboxReload": {
+    "message": "Reload the Facebook tab and try again."
   }
 }

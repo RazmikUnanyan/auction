@@ -121,6 +121,34 @@ document.getElementById('post').addEventListener('click', async () => {
   window.close();
 });
 
+// Ручная синхронизация входящих Marketplace: если вкладка инбокса уже открыта —
+// просим её content script (fb-inbox.js) отправить снимок прямо сейчас, иначе
+// открываем инбокс, и скрипт сам синхронизируется после загрузки страницы.
+document.getElementById('syncInbox').addEventListener('click', async () => {
+  const tabs = await chrome.tabs.query({
+    url: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*']
+  });
+  if (!tabs.length) {
+    chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/inbox' });
+    setStatus(chrome.i18n.getMessage('statusInboxOpened'));
+    return;
+  }
+  setStatus(chrome.i18n.getMessage('statusInboxSyncing'));
+  try {
+    const r = await chrome.tabs.sendMessage(tabs[0].id, { type: 'FB_INBOX_SYNC_NOW' });
+    if (r && r.ok) {
+      setStatus(chrome.i18n.getMessage('statusInboxSynced', [String(r.result.matched), String(r.total)]));
+    } else if (r && r.error === 'no-threads') {
+      setStatus(chrome.i18n.getMessage('statusInboxNoThreads'));
+    } else {
+      setStatus(chrome.i18n.getMessage('statusSendError', [(r && r.error) || '?']));
+    }
+  } catch (e) {
+    // Вкладка открыта до установки/обновления расширения — скрипт не подключён.
+    setStatus(chrome.i18n.getMessage('statusInboxReload'));
+  }
+});
+
 // Восстановить последний собранный список при открытии попапа заново
 (async () => {
   const { carList } = await chrome.storage.local.get('carList');

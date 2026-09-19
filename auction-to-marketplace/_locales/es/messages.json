@@ -102,5 +102,23 @@
   },
   "saveToDashboardUnknownError": {
     "message": "error desconocido"
+  },
+  "syncInboxButton": {
+    "message": "Sincronizar bandeja de Facebook (demanda)"
+  },
+  "statusInboxOpened": {
+    "message": "Abriendo la bandeja de Marketplace: se sincronizará sola al cargar. Ve a la pestaña «Ventas»."
+  },
+  "statusInboxSyncing": {
+    "message": "Sincronizando bandeja..."
+  },
+  "statusInboxSynced": {
+    "message": "Listo: $1 de $2 hilos asociados a tus coches."
+  },
+  "statusInboxNoThreads": {
+    "message": "No se encontraron hilos de Marketplace en la página. Abre la pestaña «Ventas» de la bandeja."
+  },
+  "statusInboxReload": {
+    "message": "Recarga la pestaña de Facebook e inténtalo de nuevo."
   }
 }

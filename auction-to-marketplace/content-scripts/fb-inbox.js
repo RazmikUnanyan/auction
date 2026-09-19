@@ -45,21 +45,29 @@ function collectThreads() {
   return threads;
 }
 
-function syncNow() {
+// force — игнорировать "ничего не изменилось" (ручная синхронизация из попапа).
+// done(result) — необязательный колбэк с итогом для попапа.
+function syncNow(force, done) {
   const threads = collectThreads();
-  if (!threads.length) return;
+  if (!threads.length) {
+    if (done) done({ ok: false, error: 'no-threads' });
+    return;
+  }
   const hash = JSON.stringify(threads);
-  if (hash === lastSentHash) return;
+  if (!force && hash === lastSentHash) return;
   chrome.runtime.sendMessage({ type: 'SYNC_FB_INBOX', threads }, (resp) => {
     if (chrome.runtime.lastError) {
       console.warn('[fb-inbox]', chrome.runtime.lastError.message);
+      if (done) done({ ok: false, error: chrome.runtime.lastError.message });
       return;
     }
     if (resp && resp.ok) {
       lastSentHash = hash;
       console.log('[fb-inbox] synced', resp.result);
+      if (done) done({ ok: true, result: resp.result, total: threads.length });
     } else {
       console.warn('[fb-inbox] sync failed:', resp && resp.error);
+      if (done) done({ ok: false, error: resp && resp.error });
     }
   });
 }
@@ -68,8 +76,16 @@ function syncNow() {
 // пересинхронизируем с задержкой после последнего изменения DOM.
 function scheduleSync() {
   clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(syncNow, 2500);
+  debounceTimer = setTimeout(() => syncNow(false), 2500);
 }
 
 new MutationObserver(scheduleSync).observe(document.body, { childList: true, subtree: true });
 scheduleSync();
+
+// Ручная синхронизация из попапа (кнопка "Синхронизировать").
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === 'FB_INBOX_SYNC_NOW') {
+    syncNow(true, sendResponse);
+    return true;
+  }
+});
