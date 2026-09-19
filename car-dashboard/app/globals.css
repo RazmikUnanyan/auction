@@ -308,6 +308,14 @@ a {
 
 .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; }
 
+.btn.btn-icon {
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 /* ---------- Inputs ---------- */
 .input, .select, textarea.input {
   width: 100%;

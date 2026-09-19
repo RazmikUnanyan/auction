@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ChevronUp, ChevronDown, Search } from "lucide-react";
+import { ChevronUp, ChevronDown, Search, Share2, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
@@ -295,23 +295,33 @@ export default function CarTable({ cars: initialCars }: { cars: CarWithParsed[] 
                   )}
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>
-                  <button
-                    className="btn btn-accent btn-sm"
-                    style={{ marginRight: 6 }}
-                    onClick={() => setFbModalCarId(car.id)}
-                  >
-                    {tAnalysis("publishToFacebook")}
-                  </button>
-                  <button
-                    className="btn btn-outline btn-sm"
-                    style={{ marginRight: 6, display: "inline-flex", alignItems: "center", gap: 4 }}
-                    onClick={() => searchOnFacebookMarketplace(car)}
-                  >
-                    <Search size={13} /> {tAnalysis("marketSearch")}
-                  </button>
-                  <button className="btn btn-outline btn-sm" onClick={() => deleteCar(car.id)}>
-                    {t("deleteRow")}
-                  </button>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <button
+                      className="btn btn-accent btn-sm btn-icon"
+                      onClick={() => setFbModalCarId(car.id)}
+                      title={tAnalysis("publishToFacebook")}
+                      aria-label={tAnalysis("publishToFacebook")}
+                    >
+                      <Share2 size={14} />
+                    </button>
+                    <button
+                      className="btn btn-outline btn-sm btn-icon"
+                      onClick={() => searchOnFacebookMarketplace(car)}
+                      title={tAnalysis("marketSearch")}
+                      aria-label={tAnalysis("marketSearch")}
+                    >
+                      <Search size={14} />
+                    </button>
+                    <button
+                      className="btn btn-outline btn-sm btn-icon"
+                      style={{ color: "var(--danger-text)" }}
+                      onClick={() => deleteCar(car.id)}
+                      title={t("deleteRow")}
+                      aria-label={t("deleteRow")}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
