@@ -37,7 +37,6 @@
     "resendIn": "Resend in {seconds}s",
     "errors": {
       "invalidEmail": "Enter a valid email address.",
-      "notAllowed": "This email doesn't have access to the dashboard.",
       "tooSoon": "You already have a code on the way — check your inbox or wait a bit before requesting another.",
       "invalidInput": "Enter the 6-digit code.",
       "expired": "This code has expired. Request a new one.",

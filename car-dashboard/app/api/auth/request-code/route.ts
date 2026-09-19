@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendLoginCodeEmail } from "@/lib/mail";
-import { isAllowedEmail } from "@/lib/auth/allowlist";
 import {
   generateOtp,
   hashOtp,
@@ -17,9 +16,6 @@ export async function POST(req: NextRequest) {
 
   if (!isValidEmail(email)) {
     return NextResponse.json({ error: "invalidEmail" }, { status: 400 });
-  }
-  if (!isAllowedEmail(email)) {
-    return NextResponse.json({ error: "notAllowed" }, { status: 403 });
   }
 
   const lastCode = await prisma.loginCode.findFirst({

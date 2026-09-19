@@ -7,7 +7,7 @@ import { useRouter } from "@/i18n/navigation";
 type Step = "email" | "code";
 
 const RESEND_COOLDOWN_SECONDS = 60;
-const KNOWN_ERRORS = ["invalidEmail", "notAllowed", "tooSoon", "invalidInput", "expired", "tooManyAttempts", "wrongCode"];
+const KNOWN_ERRORS = ["invalidEmail", "tooSoon", "invalidInput", "expired", "tooManyAttempts", "wrongCode"];
 
 export default function LoginForm() {
     const t = useTranslations("auth");

@@ -37,7 +37,6 @@
     "resendIn": "Reenviar en {seconds}s",
     "errors": {
       "invalidEmail": "Introduce un email válido.",
-      "notAllowed": "Este email no tiene acceso al panel.",
       "tooSoon": "Ya tienes un código en camino — revisa tu correo o espera un poco antes de pedir otro.",
       "invalidInput": "Introduce el código de 6 dígitos.",
       "expired": "El código ha caducado. Solicita uno nuevo.",

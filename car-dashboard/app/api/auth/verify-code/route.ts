@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { isAllowedEmail } from "@/lib/auth/allowlist";
 import { hashOtp, isValidEmail, normalizeEmail, OTP_MAX_ATTEMPTS } from "@/lib/auth/otp";
 import { createSessionValue, SESSION_COOKIE } from "@/lib/auth/session";
 import { touchUserActivity } from "@/lib/auth/activity";
@@ -15,9 +14,6 @@ export async function POST(req: NextRequest) {
 
   if (!isValidEmail(email) || !CODE_RE.test(code)) {
     return NextResponse.json({ error: "invalidInput" }, { status: 400 });
-  }
-  if (!isAllowedEmail(email)) {
-    return NextResponse.json({ error: "notAllowed" }, { status: 403 });
   }
 
   const record = await prisma.loginCode.findFirst({
