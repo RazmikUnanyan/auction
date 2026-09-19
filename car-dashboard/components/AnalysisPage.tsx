@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Bot, ChevronLeft, ChevronRight, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
+import { Bot, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, FileText, Paperclip, Search } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
@@ -40,6 +40,51 @@ function matchCarsForFile(fileName: string, cars: CarWithParsed[]): CarWithParse
         if (matches.length > 0) return matches;
     }
     return [];
+}
+
+// Сворачиваемая карточка — используется и для блока загрузки отчётов, и для
+// настроек "Перед анализом", чтобы они не занимали место на экране, когда не
+// нужны прямо сейчас (обычно настраиваются один раз и потом не трогаются).
+function CollapsibleCard({
+    title,
+    defaultOpen = true,
+    children,
+}: {
+    title: React.ReactNode;
+    defaultOpen?: boolean;
+    children: React.ReactNode;
+}) {
+    const [open, setOpen] = useState(defaultOpen);
+    return (
+        <div className="card" style={{ padding: 0, marginBottom: 12, overflow: "hidden" }}>
+            <button
+                type="button"
+                onClick={() => setOpen((o) => !o)}
+                style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    padding: "12px 14px",
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "var(--text)",
+                    textAlign: "left",
+                }}
+            >
+                {title}
+                <ChevronDown
+                    size={16}
+                    style={{ flexShrink: 0, transition: "transform 0.15s", transform: open ? "rotate(180deg)" : undefined }}
+                />
+            </button>
+            {open && <div style={{ padding: "0 14px 14px" }}>{children}</div>}
+        </div>
+    );
 }
 
 export default function AnalysisPage({
@@ -324,12 +369,12 @@ export default function AnalysisPage({
 
     return (
         <div>
-            <div className="card" style={{ padding: 16, marginBottom: 16 }}>
-                <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 12 }}>
+            <CollapsibleCard title={t("reportsTitle", { count: selected.size })}>
+                <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 10 }}>
                     {t("intro")}
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
                     <label
                         className="btn btn-outline btn-sm"
                         style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
@@ -373,11 +418,11 @@ export default function AnalysisPage({
                     </div>
                 )}
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 320, overflowY: "auto" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 260, overflowY: "auto" }}>
                     {cars
                         .filter((car) => selected.has(car.id))
                         .map((car) => (
-                            <div key={car.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5, flexWrap: "wrap" }}>
+                            <div key={car.id} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, flexWrap: "wrap" }}>
                                 <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggle(car.id)} />
                                 <span style={{ minWidth: 160 }}>
                                     {car.year} {car.make} {car.model} {car.trim}
@@ -410,11 +455,10 @@ export default function AnalysisPage({
                         ))}
                     {cars.length === 0 && <p style={{ color: "var(--text-muted)" }}>{t("noCars")}</p>}
                 </div>
-            </div>
+            </CollapsibleCard>
 
-            <div className="card" style={{ padding: 16, marginBottom: 16 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>{t("settings.title")}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+            <CollapsibleCard title={t("settings.title")}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
                     <div style={{ minWidth: 200 }}>
                         <label className="field-label">{t("settings.purchaseFeeLabel")}</label>
                         <input
@@ -440,7 +484,7 @@ export default function AnalysisPage({
                 </div>
                 <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>{t("settings.hint")}</div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
                     <div style={{ minWidth: 200 }}>
                         <label className="field-label">{t("settings.bidMarkupLabel")}</label>
                         <input
@@ -476,7 +520,7 @@ export default function AnalysisPage({
                 <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
                     {t("settings.markupHint", { bidMarkup: bidMarkupOverMmr, targetMarkup: targetMarkupOverCost })}
                 </div>
-            </div>
+            </CollapsibleCard>
 
             <button
                 className="btn btn-primary"

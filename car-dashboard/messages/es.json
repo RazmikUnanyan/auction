@@ -189,6 +189,7 @@
   "analysis": {
     "pageTitle": "Análisis",
     "pageSubtitle": "Selecciona coches para el análisis — Gemini evaluará el riesgo y el potencial de cada uno",
+    "reportsTitle": "Coches seleccionados e informes ({count})",
     "intro": "Marca los coches para el análisis (puede ser solo uno). Si quieres, sube un archivo de informe (AutoCheck, etc.) para cada uno — si es HTML, leeré su texto. Las fotos de los coches no se envían al análisis — solo datos de texto (VIN, kilometraje, MMR, daños, informe).",
     "bulkUploadButton": "Subir varios informes a la vez",
     "bulkUploading": "Subiendo…",

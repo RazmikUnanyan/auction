@@ -189,6 +189,7 @@
   "analysis": {
     "pageTitle": "Analysis",
     "pageSubtitle": "Select cars for analysis — Gemini will assess the risk and potential of each",
+    "reportsTitle": "Selected cars & reports ({count})",
     "intro": "Select cars for analysis (even just one). Optionally upload a report file (AutoCheck etc.) for each — if it's HTML, I'll read its text. Car photos are not sent for analysis — only text data (VIN, mileage, MMR, damage, report).",
     "bulkUploadButton": "Upload several reports at once",
     "bulkUploading": "Uploading…",
