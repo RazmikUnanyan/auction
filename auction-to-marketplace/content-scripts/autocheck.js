@@ -1,9 +1,21 @@
-// Страница отчёта AutoCheck (autocheck.com/reportservice/report/fullReport/...) —
-// парсит структурированные поля прямо со страницы и одним POST-запросом
-// отправляет их на дашборд.
+// Страница отчёта AutoCheck — парсит структурированные поля прямо со
+// страницы и одним POST-запросом отправляет их на дашборд. Experian отдаёт
+// РАЗНУЮ вёрстку в зависимости от того, откуда открыт отчёт:
+//   - CarMax (autocheck.com/reportservice/report/fullReport/... либо
+//     встроено в carmaxauctions.com/autocheck/{VIN}) — "Full Report",
+//     разбирает scrapeAutoCheckFull().
+//   - ADESA (marketplace.adesa.com) отдаёт ссылку на статический HTML в
+//     Azure Blob Storage вида https://cvnauctionvehicleprod.blob.core.
+//     windows.net/auto-check/SummaryReports/{VIN}/{guid}.html?<SAS-токен> —
+//     это "Summary Report", совсем другая вёрстка (короче: нет детальной
+//     истории/recall-таблиц/секции Odometer Check), разбирает
+//     scrapeAutoCheckSummary(). scrapeAutoCheck() пробует оба парсера по
+//     очереди.
 //
-// Разметка ниже подтверждена по РЕАЛЬНОМУ HTML страницы отчёта (прислан
-// пользователем 2026-09-18), а не собрана по памяти:
+// Разметка обоих форматов подтверждена по РЕАЛЬНОМУ HTML (прислан
+// пользователем 2026-09-18 — Full Report, 2026-09-19 — Summary Report), а
+// не собрана по памяти:
+//   Full Report:
 //   - .decode-box-row .decode-label / .decode-data — сводка вверху отчёта
 //     (VIN, класс, возраст, страна сборки, последний пробег+дата).
 //   - #at-glance .card .large-title / .card-footer-text-adjustment —
@@ -15,13 +27,24 @@
 //   - table.table-stripedX — таблицы событий (desktop-вёрстка; мобильная
 //     версия того же контента свёрстана через div/p и этим селектором не
 //     задевается, так что данные не задваиваются).
+//   Summary Report:
+//   - .veh-info.rTable .rTableRow > .vehinfoCell + .vehinfoCell.rTableCellValue —
+//     VIN/класс/возраст/страна сборки.
+//   - .recordSummary-body .rTableRow > .rTableCell + .rTableCellResult.rTableCellValue —
+//     штат/номер title/дата владельца/дата последнего события/одометр/
+//     число записей истории.
+//   - .vehicleCheck-body .rTableRow с .vehicleCheck-result (Yes/No) —
+//     плоский список пунктов проверки (и "Problem(s) Reported", и
+//     "Information Reported" — обе секции идут в одну autoCheckProblems).
 // Если Experian поменяет вёрстку — чини по тому же принципу: DevTools на
 // странице отчёта, ищи строки "[autocheck]" в консоли.
 //
 // Машину, к которой относится отчёт, узнаём по ?carId=... в адресе страницы —
 // его подставляет дашборд в ссылку "Отчёт AutoCheck" на карточке машины
-// (см. app/[locale]/cars/[id]/page.tsx, withCarId()). Если открыть отчёт
-// напрямую, без этого параметра, скрипт ничего не отправляет.
+// (см. app/[locale]/cars/[id]/page.tsx, withCarId()), либо (если параметра
+// нет — например, страница открылась не через дашборд) ищем машину на
+// дашборде по VIN, который сами же распознали со страницы (см. resolveCarId
+// ниже).
 
 console.log('[autocheck] content script loaded');
 
@@ -187,9 +210,9 @@ function captureReportHtml() {
   }
 }
 
-// Возвращает null, если страница не похожа на отчёт (нет VIN) — чтобы не
-// отправлять на дашборд мусор со случайной страницы autocheck.com.
-function scrapeAutoCheck() {
+// Возвращает null, если страница не похожа на Full Report (нет VIN) —
+// чтобы scrapeAutoCheck() мог откатиться на scrapeAutoCheckSummary().
+function scrapeAutoCheckFull() {
   const vin = decodeBoxValue('VIN');
   if (!vin || vin.length < 11) return null;
 
@@ -216,6 +239,94 @@ function scrapeAutoCheck() {
     historyEvents: scrapeHistoryEvents(),
     reportHtml: captureReportHtml(),
   };
+}
+
+// ---- Summary Report (ADESA — Azure Blob Storage, см. комментарий вверху
+// файла) — короткий формат, без детальной истории/recall'ов/odometer-check
+// секции. VIN/класс/возраст лежат в .veh-info.rTable, остальная сводка
+// (штат/title/владелец/событие/одометр/число записей) — в
+// .recordSummary-body, пункты проверки — в .vehicleCheck-body.
+function summaryVehInfoValue(label) {
+  const target = normalizeLabel(label);
+  const rows = Array.from(document.querySelectorAll('.veh-info.rTable .rTableRow'));
+  for (const row of rows) {
+    const cells = row.querySelectorAll('.vehinfoCell');
+    if (cells.length < 2) continue;
+    const text = normalizeLabel(cells[0].textContent).replace(/:$/, '');
+    if (text !== target) continue;
+    if (cells[1].textContent.trim()) return cells[1].textContent.trim();
+  }
+  return '';
+}
+
+function summaryRecordValue(label) {
+  const target = normalizeLabel(label);
+  const rows = Array.from(document.querySelectorAll('.recordSummary-body .rTableRow'));
+  for (const row of rows) {
+    const labelEl = row.querySelector('.rTableCell');
+    const valueEl = row.querySelector('.rTableCellResult');
+    if (!labelEl || !valueEl) continue;
+    const text = normalizeLabel(labelEl.textContent).replace(/:$/, '');
+    if (text !== target) continue;
+    if (valueEl.textContent.trim()) return valueEl.textContent.trim();
+  }
+  return '';
+}
+
+// "Detailed Vehicle Check" — плоский список Yes/No (и "Problem(s)
+// Reported", и "Information Reported" — обе секции складываем в один
+// объект). Строки-заголовки секций (класс gradient-hr) пропускаем — у них
+// нет .vehicleCheck-result.
+function summaryProblems() {
+  const problems = {};
+  document.querySelectorAll('.vehicleCheck-body .rTableRow').forEach((row) => {
+    const resultEl = row.querySelector('.vehicleCheck-result');
+    if (!resultEl) return;
+    const labelEl = Array.from(row.querySelectorAll('.rTableCellProblem')).find(
+      (c) => c !== resultEl && !c.classList.contains('imageCell')
+    );
+    const label = labelEl ? labelEl.textContent.trim() : '';
+    if (!label) return;
+    problems[label] = resultEl.textContent.trim();
+  });
+  return problems;
+}
+
+// Возвращает null, если страница не похожа на Summary Report (нет VIN).
+function scrapeAutoCheckSummary() {
+  const vin = summaryVehInfoValue('VIN');
+  if (!vin || vin.length < 11) return null;
+
+  const odometerRaw = summaryRecordValue('Last reported odometer reading');
+  const odometerMatch = odometerRaw.match(/([\d,]+)\s*\(([^)]+)\)/);
+  const odometer = odometerMatch ? parseInt(odometerMatch[1].replace(/,/g, ''), 10) : null;
+  const odometerDate = odometerMatch ? odometerMatch[2].trim() : '';
+
+  const recordCountRaw = summaryRecordValue('Number of historical records');
+  const recordCount = recordCountRaw ? parseInt(recordCountRaw.replace(/[^\d]/g, ''), 10) || null : null;
+
+  return {
+    vin,
+    carClass: summaryVehInfoValue('Class'),
+    vehicleAge: summaryVehInfoValue('Vehicle Age'),
+    lastState: summaryRecordValue('Last reported state or province'),
+    titleNumber: summaryRecordValue('Last reported title number'),
+    ownerStartDate: summaryRecordValue('Current owner start date'),
+    lastEventDate: summaryRecordValue('Last reported event date'),
+    odometer,
+    odometerDate,
+    recordCount,
+    problems: summaryProblems(),
+    recalls: [], // не показываются в Summary Report
+    odometerChecks: [], // не показываются в Summary Report
+    historyEvents: [], // не показываются в Summary Report
+    reportHtml: captureReportHtml(),
+  };
+}
+
+// Пробует оба формата отчёта по очереди — какой подойдёт, тот и парсим.
+function scrapeAutoCheck() {
+  return scrapeAutoCheckFull() || scrapeAutoCheckSummary();
 }
 
 async function sendToDashboard(carId, dashboardUrl, data) {
