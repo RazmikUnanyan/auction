@@ -255,36 +255,55 @@ async function resolveCarId(urlCarId, dashboardUrl, vin) {
   }
 }
 
+// Сигнал фоновому воркеру расширения, что скрипт закончил работу на этой
+// странице — если вкладку открыл сам воркер (автозапуск после кнопки
+// "+ В Dashboard", см. background.js), он по этому сигналу сразу её закроет,
+// не дожидаясь своего запасного таймаута. Если вкладку открыл сам
+// пользователь вручную — воркер это игнорирует (см. autoCheckTabTimers
+// в background.js), так что никакой активно открытой вкладке это не мешает.
+function notifyDone() {
+  try {
+    chrome.runtime.sendMessage({ type: 'AUTOCHECK_DONE' });
+  } catch {
+    // service worker мог быть неактивен/выгружен — не критично, воркер
+    // всё равно закроет вкладку по своему запасному таймауту.
+  }
+}
+
 (async () => {
-  const { dashboardUrl } = await chrome.storage.local.get('dashboardUrl');
-  if (!dashboardUrl) {
-    console.warn('[autocheck] в настройках расширения не указан адрес dashboard.');
-    return;
+  try {
+    const { dashboardUrl } = await chrome.storage.local.get('dashboardUrl');
+    if (!dashboardUrl) {
+      console.warn('[autocheck] в настройках расширения не указан адрес dashboard.');
+      return;
+    }
+
+    // Отчёт может дорисовываться асинхронно — поллим появление VIN вместо
+    // одного фиксированного sleep.
+    const start = Date.now();
+    let data = null;
+    while (Date.now() - start < 8000) {
+      data = scrapeAutoCheck();
+      if (data) break;
+      await sleep(400);
+    }
+
+    if (!data) {
+      console.warn('[autocheck] не нашёл данные отчёта на странице за 8 секунд.');
+      return;
+    }
+
+    console.log('[autocheck] распознанные данные:', data);
+
+    const params = new URLSearchParams(window.location.search);
+    const carId = await resolveCarId(params.get('carId'), dashboardUrl, data.vin);
+    if (!carId) {
+      console.warn(`[autocheck] не смог определить машину дашборда: нет ?carId= в адресе и в дашборде не нашлась машина с VIN ${data.vin}. Сначала сохрани эту машину в дашборд.`);
+      return;
+    }
+
+    await sendToDashboard(carId, dashboardUrl, data);
+  } finally {
+    notifyDone();
   }
-
-  // Отчёт может дорисовываться асинхронно — поллим появление VIN вместо
-  // одного фиксированного sleep.
-  const start = Date.now();
-  let data = null;
-  while (Date.now() - start < 8000) {
-    data = scrapeAutoCheck();
-    if (data) break;
-    await sleep(400);
-  }
-
-  if (!data) {
-    console.warn('[autocheck] не нашёл данные отчёта на странице за 8 секунд.');
-    return;
-  }
-
-  console.log('[autocheck] распознанные данные:', data);
-
-  const params = new URLSearchParams(window.location.search);
-  const carId = await resolveCarId(params.get('carId'), dashboardUrl, data.vin);
-  if (!carId) {
-    console.warn(`[autocheck] не смог определить машину дашборда: нет ?carId= в адресе и в дашборде не нашлась машина с VIN ${data.vin}. Сначала сохрани эту машину в дашборд.`);
-    return;
-  }
-
-  await sendToDashboard(carId, dashboardUrl, data);
 })();

@@ -2,6 +2,47 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log('Auction → FB Marketplace: установлено');
 });
 
+// Добавляет ?carId=<id> к ссылке на отчёт AutoCheck — быстрый путь для
+// content-scripts/autocheck.js, чтобы не пришлось искать машину по VIN
+// (см. resolveCarId() там же). Та же логика, что withCarId() в
+// app/[locale]/cars/[id]/page.tsx на дашборде.
+function withCarId(url, carId) {
+  try {
+    const u = new URL(url);
+    u.searchParams.set('carId', carId);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+// Фоновые вкладки с отчётом AutoCheck, открытые ЭТИМ воркером (не
+// пользователем вручную) — только их можно закрывать по сигналу
+// AUTOCHECK_DONE или по таймауту. tabId -> id таймера запасного закрытия.
+const autoCheckTabTimers = new Map();
+
+// Открывает отчёт AutoCheck в фоновой (неактивной) вкладке сразу после
+// сохранения машины в дашборд — content-scripts/autocheck.js подключается
+// туда сам (см. manifest.json, matches для carmaxauctions.com/autocheck и
+// autocheck.com) и сам же парсит + отправляет данные, здесь ничего
+// внедрять не нужно. Вкладку закрываем либо по сигналу AUTOCHECK_DONE от
+// content script (быстрый путь), либо по запасному таймауту — на случай,
+// если скрипт не подключился или страница не отрисовалась.
+function fetchAutoCheckInBackground(autocheckUrl, carId) {
+  chrome.tabs.create({ url: withCarId(autocheckUrl, carId), active: false }, (tab) => {
+    if (!tab || !tab.id) return;
+    const timer = setTimeout(() => closeAutoCheckTab(tab.id), 15000);
+    autoCheckTabTimers.set(tab.id, timer);
+  });
+}
+
+function closeAutoCheckTab(tabId) {
+  if (!autoCheckTabTimers.has(tabId)) return; // не наша вкладка (например, пользователь сам открыл отчёт) — не трогаем
+  clearTimeout(autoCheckTabTimers.get(tabId));
+  autoCheckTabTimers.delete(tabId);
+  chrome.tabs.remove(tabId).catch(() => {});
+}
+
 // Отправка одной машины в dashboard — та же логика, что у кнопки
 // "Отправить в Dashboard" в попапе (см. popup.js), но вызывается из
 // content script (кнопка на детальной странице аукциона, см.
@@ -26,10 +67,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const saved = await resp.json();
         sendResponse({ ok: true, id: saved.id });
+        if (msg.car && msg.car.autocheckUrl) {
+          fetchAutoCheckInBackground(msg.car.autocheckUrl, saved.id);
+        }
       } catch (e) {
         sendResponse({ ok: false, error: e.message });
       }
     })();
     return true; // держим канал открытым для асинхронного sendResponse
+  }
+
+  if (msg && msg.type === 'AUTOCHECK_DONE' && sender.tab) {
+    closeAutoCheckTab(sender.tab.id);
   }
 });
