@@ -303,7 +303,9 @@ For each car, produce:
 - saleFee: exactly ${saleFee} (the fixed fee above).
 - netProceeds: targetPrice - saleFee.
 - expectedProfit: netProceeds - (maxBid + purchaseFee).
-- riskLevel: "low" | "medium" | "high" based on title issues, damage, mileage, complaints.
+- riskLevel: "low" | "medium" | "high" based ONLY on title status (salvage/rebuilt/flood/lemon/branded
+  vs. clean) and accident/damage history. Ignore mileage, open recalls/complaints, and owner count when
+  choosing this value — those still go in their own fields/comment, just not into riskLevel.
 - comment: NOT a narrative summary — a dense list of concrete FACTS from "reportExcerpt" (the vehicle
   history report) and "knownDamage", IN RUSSIAN (always Russian, regardless of source language). Format as
   short fact lines separated by " • " (no filler sentences, no "в целом", no restating the ranking logic).
