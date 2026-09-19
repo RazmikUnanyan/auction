@@ -93,9 +93,22 @@ export function getMileageDiscrepancy(car: AutoCheckCar): number | null {
     return diff >= MILEAGE_DISCREPANCY_THRESHOLD ? diff : null;
 }
 
+// Чистый тайтл ("State Title Brand": "Clean") — самый важный сигнал для
+// перекупа: битые/солважные тайтлы убивают цену перепродажи, а открытые
+// отзывные кампании и т.п. — нет (бесплатно чинятся у дилера). Поэтому при
+// чистом тайтле бейдж в таблице всегда зелёный, даже если есть recall'ы или
+// расхождение пробега.
+function hasCleanTitle(car: AutoCheckCar): boolean {
+    const problems = asAutoCheckProblems(car.autoCheckProblems);
+    const titleBrand = problems?.["State Title Brand"];
+    return typeof titleBrand === "string" && /^clean$/i.test(titleBrand.trim());
+}
+
 // true, если машину стоит пометить как рискованную: хоть один "Yes" в
-// autoCheckProblems, либо заметное расхождение пробега с отчётом.
+// autoCheckProblems, либо заметное расхождение пробега с отчётом — но
+// чистый тайтл всегда перевешивает и даёт зелёный бейдж.
 export function isAutoCheckRisky(car: AutoCheckCar): boolean {
     if (!car.hasAutoCheck) return false;
+    if (hasCleanTitle(car)) return false;
     return getFlaggedProblems(car).length > 0 || getMileageDiscrepancy(car) !== null;
 }
