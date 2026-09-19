@@ -68,16 +68,14 @@ function CollapsibleCard({
         <div className="card" style={{ padding: 0, marginBottom: 12, overflow: "hidden" }}>
             <button
                 type="button"
-                onClick={() =>
-                    setOpen((o) => {
-                        const next = !o;
-                        if (next && !everOpened) {
-                            setEverOpened(true);
-                            onOpen?.();
-                        }
-                        return next;
-                    })
-                }
+                onClick={() => {
+                    const next = !open;
+                    setOpen(next);
+                    if (next && !everOpened) {
+                        setEverOpened(true);
+                        onOpen?.();
+                    }
+                }}
                 style={{
                     width: "100%",
                     display: "flex",
