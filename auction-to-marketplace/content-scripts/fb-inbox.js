@@ -120,13 +120,24 @@ function sleep(ms) {
   return new Promise(res => setTimeout(res, ms));
 }
 
-function scrollParentOf(el) {
-  for (let n = el && el.parentElement; n; n = n.parentElement) {
-    const o = getComputedStyle(n).overflowY;
-    if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 20) return n;
-  }
-  return null;
+// Первая строка диалога на странице (или null, если список ещё не отрисован).
+function firstThreadRow() {
+  return Array.from(document.querySelectorAll('[role="button"][tabindex]')).find(r => headerOf(r)) || null;
 }
+
+// Все прокручиваемые предки строки диалога — от ближайшего к внешнему. Именно
+// они содержат список диалогов, поэтому прокручиваем их, а не "какой-нибудь"
+// скролл-контейнер страницы (справа на странице есть ещё панель переписки).
+function scrollChain(row) {
+  const chain = [];
+  for (let n = row && row.parentElement; n; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowY;
+    if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 20) chain.push(n);
+  }
+  return chain.length ? chain : [document.scrollingElement || document.documentElement];
+}
+
+const describe = el => (el.tagName || '?').toLowerCase() + (el.id ? '#' + el.id : '') + ' h=' + el.clientHeight + '/' + el.scrollHeight;
 
 let loading = null;
 let lastLoadAt = 0; // время последней автопрокрутки
@@ -136,23 +147,29 @@ function loadAllThreads() {
     loading = (async () => {
       const acc = new Map();
       const add = () => collectThreads().forEach(t => acc.set(t.threadId, t));
+
+      // Ждём, пока список вообще отрисуется (в фоновой вкладке он появляется не сразу).
+      for (let i = 0; i < 20 && !firstThreadRow(); i++) await sleep(500);
       add();
-      const firstRow = Array.from(document.querySelectorAll('[role="button"][tabindex]')).find(r => headerOf(r));
-      const box = scrollParentOf(firstRow) || document.scrollingElement || document.documentElement;
-      box.scrollTop = 0;
+      let chain = scrollChain(firstThreadRow());
+      console.log('[fb-inbox] scrolling list container:', chain.map(describe).join(' <- '));
+      chain.forEach(b => { b.scrollTop = 0; });
       await sleep(400);
       add();
+
       let idle = 0;
       for (let i = 0; i < 100 && idle < 4; i++) {
         const before = acc.size;
-        box.scrollTop += Math.max(200, Math.floor(box.clientHeight * 0.8));
-        const bottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 5;
+        chain = scrollChain(firstThreadRow()); // строки при прокрутке заменяются — пересчитываем цепочку
+        const step = Math.max(200, Math.floor(chain[0].clientHeight * 0.8));
+        chain.forEach(b => { b.scrollTop += step; });
+        const bottom = chain.every(b => b.scrollTop + b.clientHeight >= b.scrollHeight - 5);
         await sleep(bottom ? 1200 : 450); // у нижнего края даём время подгрузиться следующей порции
         add();
         if (acc.size > before) idle = 0;
         else if (bottom) idle++;
       }
-      box.scrollTop = 0;
+      chain.forEach(b => { b.scrollTop = 0; });
       lastLoadAt = Date.now();
       console.log('[fb-inbox] loaded', acc.size, 'threads while scrolling');
       return Array.from(acc.values());
