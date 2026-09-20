@@ -53,11 +53,17 @@ export function parsePrice(v: unknown): number | null {
   return Number.isFinite(n) && n > 0 && n < 10_000_000 ? Math.round(n) : null;
 }
 
-// Пишет снимок цены, только если она отличается от последней записанной.
-// Возвращает true, если запись создана.
-export async function recordFbPrice(userId: string, carId: string, price: number, source: "extension" | "manual"): Promise<boolean> {
-  const last = await prisma.fbPriceSnapshot.findFirst({ where: { carId, userId }, orderBy: { observedAt: "desc" }, select: { price: true } });
-  if (last && last.price === price) return false;
-  await prisma.fbPriceSnapshot.create({ data: { userId, carId, price, source } });
+// Пишет снимок цены с Facebook, только если она отличается от предыдущей.
+// Отправной точкой служит цена из таблицы (Car.price) — она же "старая цена"
+// объявления, поэтому пока цена на Facebook равна ей, снимок не нужен (см.
+// baseline в GET /api/cars/[id]/fb-demand). Возвращает true, если запись создана.
+export async function recordFbPrice(userId: string, carId: string, price: number): Promise<boolean> {
+  const [last, car] = await Promise.all([
+    prisma.fbPriceSnapshot.findFirst({ where: { carId, userId }, orderBy: { observedAt: "desc" }, select: { price: true } }),
+    prisma.car.findFirst({ where: { id: carId, userId }, select: { price: true } }),
+  ]);
+  const previous = last ? last.price : parsePrice(car?.price);
+  if (previous === price) return false;
+  await prisma.fbPriceSnapshot.create({ data: { userId, carId, price, source: "extension" } });
   return true;
 }

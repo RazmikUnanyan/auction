@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getRequestUserId } from "@/lib/auth/request-user";
+import { parsePrice } from "@/lib/fb-inquiries";
 
 // Данные для графика "цена / новые диалоги" (FbDemandModal): история цены на
 // Facebook и моменты, когда в дашборде впервые появился каждый диалог.
@@ -9,7 +10,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const car = await prisma.car.findFirst({ where: { id, userId }, select: { id: true } });
+  const car = await prisma.car.findFirst({ where: { id, userId }, select: { id: true, price: true, createdAt: true } });
   if (!car) return NextResponse.json({ error: "not found" }, { status: 404 });
 
   const [prices, inquiries] = await Promise.all([
@@ -25,8 +26,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }),
   ]);
 
+  // Стартовая цена — из таблицы (Car.price). Действует с момента первого
+  // известного события (первый диалог или первое считанное с Facebook
+  // изменение цены), а если их нет — с создания машины. Дальше идут цены,
+  // прочитанные расширением; подряд идущие одинаковые схлопываем.
+  const events = [...prices.map((p) => +p.observedAt), ...inquiries.map((i) => +i.firstSeenAt)];
+  const baselineAt = events.length ? Math.min(...events) : +car.createdAt;
+  const baseline = parsePrice(car.price);
+  const series = [
+    ...(baseline ? [{ price: baseline, at: new Date(baselineAt).toISOString(), source: "table" }] : []),
+    ...prices.map((p) => ({ price: p.price, at: p.observedAt.toISOString(), source: p.source })),
+  ].filter((p, i, arr) => i === 0 || p.price !== arr[i - 1].price);
+
   return NextResponse.json({
-    prices: prices.map((p) => ({ price: p.price, at: p.observedAt.toISOString(), source: p.source })),
+    prices: series,
     inquiries: inquiries.map((i) => i.firstSeenAt.toISOString()),
   });
 }

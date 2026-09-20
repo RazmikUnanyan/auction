@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     if (!title || !price) continue;
     const { carId } = matchCarByTitle(title, cars);
     if (!carId) { unmatchedListings.push(title); continue; }
-    if (await recordFbPrice(userId, carId, price, "extension")) priceUpdates++;
+    if (await recordFbPrice(userId, carId, price)) priceUpdates++;
     else priceUnchanged++;
   }
 

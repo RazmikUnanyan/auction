@@ -82,10 +82,6 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
   const locale = useLocale();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState(false);
-  const [priceInput, setPriceInput] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -94,7 +90,7 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
       .then((d: Data) => { if (!cancelled) { setData(d); setError(false); } })
       .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [carId, reloadTick]);
+  }, [carId]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
@@ -124,22 +120,6 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
   }, [periods]);
   const hasPrice = !!data && data.prices.length > 0;
   const currentPrice = hasPrice ? data!.prices[data!.prices.length - 1].price : null;
-
-  async function savePrice() {
-    if (!priceInput.trim()) return;
-    setSaving(true);
-    try {
-      await fetch(`/api/cars/${carId}/fb-price`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ price: priceInput }),
-      });
-      setPriceInput("");
-      setReloadTick((n) => n + 1);
-    } finally {
-      setSaving(false);
-    }
-  }
 
   const xAxis = <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={24} />;
 
@@ -270,23 +250,6 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
           )}
         </div>
 
-        <div className="modal-footer" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
-          <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
-            {t("setPrice")}
-            <input
-              className="input"
-              inputMode="numeric"
-              placeholder="12500"
-              value={priceInput}
-              onChange={(e) => setPriceInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") savePrice(); }}
-              style={{ width: 110 }}
-            />
-          </label>
-          <button className="btn btn-primary btn-sm" onClick={savePrice} disabled={saving || !priceInput.trim()}>
-            {t("savePrice")}
-          </button>
-        </div>
       </div>
     </div>
   );
