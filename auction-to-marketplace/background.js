@@ -13,24 +13,35 @@ chrome.runtime.onInstalled.addListener(() => {
 const AUTO_SYNC_ALARM = 'fbAutoSync';
 const AUTO_SYNC_MINUTES = 120;
 const FB_SYNC_TARGETS = [
-  { url: 'https://www.facebook.com/marketplace/inbox', patterns: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*'] },
-  { url: 'https://www.facebook.com/marketplace/you/selling', patterns: ['https://www.facebook.com/marketplace/you/selling*'] }
+  { kind: 'inbox', url: 'https://www.facebook.com/marketplace/inbox', patterns: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*'] },
+  { kind: 'listings', url: 'https://www.facebook.com/marketplace/you/selling', patterns: ['https://www.facebook.com/marketplace/you/selling*'] }
 ];
+const TAB_SYNC_TIMEOUT_MS = 25000;
 
-// tabId -> id таймера запасного закрытия (только вкладки, открытые этим воркером).
+// tabId -> { kind, timer } — только вкладки, открытые этим воркером.
 const autoSyncTabs = new Map();
 
-function closeAutoSyncTab(tabId) {
-  if (!autoSyncTabs.has(tabId)) return;
-  clearTimeout(autoSyncTabs.get(tabId));
+// Закрывает нашу фоновую вкладку. timedOut — вкладка не успела прислать данные
+// (страница ничего не нашла или не загрузилась): сообщаем об этом ожидающей
+// синхронизации из дашборда, чтобы она не висела до общего таймаута.
+function closeAutoSyncTab(tabId, timedOut) {
+  const entry = autoSyncTabs.get(tabId);
+  if (!entry) return;
+  clearTimeout(entry.timer);
   autoSyncTabs.delete(tabId);
   chrome.tabs.remove(tabId).catch(() => {});
+  if (timedOut) {
+    console.warn('[fb-sync] no data from the', entry.kind, 'tab within', TAB_SYNC_TIMEOUT_MS / 1000, 's');
+    if (pendingSync) pendingSync.report(entry.kind, { timedOut: true });
+  }
 }
 
 // Синхронизация по запросу из дашборда (кнопка "Синхронизировать Facebook",
 // см. content-scripts/dashboard-bridge.js): запускаем ту же синхронизацию и
 // ждём итог обеих частей (инбокс + цены), чтобы вернуть его в дашборд. Пока одна
 // такая синхронизация идёт, повторные запросы получают тот же результат.
+// Пока ждём, будим сервис-воркер (Chrome усыпляет его через ~30 с простоя, и
+// тогда ответ дашборду потерялся бы).
 let pendingSync = null;
 
 function syncFromDashboard() {
@@ -38,12 +49,15 @@ function syncFromDashboard() {
   const results = {};
   let done;
   const promise = new Promise(res => { done = res; });
-  const finish = () => {
+  const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);
+  const finish = (extra) => {
     clearTimeout(timer);
+    clearInterval(keepAlive);
     pendingSync = null;
-    done({ ok: true, inbox: results.inbox, listings: results.listings });
+    console.log('[fb-sync] finished', results);
+    done({ ok: !extra, inbox: results.inbox, listings: results.listings, ...(extra || {}) });
   };
-  const timer = setTimeout(finish, 45000);
+  const timer = setTimeout(() => finish(), 40000);
   pendingSync = {
     promise,
     report(kind, result) {
@@ -51,14 +65,10 @@ function syncFromDashboard() {
       if (results.inbox && results.listings) finish();
     }
   };
+  console.log('[fb-sync] started from dashboard');
   chrome.storage.local.get(['dashboardUrl', 'apiKey']).then(({ dashboardUrl, apiKey }) => {
-    if (!dashboardUrl || !apiKey) {
-      clearTimeout(timer);
-      pendingSync = null;
-      done({ ok: false, error: 'not-configured' });
-      return;
-    }
-    runAutoSync();
+    if (!dashboardUrl || !apiKey) finish({ error: 'not-configured' });
+    else runAutoSync();
   });
   return promise;
 }
@@ -69,12 +79,19 @@ async function runAutoSync() {
   for (const target of FB_SYNC_TARGETS) {
     const open = await chrome.tabs.query({ url: target.patterns });
     if (open.length) {
-      chrome.tabs.sendMessage(open[0].id, { type: 'FB_SYNC_NOW' }).catch(() => {});
+      // Вкладка уже открыта — просим её синхронизироваться сейчас. Если она
+      // ответила, что данных нет (или скрипт не подключён), сообщаем сразу.
+      chrome.tabs.sendMessage(open[0].id, { type: 'FB_SYNC_NOW' }).then((r) => {
+        if (r && !r.ok && pendingSync) pendingSync.report(target.kind, { error: r.error || 'failed' });
+      }).catch((err) => {
+        if (pendingSync) pendingSync.report(target.kind, { error: String(err && err.message || err) });
+      });
       continue;
     }
     chrome.tabs.create({ url: target.url, active: false }, (tab) => {
       if (!tab || !tab.id) return;
-      autoSyncTabs.set(tab.id, setTimeout(() => closeAutoSyncTab(tab.id), 25000));
+      console.log('[fb-sync] opened background tab for', target.kind);
+      autoSyncTabs.set(tab.id, { kind: target.kind, timer: setTimeout(() => closeAutoSyncTab(tab.id, true), TAB_SYNC_TIMEOUT_MS) });
     });
   }
 }

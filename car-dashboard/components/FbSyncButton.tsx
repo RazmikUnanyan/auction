@@ -7,6 +7,7 @@ import { useRouter } from "@/i18n/navigation";
 
 type SyncResult = {
   ok: boolean;
+  error?: string;
   inbox?: { matched?: number };
   listings?: { priceUpdates?: number; unmatchedListings?: string[] };
 };
@@ -29,11 +30,13 @@ export default function FbSyncButton() {
       if (e.data.type === "CAR_DASHBOARD_SYNC_FB_RESULT") {
         if (timeout.current) clearTimeout(timeout.current);
         const r = e.data as SyncResult;
+        // Часть без цифр (timedOut/error) считаем "нет данных".
+        const hasData = r.inbox?.matched !== undefined || r.listings?.priceUpdates !== undefined;
         setBusy(false);
         setMessage(
-          r.ok && (r.inbox || r.listings)
+          r.ok && hasData
             ? t("done", { convs: r.inbox?.matched ?? 0, prices: r.listings?.priceUpdates ?? 0 })
-            : t("failed")
+            : t("failed") + (r.error ? ` (${r.error})` : "")
         );
         router.refresh();
       }
@@ -51,7 +54,7 @@ export default function FbSyncButton() {
     timeout.current = setTimeout(() => {
       setBusy(false);
       setMessage(t("failed"));
-    }, 60000);
+    }, 50000);
   }
 
   return (

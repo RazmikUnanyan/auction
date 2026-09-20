@@ -23,16 +23,19 @@ window.addEventListener('message', (e) => {
   }
 
   if (e.data.type === 'CAR_DASHBOARD_SYNC_FB') {
-    chrome.runtime.sendMessage({ type: 'DASHBOARD_SYNC_FB' }, (resp) => {
-      const failed = chrome.runtime.lastError || !resp;
-      window.postMessage({
-        type: 'CAR_DASHBOARD_SYNC_FB_RESULT',
-        ok: !failed && !!resp.ok,
-        inbox: resp && resp.inbox,
-        listings: resp && resp.listings,
-        error: failed ? (chrome.runtime.lastError && chrome.runtime.lastError.message) || 'no-response' : resp.error
-      }, window.location.origin);
-    });
+    const reply = (payload) => window.postMessage({ type: 'CAR_DASHBOARD_SYNC_FB_RESULT', ...payload }, window.location.origin);
+    try {
+      chrome.runtime.sendMessage({ type: 'DASHBOARD_SYNC_FB' }, (resp) => {
+        if (chrome.runtime.lastError || !resp) {
+          reply({ ok: false, error: (chrome.runtime.lastError && chrome.runtime.lastError.message) || 'no-response' });
+        } else {
+          reply({ ok: !!resp.ok, inbox: resp.inbox, listings: resp.listings, error: resp.error });
+        }
+      });
+    } catch (err) {
+      // Расширение перезагрузили, а страницу дашборда — нет: контекст скрипта устарел.
+      reply({ ok: false, error: 'extension-reloaded-refresh-the-page' });
+    }
   }
 });
 
