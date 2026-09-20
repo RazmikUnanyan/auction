@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getRequestUserId } from "@/lib/auth/request-user";
-import { matchCarByTitle, parsePrice, recordFbPrice, toInitials, type InboxThread } from "@/lib/fb-inquiries";
+import { matchCarByTitle, parsePrice, recordFbClicks, recordFbPrice, toInitials, type InboxThread } from "@/lib/fb-inquiries";
 
 // Вызывается расширением со страницы facebook.com (через background.js), но
 // CORS всё равно открыт — по аналогии с /api/cars/[id]/autocheck.
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
 
   let priceUpdates = 0, priceUnchanged = 0;
   const unmatchedListings: string[] = [];
-  for (const raw of (listings as { title?: unknown; price?: unknown }[]).slice(0, 200)) {
+  for (const raw of (listings as { title?: unknown; price?: unknown; clicks?: unknown }[]).slice(0, 200)) {
     const title = str(raw?.title, 300);
     const price = parsePrice(raw?.price);
     if (!title || !price) continue;
@@ -74,6 +74,7 @@ export async function POST(req: NextRequest) {
     if (!carId) { unmatchedListings.push(title); continue; }
     if (await recordFbPrice(userId, carId, price)) priceUpdates++;
     else priceUnchanged++;
+    if (typeof raw.clicks === "number") await recordFbClicks(userId, carId, raw.clicks);
   }
 
   return NextResponse.json({ ok: true, matched, unmatched, ambiguous, priceUpdates, priceUnchanged, unmatchedListings }, { headers: CORS_HEADERS });

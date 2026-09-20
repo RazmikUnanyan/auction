@@ -124,6 +124,7 @@ model Car {
 
   fbInquiries FbInquiry[]
   fbPrices    FbPriceSnapshot[]
+  fbClicks    FbClickSnapshot[]
 
   @@unique([userId, vin])
   @@index([userId])
@@ -164,6 +165,23 @@ model FbPriceSnapshot {
   car        Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
   price      Int
   source     String   @default("extension") // extension | manual
+  observedAt DateTime @default(now())
+
+  @@index([carId, observedAt])
+  @@index([userId])
+}
+
+// Показатель "N clicks on listing" со страницы "Ваши объявления" — сколько раз
+// за последние 14 дней открывали страницу объявления (скользящее окно). Снимок
+// пишется при синхронизации, а прирост между снимками даёт "клики в день" для
+// графика цена -> спрос (см. FbDemandModal). Не пишем, если значение не менялось
+// и прошло меньше 3 часов — таблица не разрастается, но временная привязка есть.
+model FbClickSnapshot {
+  id         String   @id @default(cuid())
+  userId     String
+  carId      String
+  car        Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  clicks     Int
   observedAt DateTime @default(now())
 
   @@index([carId, observedAt])

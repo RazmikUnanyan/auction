@@ -52,7 +52,10 @@ function parseCard(card) {
   if (!VEHICLE_TITLE.test(title)) return null;
   if (/^Sold\b/m.test(card.innerText || '')) return null;
   const prices = priceEls(card).map(priceOf).filter(Boolean);
-  return prices.length ? { title, price: Math.min(...prices) } : null;
+  if (!prices.length) return null;
+  // "34 clicks on listing" — просмотры страницы объявления за последние 14 дней.
+  const m = (card.innerText || '').match(/(\d[\d,]*)\s+clicks?\s+on\s+listing/i);
+  return { title, price: Math.min(...prices), clicks: m ? Number(m[1].replace(/,/g, '')) : undefined };
 }
 
 function collectListings() {

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const car = await prisma.car.findFirst({ where: { id, userId }, select: { id: true, aiTargetPrice: true, createdAt: true } });
   if (!car) return NextResponse.json({ error: "not found" }, { status: 404 });
 
-  const [prices, inquiries] = await Promise.all([
+  const [prices, inquiries, clicks] = await Promise.all([
     prisma.fbPriceSnapshot.findMany({
       where: { carId: id, userId },
       orderBy: { observedAt: "asc" },
@@ -23,6 +23,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       where: { carId: id, userId },
       orderBy: { firstSeenAt: "asc" },
       select: { firstSeenAt: true },
+    }),
+    prisma.fbClickSnapshot.findMany({
+      where: { carId: id, userId },
+      orderBy: { observedAt: "asc" },
+      select: { clicks: true, observedAt: true },
     }),
   ]);
 
@@ -41,5 +46,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   return NextResponse.json({
     prices: series,
     inquiries: inquiries.map((i) => i.firstSeenAt.toISOString()),
+    clicks: clicks.map((c) => ({ at: c.observedAt.toISOString(), clicks: c.clicks })),
   });
 }

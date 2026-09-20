@@ -69,3 +69,13 @@ export async function recordFbPrice(userId: string, carId: string, price: number
   await prisma.fbPriceSnapshot.create({ data: { userId, carId, price, source: "extension" } });
   return true;
 }
+
+// Снимок "clicks on listing" (см. FbClickSnapshot). Пишем, если значение
+// изменилось или прошло 3+ часа с прошлой записи. Возвращает true, если записали.
+export async function recordFbClicks(userId: string, carId: string, clicks: number): Promise<boolean> {
+  if (!Number.isFinite(clicks) || clicks < 0 || clicks > 10_000_000) return false;
+  const last = await prisma.fbClickSnapshot.findFirst({ where: { carId, userId }, orderBy: { observedAt: "desc" }, select: { clicks: true, observedAt: true } });
+  if (last && last.clicks === clicks && Date.now() - +last.observedAt < 3 * 3600 * 1000) return false;
+  await prisma.fbClickSnapshot.create({ data: { userId, carId, clicks: Math.round(clicks) } });
+  return true;
+}
