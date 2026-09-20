@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { BarChart3, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, Puzzle, Settings, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
     const pathname = usePathname();
-    const router = useRouter();
     const t = useTranslations("sidebar");
     const [mobileOpen, setMobileOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
@@ -50,8 +49,8 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
         try {
             await fetch("/api/auth/logout", { method: "POST" });
         } finally {
-            router.push("/login");
-            router.refresh();
+            // Полная навигация: "/" для гостя отдаёт статичный лендинг, а не страницу Next.
+            window.location.href = "/";
         }
     }
 
