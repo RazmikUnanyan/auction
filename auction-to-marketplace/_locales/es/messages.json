@@ -122,7 +122,7 @@
     "message": "Recarga la pestaña de Facebook e inténtalo de nuevo."
   },
   "statusListingsSynced": {
-    "message": "Precios: $1 cambiados de $2 anuncios."
+    "message": "Precios: $1 actualizados, $2 sin cambios, $3 sin coche asociado (de $4 anuncios)."
   },
   "statusListingsNone": {
     "message": "No se encontraron anuncios con precio. Abre Marketplace → «Tus anuncios»."

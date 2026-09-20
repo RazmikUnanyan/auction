@@ -122,7 +122,7 @@
     "message": "Reload the Facebook tab and try again."
   },
   "statusListingsSynced": {
-    "message": "Prices: $1 changed of $2 listings."
+    "message": "Prices: $1 updated, $2 unchanged, $3 not matched to a car (of $4 listings)."
   },
   "statusListingsNone": {
     "message": "No listings with a price found. Open Marketplace → “Your listings”."

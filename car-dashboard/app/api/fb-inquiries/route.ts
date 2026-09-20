@@ -64,14 +64,17 @@ export async function POST(req: NextRequest) {
   }
   await prisma.$transaction(ops);
 
-  let priceUpdates = 0;
+  let priceUpdates = 0, priceUnchanged = 0;
+  const unmatchedListings: string[] = [];
   for (const raw of (listings as { title?: unknown; price?: unknown }[]).slice(0, 200)) {
     const title = str(raw?.title, 300);
     const price = parsePrice(raw?.price);
     if (!title || !price) continue;
     const { carId } = matchCarByTitle(title, cars);
-    if (carId && (await recordFbPrice(userId, carId, price, "extension"))) priceUpdates++;
+    if (!carId) { unmatchedListings.push(title); continue; }
+    if (await recordFbPrice(userId, carId, price, "extension")) priceUpdates++;
+    else priceUnchanged++;
   }
 
-  return NextResponse.json({ ok: true, matched, unmatched, ambiguous, priceUpdates }, { headers: CORS_HEADERS });
+  return NextResponse.json({ ok: true, matched, unmatched, ambiguous, priceUpdates, priceUnchanged, unmatchedListings }, { headers: CORS_HEADERS });
 }
