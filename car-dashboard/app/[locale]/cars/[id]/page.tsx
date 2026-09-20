@@ -96,7 +96,7 @@ export default async function CarDetailPage({
                     <tbody>
                     {[
                         [t("fields.mmr"), parsed.mmr ? `$${parsed.mmr}` : null],
-                        [t("fields.price"), parsed.price ? `$${parsed.price}` : null],
+                        [t("fields.price"), parsed.aiTargetPrice ? `$${Math.round(parsed.aiTargetPrice).toLocaleString()}` : parsed.price ? `$${parsed.price}` : null],
                         [t("fields.mileage"), parsed.mileage ? `${Number(parsed.mileage).toLocaleString()} mi` : null],
                         [t("fields.transmission"), parsed.transmission],
                         [t("fields.drivetrain"), parsed.drivetrain],

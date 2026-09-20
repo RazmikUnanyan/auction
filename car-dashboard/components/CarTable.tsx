@@ -35,6 +35,13 @@ function parseLot(location: string | null | undefined): { label: string; letter:
   return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
 }
 
+// Колонка "Price" показывает целевую цену из анализа (aiTargetPrice), а если
+// анализа ещё не было — прежнюю цену машины. Само поле car.price не трогаем:
+// его использует страница расходов как цену покупки.
+function displayPrice(car: CarWithParsed): number {
+  return car.aiTargetPrice ?? toNumber(car.price);
+}
+
 const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
 export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number> }) {
@@ -88,8 +95,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
       const numericKeys: SortKey[] = ["mileage", "price", "mmr"];
       if (numericKeys.includes(sortKey)) {
         const key = sortKey as "mileage" | "price" | "mmr";
-        const av = toNumber(a[key]);
-        const bv = toNumber(b[key]);
+        const av = key === "price" ? displayPrice(a) : toNumber(a[key]);
+        const bv = key === "price" ? displayPrice(b) : toNumber(b[key]);
         // Пустые значения всегда уходят в конец списка, независимо от направления сортировки.
         if (Number.isNaN(av) && Number.isNaN(bv)) return 0;
         if (Number.isNaN(av)) return 1;
@@ -293,7 +300,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
                 <td className="mono">{parseLot(car.location)?.label || "—"}</td>
                 <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
                 <td>{car.mmr ? `$${Number(toNumber(car.mmr)).toLocaleString()}` : "—"}</td>
-                <td>{car.price ? `$${Number(toNumber(car.price)).toLocaleString()}` : "—"}</td>
+                <td>{Number.isNaN(displayPrice(car)) ? "—" : `$${Math.round(displayPrice(car)).toLocaleString()}`}</td>
                 <td>
                   <select
                     className={
