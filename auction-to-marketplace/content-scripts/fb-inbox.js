@@ -72,24 +72,37 @@ function parseFbTime(text, now = new Date()) {
   return null;
 }
 
-const HEADER = /^(.+?)\s+·\s+(.+)$/;
+const HEADER = /^(.+?) · (.+)$/;
+
+// Заголовок "Имя · Объявление" читаем через textContent, а не innerText:
+// Facebook кладёт разделитель в отдельный span (<span aria-hidden="true"> · </span>
+// в обёртке с невидимым пробелом), и innerText разрывает строку — имя и
+// "· Объявление" оказываются на разных строках. textContent их склеивает.
+function headerOf(row) {
+  const seps = Array.from(row.querySelectorAll('span[aria-hidden="true"]')).filter(e => e.textContent.trim() === '·');
+  if (seps.length !== 1) return null; // не строка диалога (или контейнер сразу нескольких)
+  const box = seps[0].closest('div');
+  if (!box) return null;
+  const m = box.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().match(HEADER);
+  return m ? { fullName: m[1].trim(), listingTitle: m[2].trim() } : null;
+}
 
 function collectThreads() {
   const seen = new Set();
   const threads = [];
   document.querySelectorAll('[role="button"][tabindex]').forEach(row => {
-    const lines = (row.innerText || '').split('\n').map(x => x.replace(/\u00a0/g, ' ').trim()).filter(Boolean);
-    const headers = lines.filter(l => HEADER.test(l));
-    if (headers.length !== 1) return; // не строка диалога (или контейнер сразу нескольких)
-    const [, fullName, listingTitle] = headers[0].match(HEADER);
-    const threadId = threadKey(fullName, listingTitle);
+    const h = headerOf(row);
+    if (!h) return;
+    const threadId = threadKey(h.fullName, h.listingTitle);
     if (seen.has(threadId)) return;
     seen.add(threadId);
+    // Время — последняя строка строки диалога ("2:36 PM" / "Sat" / "Sep 12").
+    const lines = (row.innerText || '').split('\n').map(x => x.replace(/\u00a0/g, ' ').trim()).filter(Boolean);
     const at = parseFbTime(lines[lines.length - 1]);
     threads.push({
       threadId,
-      buyerName: toInitials(fullName),
-      listingTitle: listingTitle.trim(),
+      buyerName: toInitials(h.fullName),
+      listingTitle: h.listingTitle,
       lastMessageAt: at ? at.toISOString() : null
     });
   });
