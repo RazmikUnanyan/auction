@@ -3,46 +3,66 @@
 // там из этого строится история цены для графика "цена / спрос"
 // (FbPriceSnapshot). Запись создаётся только когда цена изменилась.
 //
-// Как и в fb-inbox.js, разметка Facebook нестабильна, поэтому опираемся на
-// устойчивое: ссылки на объявления /marketplace/item/<id> и текст карточки.
-// В карточке ищем строку с ценой ("$12,500") и заголовок — строку без цены и
-// без служебных слов. Если Facebook поменяет вёрстку — правьте
-// parseListingCard(); логи в консоли страницы с префиксом [fb-selling].
-// Если цену прочитать не удаётся, её можно ввести вручную в модалке графика.
+// Как и в fb-inbox.js, разметка Facebook нестабильна, поэтому разбор не
+// привязан к классам и ссылкам — см. parseFromPriceEl(). Если Facebook поменяет
+// вёрстку и цены перестанут читаться, в консоли страницы будет диагностика
+// [fb-selling]; цену всегда можно ввести вручную в модалке графика.
 
-const ITEM_HREF = /\/marketplace\/item\/(\d+)/;
+// Строка с одной только ценой: "$12,500", "US$12,500", "$ 12500".
 const PRICE_LINE = /^(?:US)?\$\s?([\d,]+(?:\.\d{2})?)$/;
+const STATUS_WORD = /^(active|pending|sold|listed|renew|boost|mark as|share|edit|delete|more|views?|clicks?|messages?|\d+\s)/i;
 let lastListingsHash = '';
 let sellingTimer = null;
 
-function parseListingCard(a) {
-  const m = a.getAttribute('href').match(ITEM_HREF);
-  if (!m) return null;
-  const lines = (a.innerText || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const priceLine = lines.find(l => PRICE_LINE.test(l));
-  if (!priceLine) return null;
-  const price = Number(priceLine.match(PRICE_LINE)[1].replace(/,/g, ''));
-  const title = lines.find(l => l !== priceLine && !/^(active|pending|sold|listed|renew|boost|mark as)/i.test(l) && /\d{4}/.test(l));
-  if (!title || !price) return null;
-  return { itemId: m[1], title, price };
+// Разметку карточки не знаем, поэтому идём от цены: находим лист-элемент,
+// чей текст — только цена, и поднимаемся по предкам, пока в тексте контейнера
+// не появится заголовок (строка с годом, например "2019 Honda Civic").
+// Так не зависим ни от вида ссылок, ни от классов. Контейнер, в котором больше
+// одной цены, — уже не карточка, а весь список: на нём останавливаемся.
+function parseFromPriceEl(el) {
+  const price = Number(el.textContent.trim().match(PRICE_LINE)[1].replace(/,/g, ''));
+  if (!price) return null;
+  let node = el;
+  for (let i = 0; i < 8 && node.parentElement; i++) {
+    node = node.parentElement;
+    const lines = (node.innerText || '').split('\n').map(x => x.trim()).filter(Boolean);
+    if (lines.filter(l => PRICE_LINE.test(l)).length > 1) return null;
+    const title = lines.find(l => /\b(19|20)\d{2}\b/.test(l) && !PRICE_LINE.test(l) && !STATUS_WORD.test(l));
+    if (title) return { title, price };
+  }
+  return null;
 }
 
 function collectListings() {
   const seen = new Set();
   const listings = [];
-  document.querySelectorAll('a[href*="/marketplace/item/"]').forEach(a => {
-    const l = parseListingCard(a);
-    if (l && !seen.has(l.itemId)) {
-      seen.add(l.itemId);
-      listings.push({ title: l.title, price: l.price });
+  document.querySelectorAll('span, div').forEach(el => {
+    if (el.children.length) return; // только листья
+    if (!PRICE_LINE.test((el.textContent || '').trim())) return;
+    const l = parseFromPriceEl(el);
+    if (l && !seen.has(l.title + '|' + l.price)) {
+      seen.add(l.title + '|' + l.price);
+      listings.push(l);
     }
   });
   return listings;
 }
 
+// Диагностика для случая, когда ничего не нашли: сколько ценообразных
+// элементов и ссылок на объявления есть на странице + текст первого, чтобы
+// было видно, чем Facebook отличается от того, что ожидает разбор.
+function logDiagnostics() {
+  const priceEls = Array.from(document.querySelectorAll('span, div')).filter(e => !e.children.length && /\$\s?\d/.test(e.textContent || ''));
+  console.warn('[fb-selling] listings not parsed. url:', location.href,
+    '| item links:', document.querySelectorAll('a[href*="/marketplace/item/"]').length,
+    '| elements with "$":', priceEls.length,
+    '| first:', priceEls[0] ? JSON.stringify(priceEls[0].textContent.trim()) + ' in ' + JSON.stringify((priceEls[0].closest('a, [role="listitem"], li, div[role]') || priceEls[0].parentElement).innerText.slice(0, 200)) : null);
+}
+
 function syncListings(force, done) {
   const listings = collectListings();
   if (!listings.length) {
+    logDiagnostics();
     if (done) done({ ok: false, kind: 'listings', error: 'no-listings' });
     return;
   }
