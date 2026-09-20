@@ -2,16 +2,14 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log('Auction → FB Marketplace: установлено');
 });
 
-// ---------- Автосинхронизация Marketplace (спрос + цена) ----------
-// Раз в AUTO_SYNC_MINUTES (и после запуска браузера) открываем в фоне
+// ---------- Синхронизация Marketplace (спрос + цена) — только по клику ----------
+// По клику (попап или кнопка в дашборде) открываем в фоне
 // (неактивными вкладками) входящие Marketplace и "Ваши объявления" — их
 // content scripts (fb-inbox.js / fb-selling.js) сами читают страницу и шлют
 // данные в дашборд, после чего вкладка закрывается (по завершению синка или
 // по таймауту). Если нужная вкладка уже открыта — вместо новой просим её
-// синхронизироваться сейчас. Работает, пока запущен Chrome и выполнен вход в
-// Facebook; без dashboardUrl/apiKey в настройках ничего не делает.
+// синхронизироваться сейчас. Нужен вход в Facebook; без dashboardUrl/apiKey в настройках ничего не делает.
 const AUTO_SYNC_ALARM = 'fbAutoSync';
-const AUTO_SYNC_MINUTES = 120;
 const FB_SYNC_TARGETS = [
   { kind: 'inbox', url: 'https://www.facebook.com/marketplace/inbox', patterns: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*'] },
   { kind: 'listings', url: 'https://www.facebook.com/marketplace/you/selling', patterns: ['https://www.facebook.com/marketplace/you/selling*'] }
@@ -96,15 +94,9 @@ async function runAutoSync() {
   }
 }
 
-// Создаём будильник при каждом старте воркера, если его ещё нет (сами будильники
-// переживают перезапуск воркера, а вот onInstalled срабатывает не всегда).
-chrome.alarms.get(AUTO_SYNC_ALARM, (alarm) => {
-  if (!alarm) chrome.alarms.create(AUTO_SYNC_ALARM, { delayInMinutes: 1, periodInMinutes: AUTO_SYNC_MINUTES });
-});
-chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === AUTO_SYNC_ALARM) runAutoSync();
-});
-chrome.runtime.onStartup.addListener(runAutoSync);
+// Синхронизация с Facebook — строго по клику (кнопка в попапе или в дашборде),
+// никакого расписания. Старый будильник, созданный прошлыми версиями, снимаем.
+chrome.alarms.clear(AUTO_SYNC_ALARM);
 
 // Добавляет ?carId=<id> к ссылке на отчёт AutoCheck — быстрый путь для
 // content-scripts/autocheck.js, чтобы не пришлось искать машину по VIN

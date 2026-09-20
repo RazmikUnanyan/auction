@@ -13,7 +13,6 @@ const PRICE_LINE = /^(?:US)?\$\s?([\d,]+(?:\.\d{2})?)$/;
 // Заголовок автомобиля начинается с года и слова: "2015 Chevrolet Suburban".
 const VEHICLE_TITLE = /^(19|20)\d{2}\s+[A-Za-z]/;
 let lastListingsHash = '';
-let sellingTimer = null;
 
 // Разметка карточки на "Ваших объявлениях" (проверено на реальном HTML):
 //   <div role="button" aria-label="2018 Ford Focus">   <- вся карточка
@@ -151,10 +150,7 @@ async function syncListings(force, done) {
   });
 }
 
-new MutationObserver(() => {
-  clearTimeout(sellingTimer);
-  sellingTimer = setTimeout(() => syncListings(false), 2500);
-}).observe(document.body, { childList: true, subtree: true });
+// Синхронизация только по клику (FB_SYNC_NOW) — без автоотправки при изменении страницы.
 
 // Ручная синхронизация из попапа (общая кнопка "Синхронизировать").
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

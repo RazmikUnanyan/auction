@@ -15,7 +15,6 @@
 // Отправка идёт через background.js (SYNC_FB_INBOX).
 
 let lastSentHash = '';
-let debounceTimer = null;
 
 // "John Smith" -> "J.S."
 function toInitials(name) {
@@ -206,15 +205,7 @@ async function syncNow(force, done) {
   });
 }
 
-// Список тредов подгружается и дорисовывается (скролл, новые сообщения) —
-// пересинхронизируем с задержкой после последнего изменения DOM.
-function scheduleSync() {
-  clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => syncNow(false), 2500);
-}
-
-new MutationObserver(scheduleSync).observe(document.body, { childList: true, subtree: true });
-scheduleSync();
+// Синхронизация только по клику (FB_SYNC_NOW) — без автоотправки при изменении страницы.
 
 // Ручная синхронизация из попапа (кнопка "Синхронизировать").
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

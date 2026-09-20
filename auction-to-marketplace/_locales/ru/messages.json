@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Auction → FB Marketplace"
+    "message": "Auction → FB"
   },
   "extDescription": {
     "message": "Собирает данные о машине и фото со страницы аукциона (CarMax / ADESA) и автозаполняет форму создания объявления в Facebook Marketplace."

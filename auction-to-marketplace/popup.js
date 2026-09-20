@@ -1,5 +1,4 @@
 const statusEl = document.getElementById('status');
-const carListEl = document.getElementById('carList');
 
 let cars = [];
 let selectedId = null;
@@ -11,31 +10,6 @@ function setStatus(text) {
 async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   return tab;
-}
-
-function renderCarList() {
-  if (!cars.length) {
-    carListEl.innerHTML = `<div class="empty">${chrome.i18n.getMessage('emptyCarList')}</div>`;
-    return;
-  }
-  carListEl.innerHTML = '';
-  cars.forEach(car => {
-    const row = document.createElement('div');
-    row.className = 'car-row' + (car.id === selectedId ? ' selected' : '');
-    row.innerHTML = `
-      <img src="${car.images[0] || ''}" alt="">
-      <div class="info">
-        <b>${car.year || '?'} ${car.make || ''} ${car.model || ''} ${car.trim || ''}</b><br>
-        VIN: ${car.vin || '—'} · ${car.mileage || '?'} mi${car.mmr ? ' · MMR $' + car.mmr : ''}<br>
-        ${car.location || ''}
-      </div>
-    `;
-    row.addEventListener('click', () => {
-      selectedId = car.id;
-      renderCarList();
-    });
-    carListEl.appendChild(row);
-  });
 }
 
 // Собирает машины со страницы активной вкладки. silent — при открытии попапа:
@@ -53,13 +27,11 @@ async function collectCars({ silent = false } = {}) {
       if (silent) return;
       setStatus(chrome.i18n.getMessage('statusNoCarsFound'));
       cars = [];
-      renderCarList();
       return;
     }
     cars = result.cars;
     selectedId = cars[0].id;
     await chrome.storage.local.set({ carList: cars });
-    renderCarList();
     setStatus(chrome.i18n.getMessage('statusFoundCars', [String(cars.length)]));
   } catch (e) {
     if (!silent) setStatus(chrome.i18n.getMessage('statusScrapeError', [e.message]));
@@ -72,7 +44,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.carList) {
     cars = changes.carList.newValue || [];
-    renderCarList();
   }
 });
 
@@ -106,18 +77,6 @@ document.getElementById('sendToDashboard').addEventListener('click', async () =>
   } catch (e) {
     setStatus(chrome.i18n.getMessage('statusSendError', [e.message]));
   }
-});
-
-document.getElementById('post').addEventListener('click', async () => {
-  if (!selectedId) {
-    setStatus(chrome.i18n.getMessage('statusSelectCarFirst'));
-    return;
-  }
-  const carData = cars.find(c => c.id === selectedId);
-  await chrome.storage.local.set({ carData });
-  setStatus(chrome.i18n.getMessage('statusOpeningMarketplace'));
-  chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/create/vehicle' });
-  window.close();
 });
 
 // Ручная синхронизация Marketplace: просим content scripts открытых вкладок
@@ -183,7 +142,6 @@ document.getElementById('syncInbox').addEventListener('click', async () => {
     cars = carList;
     selectedId = cars[0].id;
   }
-  renderCarList();
   // Список собирается сам при открытии попапа; если на вкладке машин нет,
   // остаётся последний сохранённый.
   await collectCars({ silent: true });
