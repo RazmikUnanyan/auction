@@ -109,45 +109,53 @@ function collectThreads() {
   return threads;
 }
 
-// Facebook подгружает длинные списки по мере прокрутки, поэтому перед чтением
-// прокручиваем страницу (и её внутренние скролл-контейнеры) вниз, пока растёт
-// число найденных элементов, и возвращаем прокрутку наверх. Делаем это только
-// при принудительной синхронизации (кнопка) или в фоновой вкладке — иначе
-// страница "прыгала" бы под пользователем, который на ней сидит.
+// Список диалогов у Facebook подгружается по мере прокрутки И "виртуальный":
+// строки, ушедшие за экран, удаляются из разметки. Поэтому мало прокрутить вниз
+// и прочитать в конце (остались бы только верхние, самые свежие диалоги) —
+// прокручиваем шагами и на КАЖДОМ шаге добавляем найденные диалоги в общий набор.
+// Заканчиваем, когда дошли до конца и 4 проверки подряд ничего нового не появилось.
+// Делаем это только при принудительной синхронизации (кнопка) или в фоновой
+// вкладке (не чаще раза в 5 минут) — иначе страница "прыгала" бы под пользователем.
 function sleep(ms) {
   return new Promise(res => setTimeout(res, ms));
 }
 
-function scrollableBoxes() {
-  return Array.from(document.querySelectorAll('div')).filter(d => {
-    const o = getComputedStyle(d).overflowY;
-    return (o === 'auto' || o === 'scroll') && d.scrollHeight > d.clientHeight + 50;
-  });
+function scrollParentOf(el) {
+  for (let n = el && el.parentElement; n; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowY;
+    if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 20) return n;
+  }
+  return null;
 }
 
 let loading = null;
-let lastLoadAt = 0; // время последней автопрокрутки: без кнопки — не чаще раза в 5 минут
+let lastLoadAt = 0; // время последней автопрокрутки
 
-function ensureLoaded(count) {
+function loadAllThreads() {
   if (!loading) {
     loading = (async () => {
-      let prev = -1;
-      let same = 0;
-      for (let i = 0; i < 20; i++) {
-        const n = count();
-        if (n === prev) {
-          if (++same >= 2) break; // дважды подряд без прироста — всё загружено
-        } else {
-          same = 0;
-        }
-        prev = n;
-        window.scrollTo(0, document.body.scrollHeight);
-        scrollableBoxes().forEach(b => { b.scrollTop = b.scrollHeight; });
-        await sleep(900);
+      const acc = new Map();
+      const add = () => collectThreads().forEach(t => acc.set(t.threadId, t));
+      add();
+      const firstRow = Array.from(document.querySelectorAll('[role="button"][tabindex]')).find(r => headerOf(r));
+      const box = scrollParentOf(firstRow) || document.scrollingElement || document.documentElement;
+      box.scrollTop = 0;
+      await sleep(400);
+      add();
+      let idle = 0;
+      for (let i = 0; i < 100 && idle < 4; i++) {
+        const before = acc.size;
+        box.scrollTop += Math.max(200, Math.floor(box.clientHeight * 0.8));
+        const bottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 5;
+        await sleep(bottom ? 1200 : 450); // у нижнего края даём время подгрузиться следующей порции
+        add();
+        if (acc.size > before) idle = 0;
+        else if (bottom) idle++;
       }
-      window.scrollTo(0, 0);
-      scrollableBoxes().forEach(b => { b.scrollTop = 0; });
+      box.scrollTop = 0;
       lastLoadAt = Date.now();
+      console.log('[fb-inbox] loaded', acc.size, 'threads while scrolling');
+      return Array.from(acc.values());
     })().finally(() => { loading = null; });
   }
   return loading;
@@ -156,8 +164,8 @@ function ensureLoaded(count) {
 // force — игнорировать "ничего не изменилось" (ручная синхронизация из попапа).
 // done(result) — необязательный колбэк с итогом для попапа.
 async function syncNow(force, done) {
-  if (force || (document.hidden && Date.now() - lastLoadAt > 300000)) await ensureLoaded(() => collectThreads().length);
-  const threads = collectThreads();
+  const full = force || (document.hidden && Date.now() - lastLoadAt > 300000);
+  const threads = full ? await loadAllThreads() : collectThreads();
   if (!threads.length) {
     if (done) done({ ok: false, kind: 'inbox', error: 'no-threads' });
     return;
