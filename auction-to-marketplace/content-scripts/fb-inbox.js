@@ -214,3 +214,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 });
+
+// Если вкладку открыло расширение (синхронизация из дашборда) — синхронизируемся
+// сразу; на обычной странице Facebook ничего не отправляем.
+chrome.runtime.sendMessage({ type: 'FB_TAB_READY' }, (r) => {
+  if (chrome.runtime.lastError || !r || !r.sync) return;
+  syncNow(true, (res) => {
+    if (res && !res.ok) chrome.runtime.sendMessage({ type: 'FB_TAB_FAILED', error: res.error });
+  });
+});

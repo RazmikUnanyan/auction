@@ -14,24 +14,14 @@ const FB_SYNC_TARGETS = [
   { kind: 'inbox', url: 'https://www.facebook.com/marketplace/inbox', patterns: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*'] },
   { kind: 'listings', url: 'https://www.facebook.com/marketplace/you/selling', patterns: ['https://www.facebook.com/marketplace/you/selling*'] }
 ];
-const TAB_SYNC_TIMEOUT_MS = 100000;
 
-// tabId -> { kind, timer } — только вкладки, открытые этим воркером.
+// tabId -> { kind } — только вкладки, открытые этим воркером.
 const autoSyncTabs = new Map();
 
-// Закрывает нашу фоновую вкладку. timedOut — вкладка не успела прислать данные
-// (страница ничего не нашла или не загрузилась): сообщаем об этом ожидающей
-// синхронизации из дашборда, чтобы она не висела до общего таймаута.
-function closeAutoSyncTab(tabId, timedOut) {
-  const entry = autoSyncTabs.get(tabId);
-  if (!entry) return;
-  clearTimeout(entry.timer);
-  autoSyncTabs.delete(tabId);
+// Закрывает нашу фоновую вкладку (данные отправлены или страница ничего не дала).
+function closeAutoSyncTab(tabId) {
+  if (!autoSyncTabs.delete(tabId)) return;
   chrome.tabs.remove(tabId).catch(() => {});
-  if (timedOut) {
-    console.warn('[fb-sync] no data from the', entry.kind, 'tab within', TAB_SYNC_TIMEOUT_MS / 1000, 's');
-    if (pendingSync) pendingSync.report(entry.kind, { timedOut: true });
-  }
 }
 
 // Синхронизация по запросу из дашборда (кнопка "Синхронизировать Facebook",
@@ -49,13 +39,11 @@ function syncFromDashboard() {
   const promise = new Promise(res => { done = res; });
   const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);
   const finish = (extra) => {
-    clearTimeout(timer);
     clearInterval(keepAlive);
     pendingSync = null;
     console.log('[fb-sync] finished', results);
     done({ ok: !extra, inbox: results.inbox, listings: results.listings, ...(extra || {}) });
   };
-  const timer = setTimeout(() => finish(), 120000);
   pendingSync = {
     promise,
     report(kind, result) {
@@ -89,7 +77,7 @@ async function runAutoSync() {
     chrome.tabs.create({ url: target.url, active: false }, (tab) => {
       if (!tab || !tab.id) return;
       console.log('[fb-sync] opened background tab for', target.kind);
-      autoSyncTabs.set(tab.id, { kind: target.kind, timer: setTimeout(() => closeAutoSyncTab(tab.id, true), TAB_SYNC_TIMEOUT_MS) });
+      autoSyncTabs.set(tab.id, { kind: target.kind });
     });
   }
 }
@@ -239,6 +227,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     chrome.storage.local.set({ dashboardUrl: url, apiKey: String(msg.apiKey) }).then(() => sendResponse({ ok: true }));
     return true;
+  }
+
+  // Content script спрашивает, открыта ли его вкладка нашей синхронизацией:
+  // тогда он сразу синхронизируется (сам по себе на странице Facebook он молчит).
+  if (msg && msg.type === 'FB_TAB_READY') {
+    sendResponse({ sync: !!(sender.tab && autoSyncTabs.has(sender.tab.id)) });
+    return;
+  }
+  // Вкладка ничего не нашла или отправка не удалась — сообщаем и закрываем её.
+  if (msg && msg.type === 'FB_TAB_FAILED' && sender.tab) {
+    const entry = autoSyncTabs.get(sender.tab.id);
+    if (entry && pendingSync) pendingSync.report(entry.kind, { error: msg.error || 'failed' });
+    closeAutoSyncTab(sender.tab.id);
+    return;
   }
 
   if (msg && msg.type === 'DASHBOARD_SYNC_FB') {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -22,14 +22,12 @@ export default function FbSyncButton() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== window || !e.data) return;
       if (e.data.type === "CAR_DASHBOARD_EXTENSION_READY") setReady(true);
       if (e.data.type === "CAR_DASHBOARD_SYNC_FB_RESULT") {
-        if (timeout.current) clearTimeout(timeout.current);
         const r = e.data as SyncResult;
         // Часть без цифр (timedOut/error) считаем "нет данных".
         const hasData = r.inbox?.matched !== undefined || r.listings?.priceUpdates !== undefined;
@@ -51,11 +49,6 @@ export default function FbSyncButton() {
     setBusy(true);
     setMessage(null);
     window.postMessage({ type: "CAR_DASHBOARD_SYNC_FB" }, window.location.origin);
-    // Запасной таймаут, если расширение так и не ответило.
-    timeout.current = setTimeout(() => {
-      setBusy(false);
-      setMessage(t("failed"));
-    }, 130000);
   }
 
   return (
