@@ -63,51 +63,7 @@ function logDiagnostics() {
     '| first:', priceEls[0] ? JSON.stringify(priceEls[0].textContent.trim()) + ' in ' + JSON.stringify((priceEls[0].closest('a, [role="listitem"], li, div[role]') || priceEls[0].parentElement).innerText.slice(0, 200)) : null);
 }
 
-// Facebook подгружает список объявлений по мере прокрутки, поэтому до чтения
-// прокручиваем страницу (и её внутренний скролл-контейнер) вниз, пока число
-// найденных цен растёт, и возвращаем прокрутку назад. Делаем это только при
-// принудительной синхронизации или в фоновой вкладке — иначе страница
-// "прыгала" бы под пользователем, который на ней сидит.
-function sleep(ms) {
-  return new Promise(res => setTimeout(res, ms));
-}
-
-function scrollableContainers() {
-  return Array.from(document.querySelectorAll('div')).filter(d => {
-    const o = getComputedStyle(d).overflowY;
-    return (o === 'auto' || o === 'scroll') && d.scrollHeight > d.clientHeight + 50;
-  });
-}
-
-async function loadAllListings() {
-  const boxes = scrollableContainers();
-  let prev = -1;
-  for (let i = 0; i < 10; i++) {
-    const count = collectListings().length;
-    if (count === prev) break;
-    prev = count;
-    window.scrollTo(0, document.body.scrollHeight);
-    boxes.forEach(b => { b.scrollTop = b.scrollHeight; });
-    await sleep(900);
-  }
-  window.scrollTo(0, 0);
-  boxes.forEach(b => { b.scrollTop = 0; });
-}
-
-let syncing = false;
-
-async function syncListings(force, done) {
-  // Прокрутка сама дёргает MutationObserver — не запускаем синк поверх идущего.
-  if (syncing) {
-    if (done) done({ ok: false, kind: 'listings', error: 'busy' });
-    return;
-  }
-  syncing = true;
-  try {
-    if (force || document.hidden) await loadAllListings();
-  } finally {
-    syncing = false;
-  }
+function syncListings(force, done) {
   const listings = collectListings();
   if (!listings.length) {
     logDiagnostics();
