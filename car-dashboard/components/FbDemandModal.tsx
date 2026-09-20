@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Data = { prices: { price: number; at: string; source: string }[]; inquiries: string[]; clicks: { at: string; clicks: number }[] };
 type Day = { key: string; label: string; price: number | null; changed: boolean; convs: number; clicks: number };
@@ -15,7 +15,6 @@ const MAX_DAYS = 120;
 const MARGIN = { top: 8, right: 12, bottom: 0, left: 0 };
 const Y_WIDTH = 56;
 // Цвет следует за измерением: цена — primary, диалоги — accent (см. globals.css).
-const PRICE_COLOR = "var(--primary)";
 const CONV_COLOR = "var(--accent)";
 const CLICK_COLOR = "#0d9488";
 const GRID = "var(--border)";
@@ -159,8 +158,6 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
       thin: after.days < 2,
     };
   }, [periods, active]);
-  const hasPrice = !!data && data.prices.length > 0;
-  const currentPrice = hasPrice ? data!.prices[data!.prices.length - 1].price : null;
 
   const xAxis = <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={24} />;
 
@@ -193,45 +190,9 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
                 </div>
               )}
 
-              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-                {t("priceChart")}
-                {currentPrice !== null && <span style={{ fontWeight: 400, color: "var(--text-muted)" }}> · {t("current", { price: usd(currentPrice) })}</span>}
-              </div>
-              {hasPrice ? (
-                <div role="img" aria-label={t("priceChart")}>
-                  <ResponsiveContainer width="100%" height={170}>
-                    <LineChart data={days} syncId="fbDemand" margin={MARGIN}>
-                      <CartesianGrid stroke={GRID} vertical={false} />
-                      {xAxis}
-                      <YAxis width={Y_WIDTH} tick={TICK} tickLine={false} axisLine={false} tickFormatter={usd} domain={["auto", "auto"]} />
-                      <Tooltip content={<ChartTooltip format={usd} name="" />} />
-                      <Line
-                        type="stepAfter"
-                        dataKey="price"
-                        stroke={PRICE_COLOR}
-                        strokeWidth={2}
-                        connectNulls={false}
-                        isAnimationActive={false}
-                        // Маркер только там, где цена сменилась — по нему видно момент снижения.
-                        dot={(p: { cx?: number; cy?: number; index?: number; payload?: Day }) =>
-                          p.payload?.changed && p.cx !== undefined && p.cy !== undefined ? (
-                            <circle key={p.index} cx={p.cx} cy={p.cy} r={4.5} fill={PRICE_COLOR} stroke="var(--surface)" strokeWidth={2} />
-                          ) : (
-                            <g key={p.index} />
-                          )
-                        }
-                        activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "4px 0 12px" }}>{t("noPrice")}</p>
-              )}
-
               {hasClicks && (
                 <>
-                  <div style={{ fontSize: 13, fontWeight: 600, margin: "12px 0 4px" }}>{t("clicksChart")}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, margin: "0 0 4px" }}>{t("clicksChart")}</div>
                   <div role="img" aria-label={t("clicksChart")}>
                     <ResponsiveContainer width="100%" height={150}>
                       <BarChart data={days} syncId="fbDemand" margin={MARGIN}>
@@ -245,19 +206,6 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
                   </div>
                 </>
               )}
-
-              <div style={{ fontSize: 13, fontWeight: 600, margin: "12px 0 4px" }}>{t("convChart")}</div>
-              <div role="img" aria-label={t("convChart")}>
-                <ResponsiveContainer width="100%" height={150}>
-                  <BarChart data={days} syncId="fbDemand" margin={MARGIN}>
-                    <CartesianGrid stroke={GRID} vertical={false} />
-                    {xAxis}
-                    <YAxis width={Y_WIDTH} tick={TICK} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip cursor={{ fill: "var(--neutral-bg)" }} content={<ChartTooltip format={(n) => String(n)} name={t("convUnit")} />} />
-                    <Bar dataKey="convs" fill={CONV_COLOR} radius={[3, 3, 0, 0]} maxBarSize={18} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
 
               {byPrice.length > 1 && (
                 <>
