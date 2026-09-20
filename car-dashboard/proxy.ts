@@ -5,8 +5,10 @@ import { SESSION_COOKIE, verifySessionValue } from "./lib/auth/session";
 
 const intlMiddleware = createMiddleware(routing);
 
-// Единственный публичный путь (без учёта локали) — страница входа.
-const PUBLIC_PATH = "/login";
+// Публичные пути (без учёта локали): страница входа и политика конфиденциальности
+// (ссылка на неё нужна Chrome Web Store и открывается без входа).
+const LOGIN_PATH = "/login";
+const PUBLIC_PATHS = [LOGIN_PATH, "/privacy"];
 
 function stripLocale(pathname: string) {
     for (const locale of routing.locales) {
@@ -28,15 +30,16 @@ function withLocale(pathname: string, target: string) {
 export default async function middleware(req: NextRequest) {
     const pathWithoutLocale = stripLocale(req.nextUrl.pathname);
     const session = await verifySessionValue(req.cookies.get(SESSION_COOKIE)?.value);
-    const isPublicPath = pathWithoutLocale === PUBLIC_PATH;
+    const isPublicPath = PUBLIC_PATHS.includes(pathWithoutLocale);
 
     if (!session && !isPublicPath) {
         const url = req.nextUrl.clone();
-        url.pathname = withLocale(req.nextUrl.pathname, PUBLIC_PATH);
+        url.pathname = withLocale(req.nextUrl.pathname, LOGIN_PATH);
         return NextResponse.redirect(url);
     }
 
-    if (session && isPublicPath) {
+    // Залогиненного уводим со страницы входа; политика конфиденциальности открыта всем.
+    if (session && pathWithoutLocale === LOGIN_PATH) {
         const url = req.nextUrl.clone();
         url.pathname = withLocale(req.nextUrl.pathname, "/");
         return NextResponse.redirect(url);

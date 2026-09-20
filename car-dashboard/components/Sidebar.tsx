@@ -55,7 +55,7 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
         }
     }
 
-    if (pathname === "/login") return null;
+    if (pathname === "/login" || pathname === "/privacy") return null;
 
     return (
         <>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AlertTriangle, Download } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import ExtensionStatus from "@/components/ExtensionStatus";
+import { Link } from "@/i18n/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -118,6 +119,9 @@ export default async function ExtensionPage() {
                     <li key={i} style={{ marginBottom: 6 }}><Rich text={p} /></li>
                 ))}
             </ul>
+            <p style={{ fontSize: 14.5, marginTop: 10 }}>
+                <Link href="/privacy" className="link">{t("privacyLink")}</Link>
+            </p>
 
             <h2 style={H2}>{t("faqTitle")}</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
