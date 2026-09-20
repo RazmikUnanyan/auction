@@ -403,7 +403,7 @@
   "fbDemand": {
     "title": "Demanda en Facebook",
     "count": "{count, plural, one {# conversación} other {# conversaciones}}",
-    "empty": "Aún no hay conversaciones. Abre la bandeja de Marketplace → Ventas con la extensión instalada: los hilos se sincronizan solos.",
+    "empty": "Aún no hay conversaciones. Se sincronizan solas cada 2 horas mientras Chrome esté abierto con la extensión instalada.",
     "last": "Última: {date}",
     "unknown": "Comprador desconocido",
     "openChart": "Gráfico de precio y demanda",
@@ -412,7 +412,7 @@
     "noData": "Aún no hay datos: ni conversaciones ni precio registrado.",
     "priceChart": "Precio en Facebook",
     "current": "ahora {price}",
-    "noPrice": "Aún no hay precio registrado. Introdúcelo abajo o abre «Tus anuncios» en Facebook con la extensión instalada.",
+    "noPrice": "Aún no hay precio registrado. La extensión lo lee solo de «Tus anuncios»; también puedes introducirlo abajo.",
     "convChart": "Conversaciones nuevas por día",
     "convUnit": "conversaciones nuevas",
     "periodsTitle": "Demanda por precio",
@@ -421,8 +421,14 @@
     "colDays": "Días",
     "colConvs": "Conversaciones",
     "colPerDay": "Por día",
-    "note": "Una conversación se cuenta el día en que apareció por primera vez en el panel (al sincronizar la bandeja), así que sincroniza con regularidad. Los compradores se guardan solo con iniciales.",
+    "note": "Una conversación se cuenta el día en que apareció por primera vez en el panel. La extensión sincroniza Facebook automáticamente cada 2 horas mientras Chrome esté abierto. Los compradores se guardan solo con iniciales.",
     "setPrice": "Precio actual, $",
-    "savePrice": "Registrar precio"
+    "savePrice": "Registrar precio",
+    "insightDown": "Bajada de precio {from} → {to}:",
+    "insightUp": "Subida de precio {from} → {to}:",
+    "insightRate": "conversaciones por día {before} → {after}{pct}.",
+    "insightThin": "ha pasado muy poco tiempo desde el cambio para estar seguro",
+    "byPriceChart": "Conversaciones por día a cada precio",
+    "perDayUnit": "conversaciones / día"
   }
 }

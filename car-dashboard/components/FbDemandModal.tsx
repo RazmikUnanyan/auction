@@ -103,6 +103,25 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
 
   const days = useMemo(() => (data ? buildDays(data, locale) : []), [data, locale]);
   const periods = useMemo(() => (data ? buildPeriods(data) : []), [data]);
+  // Зависимость цена -> спрос: по периодам постоянной цены, от дорогих к дешёвым.
+  const byPrice = useMemo(
+    () => [...periods].sort((a, b) => b.price - a.price).map((p, i) => ({ key: i, label: usd(p.price), perDay: Math.round(p.perDay * 10) / 10, days: p.days, convs: p.convs })),
+    [periods]
+  );
+  // Вывод по последнему изменению цены: как изменился темп диалогов в день.
+  const insight = useMemo(() => {
+    if (periods.length < 2) return null;
+    const before = periods[periods.length - 2];
+    const after = periods[periods.length - 1];
+    const pct = before.perDay > 0 ? Math.round(((after.perDay - before.perDay) / before.perDay) * 100) : null;
+    return {
+      from: usd(before.price), to: usd(after.price),
+      before: before.perDay.toFixed(1), after: after.perDay.toFixed(1),
+      pct: pct === null ? "" : ` (${pct > 0 ? "+" : ""}${pct}%)`,
+      down: after.price < before.price,
+      thin: after.days < 2,
+    };
+  }, [periods]);
   const hasPrice = !!data && data.prices.length > 0;
   const currentPrice = hasPrice ? data!.prices[data!.prices.length - 1].price : null;
 
@@ -145,6 +164,14 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
 
           {data && days.length > 0 && (
             <>
+              {insight && (
+                <div style={{ padding: "8px 12px", borderRadius: 8, background: "var(--primary-soft)", fontSize: 13, marginBottom: 12 }}>
+                  <b>{insight.down ? t("insightDown", { from: insight.from, to: insight.to }) : t("insightUp", { from: insight.from, to: insight.to })}</b>{" "}
+                  {t("insightRate", { before: insight.before, after: insight.after, pct: insight.pct })}
+                  {insight.thin && <span style={{ color: "var(--text-muted)" }}> · {t("insightThin")}</span>}
+                </div>
+              )}
+
               <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
                 {t("priceChart")}
                 {currentPrice !== null && <span style={{ fontWeight: 400, color: "var(--text-muted)" }}> · {t("current", { price: usd(currentPrice) })}</span>}
@@ -193,6 +220,23 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+
+              {byPrice.length > 1 && (
+                <>
+                  <div style={{ fontSize: 13, fontWeight: 600, margin: "16px 0 4px" }}>{t("byPriceChart")}</div>
+                  <div role="img" aria-label={t("byPriceChart")}>
+                    <ResponsiveContainer width="100%" height={150}>
+                      <BarChart data={byPrice} margin={MARGIN}>
+                        <CartesianGrid stroke={GRID} vertical={false} />
+                        <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
+                        <YAxis width={Y_WIDTH} tick={TICK} tickLine={false} axisLine={false} allowDecimals />
+                        <Tooltip cursor={{ fill: "var(--neutral-bg)" }} content={<ChartTooltip format={(n) => n.toFixed(1)} name={t("perDayUnit")} />} />
+                        <Bar dataKey="perDay" fill={CONV_COLOR} radius={[3, 3, 0, 0]} maxBarSize={48} isAnimationActive={false} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </>
+              )}
 
               {periods.length > 0 && (
                 <>

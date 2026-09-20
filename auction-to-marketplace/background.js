@@ -2,6 +2,57 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log('Auction → FB Marketplace: установлено');
 });
 
+// ---------- Автосинхронизация Marketplace (спрос + цена) ----------
+// Раз в AUTO_SYNC_MINUTES (и после запуска браузера) открываем в фоне
+// (неактивными вкладками) входящие Marketplace и "Ваши объявления" — их
+// content scripts (fb-inbox.js / fb-selling.js) сами читают страницу и шлют
+// данные в дашборд, после чего вкладка закрывается (по завершению синка или
+// по таймауту). Если нужная вкладка уже открыта — вместо новой просим её
+// синхронизироваться сейчас. Работает, пока запущен Chrome и выполнен вход в
+// Facebook; без dashboardUrl/apiKey в настройках ничего не делает.
+const AUTO_SYNC_ALARM = 'fbAutoSync';
+const AUTO_SYNC_MINUTES = 120;
+const FB_SYNC_TARGETS = [
+  { url: 'https://www.facebook.com/marketplace/inbox', patterns: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*'] },
+  { url: 'https://www.facebook.com/marketplace/you/selling', patterns: ['https://www.facebook.com/marketplace/you/selling*'] }
+];
+
+// tabId -> id таймера запасного закрытия (только вкладки, открытые этим воркером).
+const autoSyncTabs = new Map();
+
+function closeAutoSyncTab(tabId) {
+  if (!autoSyncTabs.has(tabId)) return;
+  clearTimeout(autoSyncTabs.get(tabId));
+  autoSyncTabs.delete(tabId);
+  chrome.tabs.remove(tabId).catch(() => {});
+}
+
+async function runAutoSync() {
+  const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
+  if (!dashboardUrl || !apiKey) return;
+  for (const target of FB_SYNC_TARGETS) {
+    const open = await chrome.tabs.query({ url: target.patterns });
+    if (open.length) {
+      chrome.tabs.sendMessage(open[0].id, { type: 'FB_SYNC_NOW' }).catch(() => {});
+      continue;
+    }
+    chrome.tabs.create({ url: target.url, active: false }, (tab) => {
+      if (!tab || !tab.id) return;
+      autoSyncTabs.set(tab.id, setTimeout(() => closeAutoSyncTab(tab.id), 25000));
+    });
+  }
+}
+
+// Создаём будильник при каждом старте воркера, если его ещё нет (сами будильники
+// переживают перезапуск воркера, а вот onInstalled срабатывает не всегда).
+chrome.alarms.get(AUTO_SYNC_ALARM, (alarm) => {
+  if (!alarm) chrome.alarms.create(AUTO_SYNC_ALARM, { delayInMinutes: 1, periodInMinutes: AUTO_SYNC_MINUTES });
+});
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === AUTO_SYNC_ALARM) runAutoSync();
+});
+chrome.runtime.onStartup.addListener(runAutoSync);
+
 // Добавляет ?carId=<id> к ссылке на отчёт AutoCheck — быстрый путь для
 // content-scripts/autocheck.js, чтобы не пришлось искать машину по VIN
 // (см. resolveCarId() там же). Та же логика, что withCarId() в
@@ -102,6 +153,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       } catch (e) {
         sendResponse({ ok: false, error: e.message });
       }
+      if (sender.tab) setTimeout(() => closeAutoSyncTab(sender.tab.id), 500);
     })();
     return true;
   }

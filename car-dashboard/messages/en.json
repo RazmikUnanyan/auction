@@ -403,7 +403,7 @@
   "fbDemand": {
     "title": "Facebook demand",
     "count": "{count, plural, one {# conversation} other {# conversations}}",
-    "empty": "No conversations yet. Open Marketplace → Selling inbox with the extension installed — threads sync automatically.",
+    "empty": "No conversations yet. They sync automatically every 2 hours while Chrome is open with the extension installed.",
     "last": "Last: {date}",
     "unknown": "Unknown buyer",
     "openChart": "Price & demand chart",
@@ -412,7 +412,7 @@
     "noData": "No data yet: no conversations and no recorded price.",
     "priceChart": "Facebook price",
     "current": "now {price}",
-    "noPrice": "Price isn't recorded yet. Enter it below, or open “Your listings” on Facebook with the extension installed.",
+    "noPrice": "Price isn't recorded yet. The extension reads it automatically from “Your listings”; you can also enter it below.",
     "convChart": "New conversations per day",
     "convUnit": "new conversations",
     "periodsTitle": "Demand by price",
@@ -421,8 +421,14 @@
     "colDays": "Days",
     "colConvs": "Conversations",
     "colPerDay": "Per day",
-    "note": "A conversation is counted on the day it first appeared in the dashboard (when the inbox was synced), so sync regularly. Buyers are stored as initials only.",
+    "note": "A conversation is counted on the day it first appeared in the dashboard. The extension syncs Facebook automatically every 2 hours while Chrome is open. Buyers are stored as initials only.",
     "setPrice": "Current price, $",
-    "savePrice": "Record price"
+    "savePrice": "Record price",
+    "insightDown": "Price cut {from} → {to}:",
+    "insightUp": "Price raised {from} → {to}:",
+    "insightRate": "conversations per day {before} → {after}{pct}.",
+    "insightThin": "too little time since the change to be sure",
+    "byPriceChart": "Conversations per day at each price",
+    "perDayUnit": "conversations / day"
   }
 }
