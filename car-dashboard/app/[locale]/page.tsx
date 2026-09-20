@@ -16,6 +16,15 @@ export default async function DashboardPage() {
   const cars = await prisma.car.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
   const parsed = cars.map(parseCarListItem);
   const inquiryGroups = await prisma.fbInquiry.groupBy({ by: ["carId"], where: { userId: user.id }, _count: { _all: true } });
+  // Последняя цена, прочитанная расширением с Facebook, по каждой машине —
+  // колонка "Price" показывает её вместо целевой (см. displayPrice в CarTable).
+  const latestFbPrices = await prisma.fbPriceSnapshot.findMany({
+    where: { userId: user.id },
+    orderBy: { observedAt: "desc" },
+    distinct: ["carId"],
+    select: { carId: true, price: true },
+  });
+  const fbPrices = Object.fromEntries(latestFbPrices.map((p) => [p.carId, p.price]));
   const inquiryCounts = Object.fromEntries(inquiryGroups.map((g) => [g.carId, g._count._all]));
 
   return (
@@ -33,7 +42,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="card" style={{ padding: 16 }}>
-        <CarTable cars={parsed} inquiryCounts={inquiryCounts} />
+        <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} />
       </div>
     </main>
   );

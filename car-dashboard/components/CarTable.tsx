@@ -35,16 +35,17 @@ function parseLot(location: string | null | undefined): { label: string; letter:
   return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
 }
 
-// Колонка "Price" показывает целевую цену из анализа (aiTargetPrice), а если
-// анализа ещё не было — прежнюю цену машины. Само поле car.price не трогаем:
+// Колонка "Price": текущая цена на Facebook (последняя, прочитанная расширением
+// при синхронизации), а пока её нет — целевая цена из анализа (aiTargetPrice),
+// а если и анализа нет — прежняя цена машины. Само поле car.price не трогаем:
 // его использует страница расходов как цену покупки.
-function displayPrice(car: CarWithParsed): number {
-  return car.aiTargetPrice ?? toNumber(car.price);
+function displayPrice(car: CarWithParsed, fbPrices: Record<string, number>): number {
+  return fbPrices[car.id] ?? car.aiTargetPrice ?? toNumber(car.price);
 }
 
 const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
-export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number> }) {
+export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPrices = {} }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number>; fbPrices?: Record<string, number> }) {
   const t = useTranslations("carTable");
   const tStatus = useTranslations("statuses");
   const tAnalysis = useTranslations("analysis");
@@ -95,8 +96,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
       const numericKeys: SortKey[] = ["mileage", "price", "mmr"];
       if (numericKeys.includes(sortKey)) {
         const key = sortKey as "mileage" | "price" | "mmr";
-        const av = key === "price" ? displayPrice(a) : toNumber(a[key]);
-        const bv = key === "price" ? displayPrice(b) : toNumber(b[key]);
+        const av = key === "price" ? displayPrice(a, fbPrices) : toNumber(a[key]);
+        const bv = key === "price" ? displayPrice(b, fbPrices) : toNumber(b[key]);
         // Пустые значения всегда уходят в конец списка, независимо от направления сортировки.
         if (Number.isNaN(av) && Number.isNaN(bv)) return 0;
         if (Number.isNaN(av)) return 1;
@@ -131,7 +132,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
     });
 
     return list;
-  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts]);
+  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts, fbPrices]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -300,7 +301,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
                 <td className="mono">{parseLot(car.location)?.label || "—"}</td>
                 <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
                 <td>{car.mmr ? `$${Number(toNumber(car.mmr)).toLocaleString()}` : "—"}</td>
-                <td>{Number.isNaN(displayPrice(car)) ? "—" : `$${Math.round(displayPrice(car)).toLocaleString()}`}</td>
+                <td>{Number.isNaN(displayPrice(car, fbPrices)) ? "—" : `$${Math.round(displayPrice(car, fbPrices)).toLocaleString()}`}</td>
                 <td>
                   <select
                     className={

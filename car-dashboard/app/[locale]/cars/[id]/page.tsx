@@ -42,6 +42,12 @@ export default async function CarDetailPage({
         orderBy: [{ lastMessageAt: { sort: "desc", nulls: "last" } }, { firstSeenAt: "desc" }],
         select: { id: true, buyerName: true, lastMessage: true, lastMessageAt: true, firstSeenAt: true },
     });
+    const latestFb = await prisma.fbPriceSnapshot.findFirst({
+        where: { carId: id, userId: user.id },
+        orderBy: { observedAt: "desc" },
+        select: { price: true },
+    });
+    const shownPrice = latestFb?.price ?? parsed.aiTargetPrice;
     const t = await getTranslations("carDetail");
     const tCommon = await getTranslations("common");
 
@@ -96,7 +102,7 @@ export default async function CarDetailPage({
                     <tbody>
                     {[
                         [t("fields.mmr"), parsed.mmr ? `$${parsed.mmr}` : null],
-                        [t("fields.price"), parsed.aiTargetPrice ? `$${Math.round(parsed.aiTargetPrice).toLocaleString()}` : parsed.price ? `$${parsed.price}` : null],
+                        [t("fields.price"), shownPrice ? `$${Math.round(shownPrice).toLocaleString()}` : parsed.price ? `$${parsed.price}` : null],
                         [t("fields.mileage"), parsed.mileage ? `${Number(parsed.mileage).toLocaleString()} mi` : null],
                         [t("fields.transmission"), parsed.transmission],
                         [t("fields.drivetrain"), parsed.drivetrain],
