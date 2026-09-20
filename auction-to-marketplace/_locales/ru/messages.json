@@ -13,13 +13,13 @@
     "message": "1. Собрать список машин с этой страницы"
   },
   "sendToDashboardButton": {
-    "message": "2. Отправить в Dashboard"
+    "message": "Отправить в Dashboard"
   },
   "postButton": {
-    "message": "3. Открыть Marketplace и заполнить выбранной машиной"
+    "message": "Открыть Marketplace с выбранной машиной"
   },
   "emptyCarList": {
-    "message": "Список пуст. Нажми \"Собрать список\"."
+    "message": "На этой странице машин нет. Откройте страницу аукциона со списком машин."
   },
 
   "statusCollectingList": {

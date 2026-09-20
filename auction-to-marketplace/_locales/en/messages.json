@@ -13,13 +13,13 @@
     "message": "1. Collect car list from this page"
   },
   "sendToDashboardButton": {
-    "message": "2. Send to Dashboard"
+    "message": "Send to Dashboard"
   },
   "postButton": {
-    "message": "3. Open Marketplace and fill with selected car"
+    "message": "Open Marketplace with selected car"
   },
   "emptyCarList": {
-    "message": "List is empty. Click \"Collect list\"."
+    "message": "No cars found on this page. Open an auction page with a car list."
   },
 
   "statusCollectingList": {

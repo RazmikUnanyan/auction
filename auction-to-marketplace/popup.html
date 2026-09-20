@@ -4,30 +4,52 @@
 <meta charset="UTF-8">
 <title data-i18n="extName">Auction → FB Marketplace</title>
 <style>
-  body { font-family: -apple-system, Arial, sans-serif; width: 340px; padding: 12px; }
-  h3 { margin: 0 0 8px; font-size: 15px; }
-  button.primary { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 6px;
-           font-size: 14px; cursor: pointer; background: #7c3aed; color: #fff; }
-  button.post { background: #ea580c; }
-  #status { margin-top: 10px; font-size: 12px; color: #555; white-space: pre-wrap; }
-  #carList { margin-top: 10px; max-height: 260px; overflow: auto; }
-  .car-row { display: flex; gap: 8px; padding: 6px; border: 1px solid #e5e7eb; border-radius: 6px;
-             margin-bottom: 6px; cursor: pointer; align-items: center; }
-  .car-row.selected { border-color: #7c3aed; background: #f5f3ff; }
-  .car-row img { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
-  .car-row .info { font-size: 12px; line-height: 1.3; }
-  .car-row .info b { font-size: 13px; }
+  :root { --bg:#faf9f5; --ink:#14081f; --muted:#5c5266; --line:rgba(20,8,31,.12); --accent:#7c3aed; --accent-dark:#6d28d9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 340px; padding: 16px; background: var(--bg); color: var(--ink);
+         font-family: Manrope, -apple-system, "Segoe UI", Arial, sans-serif; }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
+  .logo i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: block; }
+  h3 { margin: 0; font: 600 15px/1.2 Onest, Manrope, sans-serif; letter-spacing: -.01em; }
+  #connection { margin-left: auto; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 99px;
+                background: #e8f7ee; color: #16794a; white-space: nowrap; }
+  #connection.off { background: #fdf0dc; color: #a15c07; }
+  #carList { max-height: 260px; overflow: auto; }
+  .empty { font-size: 12.5px; color: var(--muted); background: #fff; border: 1px dashed var(--line);
+           border-radius: 12px; padding: 16px; text-align: center; line-height: 1.4; }
+  .car-row { display: flex; gap: 10px; padding: 8px; background: #fff; border: 1px solid var(--line);
+             border-radius: 12px; margin-bottom: 6px; cursor: pointer; align-items: center; }
+  .car-row:hover { border-color: rgba(20,8,31,.3); }
+  .car-row.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #f8f5ff; }
+  .car-row img { width: 52px; height: 40px; object-fit: cover; border-radius: 7px; flex-shrink: 0; background: #eee; }
+  .car-row .info { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+  .car-row .info b { font-size: 13px; color: var(--ink); }
+  .actions { margin-top: 12px; display: grid; gap: 8px; }
+  button { width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 11px; font: 600 13.5px/1 Manrope, sans-serif;
+           cursor: pointer; transition: background .15s; }
+  button.primary { background: var(--ink); color: #fff; }
+  button.primary:hover { background: #2a1440; }
+  button.accent { background: var(--accent); color: #fff; }
+  button.accent:hover { background: var(--accent-dark); }
+  button.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.ghost:hover { border-color: rgba(20,8,31,.3); }
+  #status { margin-top: 10px; font-size: 12px; color: var(--muted); white-space: pre-wrap; }
+  #status:empty { display: none; }
 </style>
 </head>
 <body>
-  <h3 data-i18n="extName">Auction → FB Marketplace</h3>
-  <a href="#" id="openSettings" data-i18n="openSettingsLink" style="display:block; font-size:12px; margin-bottom:8px; color:#7c3aed;">⚙ Настройки</a>
-  <button id="grab" class="primary" data-i18n="grabButton">1. Собрать список машин с этой страницы</button>
+  <div class="head">
+    <span class="logo"><i></i></span>
+    <h3 data-i18n="extName">Auction → FB Marketplace</h3>
+    <span id="connection"></span>
+  </div>
   <div id="carList"></div>
-  <button id="sendToDashboard" class="primary" style="background:#16a34a;" data-i18n="sendToDashboardButton">2. Отправить в Dashboard</button>
-  <button id="post" class="primary post" data-i18n="postButton">3. Открыть Marketplace и заполнить выбранной машиной</button>
-  <button id="syncInbox" class="primary" style="background:#1877f2;" data-i18n="syncInboxButton">Sync Facebook inbox</button>
-  <div id="connection" style="margin-top:10px; font-size:12px;"></div>
+  <div class="actions">
+    <button id="post" class="accent" data-i18n="postButton">Открыть Marketplace с выбранной машиной</button>
+    <button id="sendToDashboard" class="primary" data-i18n="sendToDashboardButton">Отправить в Dashboard</button>
+    <button id="syncInbox" class="ghost" data-i18n="syncInboxButton">Sync Facebook inbox</button>
+  </div>
   <div id="status"></div>
   <script src="i18n.js"></script>
   <script src="popup.js"></script>

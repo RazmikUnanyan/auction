@@ -13,13 +13,13 @@
     "message": "1. Recoger la lista de coches de esta página"
   },
   "sendToDashboardButton": {
-    "message": "2. Enviar al Dashboard"
+    "message": "Enviar al Dashboard"
   },
   "postButton": {
-    "message": "3. Abrir Marketplace y rellenar con el coche seleccionado"
+    "message": "Abrir Marketplace con el coche seleccionado"
   },
   "emptyCarList": {
-    "message": "La lista está vacía. Pulsa \"Recoger lista\"."
+    "message": "No hay coches en esta página. Abre una página de subasta con lista de coches."
   },
 
   "statusCollectingList": {

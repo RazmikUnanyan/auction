@@ -15,7 +15,7 @@ async function getActiveTab() {
 
 function renderCarList() {
   if (!cars.length) {
-    carListEl.innerHTML = `<div style="font-size:12px;color:#777;">${chrome.i18n.getMessage('emptyCarList')}</div>`;
+    carListEl.innerHTML = `<div class="empty">${chrome.i18n.getMessage('emptyCarList')}</div>`;
     return;
   }
   carListEl.innerHTML = '';
@@ -38,15 +38,19 @@ function renderCarList() {
   });
 }
 
-document.getElementById('grab').addEventListener('click', async () => {
-  setStatus(chrome.i18n.getMessage('statusCollectingList'));
-  const tab = await getActiveTab();
+// Собирает машины со страницы активной вкладки. silent — при открытии попапа:
+// на чужих вкладках (Facebook, дашборд) не показываем ошибки и не стираем
+// последний сохранённый список.
+async function collectCars({ silent = false } = {}) {
+  if (!silent) setStatus(chrome.i18n.getMessage('statusCollectingList'));
   try {
+    const tab = await getActiveTab();
     const [{ result }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: () => window.__auctionScraper ? window.__auctionScraper() : null
     });
     if (!result || !result.cars || !result.cars.length) {
+      if (silent) return;
       setStatus(chrome.i18n.getMessage('statusNoCarsFound'));
       cars = [];
       renderCarList();
@@ -58,14 +62,9 @@ document.getElementById('grab').addEventListener('click', async () => {
     renderCarList();
     setStatus(chrome.i18n.getMessage('statusFoundCars', [String(cars.length)]));
   } catch (e) {
-    setStatus(chrome.i18n.getMessage('statusScrapeError', [e.message]));
+    if (!silent) setStatus(chrome.i18n.getMessage('statusScrapeError', [e.message]));
   }
-});
-
-document.getElementById('openSettings').addEventListener('click', (e) => {
-  e.preventDefault();
-  chrome.runtime.openOptionsPage();
-});
+}
 
 // Следим за списком машин, даже если он поменялся из другого места (сейчас
 // пишет только сам этот popup, но так переживаем и его переоткрытие).
@@ -169,10 +168,10 @@ document.getElementById('syncInbox').addEventListener('click', async () => {
   const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
   const el = document.getElementById('connection');
   if (dashboardUrl && apiKey) {
-    el.style.color = '#16a34a';
+    el.className = '';
     el.textContent = chrome.i18n.getMessage('statusConnected');
   } else {
-    el.style.color = '#b45309';
+    el.className = 'off';
     el.textContent = chrome.i18n.getMessage('statusNotConnected');
   }
 })();
@@ -185,4 +184,7 @@ document.getElementById('syncInbox').addEventListener('click', async () => {
     selectedId = cars[0].id;
   }
   renderCarList();
+  // Список собирается сам при открытии попапа; если на вкладке машин нет,
+  // остаётся последний сохранённый.
+  await collectCars({ silent: true });
 })();
