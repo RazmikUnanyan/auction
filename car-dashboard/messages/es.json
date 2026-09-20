@@ -444,21 +444,20 @@
   "extension": {
     "navTitle": "Extensión",
     "pageTitle": "Extensión del navegador",
-    "pageSubtitle": "Cómo instalar y usar la extensión Auction → FB Marketplace, paso a paso.",
+    "pageSubtitle": "Instálala una vez y mantenla activada; todo lo demás se conecta solo.",
     "warningTitle": "Este panel no funciona sin la extensión del navegador",
-    "warningText": "La extensión es la única forma de añadir coches al panel, rellenar los anuncios de Facebook Marketplace y traer de vuelta la demanda, los precios y los clics de Facebook. Sin ella el panel queda vacío y el botón «Sincronizar Facebook» está desactivado. Se instala una sola vez y lleva unos 5 minutos.",
+    "warningText": "La extensión es la única forma de añadir coches al panel, rellenar los anuncios de Facebook Marketplace y traer de vuelta la demanda, los precios y los clics de Facebook. Sin ella el panel queda vacío y el botón «Sincronizar Facebook» está desactivado. Solo instálala y déjala activada: no hay nada que configurar.",
     "statusTitle": "Estado de tu configuración",
-    "detected": "Extensión detectada: está instalada y esta página puede comunicarse con ella.",
+    "detected": "Extensión detectada: está instalada y activada.",
     "notDetected": "Extensión no detectada.",
-    "notDetectedHint": "Instálala siguiendo los pasos de abajo. Si ya la instalaste: abre chrome://extensions, pulsa el icono ↻ (recargar) de la extensión y actualiza esta página.",
-    "keyOk": "Clave API creada.",
-    "keyMissing": "La clave API aún no está creada. Sin ella la extensión no puede guardar coches.",
-    "keyLink": "Crear la clave en Ajustes",
-    "addressLabel": "La dirección de tu panel (la pegarás en la extensión)",
-    "copy": "Copiar",
-    "copied": "Copiado",
-    "downloadBtn": "Descargar la extensión",
-    "downloadMissing": "Pide a quien te dio acceso a este panel la carpeta de la extensión (se llama auction-to-marketplace).",
+    "notDetectedHint": "Instálala siguiendo los pasos de abajo y comprueba que esté activada en chrome://extensions. Si acabas de instalarla, actualiza esta página.",
+    "connected": "La extensión está conectada a tu cuenta.",
+    "notConnected": "La extensión aún no está conectada a tu cuenta.",
+    "connectAgain": "Conectar de nuevo",
+    "connecting": "Conectando…",
+    "justConnected": "Extensión conectada a tu cuenta",
+    "storeBtn": "Añadir a Chrome",
+    "storeMissing": "La extensión aún no está en Chrome Web Store. Pide el enlace de instalación a quien te dio acceso a este panel.",
     "whatTitle": "Qué hace la extensión",
     "what": [
       "**Guarda coches** de CarMax Auctions y ADESA en este panel con un clic (fotos, precio, VIN, kilometraje y el informe AutoCheck).",
@@ -478,19 +477,17 @@
       {
         "title": "Instala la extensión (una sola vez)",
         "items": [
-          "Consigue la carpeta de la extensión y descomprímela en un lugar permanente (por ejemplo, Documentos). No borres luego esa carpeta: Chrome sigue usando sus archivos.",
-          "En Chrome escribe **chrome://extensions** en la barra de direcciones y pulsa Intro.",
-          "Activa el **Modo de desarrollador** (el interruptor de la esquina superior derecha).",
-          "Pulsa **Cargar descomprimida** y elige la carpeta que contiene el archivo manifest.json.",
+          "Pulsa **Añadir a Chrome** en la parte superior de esta página. Se abre Chrome Web Store.",
+          "En la tienda pulsa **Añadir a Chrome** y luego **Añadir extensión**.",
           "Pulsa el icono de la pieza de puzle en la barra de Chrome y fija **Auction → FB Marketplace** para que su icono esté siempre visible."
         ]
       },
       {
-        "title": "Conéctala a este panel (una sola vez)",
+        "title": "Actívala y abre este panel",
         "items": [
-          "En este panel abre **Ajustes** y pulsa **Generar clave**. Copia la clave.",
-          "Pulsa el icono de la extensión en Chrome y luego **⚙ Ajustes**.",
-          "Pega la dirección del panel (cópiala del recuadro de arriba) y la clave API, y pulsa **Guardar**."
+          "Comprueba que la extensión esté activada: en chrome://extensions el interruptor de su tarjeta debe estar azul.",
+          "Abre este panel e inicia sesión. La extensión se conecta a tu cuenta **sola**: no escribes ninguna dirección ni clave.",
+          "Verás «Extensión conectada a tu cuenta» y una marca verde en **Estado de tu configuración**, arriba."
         ]
       },
       {
@@ -529,25 +526,39 @@
     "faqTitle": "¿Algo no funciona?",
     "faq": [
       {
+        "q": "El estado dice que no se detecta la extensión",
+        "a": "Comprueba que está instalada y activada en chrome://extensions y actualiza esta página (F5). Usa el mismo perfil de Chrome en el que está instalada."
+      },
+      {
+        "q": "El estado dice que la extensión no está conectada",
+        "a": "Pulsa **Conectar de nuevo**. Si usas varias cuentas en el panel, hazlo después de iniciar sesión en la cuenta que quieres usar."
+      },
+      {
+        "q": "Uso el panel en dos ordenadores",
+        "a": "La conexión pertenece a tu cuenta y a un ordenador a la vez. Al abrir el panel en el segundo ordenador se conecta y se desconecta el primero. Abre el panel de nuevo en el primero y se vuelve a conectar."
+      },
+      {
         "q": "El botón «Sincronizar Facebook» está gris",
-        "a": "El panel no ve la extensión. Comprueba que está instalada y activada en chrome://extensions, pulsa ↻ en ella y actualiza esta página (F5). Abre el panel en el mismo Chrome donde está instalada la extensión."
+        "a": "El panel no ve la extensión. Comprueba que está instalada y activada y actualiza esta página (F5)."
       },
       {
         "q": "La sincronización dice que no se recibió nada",
-        "a": "Chrome debe estar abierto, debes haber iniciado sesión en facebook.com en él y la extensión necesita la dirección del panel y la clave API (paso 3). Inténtalo de nuevo en un minuto."
+        "a": "Chrome debe estar abierto y debes haber iniciado sesión en facebook.com en él. Comprueba que el estado de arriba está en verde e inténtalo de nuevo en un minuto."
       },
       {
         "q": "Faltan algunos coches o conversaciones",
         "a": "El título del anuncio en Facebook debe contener el año, la marca y el modelo tal como están en el panel (por ejemplo, «2015 Honda Pilot»). Dos coches idénticos no se pueden distinguir y las conversaciones sin anuncio se omiten. Una bandeja larga se carga desplazándose, así que espera a que termine la sincronización."
       },
       {
-        "q": "Actualicé los archivos de la extensión",
-        "a": "Abre chrome://extensions, pulsa ↻ en la extensión y actualiza esta página."
-      },
-      {
         "q": "El coche no apareció tras «+ Al Dashboard»",
-        "a": "Revisa la clave API y la dirección del panel en los ajustes de la extensión (paso 3) e inténtalo de nuevo."
+        "a": "Abre este panel una vez para que la extensión se conecte (mira el estado de arriba) e inténtalo de nuevo."
       }
+    ],
+    "manualTitle": "Instalar sin Chrome Web Store (avanzado)",
+    "manual": [
+      "Consigue la carpeta de la extensión y descomprímela en un lugar permanente. No la borres después.",
+      "Abre **chrome://extensions**, activa el **Modo de desarrollador** (arriba a la derecha), pulsa **Cargar descomprimida** y elige la carpeta que contiene manifest.json.",
+      "Abre este panel e inicia sesión: la extensión se conecta sola."
     ],
     "needExtensionLink": "Se necesita la extensión. Cómo instalarla"
   }

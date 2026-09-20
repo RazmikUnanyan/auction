@@ -163,6 +163,20 @@ document.getElementById('syncInbox').addEventListener('click', async () => {
   setStatus(Array.from(new Set(lines)).join('\n'));
 });
 
+// Статус подключения к дашборду: подключение происходит само, когда пользователь
+// открывает свой дашборд в этом браузере (см. PAIR в background.js).
+(async () => {
+  const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
+  const el = document.getElementById('connection');
+  if (dashboardUrl && apiKey) {
+    el.style.color = '#16a34a';
+    el.textContent = chrome.i18n.getMessage('statusConnected');
+  } else {
+    el.style.color = '#b45309';
+    el.textContent = chrome.i18n.getMessage('statusNotConnected');
+  }
+})();
+
 // Восстановить последний собранный список при открытии попапа заново
 (async () => {
   const { carList } = await chrome.storage.local.get('carList');

@@ -126,5 +126,11 @@
   },
   "statusListingsNone": {
     "message": "No listings with a price found. Open Marketplace → “Your listings”."
+  },
+  "statusConnected": {
+    "message": "✓ Connected to the dashboard"
+  },
+  "statusNotConnected": {
+    "message": "Not connected yet: open your dashboard (logged in) in this browser and it connects automatically."
   }
 }

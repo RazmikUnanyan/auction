@@ -126,5 +126,11 @@
   },
   "statusListingsNone": {
     "message": "No se encontraron anuncios con precio. Abre Marketplace → «Tus anuncios»."
+  },
+  "statusConnected": {
+    "message": "✓ Conectado al panel"
+  },
+  "statusNotConnected": {
+    "message": "Aún no conectado: abre tu panel (con la sesión iniciada) en este navegador y se conecta solo."
   }
 }

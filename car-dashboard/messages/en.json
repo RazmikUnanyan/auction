@@ -444,21 +444,20 @@
   "extension": {
     "navTitle": "Browser extension",
     "pageTitle": "Browser extension",
-    "pageSubtitle": "How to install and use the Auction → FB Marketplace extension, step by step.",
+    "pageSubtitle": "Install it once, keep it turned on, and everything connects by itself.",
     "warningTitle": "This dashboard does not work without the browser extension",
-    "warningText": "The extension is the only way to get cars into the dashboard, to fill in Facebook Marketplace listings and to bring demand, prices and clicks back from Facebook. Without it the dashboard stays empty and the “Sync Facebook” button is disabled. You install it once, it takes about 5 minutes.",
+    "warningText": "The extension is the only way to get cars into the dashboard, to fill in Facebook Marketplace listings and to bring demand, prices and clicks back from Facebook. Without it the dashboard stays empty and the “Sync Facebook” button is disabled. Just install it and keep it turned on: there is nothing to set up.",
     "statusTitle": "Your setup status",
-    "detected": "Extension detected: it is installed and this page can talk to it.",
+    "detected": "Extension detected: it is installed and turned on.",
     "notDetected": "Extension not detected.",
-    "notDetectedHint": "Install it using the steps below. If you already installed it: open chrome://extensions, click the ↻ (reload) icon on the extension, then refresh this page.",
-    "keyOk": "API key created.",
-    "keyMissing": "API key not created yet. The extension can't save cars without it.",
-    "keyLink": "Create the key in Settings",
-    "addressLabel": "Your dashboard address (you will paste it into the extension)",
-    "copy": "Copy",
-    "copied": "Copied",
-    "downloadBtn": "Download the extension",
-    "downloadMissing": "Ask the person who gave you access to this dashboard for the extension folder (it is a folder named auction-to-marketplace).",
+    "notDetectedHint": "Install it using the steps below and make sure it is turned on at chrome://extensions. If you have just installed it, refresh this page.",
+    "connected": "Extension is connected to your account.",
+    "notConnected": "Extension is not connected to your account yet.",
+    "connectAgain": "Connect again",
+    "connecting": "Connecting…",
+    "justConnected": "Extension connected to your account",
+    "storeBtn": "Add to Chrome",
+    "storeMissing": "The extension is not in the Chrome Web Store yet. Ask the person who gave you access to this dashboard for the installation link.",
     "whatTitle": "What the extension does",
     "what": [
       "**Saves cars** from CarMax Auctions and ADESA into this dashboard with one click (photos, price, VIN, mileage and the AutoCheck report).",
@@ -478,19 +477,17 @@
       {
         "title": "Install the extension (once)",
         "items": [
-          "Get the extension folder and unzip it to a place where it will stay (for example Documents). Do not delete this folder later, Chrome keeps using the files from it.",
-          "In Chrome, type **chrome://extensions** in the address bar and press Enter.",
-          "Turn on **Developer mode** (the switch in the top-right corner).",
-          "Click **Load unpacked** and choose the folder that contains the file manifest.json.",
+          "Click **Add to Chrome** at the top of this page. It opens the Chrome Web Store.",
+          "In the store click **Add to Chrome**, then **Add extension**.",
           "Click the puzzle icon in the Chrome toolbar and pin **Auction → FB Marketplace**, so its icon is always visible."
         ]
       },
       {
-        "title": "Connect it to this dashboard (once)",
+        "title": "Turn it on and open this dashboard",
         "items": [
-          "In this dashboard open **Settings** and click **Generate key**. Copy the key.",
-          "Click the extension icon in Chrome, then **⚙ Settings**.",
-          "Paste the dashboard address (copy it from the box above) and the API key, then click **Save**."
+          "Make sure the extension is turned on: at chrome://extensions the switch on its card must be blue.",
+          "Open this dashboard and log in. The extension connects to your account **by itself**: you do not type any address or key.",
+          "You will see “Extension connected to your account” and a green tick in **Your setup status** above."
         ]
       },
       {
@@ -529,25 +526,39 @@
     "faqTitle": "Something is not working?",
     "faq": [
       {
+        "q": "The status says the extension is not detected",
+        "a": "Check that it is installed and turned on at chrome://extensions, then refresh this page (F5). Use the same Chrome profile in which the extension is installed."
+      },
+      {
+        "q": "The status says the extension is not connected",
+        "a": "Click **Connect again**. If you use several accounts on the dashboard, do this after logging in to the account you want to use."
+      },
+      {
+        "q": "I use the dashboard on two computers",
+        "a": "The connection belongs to your account and one computer at a time. Opening the dashboard on the second computer connects it and disconnects the first one. Open the dashboard on the first computer again and it reconnects."
+      },
+      {
         "q": "The “Sync Facebook” button is grey",
-        "a": "The dashboard cannot see the extension. Check that it is installed and enabled on chrome://extensions, click ↻ on it, then refresh this page (F5). Open the dashboard in the same Chrome where the extension is installed."
+        "a": "The dashboard cannot see the extension. Check that it is installed and turned on, then refresh this page (F5)."
       },
       {
         "q": "Sync says nothing was received",
-        "a": "Chrome must be open, you must be logged in to facebook.com in it, and the extension needs the dashboard address and the API key (step 3). Try again in a minute."
+        "a": "Chrome must be open and you must be logged in to facebook.com in it. Make sure the status at the top of this page is green and try again in a minute."
       },
       {
         "q": "Some cars or conversations are missing",
         "a": "The Facebook listing title must contain the year, make and model exactly as in the dashboard (for example “2015 Honda Pilot”). Two identical cars cannot be told apart, and conversations without a listing are skipped. A long inbox is loaded by scrolling, so wait for the sync to finish."
       },
       {
-        "q": "I updated the extension files",
-        "a": "Open chrome://extensions, click ↻ on the extension and refresh this page."
-      },
-      {
         "q": "The car did not appear after “+ To Dashboard”",
-        "a": "Check the API key and the dashboard address in the extension settings (step 3), then try again."
+        "a": "Open this dashboard once so the extension connects (see the status at the top of this page), then try again."
       }
+    ],
+    "manualTitle": "Install without the Chrome Web Store (advanced)",
+    "manual": [
+      "Get the extension folder and unzip it somewhere permanent. Do not delete it later.",
+      "Open **chrome://extensions**, turn on **Developer mode** (top-right), click **Load unpacked** and choose the folder that contains manifest.json.",
+      "Open this dashboard and log in: the extension connects by itself."
     ],
     "needExtensionLink": "Extension required. How to install"
   }

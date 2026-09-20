@@ -213,6 +213,42 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // Автоподключение к дашборду (см. content-scripts/dashboard-bridge.js).
+  // PAIR_CHECK — сохранённый ключ действует и принадлежит текущему аккаунту дашборда?
+  if (msg && msg.type === 'PAIR_CHECK') {
+    (async () => {
+      const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
+      if (!dashboardUrl || !apiKey || dashboardUrl.replace(/\/$/, '') !== String(msg.origin || '').replace(/\/$/, '')) {
+        sendResponse({ paired: false });
+        return;
+      }
+      try {
+        const resp = await fetch(`${dashboardUrl}/api/extension/whoami`, { headers: { Authorization: `Bearer ${apiKey}` } });
+        if (!resp.ok) { sendResponse({ paired: false }); return; }
+        const { email } = await resp.json();
+        sendResponse({ paired: !msg.email || email === msg.email });
+      } catch (e) {
+        sendResponse({ paired: false, error: 'network' }); // нет связи — ключ не трогаем
+      }
+    })();
+    return true;
+  }
+
+  // PAIR — запомнить адрес и ключ, присланные со страницы дашборда. Принимаем
+  // только если адрес совпадает с адресом вкладки-отправителя: чужая страница
+  // не сможет подменить, куда расширение отправляет данные.
+  if (msg && msg.type === 'PAIR') {
+    let tabOrigin = '';
+    try { tabOrigin = new URL(sender.tab && sender.tab.url || '').origin; } catch (e) { /* нет вкладки */ }
+    const url = String(msg.dashboardUrl || '').replace(/\/$/, '');
+    if (!sender.tab || !url || !msg.apiKey || tabOrigin !== url) {
+      sendResponse({ ok: false, error: 'origin-mismatch' });
+      return;
+    }
+    chrome.storage.local.set({ dashboardUrl: url, apiKey: String(msg.apiKey) }).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
   if (msg && msg.type === 'DASHBOARD_SYNC_FB') {
     syncFromDashboard().then(sendResponse);
     return true;

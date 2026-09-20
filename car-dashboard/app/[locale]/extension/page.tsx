@@ -27,11 +27,12 @@ export default async function ExtensionPage() {
     const t = await getTranslations("extension");
     const what = t.raw("what") as string[];
     const steps = t.raw("steps") as Step[];
+    const manual = t.raw("manual") as string[];
     const privacy = t.raw("privacy") as string[];
     const faq = t.raw("faq") as Faq[];
-    // Ссылка на скачивание папки расширения — задаётся переменной окружения
-    // EXTENSION_DOWNLOAD_URL (например, ссылка на zip). Без неё показываем подсказку.
-    const downloadUrl = process.env.EXTENSION_DOWNLOAD_URL;
+    // Ссылка на страницу расширения в Chrome Web Store — переменная окружения
+    // EXTENSION_STORE_URL. Пока её нет, показываем подсказку вместо кнопки.
+    const storeUrl = process.env.EXTENSION_STORE_URL;
 
     return (
         <main className="page" style={{ maxWidth: 820 }}>
@@ -59,15 +60,15 @@ export default async function ExtensionPage() {
                 </div>
             </div>
 
-            <ExtensionStatus hasKey={Boolean(user.apiKeyHash)} />
+            <ExtensionStatus email={user.email} />
 
             <div className="card" style={{ padding: 20, marginTop: 16, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
-                {downloadUrl ? (
-                    <a href={downloadUrl} className="btn btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                        <Download size={16} /> {t("downloadBtn")}
+                {storeUrl ? (
+                    <a href={storeUrl} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                        <Download size={16} /> {t("storeBtn")}
                     </a>
                 ) : (
-                    <div style={{ fontSize: 14 }}>{t("downloadMissing")}</div>
+                    <div style={{ fontSize: 14 }}>{t("storeMissing")}</div>
                 )}
             </div>
 
@@ -126,6 +127,14 @@ export default async function ExtensionPage() {
                         <div style={{ fontSize: 14.5, lineHeight: 1.6, marginTop: 8, color: "var(--text-muted)" }}><Rich text={f.a} /></div>
                     </details>
                 ))}
+                <details className="card" style={{ padding: "12px 16px" }}>
+                    <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 14.5 }}>{t("manualTitle")}</summary>
+                    <ol style={{ fontSize: 14.5, lineHeight: 1.6, margin: "8px 0 0", paddingLeft: 20, color: "var(--text-muted)" }}>
+                        {manual.map((m, i) => (
+                            <li key={i} style={{ marginBottom: 4 }}><Rich text={m} /></li>
+                        ))}
+                    </ol>
+                </details>
             </div>
         </main>
     );

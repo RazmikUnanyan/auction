@@ -9,6 +9,11 @@
 //   мост -> страница:  { type: 'CAR_DASHBOARD_EXTENSION_READY' }
 //   страница -> мост:  { type: 'CAR_DASHBOARD_SYNC_FB' }   "синхронизируй"
 //   мост -> страница:  { type: 'CAR_DASHBOARD_SYNC_FB_RESULT', ok, inbox, listings, error }
+//   Автоподключение (пользователю ничего вводить не нужно):
+//   страница -> мост:  { type: 'CAR_DASHBOARD_PAIR_CHECK', id, origin, email }   "подключено ли к этому аккаунту?"
+//   мост -> страница:  { type: 'CAR_DASHBOARD_PAIR_STATUS', id, paired, error }
+//   страница -> мост:  { type: 'CAR_DASHBOARD_PAIR', id, apiKey, dashboardUrl }   "запомни адрес и ключ"
+//   мост -> страница:  { type: 'CAR_DASHBOARD_PAIR_DONE', id, ok }
 
 function announceReady() {
   window.postMessage({ type: 'CAR_DASHBOARD_EXTENSION_READY' }, window.location.origin);
@@ -19,6 +24,24 @@ window.addEventListener('message', (e) => {
 
   if (e.data.type === 'CAR_DASHBOARD_PING') {
     announceReady();
+    return;
+  }
+
+  if (e.data.type === 'CAR_DASHBOARD_PAIR_CHECK' || e.data.type === 'CAR_DASHBOARD_PAIR') {
+    const isCheck = e.data.type === 'CAR_DASHBOARD_PAIR_CHECK';
+    const replyType = isCheck ? 'CAR_DASHBOARD_PAIR_STATUS' : 'CAR_DASHBOARD_PAIR_DONE';
+    const reply = (payload) => window.postMessage({ type: replyType, id: e.data.id, ...payload }, window.location.origin);
+    try {
+      const msg = isCheck
+        ? { type: 'PAIR_CHECK', origin: e.data.origin, email: e.data.email }
+        : { type: 'PAIR', dashboardUrl: e.data.dashboardUrl, apiKey: e.data.apiKey };
+      chrome.runtime.sendMessage(msg, (resp) => {
+        if (chrome.runtime.lastError || !resp) reply({ paired: false, ok: false, error: 'no-response' });
+        else reply(resp);
+      });
+    } catch (err) {
+      reply({ paired: false, ok: false, error: 'extension-reloaded-refresh-the-page' });
+    }
     return;
   }
 

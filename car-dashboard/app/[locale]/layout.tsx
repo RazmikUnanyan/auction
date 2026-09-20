@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Sidebar from "@/components/Sidebar";
+import ExtensionPairing from "@/components/ExtensionPairing";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { touchUserActivity } from "@/lib/auth/activity";
 import { isAdminEmail } from "@/lib/auth/admin";
@@ -54,6 +55,7 @@ export default async function LocaleLayout({
       <NextIntlClientProvider messages={messages}>
         <div className="app-shell">
           <Sidebar isAdmin={isAdmin} />
+          {user && <ExtensionPairing email={user.email} />}
           <div className="app-content">{children}</div>
         </div>
       </NextIntlClientProvider>
