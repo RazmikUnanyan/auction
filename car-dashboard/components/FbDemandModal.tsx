@@ -136,7 +136,8 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
   const periods = useMemo(() => (data ? buildPeriods(data) : []), [data]);
   // Клики доступны, когда есть хотя бы два снимка (нужен прирост).
   const hasClicks = (data?.clicks.length ?? 0) >= 2;
-  const active: Metric = metric ?? (hasClicks ? "clicks" : "convs");
+  // Диалоги важнее кликов: по умолчанию показываем их, клики — вторым показателем.
+  const active: Metric = metric ?? "convs";
   // Зависимость цена -> спрос: по периодам постоянной цены, от дорогих к дешёвым.
   const byPrice = useMemo(
     () => [...periods].sort((a, b) => b.price - a.price).map((p, i) => ({ key: i, label: usd(p.price), perDay: Math.round((active === "clicks" ? p.clicksPerDay : p.perDay) * 10) / 10 })),
@@ -213,8 +214,8 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
                     <div style={{ fontSize: 13, fontWeight: 600 }}>{t(active === "clicks" ? "byPriceClicks" : "byPriceChart")}</div>
                     {hasClicks && (
                       <div style={{ display: "flex", gap: 4 }}>
-                        <button className={"tab-btn" + (active === "clicks" ? " active" : "")} onClick={() => setMetric("clicks")}>{t("metricClicks")}</button>
                         <button className={"tab-btn" + (active === "convs" ? " active" : "")} onClick={() => setMetric("convs")}>{t("metricConvs")}</button>
+                        <button className={"tab-btn" + (active === "clicks" ? " active" : "")} onClick={() => setMetric("clicks")}>{t("metricClicks")}</button>
                       </div>
                     )}
                   </div>
@@ -241,10 +242,10 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
                         <th style={{ fontWeight: 500, padding: "4px 0" }}>{t("colFrom")}</th>
                         <th style={{ fontWeight: 500 }}>{t("colPrice")}</th>
                         <th style={{ fontWeight: 500 }}>{t("colDays")}</th>
-                        {hasClicks && <th style={{ fontWeight: 500 }}>{t("colClicks")}</th>}
-                        {hasClicks && <th style={{ fontWeight: 500 }}>{t("colClicksPerDay")}</th>}
                         <th style={{ fontWeight: 500 }}>{t("colConvs")}</th>
                         <th style={{ fontWeight: 500 }}>{t("colPerDay")}</th>
+                        {hasClicks && <th style={{ fontWeight: 500 }}>{t("colClicks")}</th>}
+                        {hasClicks && <th style={{ fontWeight: 500 }}>{t("colClicksPerDay")}</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -253,10 +254,10 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
                           <td style={{ padding: "6px 0" }}>{new Date(p.from).toLocaleDateString(locale, { month: "short", day: "numeric" })}</td>
                           <td><b>{usd(p.price)}</b></td>
                           <td>{p.days}</td>
+                          <td><b>{p.convs}</b></td>
+                          <td><b>{p.perDay.toFixed(1)}</b></td>
                           {hasClicks && <td>{Math.round(p.clicks)}</td>}
                           {hasClicks && <td>{p.clicksPerDay.toFixed(1)}</td>}
-                          <td>{p.convs}</td>
-                          <td>{p.perDay.toFixed(1)}</td>
                         </tr>
                       ))}
                     </tbody>
