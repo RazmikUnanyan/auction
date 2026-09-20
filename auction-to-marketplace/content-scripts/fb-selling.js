@@ -27,7 +27,11 @@ function parseFromPriceEl(el) {
     node = node.parentElement;
     const lines = (node.innerText || '').split('\n').map(x => x.trim()).filter(Boolean);
     if (lines.filter(l => PRICE_LINE.test(l)).length > 1) return null;
-    const title = lines.find(l => /\b(19|20)\d{2}\b/.test(l) && !PRICE_LINE.test(l) && !STATUS_WORD.test(l));
+    const notPrice = l => !PRICE_LINE.test(l) && !STATUS_WORD.test(l);
+    // Сначала строка, которая начинается с года и продолжается словом — как
+    // заголовок автомобиля ("2015 Chevrolet Suburban"); иначе любая строка с годом.
+    const title = lines.find(l => /^(19|20)\d{2}\s+[A-Za-z]/.test(l) && notPrice(l))
+      || lines.find(l => /\b(19|20)\d{2}\b/.test(l) && notPrice(l));
     if (title) return { title, price };
   }
   return null;

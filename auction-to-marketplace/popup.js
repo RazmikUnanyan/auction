@@ -147,7 +147,9 @@ document.getElementById('syncInbox').addEventListener('click', async () => {
       if (r && r.ok && r.kind === 'inbox') {
         lines.push(chrome.i18n.getMessage('statusInboxSynced', [String(r.result.matched), String(r.total)]));
       } else if (r && r.ok && r.kind === 'listings') {
-        lines.push(chrome.i18n.getMessage('statusListingsSynced', [String(r.result.priceUpdates), String(r.result.priceUnchanged), String((r.result.unmatchedListings || []).length), String(r.total)]));
+        const unmatched = r.result.unmatchedListings || [];
+        lines.push(chrome.i18n.getMessage('statusListingsSynced', [String(r.result.priceUpdates), String(r.result.priceUnchanged), String(unmatched.length), String(r.total)])
+          + (unmatched.length ? '\n→ ' + unmatched.slice(0, 3).map(t => '«' + t + '»').join(', ') : ''));
       } else if (r && (r.error === 'no-threads' || r.error === 'no-listings')) {
         lines.push(chrome.i18n.getMessage(r.error === 'no-threads' ? 'statusInboxNoThreads' : 'statusListingsNone'));
       } else {

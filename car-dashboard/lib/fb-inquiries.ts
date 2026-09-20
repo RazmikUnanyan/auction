@@ -16,15 +16,17 @@ type MatchableCar = { id: string; year: string | null; make: string | null; mode
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-// Возвращает id машины, только если совпадение однозначное. Если под заголовок
+// Возвращает id машины, только если совпадение однозначное. Заголовок должен
+// содержать год, марку и слова модели — в любом порядке и с любыми добавками
+// ("2015 Chevrolet Suburban LT · 120K miles" подходит). Если под заголовок
 // подходит несколько машин (две одинаковые Camry) — считаем тред неоднозначным
 // и не привязываем, чтобы не приписать спрос не той машине; сначала пробуем
 // сузить до статуса "listed" — неопубликованные машины покупатели видеть не могут.
 export function matchCarByTitle(title: string, cars: MatchableCar[]): { carId: string | null; ambiguous: boolean } {
-  const t = ` ${norm(title)} `;
+  const words = new Set(norm(title).split(" ").filter(Boolean));
   const hits = cars.filter((c) => {
     if (!c.year || !c.make || !c.model) return false;
-    return t.includes(` ${norm(`${c.year} ${c.make} ${c.model}`)} `);
+    return norm(`${c.year} ${c.make} ${c.model}`).split(" ").filter(Boolean).every((w) => words.has(w));
   });
   const listed = hits.filter((c) => c.status === "listed");
   const pool = listed.length ? listed : hits;
