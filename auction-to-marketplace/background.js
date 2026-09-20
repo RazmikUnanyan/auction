@@ -16,7 +16,7 @@ const FB_SYNC_TARGETS = [
   { kind: 'inbox', url: 'https://www.facebook.com/marketplace/inbox', patterns: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*'] },
   { kind: 'listings', url: 'https://www.facebook.com/marketplace/you/selling', patterns: ['https://www.facebook.com/marketplace/you/selling*'] }
 ];
-const TAB_SYNC_TIMEOUT_MS = 25000;
+const TAB_SYNC_TIMEOUT_MS = 40000;
 
 // tabId -> { kind, timer } — только вкладки, открытые этим воркером.
 const autoSyncTabs = new Map();
@@ -57,7 +57,7 @@ function syncFromDashboard() {
     console.log('[fb-sync] finished', results);
     done({ ok: !extra, inbox: results.inbox, listings: results.listings, ...(extra || {}) });
   };
-  const timer = setTimeout(() => finish(), 40000);
+  const timer = setTimeout(() => finish(), 60000);
   pendingSync = {
     promise,
     report(kind, result) {

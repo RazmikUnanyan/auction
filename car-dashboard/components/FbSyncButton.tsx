@@ -54,7 +54,7 @@ export default function FbSyncButton() {
     timeout.current = setTimeout(() => {
       setBusy(false);
       setMessage(t("failed"));
-    }, 50000);
+    }, 75000);
   }
 
   return (

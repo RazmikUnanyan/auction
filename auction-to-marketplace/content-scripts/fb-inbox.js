@@ -96,9 +96,54 @@ function collectThreads() {
   return threads;
 }
 
+// Facebook подгружает длинные списки по мере прокрутки, поэтому перед чтением
+// прокручиваем страницу (и её внутренние скролл-контейнеры) вниз, пока растёт
+// число найденных элементов, и возвращаем прокрутку наверх. Делаем это только
+// при принудительной синхронизации (кнопка) или в фоновой вкладке — иначе
+// страница "прыгала" бы под пользователем, который на ней сидит.
+function sleep(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
+
+function scrollableBoxes() {
+  return Array.from(document.querySelectorAll('div')).filter(d => {
+    const o = getComputedStyle(d).overflowY;
+    return (o === 'auto' || o === 'scroll') && d.scrollHeight > d.clientHeight + 50;
+  });
+}
+
+let loading = null;
+let lastLoadAt = 0; // время последней автопрокрутки: без кнопки — не чаще раза в 5 минут
+
+function ensureLoaded(count) {
+  if (!loading) {
+    loading = (async () => {
+      let prev = -1;
+      let same = 0;
+      for (let i = 0; i < 20; i++) {
+        const n = count();
+        if (n === prev) {
+          if (++same >= 2) break; // дважды подряд без прироста — всё загружено
+        } else {
+          same = 0;
+        }
+        prev = n;
+        window.scrollTo(0, document.body.scrollHeight);
+        scrollableBoxes().forEach(b => { b.scrollTop = b.scrollHeight; });
+        await sleep(900);
+      }
+      window.scrollTo(0, 0);
+      scrollableBoxes().forEach(b => { b.scrollTop = 0; });
+      lastLoadAt = Date.now();
+    })().finally(() => { loading = null; });
+  }
+  return loading;
+}
+
 // force — игнорировать "ничего не изменилось" (ручная синхронизация из попапа).
 // done(result) — необязательный колбэк с итогом для попапа.
-function syncNow(force, done) {
+async function syncNow(force, done) {
+  if (force || (document.hidden && Date.now() - lastLoadAt > 300000)) await ensureLoaded(() => collectThreads().length);
   const threads = collectThreads();
   if (!threads.length) {
     if (done) done({ ok: false, kind: 'inbox', error: 'no-threads' });
