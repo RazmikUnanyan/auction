@@ -27,6 +27,42 @@ function closeAutoSyncTab(tabId) {
   chrome.tabs.remove(tabId).catch(() => {});
 }
 
+// Синхронизация по запросу из дашборда (кнопка "Синхронизировать Facebook",
+// см. content-scripts/dashboard-bridge.js): запускаем ту же синхронизацию и
+// ждём итог обеих частей (инбокс + цены), чтобы вернуть его в дашборд. Пока одна
+// такая синхронизация идёт, повторные запросы получают тот же результат.
+let pendingSync = null;
+
+function syncFromDashboard() {
+  if (pendingSync) return pendingSync.promise;
+  const results = {};
+  let done;
+  const promise = new Promise(res => { done = res; });
+  const finish = () => {
+    clearTimeout(timer);
+    pendingSync = null;
+    done({ ok: true, inbox: results.inbox, listings: results.listings });
+  };
+  const timer = setTimeout(finish, 45000);
+  pendingSync = {
+    promise,
+    report(kind, result) {
+      results[kind] = result;
+      if (results.inbox && results.listings) finish();
+    }
+  };
+  chrome.storage.local.get(['dashboardUrl', 'apiKey']).then(({ dashboardUrl, apiKey }) => {
+    if (!dashboardUrl || !apiKey) {
+      clearTimeout(timer);
+      pendingSync = null;
+      done({ ok: false, error: 'not-configured' });
+      return;
+    }
+    runAutoSync();
+  });
+  return promise;
+}
+
 async function runAutoSync() {
   const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
   if (!dashboardUrl || !apiKey) return;
@@ -149,12 +185,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           body: JSON.stringify(msg.type === 'SYNC_FB_LISTINGS' ? { listings: msg.listings } : { threads: msg.threads })
         });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        sendResponse({ ok: true, result: await resp.json() });
+        const result = await resp.json();
+        sendResponse({ ok: true, result });
+        if (pendingSync) pendingSync.report(msg.type === 'SYNC_FB_LISTINGS' ? 'listings' : 'inbox', result);
       } catch (e) {
         sendResponse({ ok: false, error: e.message });
       }
       if (sender.tab) setTimeout(() => closeAutoSyncTab(sender.tab.id), 500);
     })();
+    return true;
+  }
+
+  if (msg && msg.type === 'DASHBOARD_SYNC_FB') {
+    syncFromDashboard().then(sendResponse);
     return true;
   }
 

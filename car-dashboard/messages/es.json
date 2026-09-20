@@ -428,5 +428,12 @@
     "insightThin": "ha pasado muy poco tiempo desde el cambio para estar seguro",
     "byPriceChart": "Conversaciones por día a cada precio",
     "perDayUnit": "conversaciones / día"
+  },
+  "fbSync": {
+    "button": "Sincronizar Facebook",
+    "syncing": "Sincronizando…",
+    "done": "Listo: {convs, plural, one {# conversación} other {# conversaciones}}, {prices, plural, one {# precio actualizado} other {# precios actualizados}}",
+    "failed": "No se recibió nada. Comprueba que Chrome esté abierto con la extensión, que hayas iniciado sesión en Facebook y que la extensión tenga la URL del panel y la clave API.",
+    "noExtension": "Extensión no detectada. Instálala o recárgala y actualiza esta página."
   }
 }

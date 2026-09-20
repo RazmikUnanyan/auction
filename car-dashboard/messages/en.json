@@ -428,5 +428,12 @@
     "insightThin": "too little time since the change to be sure",
     "byPriceChart": "Conversations per day at each price",
     "perDayUnit": "conversations / day"
+  },
+  "fbSync": {
+    "button": "Sync Facebook",
+    "syncing": "Syncing…",
+    "done": "Synced: {convs, plural, one {# conversation} other {# conversations}}, {prices, plural, one {# price} other {# prices}} updated",
+    "failed": "Nothing received. Make sure Chrome is open with the extension, you're logged into Facebook and the extension has the dashboard URL and API key.",
+    "noExtension": "Extension not detected. Install/reload it and refresh this page."
   }
 }

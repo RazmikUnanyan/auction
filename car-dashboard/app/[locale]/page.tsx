@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
+import FbSyncButton from "@/components/FbSyncButton";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
@@ -34,7 +35,10 @@ export default async function DashboardPage() {
           <div className="page-title">{t("title")}</div>
           <div className="page-subtitle">{t("subtitleCount", { count: parsed.length })}</div>
         </div>
-        <Link href="/cars/new" className="btn btn-primary">{t("addCar")}</Link>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <FbSyncButton />
+          <Link href="/cars/new" className="btn btn-primary">{t("addCar")}</Link>
+        </div>
       </div>
 
       <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>
