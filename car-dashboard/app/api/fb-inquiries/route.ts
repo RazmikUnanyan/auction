@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getRequestUserId } from "@/lib/auth/request-user";
-import { matchCarByTitle, type InboxThread } from "@/lib/fb-inquiries";
+import { matchCarByTitle, parsePrice, recordFbPrice, toInitials, type InboxThread } from "@/lib/fb-inquiries";
 
 // Вызывается расширением со страницы facebook.com (через background.js), но
 // CORS всё равно открыт — по аналогии с /api/cars/[id]/autocheck.
@@ -17,15 +17,20 @@ export async function OPTIONS() {
 
 const str = (v: unknown, max: number): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-// Тело: { threads: InboxThread[] } — снимок видимых тредов инбокса. Upsert по
-// (carId, threadId), поэтому повторная синхронизация безопасна.
+// Тело: { threads?: InboxThread[], listings?: { title, price }[] }.
+// threads — снимок тредов инбокса (upsert по (carId, threadId), повторная
+// синхронизация безопасна); listings — объявления со страницы "Ваши
+// объявления", из них берём текущую цену (снимок пишется, только если цена
+// изменилась).
 export async function POST(req: NextRequest) {
   const userId = await getRequestUserId(req);
   if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: CORS_HEADERS });
 
-  const body = (await req.json().catch(() => null)) as { threads?: unknown } | null;
-  if (!body || !Array.isArray(body.threads)) {
-    return NextResponse.json({ error: "threads[] required" }, { status: 400, headers: CORS_HEADERS });
+  const body = (await req.json().catch(() => null)) as { threads?: unknown; listings?: unknown } | null;
+  const threads = Array.isArray(body?.threads) ? body.threads : [];
+  const listings = Array.isArray(body?.listings) ? body.listings : [];
+  if (!body || (!threads.length && !listings.length)) {
+    return NextResponse.json({ error: "threads[] or listings[] required" }, { status: 400, headers: CORS_HEADERS });
   }
 
   const cars = await prisma.car.findMany({
@@ -35,7 +40,7 @@ export async function POST(req: NextRequest) {
 
   let matched = 0, unmatched = 0, ambiguous = 0;
   const ops = [];
-  for (const raw of body.threads.slice(0, 500) as InboxThread[]) {
+  for (const raw of (threads as InboxThread[]).slice(0, 500)) {
     const threadId = str(raw?.threadId, 64);
     const listingTitle = str(raw?.listingTitle, 300);
     if (!threadId || !listingTitle) { unmatched++; continue; }
@@ -45,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     const lastAt = raw.lastMessageAt ? new Date(raw.lastMessageAt) : null;
     const data = {
-      buyerName: str(raw.buyerName, 200),
+      buyerName: toInitials(str(raw.buyerName, 200)),
       listingTitle,
       lastMessage: str(raw.lastMessage, 500),
       lastMessageAt: lastAt && !isNaN(lastAt.getTime()) ? lastAt : null,
@@ -59,5 +64,14 @@ export async function POST(req: NextRequest) {
   }
   await prisma.$transaction(ops);
 
-  return NextResponse.json({ ok: true, matched, unmatched, ambiguous }, { headers: CORS_HEADERS });
+  let priceUpdates = 0;
+  for (const raw of (listings as { title?: unknown; price?: unknown }[]).slice(0, 200)) {
+    const title = str(raw?.title, 300);
+    const price = parsePrice(raw?.price);
+    if (!title || !price) continue;
+    const { carId } = matchCarByTitle(title, cars);
+    if (carId && (await recordFbPrice(userId, carId, price, "extension"))) priceUpdates++;
+  }
+
+  return NextResponse.json({ ok: true, matched, unmatched, ambiguous, priceUpdates }, { headers: CORS_HEADERS });
 }

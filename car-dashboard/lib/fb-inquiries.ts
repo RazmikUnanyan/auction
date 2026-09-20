@@ -1,3 +1,5 @@
+import { prisma } from "@/lib/prisma";
+
 // Сопоставление тредов из входящих Marketplace с машинами дашборда.
 // Заголовок объявления, которое создаёт fb-fill.js, — "<год> <марка> <модель>"
 // (Facebook собирает его из полей формы), поэтому матчим по нему.
@@ -28,4 +30,34 @@ export function matchCarByTitle(title: string, cars: MatchableCar[]): { carId: s
   const pool = listed.length ? listed : hits;
   if (pool.length === 1) return { carId: pool[0].id, ambiguous: false };
   return { carId: null, ambiguous: pool.length > 1 };
+}
+
+// Покупателей храним только как инициалы ("John Smith" -> "J.S.") — полные
+// имена не нужны для оценки спроса и в базу попадать не должны. Применяется и
+// в расширении, и здесь (на случай старой версии расширения).
+export function toInitials(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const letters = name
+    .trim()
+    .split(/\s+/)
+    .map((w) => Array.from(w.replace(/^[^\p{L}\p{N}]+/u, ""))[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((c) => c.toUpperCase());
+  return letters.length ? letters.join(".") + "." : null;
+}
+
+// "$12,500" / "12500" / 12500 -> 12500; всё нечисловое -> null.
+export function parsePrice(v: unknown): number | null {
+  const n = typeof v === "number" ? v : Number(String(v ?? "").replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) && n > 0 && n < 10_000_000 ? Math.round(n) : null;
+}
+
+// Пишет снимок цены, только если она отличается от последней записанной.
+// Возвращает true, если запись создана.
+export async function recordFbPrice(userId: string, carId: string, price: number, source: "extension" | "manual"): Promise<boolean> {
+  const last = await prisma.fbPriceSnapshot.findFirst({ where: { carId, userId }, orderBy: { observedAt: "desc" }, select: { price: true } });
+  if (last && last.price === price) return false;
+  await prisma.fbPriceSnapshot.create({ data: { userId, carId, price, source } });
+  return true;
 }

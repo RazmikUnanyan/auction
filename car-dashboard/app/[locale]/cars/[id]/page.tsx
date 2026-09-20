@@ -115,6 +115,8 @@ export default async function CarDetailPage({
             </div>
 
             <FbDemandCard
+                carId={parsed.id}
+                title={`${parsed.year ?? ""} ${parsed.make ?? ""} ${parsed.model ?? ""}`.trim()}
                 inquiries={inquiries.map((i) => ({
                     id: i.id,
                     buyerName: i.buyerName,

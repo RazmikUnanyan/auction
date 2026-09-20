@@ -405,6 +405,24 @@
     "count": "{count, plural, one {# conversation} other {# conversations}}",
     "empty": "No conversations yet. Open Marketplace → Selling inbox with the extension installed — threads sync automatically.",
     "last": "Last: {date}",
-    "unknown": "Unknown buyer"
+    "unknown": "Unknown buyer",
+    "openChart": "Price & demand chart",
+    "modalTitle": "Price vs. demand",
+    "loadError": "Couldn't load data.",
+    "noData": "No data yet: no conversations and no recorded price.",
+    "priceChart": "Facebook price",
+    "current": "now {price}",
+    "noPrice": "Price isn't recorded yet. Enter it below, or open “Your listings” on Facebook with the extension installed.",
+    "convChart": "New conversations per day",
+    "convUnit": "new conversations",
+    "periodsTitle": "Demand by price",
+    "colFrom": "From",
+    "colPrice": "Price",
+    "colDays": "Days",
+    "colConvs": "Conversations",
+    "colPerDay": "Per day",
+    "note": "A conversation is counted on the day it first appeared in the dashboard (when the inbox was synced), so sync regularly. Buyers are stored as initials only.",
+    "setPrice": "Current price, $",
+    "savePrice": "Record price"
   }
 }

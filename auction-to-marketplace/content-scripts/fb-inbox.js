@@ -16,6 +16,15 @@ const THREAD_HREF = /\/(?:marketplace|messages)\/t\/(\d+)/;
 let lastSentHash = '';
 let debounceTimer = null;
 
+// В дашборд уходят только инициалы покупателя ("John Smith" -> "J.S."), полные
+// имена не покидают браузер.
+function toInitials(name) {
+  const letters = name.trim().split(/\s+/)
+    .map(w => Array.from(w.replace(/^[^\p{L}\p{N}]+/u, ''))[0])
+    .filter(Boolean).slice(0, 2).map(c => c.toUpperCase());
+  return letters.length ? letters.join('.') + '.' : null;
+}
+
 function parseThreadRow(a) {
   const m = a.getAttribute('href').match(THREAD_HREF);
   if (!m) return null;
@@ -23,9 +32,9 @@ function parseThreadRow(a) {
   const header = lines.find(l => l.includes(' · '));
   if (!header) return null; // не Marketplace-тред (обычный чат без названия объявления)
   const idx = header.indexOf(' · ');
-  const buyerName = header.slice(0, idx).trim();
+  const buyerName = toInitials(header.slice(0, idx));
   const listingTitle = header.slice(idx + 3).trim();
-  if (!buyerName || !listingTitle) return null;
+  if (!listingTitle) return null;
   // Превью — следующая после заголовка строка; хвостовое время ("2h", "Mon") отбрасываем.
   const rest = lines.slice(lines.indexOf(header) + 1);
   const lastMessage = rest.find(l => !/^\d+\s?[smhdwy]$/i.test(l) && !/^(mon|tue|wed|thu|fri|sat|sun|yesterday)$/i.test(l)) || null;
@@ -50,7 +59,7 @@ function collectThreads() {
 function syncNow(force, done) {
   const threads = collectThreads();
   if (!threads.length) {
-    if (done) done({ ok: false, error: 'no-threads' });
+    if (done) done({ ok: false, kind: 'inbox', error: 'no-threads' });
     return;
   }
   const hash = JSON.stringify(threads);
@@ -58,16 +67,16 @@ function syncNow(force, done) {
   chrome.runtime.sendMessage({ type: 'SYNC_FB_INBOX', threads }, (resp) => {
     if (chrome.runtime.lastError) {
       console.warn('[fb-inbox]', chrome.runtime.lastError.message);
-      if (done) done({ ok: false, error: chrome.runtime.lastError.message });
+      if (done) done({ ok: false, kind: 'inbox', error: chrome.runtime.lastError.message });
       return;
     }
     if (resp && resp.ok) {
       lastSentHash = hash;
       console.log('[fb-inbox] synced', resp.result);
-      if (done) done({ ok: true, result: resp.result, total: threads.length });
+      if (done) done({ ok: true, kind: 'inbox', result: resp.result, total: threads.length });
     } else {
       console.warn('[fb-inbox] sync failed:', resp && resp.error);
-      if (done) done({ ok: false, error: resp && resp.error });
+      if (done) done({ ok: false, kind: 'inbox', error: resp && resp.error });
     }
   });
 }
@@ -84,7 +93,7 @@ scheduleSync();
 
 // Ручная синхронизация из попапа (кнопка "Синхронизировать").
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg && msg.type === 'FB_INBOX_SYNC_NOW') {
+  if (msg && msg.type === 'FB_SYNC_NOW') {
     syncNow(true, sendResponse);
     return true;
   }

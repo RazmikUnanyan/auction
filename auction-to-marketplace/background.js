@@ -83,7 +83,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   // Снимок инбокса Marketplace от content-scripts/fb-inbox.js -> дашборд
   // (POST /api/fb-inquiries). Сервер сам привязывает треды к машинам по названию.
-  if (msg && msg.type === 'SYNC_FB_INBOX') {
+  // SYNC_FB_LISTINGS — то же для цен объявлений (content-scripts/fb-selling.js).
+  if (msg && (msg.type === 'SYNC_FB_INBOX' || msg.type === 'SYNC_FB_LISTINGS')) {
     (async () => {
       const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
       if (!dashboardUrl || !apiKey) {
@@ -94,7 +95,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const resp = await fetch(`${dashboardUrl}/api/fb-inquiries`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-          body: JSON.stringify({ threads: msg.threads })
+          body: JSON.stringify(msg.type === 'SYNC_FB_LISTINGS' ? { listings: msg.listings } : { threads: msg.threads })
         });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         sendResponse({ ok: true, result: await resp.json() });

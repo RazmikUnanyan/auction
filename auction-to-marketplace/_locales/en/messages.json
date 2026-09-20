@@ -120,5 +120,11 @@
   },
   "statusInboxReload": {
     "message": "Reload the Facebook tab and try again."
+  },
+  "statusListingsSynced": {
+    "message": "Prices: $1 changed of $2 listings."
+  },
+  "statusListingsNone": {
+    "message": "No listings with a price found. Open Marketplace → “Your listings”."
   }
 }

@@ -121,32 +121,44 @@ document.getElementById('post').addEventListener('click', async () => {
   window.close();
 });
 
-// Ручная синхронизация входящих Marketplace: если вкладка инбокса уже открыта —
-// просим её content script (fb-inbox.js) отправить снимок прямо сейчас, иначе
-// открываем инбокс, и скрипт сам синхронизируется после загрузки страницы.
+// Ручная синхронизация Marketplace: просим content scripts открытых вкладок
+// (инбокс — fb-inbox.js, "Ваши объявления" — fb-selling.js) отправить данные
+// прямо сейчас. Если ни одной такой вкладки нет — открываем обе, скрипты
+// синхронизируются сами после загрузки.
 document.getElementById('syncInbox').addEventListener('click', async () => {
   const tabs = await chrome.tabs.query({
-    url: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*']
+    url: [
+      'https://www.facebook.com/marketplace/inbox*',
+      'https://www.facebook.com/messages/*',
+      'https://www.facebook.com/marketplace/you/selling*'
+    ]
   });
   if (!tabs.length) {
     chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/inbox' });
+    chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/you/selling', active: false });
     setStatus(chrome.i18n.getMessage('statusInboxOpened'));
     return;
   }
   setStatus(chrome.i18n.getMessage('statusInboxSyncing'));
-  try {
-    const r = await chrome.tabs.sendMessage(tabs[0].id, { type: 'FB_INBOX_SYNC_NOW' });
-    if (r && r.ok) {
-      setStatus(chrome.i18n.getMessage('statusInboxSynced', [String(r.result.matched), String(r.total)]));
-    } else if (r && r.error === 'no-threads') {
-      setStatus(chrome.i18n.getMessage('statusInboxNoThreads'));
-    } else {
-      setStatus(chrome.i18n.getMessage('statusSendError', [(r && r.error) || '?']));
+  const lines = [];
+  for (const tab of tabs) {
+    try {
+      const r = await chrome.tabs.sendMessage(tab.id, { type: 'FB_SYNC_NOW' });
+      if (r && r.ok && r.kind === 'inbox') {
+        lines.push(chrome.i18n.getMessage('statusInboxSynced', [String(r.result.matched), String(r.total)]));
+      } else if (r && r.ok && r.kind === 'listings') {
+        lines.push(chrome.i18n.getMessage('statusListingsSynced', [String(r.result.priceUpdates), String(r.total)]));
+      } else if (r && (r.error === 'no-threads' || r.error === 'no-listings')) {
+        lines.push(chrome.i18n.getMessage(r.error === 'no-threads' ? 'statusInboxNoThreads' : 'statusListingsNone'));
+      } else {
+        lines.push(chrome.i18n.getMessage('statusSendError', [(r && r.error) || '?']));
+      }
+    } catch (e) {
+      // Вкладка открыта до установки/обновления расширения — скрипт не подключён.
+      lines.push(chrome.i18n.getMessage('statusInboxReload'));
     }
-  } catch (e) {
-    // Вкладка открыта до установки/обновления расширения — скрипт не подключён.
-    setStatus(chrome.i18n.getMessage('statusInboxReload'));
   }
+  setStatus(Array.from(new Set(lines)).join('\n'));
 });
 
 // Восстановить последний собранный список при открытии попапа заново

@@ -10,6 +10,7 @@ import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
 import CarThumb from "@/components/ui/CarThumb";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
+import FbDemandModal from "@/components/FbDemandModal";
 
 type SortKey = "createdAt" | "lot" | "mileage" | "price" | "mmr" | "make" | "demand";
 type SortDir = "asc" | "desc";
@@ -45,6 +46,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
   const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
+  const [demandCarId, setDemandCarId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
@@ -328,9 +330,14 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
                 </td>
                 <td>
                   {car.status === "listed" || inquiryCounts[car.id] ? (
-                    <Link href={`/cars/${car.id}`} className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}>
+                    <button
+                      className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}
+                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
+                      title={t("headers.demandHint")}
+                      onClick={() => setDemandCarId(car.id)}
+                    >
                       {inquiryCounts[car.id] ?? 0}
-                    </Link>
+                    </button>
                   ) : "—"}
                 </td>
                 <td style={{ whiteSpace: "nowrap" }}>
@@ -380,6 +387,13 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {} }: { ca
       {autoCheckCarId && (() => {
         const car = cars.find((c) => c.id === autoCheckCarId);
         return car ? <AutoCheckDetailsModal car={car} onClose={() => setAutoCheckCarId(null)} /> : null;
+      })()}
+
+      {demandCarId && (() => {
+        const car = cars.find((c) => c.id === demandCarId);
+        return car ? (
+          <FbDemandModal carId={car.id} title={`${car.year ?? ""} ${car.make ?? ""} ${car.model ?? ""}`.trim()} onClose={() => setDemandCarId(null)} />
+        ) : null;
       })()}
     </div>
   );

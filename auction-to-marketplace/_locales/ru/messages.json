@@ -120,5 +120,11 @@
   },
   "statusInboxReload": {
     "message": "Обновите вкладку Facebook и попробуйте снова."
+  },
+  "statusListingsSynced": {
+    "message": "Цены: изменилось $1 из $2 объявлений."
+  },
+  "statusListingsNone": {
+    "message": "Не найдено объявлений с ценой. Откройте Marketplace → «Ваши объявления»."
   }
 }

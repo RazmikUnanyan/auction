@@ -120,5 +120,11 @@
   },
   "statusInboxReload": {
     "message": "Recarga la pestaña de Facebook e inténtalo de nuevo."
+  },
+  "statusListingsSynced": {
+    "message": "Precios: $1 cambiados de $2 anuncios."
+  },
+  "statusListingsNone": {
+    "message": "No se encontraron anuncios con precio. Abre Marketplace → «Tus anuncios»."
   }
 }

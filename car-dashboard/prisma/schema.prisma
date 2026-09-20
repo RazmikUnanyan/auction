@@ -123,6 +123,7 @@ model Car {
   updatedAt DateTime @updatedAt
 
   fbInquiries FbInquiry[]
+  fbPrices    FbPriceSnapshot[]
 
   @@unique([userId, vin])
   @@index([userId])
@@ -148,6 +149,24 @@ model FbInquiry {
   updatedAt     DateTime  @updatedAt
 
   @@unique([carId, threadId])
+  @@index([userId])
+}
+
+// История цены объявления на Facebook Marketplace — новая запись только когда
+// цена изменилась (см. recordFbPrice в lib/fb-inquiries.ts). Вместе с
+// FbInquiry.firstSeenAt даёт график "цена / новые диалоги" (FbDemandModal):
+// по нему видно, как меняется спрос после снижения цены. Цену присылает
+// расширение со страницы "Ваши объявления" или её вводят вручную в модалке.
+model FbPriceSnapshot {
+  id         String   @id @default(cuid())
+  userId     String
+  carId      String
+  car        Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  price      Int
+  source     String   @default("extension") // extension | manual
+  observedAt DateTime @default(now())
+
+  @@index([carId, observedAt])
   @@index([userId])
 }
 

@@ -405,6 +405,24 @@
     "count": "{count, plural, one {# conversación} other {# conversaciones}}",
     "empty": "Aún no hay conversaciones. Abre la bandeja de Marketplace → Ventas con la extensión instalada: los hilos se sincronizan solos.",
     "last": "Última: {date}",
-    "unknown": "Comprador desconocido"
+    "unknown": "Comprador desconocido",
+    "openChart": "Gráfico de precio y demanda",
+    "modalTitle": "Precio y demanda",
+    "loadError": "No se pudieron cargar los datos.",
+    "noData": "Aún no hay datos: ni conversaciones ni precio registrado.",
+    "priceChart": "Precio en Facebook",
+    "current": "ahora {price}",
+    "noPrice": "Aún no hay precio registrado. Introdúcelo abajo o abre «Tus anuncios» en Facebook con la extensión instalada.",
+    "convChart": "Conversaciones nuevas por día",
+    "convUnit": "conversaciones nuevas",
+    "periodsTitle": "Demanda por precio",
+    "colFrom": "Desde",
+    "colPrice": "Precio",
+    "colDays": "Días",
+    "colConvs": "Conversaciones",
+    "colPerDay": "Por día",
+    "note": "Una conversación se cuenta el día en que apareció por primera vez en el panel (al sincronizar la bandeja), así que sincroniza con regularidad. Los compradores se guardan solo con iniciales.",
+    "setPrice": "Precio actual, $",
+    "savePrice": "Registrar precio"
   }
 }
