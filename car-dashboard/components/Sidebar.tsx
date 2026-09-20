@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { BarChart3, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, Settings, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
+import { BarChart3, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, Puzzle, Settings, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -19,6 +19,7 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
         { href: "/expenses", label: t("nav.expenses"), icon: Wallet },
         // { href: "/market", label: t("nav.market"), icon: BarChart3 },
         // { href: "/cars/new", label: t("nav.addCar"), icon: PlusCircle },
+        { href: "/extension", label: t("nav.extension"), icon: Puzzle },
         { href: "/settings", label: t("nav.settings"), icon: Settings },
         ...(isAdmin ? [{ href: "/admin", label: t("nav.admin"), icon: ShieldCheck }] : []),
     ];

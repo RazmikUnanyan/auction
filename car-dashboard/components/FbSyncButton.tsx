@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 type SyncResult = {
   ok: boolean;
@@ -17,6 +17,7 @@ type SyncResult = {
 // входящие и цены объявлений, показывает итог и обновляет таблицу.
 export default function FbSyncButton() {
   const t = useTranslations("fbSync");
+  const tExt = useTranslations("extension");
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -60,6 +61,11 @@ export default function FbSyncButton() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       {message && <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>{message}</span>}
+      {!ready && (
+        <Link href="/extension" className="link" style={{ fontSize: 12.5, fontWeight: 600, color: "var(--danger-text)" }}>
+          {tExt("needExtensionLink")}
+        </Link>
+      )}
       <button
         className="btn btn-outline"
         style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
