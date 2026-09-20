@@ -10,55 +10,69 @@
 
 // Строка с одной только ценой: "$12,500", "US$12,500", "$ 12500".
 const PRICE_LINE = /^(?:US)?\$\s?([\d,]+(?:\.\d{2})?)$/;
-const STATUS_WORD = /^(active|pending|sold|listed|renew|boost|mark as|share|edit|delete|more|views?|clicks?|messages?|\d+\s)/i;
+// Заголовок автомобиля начинается с года и слова: "2015 Chevrolet Suburban".
+const VEHICLE_TITLE = /^(19|20)\d{2}\s+[A-Za-z]/;
 let lastListingsHash = '';
 let sellingTimer = null;
 
-// Разметку карточки не знаем, поэтому идём от цены: находим лист-элемент,
-// чей текст — только цена, и поднимаемся по предкам, пока в тексте контейнера
-// не появится заголовок (строка с годом, например "2019 Honda Civic").
-// Так не зависим ни от вида ссылок, ни от классов. Контейнер, в котором больше
-// одной цены, — уже не карточка, а весь список: на нём останавливаемся.
-function parseFromPriceEl(el) {
-  const price = Number(el.textContent.trim().match(PRICE_LINE)[1].replace(/,/g, ''));
-  if (!price) return null;
-  let node = el;
-  for (let i = 0; i < 8 && node.parentElement; i++) {
-    node = node.parentElement;
-    const lines = (node.innerText || '').split('\n').map(x => x.trim()).filter(Boolean);
-    if (lines.filter(l => PRICE_LINE.test(l)).length > 1) return null;
-    const notPrice = l => !PRICE_LINE.test(l) && !STATUS_WORD.test(l);
-    // Сначала строка, которая начинается с года и продолжается словом — как
-    // заголовок автомобиля ("2015 Chevrolet Suburban"); иначе любая строка с годом.
-    const title = lines.find(l => /^(19|20)\d{2}\s+[A-Za-z]/.test(l) && notPrice(l))
-      || lines.find(l => /\b(19|20)\d{2}\b/.test(l) && notPrice(l));
-    if (title) return { title, price };
+// Разметка карточки на "Ваших объявлениях" (проверено на реальном HTML):
+//   <div role="button" aria-label="2018 Ford Focus">   <- вся карточка
+//     ... <span>2018 Ford Focus</span>
+//     ... <span dir="auto">$7,275</span>               <- текущая цена
+//     ... "Active · Listed on 9/19" / "Sold · Listed on ..."
+// После снижения цены Facebook добавляет рядом старую (вложенная в тот же
+// span): <span>$5,625<span><span>$86,000</span></span></span> — текущая цена
+// это собственный текст внешнего span'а, а вложенная старая зачёркнута.
+
+// Собственный текст элемента без вложенных тегов ("$5,625" из примера выше).
+function ownText(el) {
+  return Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+}
+
+// Зачёркнутая цена — СТАРАЯ; текущей она не является, игнорируем.
+function isStruck(el) {
+  for (let n = el, i = 0; n && i < 4; n = n.parentElement, i++) {
+    if ((getComputedStyle(n).textDecorationLine || '').includes('line-through')) return true;
   }
-  return null;
+  return false;
+}
+
+function priceEls(root) {
+  return Array.from(root.querySelectorAll('span, div')).filter(e => PRICE_LINE.test(ownText(e)) && !isStruck(e));
+}
+
+const priceOf = el => Number(ownText(el).match(PRICE_LINE)[1].replace(/,/g, ''));
+
+// Одна карточка -> { title, price } или null. Заголовок берём из aria-label
+// карточки (он точный), цену — среди её неперечёркнутых цен; если пометку
+// зачёркивания прочитать не удалось и цен две, берём меньшую (старая цена
+// после снижения всегда выше). Проданные (Sold) и не-автомобили пропускаем.
+function parseCard(card) {
+  const title = (card.getAttribute('aria-label') || '').trim();
+  if (!VEHICLE_TITLE.test(title)) return null;
+  if (/^Sold\b/m.test(card.innerText || '')) return null;
+  const prices = priceEls(card).map(priceOf).filter(Boolean);
+  return prices.length ? { title, price: Math.min(...prices) } : null;
 }
 
 function collectListings() {
-  const seen = new Set();
-  const listings = [];
-  document.querySelectorAll('span, div').forEach(el => {
-    if (el.children.length) return; // только листья
-    if (!PRICE_LINE.test((el.textContent || '').trim())) return;
-    const l = parseFromPriceEl(el);
-    if (l && !seen.has(l.title + '|' + l.price)) {
-      seen.add(l.title + '|' + l.price);
-      listings.push(l);
-    }
+  const byTitle = new Map();
+  document.querySelectorAll('[role="button"][aria-label]').forEach(card => {
+    if (!VEHICLE_TITLE.test(card.getAttribute('aria-label') || '')) return;
+    if (!card.querySelector('span, div')) return;
+    const l = parseCard(card);
+    if (l && (!byTitle.has(l.title) || l.price < byTitle.get(l.title).price)) byTitle.set(l.title, l);
   });
-  return listings;
+  return Array.from(byTitle.values());
 }
 
 // Диагностика для случая, когда ничего не нашли: сколько ценообразных
 // элементов и ссылок на объявления есть на странице + текст первого, чтобы
 // было видно, чем Facebook отличается от того, что ожидает разбор.
 function logDiagnostics() {
-  const priceEls = Array.from(document.querySelectorAll('span, div')).filter(e => !e.children.length && /\$\s?\d/.test(e.textContent || ''));
+  const priceEls = Array.from(document.querySelectorAll('span, div')).filter(e => /\$\s?\d/.test(ownText(e)));
   console.warn('[fb-selling] listings not parsed. url:', location.href,
-    '| item links:', document.querySelectorAll('a[href*="/marketplace/item/"]').length,
+    '| cards [aria-label]:', document.querySelectorAll('[role="button"][aria-label]').length,
     '| elements with "$":', priceEls.length,
     '| first:', priceEls[0] ? JSON.stringify(priceEls[0].textContent.trim()) + ' in ' + JSON.stringify((priceEls[0].closest('a, [role="listitem"], li, div[role]') || priceEls[0].parentElement).innerText.slice(0, 200)) : null);
 }
