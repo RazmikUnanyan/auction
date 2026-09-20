@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getRequestUserId } from "@/lib/auth/request-user";
 import { matchCarByTitle, parsePrice, recordFbClicks, recordFbPrice, toInitials, type InboxThread } from "@/lib/fb-inquiries";
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
   });
 
   let matched = 0, unmatched = 0, ambiguous = 0;
-  const ops = [];
+  const ops: Prisma.PrismaPromise<unknown>[] = [];
   for (const raw of (threads as InboxThread[]).slice(0, 500)) {
     const threadId = str(raw?.threadId, 64);
     const listingTitle = str(raw?.listingTitle, 300);
@@ -52,15 +53,22 @@ export async function POST(req: NextRequest) {
     const data = {
       buyerName: toInitials(str(raw.buyerName, 200)),
       listingTitle,
-      lastMessage: str(raw.lastMessage, 500),
+      lastMessage: null, // текст сообщений не храним (приватность)
       lastMessageAt: lastAt && !isNaN(lastAt.getTime()) ? lastAt : null,
     };
     ops.push(prisma.fbInquiry.upsert({
       where: { carId_threadId: { carId, threadId } },
-      create: { userId, carId, threadId, ...data },
+      // Диалог появился не позже времени своего последнего сообщения, поэтому при
+      // создании берём его как дату первого появления (если оно раньше синхронизации).
+      create: { userId, carId, threadId, ...data, firstSeenAt: data.lastMessageAt && data.lastMessageAt < new Date() ? data.lastMessageAt : new Date() },
       update: data,
     }));
     matched++;
+  }
+  // Старые записи (id диалога от прежнего разбора) заменяются хэш-ключами "h...":
+  // как только пришли диалоги нового формата, убираем старые, иначе спрос задвоится.
+  if (matched > 0 && (threads as InboxThread[]).some((t) => typeof t?.threadId === "string" && t.threadId.startsWith("h"))) {
+    ops.unshift(prisma.fbInquiry.deleteMany({ where: { userId, NOT: { threadId: { startsWith: "h" } } } }));
   }
   await prisma.$transaction(ops);
 

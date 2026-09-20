@@ -1,23 +1,23 @@
-// Синк входящих Marketplace (раздел Selling) в дашборд — чтобы видеть спрос по
-// каждой машине (см. FbInquiry в car-dashboard/prisma/schema.prisma).
+// Синк входящих Marketplace в дашборд — чтобы видеть спрос по каждой машине
+// (см. FbInquiry в car-dashboard/prisma/schema.prisma).
 //
 // Facebook не даёт API для личных объявлений, поэтому читаем сам список
-// тредов на странице. Разметка FB нестабильна (классы генерируются), потому
-// опираемся только на устойчивое: ссылки на треды вида /marketplace/t/<id>/
-// или /messages/t/<id>/ и текст строки треда. Строка треда Marketplace
-// выглядит как "Имя · Название объявления" + превью последнего сообщения.
-// Если FB поменяет формат — правьте parseThreadRow(); в консоли страницы
-// логи с префиксом [fb-inbox].
+// диалогов на странице facebook.com/marketplace/inbox. Разметка (проверено на
+// реальном HTML): каждый диалог — <div role="button" tabindex="0"> без ссылок и
+// без id; внутри строка-заголовок "Имя · 2016 Ford Explorer", превью последнего
+// сообщения и время ("2:36 PM" / "Sat" / "Sep 12"). Диалоги без "· Название"
+// (у них нет объявления) пропускаем. Если Facebook поменяет вёрстку — правьте
+// collectThreads(); логи страницы с префиксом [fb-inbox].
 //
-// Работает только пока вкладка инбокса открыта: открыл раз в день — данные
-// обновились. Отправка идёт через background.js (SYNC_FB_INBOX).
+// Приватность: наружу уходят ТОЛЬКО инициалы покупателя, название объявления,
+// хэш-ключ диалога и время. Полные имена и текст сообщений из браузера не
+// уходят (ключ диалога — хэш от имени+объявления, по нему имя не восстановить).
+// Отправка идёт через background.js (SYNC_FB_INBOX).
 
-const THREAD_HREF = /\/(?:marketplace|messages)\/t\/(\d+)/;
 let lastSentHash = '';
 let debounceTimer = null;
 
-// В дашборд уходят только инициалы покупателя ("John Smith" -> "J.S."), полные
-// имена не покидают браузер.
+// "John Smith" -> "J.S."
 function toInitials(name) {
   const letters = name.trim().split(/\s+/)
     .map(w => Array.from(w.replace(/^[^\p{L}\p{N}]+/u, ''))[0])
@@ -25,31 +25,73 @@ function toInitials(name) {
   return letters.length ? letters.join('.') + '.' : null;
 }
 
-function parseThreadRow(a) {
-  const m = a.getAttribute('href').match(THREAD_HREF);
-  if (!m) return null;
-  const lines = (a.innerText || '').split('\n').map(s => s.trim()).filter(Boolean);
-  const header = lines.find(l => l.includes(' · '));
-  if (!header) return null; // не Marketplace-тред (обычный чат без названия объявления)
-  const idx = header.indexOf(' · ');
-  const buyerName = toInitials(header.slice(0, idx));
-  const listingTitle = header.slice(idx + 3).trim();
-  if (!listingTitle) return null;
-  // Превью — следующая после заголовка строка; хвостовое время ("2h", "Mon") отбрасываем.
-  const rest = lines.slice(lines.indexOf(header) + 1);
-  const lastMessage = rest.find(l => !/^\d+\s?[smhdwy]$/i.test(l) && !/^(mon|tue|wed|thu|fri|sat|sun|yesterday)$/i.test(l)) || null;
-  return { threadId: m[1], buyerName, listingTitle, lastMessage };
+// Стабильный ключ диалога: в разметке id диалога нет, поэтому хэш от
+// "имя|объявление" (djb2). Один и тот же покупатель по тому же объявлению — один диалог.
+function threadKey(name, title) {
+  const str = (name + '|' + title).toLowerCase();
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return 'h' + (h >>> 0).toString(36);
 }
+
+// Время в списке диалогов -> Date: "2:36 PM" (сегодня), "Sat"/"Saturday"
+// (ближайший такой день недели в прошлом), "Yesterday", "Sep 12" / "Sep 12, 2025".
+// Точность — до дня; не распознали — null (сервер тогда возьмёт время синхронизации).
+function parseFbTime(text, now = new Date()) {
+  const t = (text || '').trim();
+  let m = t.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/i);
+  if (m) {
+    const d = new Date(now);
+    let h = Number(m[1]) % 12;
+    if (/pm/i.test(m[3])) h += 12;
+    d.setHours(h, Number(m[2]), 0, 0);
+    if (d > now) d.setDate(d.getDate() - 1);
+    return d;
+  }
+  if (/^yesterday$/i.test(t)) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - 1);
+    d.setHours(12, 0, 0, 0);
+    return d;
+  }
+  const idx = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(t.slice(0, 3).toLowerCase());
+  if (idx >= 0 && /^(sun|mon|tue|wed|thu|fri|sat)[a-z]*$/i.test(t)) {
+    const d = new Date(now);
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() - idx + 7) % 7 || 7));
+    return d;
+  }
+  m = t.match(/^([A-Za-z]{3,9})\.?\s(\d{1,2})(?:,\s(\d{4}))?$/);
+  if (m) {
+    const d = new Date(`${m[1]} ${m[2]}, ${m[3] || now.getFullYear()} 12:00:00`);
+    if (!isNaN(d)) {
+      if (d > now) d.setFullYear(d.getFullYear() - 1);
+      return d;
+    }
+  }
+  return null;
+}
+
+const HEADER = /^(.+?)\s+·\s+(.+)$/;
 
 function collectThreads() {
   const seen = new Set();
   const threads = [];
-  document.querySelectorAll('a[href*="/t/"]').forEach(a => {
-    const t = parseThreadRow(a);
-    if (t && !seen.has(t.threadId)) {
-      seen.add(t.threadId);
-      threads.push(t);
-    }
+  document.querySelectorAll('[role="button"][tabindex]').forEach(row => {
+    const lines = (row.innerText || '').split('\n').map(x => x.replace(/\u00a0/g, ' ').trim()).filter(Boolean);
+    const headers = lines.filter(l => HEADER.test(l));
+    if (headers.length !== 1) return; // не строка диалога (или контейнер сразу нескольких)
+    const [, fullName, listingTitle] = headers[0].match(HEADER);
+    const threadId = threadKey(fullName, listingTitle);
+    if (seen.has(threadId)) return;
+    seen.add(threadId);
+    const at = parseFbTime(lines[lines.length - 1]);
+    threads.push({
+      threadId,
+      buyerName: toInitials(fullName),
+      listingTitle: listingTitle.trim(),
+      lastMessageAt: at ? at.toISOString() : null
+    });
   });
   return threads;
 }
