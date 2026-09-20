@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "ru",
   "name": "__MSG_extName__",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs", "alarms"],
   "host_permissions": [
@@ -53,7 +53,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://car-dashboard-five-mu.vercel.app/*", "http://localhost:3000/*"],
+      "matches": ["https://car-dashboard-five-mu.vercel.app/*", "http://localhost/*", "http://127.0.0.1/*"],
       "js": ["content-scripts/dashboard-bridge.js"],
       "run_at": "document_idle"
     },
