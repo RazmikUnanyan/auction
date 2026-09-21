@@ -494,7 +494,6 @@ thead .col-sticky {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 40px) clamp(24px, 4vw, 44px);
   border-radius: var(--radius);
   background:
     radial-gradient(60% 50% at 50% 0%, rgba(124, 58, 237, 0.10), rgba(124, 58, 237, 0) 70%),
