@@ -12,6 +12,61 @@ import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
 
+// MMR в таблице правится прямо в ячейке: клик — поле ввода, Enter/уход фокуса — сохранить,
+// Esc — отмена, пустое значение — очистить.
+function MmrCell({ value, disabled, title, onSave }: { value: string | null; disabled: boolean; title: string; onSave: (value: string | null) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const current = value ? toNumber(value) : NaN;
+
+  function start() {
+    setDraft(Number.isNaN(current) ? "" : String(Math.round(current)));
+    setEditing(true);
+  }
+
+  function commit() {
+    setEditing(false);
+    const trimmed = draft.trim();
+    if (trimmed === "") {
+      if (value) onSave(null);
+      return;
+    }
+    const n = Number(trimmed);
+    if (Number.isFinite(n) && n >= 0 && n !== current) onSave(String(Math.round(n)));
+  }
+
+  if (editing) {
+    return (
+      <input
+        className="input input-cell"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          if (e.key === "Escape") setEditing(false);
+        }}
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="mmr-edit"
+      disabled={disabled}
+      title={title}
+      onClick={start}
+    >
+      {Number.isNaN(current) ? "—" : `$${Math.round(current).toLocaleString()}`}
+    </button>
+  );
+}
+
 type SortKey = "createdAt" | "lot" | "mileage" | "price" | "mmr" | "make" | "demand";
 type SortDir = "asc" | "desc";
 
@@ -197,6 +252,20 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
     }
   }
 
+  async function updateMmr(id: string, mmr: string | null) {
+    setStatusUpdatingId(id);
+    try {
+      const resp = await fetch(`/api/cars/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mmr }),
+      });
+      if (resp.ok) setCars((prev) => prev.map((c) => (c.id === id ? { ...c, mmr } : c)));
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  }
+
   async function deleteSelected() {
     if (selected.size === 0) return;
     if (!confirm(t("deleteConfirmMany", { count: selected.size }))) return;
@@ -301,7 +370,9 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                 <td className="mono" title={car.vin || undefined}>{car.vin ? car.vin.slice(-6) : "—"}</td>
                 <td className="mono">{parseLot(car.location)?.label || "—"}</td>
                 <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
-                <td>{car.mmr ? `$${Number(toNumber(car.mmr)).toLocaleString()}` : "—"}</td>
+                <td>
+                  <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateMmr(car.id, v)} />
+                </td>
                 <td>{Number.isNaN(displayPrice(car, fbPrices)) ? "—" : `$${Math.round(displayPrice(car, fbPrices)).toLocaleString()}`}</td>
                 <td>
                   <select

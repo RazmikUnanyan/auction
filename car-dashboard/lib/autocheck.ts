@@ -98,10 +98,18 @@ export function getMileageDiscrepancy(car: AutoCheckCar): number | null {
 // отзывные кампании и т.п. — нет (бесплатно чинятся у дилера). Поэтому при
 // чистом тайтле бейдж в таблице всегда зелёный, даже если есть recall'ы или
 // расхождение пробега.
+//
+// В коротком отчёте ADESA ("Summary Report") карточки "State Title Brand"
+// нет — там плоский список Yes/No ("...title problem(s) reported: No"). Тогда
+// чистым считаем тайтл, если есть пункты про title и у всех ответ "No".
 export function hasCleanTitle(car: AutoCheckCar): boolean {
     const problems = asAutoCheckProblems(car.autoCheckProblems);
-    const titleBrand = problems?.["State Title Brand"];
-    return typeof titleBrand === "string" && /^clean$/i.test(titleBrand.trim());
+    if (!problems) return false;
+    const titleBrand = problems["State Title Brand"];
+    if (typeof titleBrand === "string") return /^clean$/i.test(titleBrand.trim());
+
+    const titleChecks = Object.entries(problems).filter(([key]) => /title/i.test(key));
+    return titleChecks.length > 0 && titleChecks.every(([, value]) => /^(no|clean)$/i.test(String(value).trim()));
 }
 
 // true, если машину стоит пометить как рискованную: хоть один "Yes" в

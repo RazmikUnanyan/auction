@@ -12,7 +12,6 @@
       "expenses": "Gastos",
       "market": "Mercado",
       "addCar": "Añadir coche",
-      "settings": "Ajustes",
       "admin": "Admin",
       "extension": "Extensión"
     },
@@ -93,7 +92,8 @@
       "status": "Estado",
       "autocheck": "AutoCheck",
       "demand": "Demanda",
-      "demandHint": "Conversaciones en Facebook Marketplace"
+      "demandHint": "Conversaciones en Facebook Marketplace",
+      "mmrEdit": "Clic para editar el MMR"
     },
     "noCars": "Todavía no hay coches. Recógelos con la extensión Auction → FB Marketplace directamente desde la página de la subasta.",
     "noResults": "No se encontró nada con estos filtros.",
@@ -384,20 +384,6 @@
       "signupGrowthMoM": "Crecimiento de registros MoM",
       "retention30d": "Retención a 30 días",
       "avgActiveDays": "Días activos de 30 (usuarios activos)"
-    }
-  },
-  "settings": {
-    "pageTitle": "Ajustes",
-    "apiKey": {
-      "title": "Clave API de la extensión",
-      "hint": "Pega esta clave en las opciones de la extensión Auction → FB Marketplace — así guardará los coches en tu cuenta y no en la de otra persona.",
-      "hasKey": "Ya hay una clave configurada. Regenérala si necesitas reemplazarla (la anterior dejará de funcionar de inmediato).",
-      "shownOnce": "Cópiala ahora — esta clave no se volverá a mostrar.",
-      "generate": "Generar clave",
-      "regenerate": "Regenerar clave",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "errorFallback": "No se pudo generar la clave"
     }
   },
   "apiErrors": {

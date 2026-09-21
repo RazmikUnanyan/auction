@@ -489,6 +489,21 @@ thead .col-sticky {
   font-weight: 600;
 }
 
+.mmr-edit {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  font: inherit;
+  color: inherit;
+  cursor: text;
+  border-radius: 6px;
+}
+
+.mmr-edit:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
 .input-cell {
   width: 100px;
   padding: 6px 8px;
