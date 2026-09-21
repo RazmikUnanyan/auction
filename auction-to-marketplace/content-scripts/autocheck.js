@@ -329,14 +329,18 @@ function scrapeAutoCheck() {
   return scrapeAutoCheckFull() || scrapeAutoCheckSummary();
 }
 
+// Запросы к дашборду идут через фоновый воркер: со страницы CarMax браузер
+// блокирует fetch на localhost (Local Network Access), у воркера этого нет.
+function dashboardFetch(path, method, body) {
+  return chrome.runtime.sendMessage({ type: 'DASHBOARD_FETCH', path, method, body })
+    .then((r) => r || { ok: false, status: 0, error: 'no-response' })
+    .catch((e) => ({ ok: false, status: 0, error: String(e) }));
+}
+
 async function sendToDashboard(carId, dashboardUrl, apiKey, data) {
   try {
-    const resp = await fetch(`${dashboardUrl}/api/cars/${carId}/autocheck`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify(data),
-    });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const resp = await dashboardFetch(`/api/cars/${carId}/autocheck`, 'POST', data);
+    if (!resp.ok) throw new Error(resp.error || 'HTTP ' + resp.status);
     console.log('[autocheck] данные отчёта отправлены в dashboard:', data);
   } catch (e) {
     console.error('[autocheck] не удалось отправить в dashboard:', e);
@@ -356,11 +360,9 @@ async function resolveCarId(urlCarId, dashboardUrl, apiKey, vin) {
   if (urlCarId) return urlCarId;
   if (!vin) return null;
   try {
-    const resp = await fetch(`${dashboardUrl}/api/cars?vin=${encodeURIComponent(vin)}`, {
-      headers: { 'Authorization': `Bearer ${apiKey}` },
-    });
+    const resp = await dashboardFetch(`/api/cars?vin=${encodeURIComponent(vin)}`);
     if (!resp.ok) return null;
-    const car = await resp.json();
+    const car = resp.json;
     return car && car.id ? car.id : null;
   } catch (e) {
     console.error('[autocheck] не удалось найти машину по VIN на дашборде:', e);

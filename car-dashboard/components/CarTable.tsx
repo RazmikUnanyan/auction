@@ -112,7 +112,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
         if (!al && !bl) return 0;
         if (!al) return 1;
         if (!bl) return -1;
-        const cmp = al.letter.localeCompare(bl.letter) || al.num - bl.num;
+        // Сортируем по числу после слеша; буква ряда — только при равных номерах.
+        const cmp = al.num - bl.num || al.letter.localeCompare(bl.letter);
         return sortDir === "asc" ? cmp : -cmp;
       }
 

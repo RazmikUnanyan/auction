@@ -246,6 +246,31 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // Запрос к дашборду от имени content script: со страницы CarMax/AutoCheck
+  // Chrome не пускает fetch на localhost (Local Network Access), а воркеру можно.
+  // Разрешаем только адрес дашборда, сохранённый в настройках расширения.
+  if (msg && msg.type === 'DASHBOARD_FETCH') {
+    (async () => {
+      try {
+        const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
+        if (!dashboardUrl || !apiKey || !String(msg.path || '').startsWith('/api/')) {
+          sendResponse({ ok: false, status: 0, error: 'not-configured' });
+          return;
+        }
+        const resp = await fetch(`${dashboardUrl.replace(/\/$/, '')}${msg.path}`, {
+          method: msg.method || 'GET',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: msg.body === undefined ? undefined : JSON.stringify(msg.body),
+        });
+        const json = await resp.json().catch(() => null);
+        sendResponse({ ok: resp.ok, status: resp.status, json });
+      } catch (e) {
+        sendResponse({ ok: false, status: 0, error: String(e) });
+      }
+    })();
+    return true;
+  }
+
   if (msg && msg.type === 'AUTOCHECK_DONE' && sender.tab) {
     closeAutoCheckTab(sender.tab.id);
   }
