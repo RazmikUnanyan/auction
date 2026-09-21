@@ -41,8 +41,11 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>
+      <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 8 }}>
         {t("hint")}
+      </div>
+      <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>
+        {t("supportedAuctions")}
       </div>
 
       <div className="card" style={{ padding: 16 }}>

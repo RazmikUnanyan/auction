@@ -72,7 +72,8 @@
     "title": "Мои машины",
     "subtitleCount": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}} в базе",
     "addCar": "+ Добавить машину",
-    "hint": "Хочешь проверить спрос перед покупкой? Сделай анализ и опубликуй машину в Facebook Marketplace до того, как её купить."
+    "hint": "Хочешь проверить спрос перед покупкой? Сделай анализ и опубликуй машину в Facebook Marketplace до того, как её купить.",
+    "supportedAuctions": "Поддерживаются аукционы: CarMax Auctions и ADESA. Manheim появится позже."
   },
   "carTable": {
     "searchPlaceholder": "Поиск: VIN, марка, модель...",

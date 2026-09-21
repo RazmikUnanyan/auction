@@ -72,7 +72,8 @@
     "title": "Mis coches",
     "subtitleCount": "{count, plural, one {# coche} other {# coches}} en la base de datos",
     "addCar": "+ Añadir coche",
-    "hint": "¿Quieres comprobar la demanda antes de comprar? Haz un análisis y publica el coche en Facebook Marketplace antes de comprarlo."
+    "hint": "¿Quieres comprobar la demanda antes de comprar? Haz un análisis y publica el coche en Facebook Marketplace antes de comprarlo.",
+    "supportedAuctions": "Subastas compatibles: CarMax Auctions y ADESA. Manheim llegará más adelante."
   },
   "carTable": {
     "searchPlaceholder": "Buscar: VIN, marca, modelo...",

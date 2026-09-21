@@ -72,7 +72,8 @@
     "title": "My Cars",
     "subtitleCount": "{count, plural, one {# car} other {# cars}} in the database",
     "addCar": "+ Add Car",
-    "hint": "Want to check demand before buying? Run an analysis and publish the car to Facebook Marketplace before you buy it."
+    "hint": "Want to check demand before buying? Run an analysis and publish the car to Facebook Marketplace before you buy it.",
+    "supportedAuctions": "Supported auctions: CarMax Auctions and ADESA. Manheim is coming later."
   },
   "carTable": {
     "searchPlaceholder": "Search: VIN, make, model...",
