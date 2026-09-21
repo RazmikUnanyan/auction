@@ -7,6 +7,9 @@ import { estimateRetailTarget, getCompsSummaryForPrompt } from "@/lib/flipper-co
 import { routing } from "@/i18n/routing";
 import { getRequestUserId } from "@/lib/auth/request-user";
 
+// Язык комментария ИИ — язык интерфейса пользователя (по-английски, как его ждёт промпт).
+const AI_LANGUAGE: Record<string, string> = { en: "English", es: "Spanish", ru: "Russian" };
+
 function safeParseArray(value: string | null): string[] {
     if (!value) return [];
     try {
@@ -140,6 +143,7 @@ export async function POST(req: NextRequest) {
             saleFee,
             bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr,
             targetMarkupOverCost: analysisSettings.targetMarkupOverCost,
+            language: AI_LANGUAGE[locale] ?? "English",
         });
 
         await Promise.all(

@@ -28,7 +28,7 @@ npm run lint
 - Страницы живут под `app/[locale]/**`; конфиг — `i18n/routing.ts`, `i18n/navigation.ts`, `i18n/request.ts`, `proxy.ts` (бывший middleware.ts)
 - Переводы — `messages/{en,ru,es}.json`, все три файла должны иметь одинаковый набор ключей
 - В клиентских/серверных компонентах — `useTranslations`/`getTranslations` из `next-intl`; ссылки и роутинг — `Link`/`useRouter`/`usePathname` из `@/i18n/navigation` (не из `next/link`/`next/navigation`), они сами подставляют текущую локаль
-- Комментарий ИИ (`aiComment` в `lib/gemini.ts`) намеренно всегда на русском независимо от локали интерфейса — так попросили; остальной вывод Gemini (titleStatus и т.п.) не локализован
+- Комментарий ИИ (`aiComment` в `lib/gemini.ts`) пишется на языке интерфейса, выбранном пользователем (en/es/ru, передаётся как `locale` в `/api/analyze`), по умолчанию английский; остальной вывод Gemini (titleStatus и т.п.) не локализован
 - Переключатель языка — `components/LanguageSwitcher.tsx` в сайдбаре
 
 ## Что не трогать без явного запроса

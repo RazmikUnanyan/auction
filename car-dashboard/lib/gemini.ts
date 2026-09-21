@@ -65,6 +65,7 @@ export interface AnalysisOptions {
     saleFee?: number; // комиссия при продаже в USD, задаётся пользователем на странице /analysis перед запуском
     bidMarkupOverMmr?: number; // maxBid = MMR + это значение (из AnalysisSettings в БД)
     targetMarkupOverCost?: number; // targetPrice = maxBid + purchaseFee + это значение (из AnalysisSettings в БД)
+    language?: string; // язык комментария ИИ по-английски ("English" | "Spanish" | "Russian"); по умолчанию English
 }
 
 export async function analyzeCarsWithGemini(
@@ -76,7 +77,7 @@ export async function analyzeCarsWithGemini(
     const saleFee = options.saleFee ?? 600;
     const bidMarkupOverMmr = options.bidMarkupOverMmr ?? DEFAULT_BID_MARKUP_OVER_MMR_USD;
     const targetMarkupOverCost = options.targetMarkupOverCost ?? DEFAULT_TARGET_MARKUP_OVER_COST_USD;
-    const prompt = buildPrompt(cars, options.marketContext ?? null, purchaseFee, saleFee, bidMarkupOverMmr, targetMarkupOverCost);
+    const prompt = buildPrompt(cars, options.marketContext ?? null, purchaseFee, saleFee, bidMarkupOverMmr, targetMarkupOverCost, options.language ?? "English");
 
     const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -244,7 +245,8 @@ function buildPrompt(
     purchaseFee: number,
     saleFee: number,
     bidMarkupOverMmr: number,
-    targetMarkupOverCost: number
+    targetMarkupOverCost: number,
+    language: string
 ): string {
     const carsJson = JSON.stringify(
         cars.map((c) => ({
@@ -307,20 +309,20 @@ For each car, produce:
   vs. clean) and accident/damage history. Ignore mileage, open recalls/complaints, and owner count when
   choosing this value — those still go in their own fields/comment, just not into riskLevel.
 - comment: NOT a narrative summary — a dense list of concrete FACTS from "reportExcerpt" (the vehicle
-  history report) and "knownDamage", IN RUSSIAN (always Russian, regardless of source language). Format as
-  short fact lines separated by " • " (no filler sentences, no "в целом", no restating the ranking logic).
+  history report) and "knownDamage", written IN ${language.toUpperCase()} (always ${language}, regardless of source language). Format as
+  short fact lines separated by " • " (no filler sentences, no restating the ranking logic).
   Prioritize in this order:
-  1. Самое важное/подозрительное первым: серьёзные ДТП, повреждение рамы/подушек безопасности, salvage/
-     rebuilt/flood/lemon title, расхождения одометра (rollback, TMU/"exceeds mechanical limits", разные
-     показания в разных записях), неустранённые recalls, коммерческое использование (такси/каршеринг/аренда)
-     — если такое есть, это должно стоять в начале.
-  2. Дальше — прочие факты по делу: конкретные даты/места ДТП если есть, тип повреждения (перед/зад/бок,
-     серьёзность), число владельцев, пробег vs возраст машины, статус title если чистый.
-  3. Не пиши общих фраз без фактов ("были некоторые повреждения") — называй конкретику из отчёта, либо не
-     упоминай пункт вовсе.
-  If reportExcerpt is missing or too thin, write just: "Отчёт по истории недоступен — ДТП и пробег не
-  проверены" plus any facts available from knownDamage. Never invent facts not present in the input data.
-  Keep it compact: facts only, no summary sentence at the end.
+  1. The most important/suspicious first: serious accidents, frame or airbag damage, salvage/rebuilt/flood/
+     lemon title, odometer discrepancies (rollback, TMU/"exceeds mechanical limits", differing readings
+     across records), unresolved recalls, commercial use (taxi/rideshare/rental) — if any of these exist,
+     they must come first.
+  2. Then other relevant facts: specific dates/places of accidents if present, damage type (front/rear/side,
+     severity), number of owners, mileage vs vehicle age, title status if clean.
+  3. Do not write generic phrases without facts ("there was some damage") — name the specifics from the
+     report, or do not mention the item at all.
+  If reportExcerpt is missing or too thin, write just a short ${language} equivalent of: "History report
+  unavailable — accidents and mileage not verified" plus any facts available from knownDamage. Never invent
+  facts not present in the input data. Keep it compact: facts only, no summary sentence at the end.
 
 Return ONLY strict JSON, no markdown, in this exact shape:
 {"results": [{"id": "...", "titleStatus": "...", "openComplaints": "...", "ownersCount": "...", "minBid": 0, "maxBid": 0, "purchaseFee": 0, "targetPrice": 0, "saleFee": 0, "netProceeds": 0, "expectedProfit": 0, "riskLevel": "low", "comment": "..."}]}
