@@ -5,7 +5,7 @@
 ## Стек
 - Next.js (App Router)
 - Prisma ORM + PostgreSQL (не SQLite)
-- Деплой: Vercel — https://car-dashboard-five-mu.vercel.app
+- Деплой: Vercel, основной домен — https://www.auction-flip.com
 - Связан с расширением auction-to-marketplace-extension (Chrome extension, скрапит CarMax/ADESA → Gemini AI → автозаполнение Facebook Marketplace)
 
 ## Команды

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "ru",
   "name": "__MSG_extName__",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs", "alarms"],
   "host_permissions": [
@@ -10,7 +10,8 @@
     "https://carmaxauctions.com/*",
     "https://*.adesa.com/*",
     "https://www.facebook.com/*",
-    "https://*.vercel.app/*",
+    "https://www.auction-flip.com/*",
+    "https://auction-flip.com/*",
     "https://vpic.nhtsa.dot.gov/*",
     "https://*.autocheck.com/*",
     "https://cvnauctionvehicleprod.blob.core.windows.net/*"
@@ -53,7 +54,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://car-dashboard-five-mu.vercel.app/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "matches": ["https://www.auction-flip.com/*", "https://auction-flip.com/*", "http://localhost/*", "http://127.0.0.1/*"],
       "js": ["content-scripts/dashboard-bridge.js"],
       "run_at": "document_idle"
     },
