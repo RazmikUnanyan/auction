@@ -36,7 +36,6 @@ export default async function ExtensionPage() {
     const t = await getTranslations("extension");
     const what = t.raw("what") as string[];
     const steps = t.raw("steps") as Step[];
-    const manual = t.raw("manual") as string[];
     const privacy = t.raw("privacy") as string[];
     const faq = t.raw("faq") as Faq[];
     const sideloadSteps = t.raw("sideload.steps") as SideloadStep[];
@@ -194,14 +193,6 @@ export default async function ExtensionPage() {
                         <div style={{ fontSize: 14.5, lineHeight: 1.6, marginTop: 8, color: "var(--text-muted)" }}><Rich text={f.a} /></div>
                     </details>
                 ))}
-                <details className="card" style={{ padding: "12px 16px" }}>
-                    <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 14.5 }}>{t("manualTitle")}</summary>
-                    <ol style={{ fontSize: 14.5, lineHeight: 1.6, margin: "8px 0 0", paddingLeft: 20, color: "var(--text-muted)" }}>
-                        {manual.map((m, i) => (
-                            <li key={i} style={{ marginBottom: 4 }}><Rich text={m} /></li>
-                        ))}
-                    </ol>
-                </details>
             </div>
         </main>
     );

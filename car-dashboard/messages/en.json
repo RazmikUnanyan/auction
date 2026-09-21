@@ -545,12 +545,6 @@
         "a": "Open this dashboard once so the extension connects (see the status at the top of this page), then try again."
       }
     ],
-    "manualTitle": "Install without the Chrome Web Store (advanced)",
-    "manual": [
-      "Get the extension folder and unzip it somewhere permanent. Do not delete it later.",
-      "Open **chrome://extensions**, turn on **Developer mode** (top-right), click **Load unpacked** and choose the folder that contains manifest.json.",
-      "Open this dashboard and log in: the extension connects by itself."
-    ],
     "needExtensionLink": "Extension required. How to install",
     "privacyLink": "Read the full privacy policy",
     "sideload": {

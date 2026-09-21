@@ -545,12 +545,6 @@
         "a": "Abre este panel una vez para que la extensión se conecte (mira el estado de arriba) e inténtalo de nuevo."
       }
     ],
-    "manualTitle": "Instalar sin Chrome Web Store (avanzado)",
-    "manual": [
-      "Consigue la carpeta de la extensión y descomprímela en un lugar permanente. No la borres después.",
-      "Abre **chrome://extensions**, activa el **Modo de desarrollador** (arriba a la derecha), pulsa **Cargar descomprimida** y elige la carpeta que contiene manifest.json.",
-      "Abre este panel e inicia sesión: la extensión se conecta sola."
-    ],
     "needExtensionLink": "Se necesita la extensión. Cómo instalarla",
     "privacyLink": "Leer la política de privacidad completa",
     "sideload": {
