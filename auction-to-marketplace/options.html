@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title data-i18n="optionsDocTitle">Настройки — Auction → FB Marketplace</title>
+<title data-i18n="optionsDocTitle">Settings — Auction → FB Marketplace</title>
 <style>
   body { font-family: -apple-system, Arial, sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; }
   h2 { font-size: 18px; }
@@ -18,17 +18,17 @@
 </style>
 </head>
 <body>
-  <h2 data-i18n="optionsHeading">Настройки Auction → FB Marketplace</h2>
+  <h2 data-i18n="optionsHeading">Auction → FB Marketplace settings</h2>
 
-  <label for="dashboardUrl" data-i18n="dashboardUrlLabel">Адрес твоего dashboard (Next.js на Vercel)</label>
+  <label for="dashboardUrl" data-i18n="dashboardUrlLabel">Your dashboard address (Next.js on Vercel)</label>
   <input type="text" id="dashboardUrl" placeholder="https://www.auction-flip.com">
-  <small data-i18n="dashboardUrlHint">Сюда расширение будет отправлять собранные машины кнопкой «Отправить в Dashboard».</small>
+  <small data-i18n="dashboardUrlHint">The extension will send collected cars here via the "Send to Dashboard" button.</small>
 
-  <label for="apiKey" data-i18n="apiKeyLabel">API-ключ (со страницы /settings на dashboard)</label>
+  <label for="apiKey" data-i18n="apiKeyLabel">API key (from the /settings page on the dashboard)</label>
   <input type="password" id="apiKey" placeholder="">
-  <small data-i18n="apiKeyHint">Нужен, чтобы машины сохранялись в твой аккаунт на dashboard, а не в чужой.</small>
+  <small data-i18n="apiKeyHint">Needed so cars are saved to your dashboard account, not someone else's.</small>
 
-  <button id="save" data-i18n="saveButton">Сохранить</button>
+  <button id="save" data-i18n="saveButton">Save</button>
   <div id="status"></div>
 
   <script src="i18n.js"></script>
