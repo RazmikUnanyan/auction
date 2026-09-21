@@ -489,6 +489,142 @@ thead .col-sticky {
   font-weight: 600;
 }
 
+.cars-empty-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 40px) clamp(24px, 4vw, 44px);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(124, 58, 237, 0.10), rgba(124, 58, 237, 0) 70%),
+    var(--surface);
+}
+
+.cars-empty-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #5b21b6);
+  box-shadow: 0 14px 30px -12px rgba(109, 40, 217, 0.65);
+}
+
+.cars-empty-title {
+  margin-top: 20px;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cars-empty-text {
+  margin-top: 8px;
+  max-width: 560px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.cars-empty-steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.cars-empty-step {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cars-empty-step-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.cars-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 20px;
+  margin-top: 24px;
+}
+
+.cars-empty-supported {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cars-empty-soon {
+  opacity: 0.65;
+}
+
+.cars-empty-shot {
+  margin: 34px 0 0;
+  width: 100%;
+  max-width: 1000px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 30px 60px -28px rgba(15, 23, 42, 0.45);
+}
+
+.cars-empty-shot[hidden] {
+  display: none;
+}
+
+.cars-empty-shot-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--neutral-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.cars-empty-shot-bar span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.cars-empty-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .mmr-edit {
   background: none;
   border: none;

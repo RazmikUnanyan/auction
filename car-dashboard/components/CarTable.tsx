@@ -11,7 +11,7 @@ import CarThumb from "@/components/ui/CarThumb";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
-import GuideImage from "@/components/GuideImage";
+import EmptyCarsState from "@/components/EmptyCarsState";
 
 // MMR в таблице правится прямо в ячейке: клик — поле ввода, Enter/уход фокуса — сохранить,
 // Esc — отмена, пустое значение — очистить.
@@ -279,12 +279,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
 
   if (!cars.length) {
     return (
-      <div style={{ padding: 8 }}>
-        <p style={{ color: "var(--text-muted)", fontSize: 14, margin: 0 }}>{t("noCars")}</p>
-        <p style={{ fontSize: 14, margin: "8px 0 0" }}>{t("emptyHowTo")}</p>
-        {/* Скриншот лота с кнопкой "+ To Dashboard": положить в public/dashboard-empty.png */}
-        <GuideImage src="/dashboard-empty.png" alt={t("emptyImageAlt")} hideWhenMissing />
-      </div>
+      <EmptyCarsState />
     );
   }
 
