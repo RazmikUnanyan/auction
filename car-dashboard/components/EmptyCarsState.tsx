@@ -22,12 +22,6 @@ export default function EmptyCarsState() {
 
     return (
         <div className="cars-empty-root">
-            <div className="cars-empty-icon" aria-hidden="true">
-                <Car size={30} strokeWidth={1.8} />
-            </div>
-            <h2 className="cars-empty-title">{t("emptyTitle")}</h2>
-            <p className="cars-empty-text">{t("noCars")}</p>
-
             <ol className="cars-empty-steps">
                 {steps.map((s, i) => (
                     <li key={i} className="cars-empty-step">
@@ -36,17 +30,6 @@ export default function EmptyCarsState() {
                     </li>
                 ))}
             </ol>
-
-            <div className="cars-empty-actions">
-                <Link href="/extension" className="btn btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                    <Puzzle size={16} /> {t("emptyCta")}
-                </Link>
-                <div className="cars-empty-supported" aria-label={t("emptySupported")}>
-                    <span className="badge badge-neutral">CarMax Auctions</span>
-                    <span className="badge badge-neutral">ADESA</span>
-                    <span className="badge badge-neutral cars-empty-soon">Manheim · {t("emptySoon")}</span>
-                </div>
-            </div>
 
             <figure className="cars-empty-shot" hidden={!shotOk}>
                 <div className="cars-empty-shot-bar" aria-hidden="true">
