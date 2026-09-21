@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { BarChart3, Flag, LayoutDashboard, LogOut, Menu, PlusCircle, Puzzle, Settings, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
+import { BarChart3, LayoutDashboard, LogOut, Menu, PlusCircle, Puzzle, Settings, ShieldCheck, Sparkles, Wallet, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -61,7 +61,8 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
             <div className="sidebar-topbar">
                 <div className="sidebar-brand">
                     <span className="sidebar-brand-icon">
-                        <Flag size={18} />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/logo-mark.png" alt="" width={26} height={26} className="brand-logo" />
                     </span>
                     <div className="sidebar-brand-title">{t("brandTitle")}</div>
                 </div>
@@ -81,7 +82,8 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
             <aside className={"sidebar" + (mobileOpen ? " sidebar-open" : "")}>
                 <div className="sidebar-brand">
                     <span className="sidebar-brand-icon">
-                        <Flag size={20} />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/logo-mark.png" alt="" width={32} height={32} className="brand-logo" />
                     </span>
                     <div>
                         <div className="sidebar-brand-title">{t("brandTitle")}</div>
