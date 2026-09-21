@@ -2,12 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 type Step = "email" | "code";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 const KNOWN_ERRORS = ["invalidEmail", "tooSoon", "invalidInput", "expired", "tooManyAttempts", "wrongCode"];
+
+function Consent() {
+    const t = useTranslations("auth");
+    const [before, rest] = t.raw("consent").split("{terms}");
+    const [between, after] = rest.split("{privacy}");
+    return (
+        <p className="auth-consent">
+            {before}
+            <Link href="/terms" className="link" target="_blank">{t("termsLink")}</Link>
+            {between}
+            <Link href="/privacy" className="link" target="_blank">{t("privacyLink")}</Link>
+            {after}
+        </p>
+    );
+}
 
 export default function LoginForm() {
     const t = useTranslations("auth");
@@ -103,6 +118,7 @@ export default function LoginForm() {
                 <button type="submit" className="btn btn-primary auth-submit" disabled={loading || !email}>
                     {loading ? t("sending") : t("sendCode")}
                 </button>
+                <Consent />
             </form>
         );
     }

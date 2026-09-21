@@ -5,11 +5,11 @@ import { SESSION_COOKIE, verifySessionValue } from "./lib/auth/session";
 
 const intlMiddleware = createMiddleware(routing);
 
-// Публичные пути (без учёта локали): страница входа и политика конфиденциальности
+// Публичные пути (без учёта локали): страница входа, условия использования и политика конфиденциальности
 // (ссылка на неё нужна Chrome Web Store и открывается без входа).
 const LOGIN_PATH = "/login";
 const LANDING_FILE = "/auction-flip.html";
-const PUBLIC_PATHS = [LOGIN_PATH, "/privacy"];
+const PUBLIC_PATHS = [LOGIN_PATH, "/privacy", "/terms"];
 
 function stripLocale(pathname: string) {
     for (const locale of routing.locales) {

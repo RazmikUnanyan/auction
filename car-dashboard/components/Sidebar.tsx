@@ -54,7 +54,7 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
         }
     }
 
-    if (pathname === "/login" || pathname === "/privacy") return null;
+    if (pathname === "/login" || pathname === "/privacy" || pathname === "/terms") return null;
 
     return (
         <>
@@ -114,6 +114,10 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
                         {t("logout")}
                     </button>
                     <div className="sidebar-footer-hint">{t("footerHint")}</div>
+                    <div className="sidebar-legal">
+                        <Link href="/terms">{t("legalTerms")}</Link>
+                        <Link href="/privacy">{t("legalPrivacy")}</Link>
+                    </div>
                 </div>
             </aside>
         </>

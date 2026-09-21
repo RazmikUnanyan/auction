@@ -19,7 +19,9 @@
     "footerHint": "El análisis está disponible directamente desde la lista de coches — selecciona un coche (puede ser solo uno) y pulsa «Análisis».",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "legalTerms": "Términos",
+    "legalPrivacy": "Privacidad"
   },
   "auth": {
     "title": "Iniciar sesión",
@@ -44,7 +46,10 @@
       "tooManyAttempts": "Demasiados intentos. Solicita un código nuevo.",
       "wrongCode": "Ese código no es correcto.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
-    }
+    },
+    "consent": "Al continuar, confirmas que has leído y aceptas nuestros {terms} y nuestra {privacy}.",
+    "termsLink": "Términos de uso",
+    "privacyLink": "Política de privacidad"
   },
   "statuses": {
     "new": "Nuevo",
@@ -657,5 +662,65 @@
     "contactTitle": "Contacto",
     "contactText": "Preguntas o solicitud de eliminación de tus datos:",
     "contactMissing": "Preguntas o solicitud de eliminación de tus datos: usa la dirección de contacto de quien te dio acceso a este panel."
+  },
+  "terms": {
+    "title": "Términos de uso",
+    "updated": "Última actualización: 21 de septiembre de 2026",
+    "intro": "Estos términos regulan el uso del sitio Auction Flip (el «panel») y de su extensión de navegador (la «extensión»). Al crear una cuenta o seguir usándolos, confirmas que has leído estos términos y la Política de privacidad y que los aceptas. Si no estás de acuerdo, no uses el servicio.",
+    "sections": [
+      {
+        "title": "El servicio",
+        "items": [
+          "Auction Flip te ayuda a seguir carros de subastas (CarMax Auctions, ADESA), estimar un tope de puja y preparar y publicar tus propios anuncios en Facebook Marketplace.",
+          "El panel y la extensión son herramientas independientes. No están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) ni Google.",
+          "El servicio es gratuito durante el acceso anticipado y puede cambiar o cerrarse en cualquier momento."
+        ]
+      },
+      {
+        "title": "Tu cuenta",
+        "items": [
+          "Inicias sesión con tu correo y un código de un solo uso. Eres responsable de todo lo que se haga con tu cuenta y de mantener privados tu correo y la clave API de la extensión.",
+          "Debes indicar un correo real y tener edad suficiente para celebrar un contrato en tu país."
+        ]
+      },
+      {
+        "title": "Uso aceptable",
+        "items": [
+          "Usa el servicio solo para tus propios carros y cuentas. No intentes vulnerarlo, sobrecargarlo, extraer datos en masa ni aplicar ingeniería inversa, ni acceder a datos de otros usuarios.",
+          "Cumple las reglas de los sitios con los que usas la extensión (CarMax Auctions, ADESA, AutoCheck, Facebook). Eres responsable de cómo los usas y del contenido de tus anuncios.",
+          "No uses el servicio para nada ilegal, engañoso o fraudulento, incluidas descripciones falsas de vehículos."
+        ]
+      },
+      {
+        "title": "Tus datos",
+        "items": [
+          "Conservas la propiedad de los datos que añades. Permites que los guardemos y procesemos solo para ofrecer las funciones que usas, según la Política de privacidad.",
+          "Puedes borrar tus carros en cualquier momento y pedirnos que eliminemos tu cuenta."
+        ]
+      },
+      {
+        "title": "Análisis y estimaciones",
+        "items": [
+          "Los precios, topes de puja, cifras de demanda y comentarios de IA son estimaciones y se ofrecen solo como información. No son asesoría financiera, legal ni profesional, y no garantizamos ganancias ni exactitud. Tú tomas todas las decisiones de compra y venta."
+        ]
+      },
+      {
+        "title": "Sin garantía y límite de responsabilidad",
+        "items": [
+          "El servicio se ofrece «tal cual» y «según disponibilidad», sin garantías de ningún tipo.",
+          "En la medida permitida por la ley, no somos responsables de ganancias perdidas, pérdida de datos, resultados de subastas o del marketplace, restricciones de cuentas en sitios de terceros ni daños indirectos derivados del uso del servicio."
+        ]
+      },
+      {
+        "title": "Cambios y terminación",
+        "items": [
+          "Podemos actualizar estos términos; en ese caso cambiaremos la fecha de arriba y, si sigues usando el servicio, aceptas los nuevos términos.",
+          "Podemos suspender o cerrar cuentas que incumplan estos términos, y tú puedes dejar de usar el servicio cuando quieras."
+        ]
+      }
+    ],
+    "contactTitle": "Contacto",
+    "contactText": "¿Preguntas sobre estos términos? Escribe a",
+    "contactMissing": "Pronto publicaremos aquí un correo de contacto."
   }
 }

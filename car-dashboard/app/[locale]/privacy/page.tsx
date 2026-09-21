@@ -18,6 +18,7 @@ function Rich({ text }: { text: string }) {
 
 export default async function PrivacyPage() {
     const t = await getTranslations("privacy");
+    const tAuth = await getTranslations("auth");
     const sections = t.raw("sections") as Section[];
     // Контактный адрес — переменная окружения PRIVACY_CONTACT_EMAIL (в коде его нет:
     // страница публичная, личную почту в исходники не пишем).
@@ -58,6 +59,10 @@ export default async function PrivacyPage() {
                     )}
                 </p>
             </section>
+
+            <p style={{ fontSize: 14, marginTop: 32 }}>
+                <Link href="/terms" className="link">{tAuth("termsLink")}</Link>
+            </p>
         </main>
     );
 }
