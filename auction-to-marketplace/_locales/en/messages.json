@@ -3,7 +3,7 @@
     "message": "Auction → FB"
   },
   "extDescription": {
-    "message": "Collects vehicle data and photos from an auction page (CarMax / ADESA) and auto-fills the listing form on Facebook Marketplace."
+    "message": "Save cars from CarMax / ADESA to your Auction Flip dashboard and auto-fill Facebook Marketplace listings. Tracks buyer demand."
   },
 
   "openSettingsLink": {

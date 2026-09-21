@@ -3,7 +3,7 @@
     "message": "Auction → FB"
   },
   "extDescription": {
-    "message": "Собирает данные о машине и фото со страницы аукциона (CarMax / ADESA) и автозаполняет форму создания объявления в Facebook Marketplace."
+    "message": "Сохраняет машины с CarMax / ADESA в дашборд Auction Flip и автозаполняет объявления в Facebook Marketplace. Показывает спрос."
   },
 
   "openSettingsLink": {
