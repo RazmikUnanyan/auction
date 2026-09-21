@@ -14,8 +14,9 @@ type SideloadStep = { title: string; text: string };
 
 // Архив расширения для установки из папки (public/downloads/), пока нет публикации в магазине.
 const EXTENSION_ZIP = "/downloads/auction-flip-extension.zip";
-// Скриншоты инструкции: public/extension-guide/01-download.png … 07-connected.png
-const GUIDE_SHOTS = ["01-download.png", "02-unzip.png", "03-extensions-page.png", "04-developer-mode.png", "05-load-unpacked.png", "06-pin.png", "07-connected.png"];
+// Скриншоты инструкции: public/extension-guide/01-download.png … 06-connected.png
+// null — у шага картинки нет (шаг 2, распаковка).
+const GUIDE_SHOTS = ["01-download.png", null, "02-extensions-page.png", "03-developer-mode.png", "04-load-unpacked.png", "05-pin.png", "06-connected.png"];
 
 // В текстах **так** выделяются названия кнопок и пунктов меню.
 function Rich({ text }: { text: string }) {
@@ -117,7 +118,7 @@ export default async function ExtensionPage() {
                                     {i === 0 && (
                                         <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--text-muted)" }}>{t("sideload.fileNote")}</p>
                                     )}
-                                    <GuideImage file={GUIDE_SHOTS[i]} alt={s.title} hint={t("sideload.screenshot")} />
+                                    {GUIDE_SHOTS[i] && <GuideImage file={GUIDE_SHOTS[i]} alt={s.title} hint={t("sideload.screenshot")} />}
                                 </div>
                             </section>
                         ))}
