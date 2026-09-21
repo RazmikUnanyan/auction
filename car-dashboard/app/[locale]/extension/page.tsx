@@ -3,12 +3,19 @@ import { redirect } from "next/navigation";
 import { AlertTriangle, Download } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import ExtensionStatus from "@/components/ExtensionStatus";
+import GuideImage from "@/components/GuideImage";
 import { Link } from "@/i18n/navigation";
 
 export const dynamic = "force-dynamic";
 
 type Step = { title: string; items: string[] };
 type Faq = { q: string; a: string };
+type SideloadStep = { title: string; text: string };
+
+// Архив расширения для установки из папки (public/downloads/), пока нет публикации в магазине.
+const EXTENSION_ZIP = "/downloads/auction-flip-extension.zip";
+// Скриншоты инструкции: public/extension-guide/01-download.png … 07-connected.png
+const GUIDE_SHOTS = ["01-download.png", "02-unzip.png", "03-extensions-page.png", "04-developer-mode.png", "05-load-unpacked.png", "06-pin.png", "07-connected.png"];
 
 // В текстах **так** выделяются названия кнопок и пунктов меню.
 function Rich({ text }: { text: string }) {
@@ -31,6 +38,8 @@ export default async function ExtensionPage() {
     const manual = t.raw("manual") as string[];
     const privacy = t.raw("privacy") as string[];
     const faq = t.raw("faq") as Faq[];
+    const sideloadSteps = t.raw("sideload.steps") as SideloadStep[];
+    const sideloadTrouble = t.raw("sideload.trouble") as string[];
     // Ссылка на страницу расширения в Chrome Web Store — переменная окружения
     // EXTENSION_STORE_URL. Пока её нет, показываем подсказку вместо кнопки.
     const storeUrl = process.env.EXTENSION_STORE_URL;
@@ -69,9 +78,62 @@ export default async function ExtensionPage() {
                         <Download size={16} /> {t("storeBtn")}
                     </a>
                 ) : (
-                    <div style={{ fontSize: 14 }}>{t("storeMissing")}</div>
+                    <>
+                        <a href={EXTENSION_ZIP} download className="btn btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                            <Download size={16} /> {t("sideload.downloadBtn")}
+                        </a>
+                        <div style={{ fontSize: 14, flex: "1 1 260px" }}>{t("storeMissing")}</div>
+                    </>
                 )}
             </div>
+
+            {!storeUrl && (
+                <>
+                    <h2 style={H2}>{t("sideload.title")}</h2>
+                    <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: "0 0 12px" }}>{t("sideload.intro")}</p>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                        {sideloadSteps.map((s, i) => (
+                            <section key={i} className="card" style={{ padding: 20, display: "flex", gap: 16 }}>
+                                <div
+                                    aria-hidden="true"
+                                    style={{
+                                        width: 34,
+                                        height: 34,
+                                        borderRadius: "50%",
+                                        background: "var(--primary)",
+                                        color: "#fff",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        fontWeight: 700,
+                                        flexShrink: 0,
+                                    }}
+                                >
+                                    {i + 1}
+                                </div>
+                                <div style={{ minWidth: 0, flex: 1 }}>
+                                    <h3 style={{ fontSize: 16, margin: "4px 0 8px" }}>{s.title}</h3>
+                                    <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6 }}><Rich text={s.text} /></p>
+                                    {i === 0 && (
+                                        <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--text-muted)" }}>{t("sideload.fileNote")}</p>
+                                    )}
+                                    <GuideImage file={GUIDE_SHOTS[i]} alt={s.title} hint={t("sideload.screenshot")} />
+                                </div>
+                            </section>
+                        ))}
+                    </div>
+
+                    <h3 style={{ fontSize: 16, margin: "24px 0 8px" }}>{t("sideload.updateTitle")}</h3>
+                    <p style={{ fontSize: 14.5, lineHeight: 1.6, margin: 0 }}><Rich text={t("sideload.updateText")} /></p>
+
+                    <h3 style={{ fontSize: 16, margin: "24px 0 8px" }}>{t("sideload.troubleTitle")}</h3>
+                    <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14.5, lineHeight: 1.6 }}>
+                        {sideloadTrouble.map((x, i) => (
+                            <li key={i} style={{ marginBottom: 6 }}><Rich text={x} /></li>
+                        ))}
+                    </ul>
+                </>
+            )}
 
             <h2 style={H2}>{t("whatTitle")}</h2>
             <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14.5, lineHeight: 1.6 }}>

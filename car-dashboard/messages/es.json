@@ -462,7 +462,7 @@
     "connecting": "Conectando…",
     "justConnected": "Extensión conectada a tu cuenta",
     "storeBtn": "Añadir a Chrome",
-    "storeMissing": "La extensión aún no está en Chrome Web Store. Pide el enlace de instalación a quien te dio acceso a este panel.",
+    "storeMissing": "La extensión está esperando la revisión de Google y aún no está en Chrome Web Store. Mientras tanto instálala desde un archivo: son unos dos minutos (guía abajo).",
     "whatTitle": "Qué hace la extensión",
     "what": [
       "**Guarda coches** de CarMax Auctions y ADESA en este panel con un clic (fotos, precio, VIN, kilometraje y el informe AutoCheck).",
@@ -566,7 +566,52 @@
       "Abre este panel e inicia sesión: la extensión se conecta sola."
     ],
     "needExtensionLink": "Se necesita la extensión. Cómo instalarla",
-    "privacyLink": "Leer la política de privacidad completa"
+    "privacyLink": "Leer la política de privacidad completa",
+    "sideload": {
+      "title": "Instalar desde un archivo (hasta que Chrome Web Store la apruebe)",
+      "intro": "Chrome puede cargar la extensión directamente desde una carpeta. Lo haces una sola vez; después funciona igual que una extensión de la tienda. Usa Google Chrome (o Edge / Brave) en un computador.",
+      "downloadBtn": "Descargar la extensión (.zip)",
+      "fileNote": "Archivo: auction-flip-extension.zip, unos 50 KB.",
+      "screenshot": "Aquí va la captura de pantalla",
+      "steps": [
+        {
+          "title": "Descarga la extensión",
+          "text": "Pulsa **Descargar la extensión (.zip)** arriba. El archivo **auction-flip-extension.zip** aparece en tu carpeta de Descargas."
+        },
+        {
+          "title": "Descomprímelo en una carpeta permanente",
+          "text": "Haz clic derecho en el zip y elige **Extraer todo…** (en Mac: doble clic). Deja la carpeta en un lugar permanente, por ejemplo **Documentos\\auction-flip-extension**. No la borres ni la muevas después: Chrome carga la extensión desde esa carpeta."
+        },
+        {
+          "title": "Abre la página de extensiones",
+          "text": "En Chrome escribe **chrome://extensions** en la barra de direcciones y pulsa Enter."
+        },
+        {
+          "title": "Activa el modo de desarrollador",
+          "text": "Activa **Modo de desarrollador** en la esquina superior derecha. Aparecen botones nuevos arriba a la izquierda."
+        },
+        {
+          "title": "Carga la carpeta",
+          "text": "Pulsa **Cargar descomprimida** y elige la carpeta descomprimida, la que contiene el archivo **manifest.json** (ábrela hasta ver manifest.json dentro y pulsa **Seleccionar carpeta**). La tarjeta **Auction → FB** aparece en la lista."
+        },
+        {
+          "title": "Fija la extensión",
+          "text": "Pulsa el icono de puzle en la barra de Chrome y fija **Auction → FB**, para ver siempre su icono."
+        },
+        {
+          "title": "Abre el panel",
+          "text": "Abre este panel e inicia sesión. La extensión se conecta sola a tu cuenta. Comprueba que **Estado de tu configuración** al inicio de esta página se pone en verde."
+        }
+      ],
+      "updateTitle": "Cómo actualizar",
+      "updateText": "Cuando salga una versión nueva, descarga el zip nuevo, descomprímelo sobre la misma carpeta (reemplaza los archivos), abre **chrome://extensions** y pulsa la flecha redonda de **recargar** en la tarjeta de la extensión. Cuando Chrome Web Store apruebe la extensión, elimina esta copia manual e instálala desde la tienda.",
+      "troubleTitle": "Si algo sale mal",
+      "trouble": [
+        "**«Falta el archivo de manifiesto o no se puede leer»**: elegiste la carpeta equivocada. Elige la que tiene manifest.json directamente dentro, no una carpeta que contiene otra carpeta.",
+        "**La extensión desapareció tras reiniciar**: la carpeta se movió o se borró. Vuelve a ponerla o cárgala de nuevo.",
+        "**Un botón rojo «Errores» en la tarjeta**: descomprime otra vez en una carpeta nueva y cárgala de nuevo."
+      ]
+    }
   },
   "privacy": {
     "title": "Política de privacidad",

@@ -462,7 +462,7 @@
     "connecting": "Connecting…",
     "justConnected": "Extension connected to your account",
     "storeBtn": "Add to Chrome",
-    "storeMissing": "The extension is not in the Chrome Web Store yet. Ask the person who gave you access to this dashboard for the installation link.",
+    "storeMissing": "The extension is waiting for Google's review and is not in the Chrome Web Store yet. Meanwhile install it from a file: it takes about two minutes (guide below).",
     "whatTitle": "What the extension does",
     "what": [
       "**Saves cars** from CarMax Auctions and ADESA into this dashboard with one click (photos, price, VIN, mileage and the AutoCheck report).",
@@ -566,7 +566,52 @@
       "Open this dashboard and log in: the extension connects by itself."
     ],
     "needExtensionLink": "Extension required. How to install",
-    "privacyLink": "Read the full privacy policy"
+    "privacyLink": "Read the full privacy policy",
+    "sideload": {
+      "title": "Install from a file (until the Chrome Web Store approves it)",
+      "intro": "Chrome can load the extension straight from a folder. You do this once; after that it works exactly like a store extension. Use Google Chrome (or Edge / Brave) on a computer.",
+      "downloadBtn": "Download the extension (.zip)",
+      "fileNote": "File: auction-flip-extension.zip, about 50 KB.",
+      "screenshot": "Screenshot goes here",
+      "steps": [
+        {
+          "title": "Download the extension",
+          "text": "Click **Download the extension (.zip)** above. The file **auction-flip-extension.zip** appears in your Downloads folder."
+        },
+        {
+          "title": "Unzip it into a permanent folder",
+          "text": "Right-click the zip and choose **Extract all…** (Mac: double-click it). Put the folder somewhere permanent, for example **Documents\\auction-flip-extension**. Do not delete or move it later: Chrome loads the extension from this folder."
+        },
+        {
+          "title": "Open the extensions page",
+          "text": "In Chrome type **chrome://extensions** in the address bar and press Enter."
+        },
+        {
+          "title": "Turn on Developer mode",
+          "text": "Switch on **Developer mode** in the top-right corner of the page. New buttons appear at the top left."
+        },
+        {
+          "title": "Load the folder",
+          "text": "Click **Load unpacked** and choose the unzipped folder, the one that contains the file **manifest.json** (open it, so you see manifest.json inside, and click **Select Folder**). The card **Auction → FB** appears in the list."
+        },
+        {
+          "title": "Pin the extension",
+          "text": "Click the puzzle icon in the Chrome toolbar and pin **Auction → FB**, so its icon is always visible."
+        },
+        {
+          "title": "Open the dashboard",
+          "text": "Open this dashboard and log in. The extension connects to your account by itself. Check that **Your setup status** at the top of this page turns green."
+        }
+      ],
+      "updateTitle": "How to update",
+      "updateText": "When a new version is released, download the new zip, unzip it over the same folder (replace the files), then open **chrome://extensions** and click the round **reload** arrow on the extension card. Once the extension is approved in the Chrome Web Store, remove this manual copy and install it from the store.",
+      "troubleTitle": "If something goes wrong",
+      "trouble": [
+        "**“Manifest file is missing or unreadable”**: you selected the wrong folder. Choose the one that has manifest.json directly inside, not a folder that contains another folder.",
+        "**The extension disappeared after a restart**: the folder was moved or deleted. Put it back or load it again.",
+        "**A red “Errors” button on the card**: unzip again into a new folder and load it once more."
+      ]
+    }
   },
   "privacy": {
     "title": "Privacy Policy",
