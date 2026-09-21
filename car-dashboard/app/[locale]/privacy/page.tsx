@@ -28,8 +28,8 @@ export default async function PrivacyPage() {
         <main className="page" style={{ maxWidth: 780, margin: "0 auto" }}>
             <nav style={{ display: "flex", gap: 12, justifyContent: "flex-end", fontSize: 13, marginBottom: 8 }} aria-label="Language">
                 <Link href="/privacy" locale="en" className="link">English</Link>
-                <Link href="/privacy" locale="ru" className="link">Русский</Link>
                 <Link href="/privacy" locale="es" className="link">Español</Link>
+                <Link href="/privacy" locale="ru" className="link">Русский</Link>
             </nav>
 
             <h1 className="page-title">{t("title")}</h1>

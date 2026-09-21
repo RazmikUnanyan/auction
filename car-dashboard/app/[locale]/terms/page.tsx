@@ -28,8 +28,8 @@ export default async function TermsPage() {
         <main className="page" style={{ maxWidth: 780, margin: "0 auto" }}>
             <nav style={{ display: "flex", gap: 12, justifyContent: "flex-end", fontSize: 13, marginBottom: 8 }} aria-label="Language">
                 <Link href="/terms" locale="en" className="link">English</Link>
-                <Link href="/terms" locale="ru" className="link">Русский</Link>
                 <Link href="/terms" locale="es" className="link">Español</Link>
+                <Link href="/terms" locale="ru" className="link">Русский</Link>
             </nav>
 
             <h1 className="page-title">{t("title")}</h1>
