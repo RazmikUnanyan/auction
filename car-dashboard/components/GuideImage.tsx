@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 // Скриншот для инструкции из public/extension-guide/. Пока файла нет, показывает
 // пунктирную заглушку с именем файла — положи картинку в public, и она появится сама.
-export default function GuideImage({ file, alt, hint }: { file: string; alt: string; hint: string }) {
+export default function GuideImage({ file, src: srcProp, alt, hint, hideWhenMissing = false }: { file?: string; src?: string; alt: string; hint?: string; hideWhenMissing?: boolean }) {
+    const src = srcProp ?? `/extension-guide/${file}`;
     const [missing, setMissing] = useState(false);
     const ref = useRef<HTMLImageElement>(null);
 
@@ -15,6 +16,7 @@ export default function GuideImage({ file, alt, hint }: { file: string; alt: str
     }, []);
 
     if (missing) {
+        if (hideWhenMissing) return null;
         return (
             <div
                 style={{
@@ -29,7 +31,7 @@ export default function GuideImage({ file, alt, hint }: { file: string; alt: str
                 }}
             >
                 <div style={{ fontWeight: 600, marginBottom: 4 }}>{hint}</div>
-                <code>public/extension-guide/{file}</code>
+                <code>public{src}</code>
             </div>
         );
     }
@@ -38,7 +40,7 @@ export default function GuideImage({ file, alt, hint }: { file: string; alt: str
         // eslint-disable-next-line @next/next/no-img-element
         <img
             ref={ref}
-            src={`/extension-guide/${file}`}
+            src={src}
             alt={alt}
             onError={() => setMissing(true)}
             style={{ display: "block", marginTop: 12, maxWidth: "100%", borderRadius: 10, border: "1px solid var(--border, #e2e8f0)" }}

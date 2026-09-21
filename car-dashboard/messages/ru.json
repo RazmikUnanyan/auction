@@ -100,7 +100,9 @@
     "noResults": "Ничего не найдено по этим фильтрам.",
     "deleteRow": "Удалить",
     "deleteConfirmOne": "Удалить эту машину из списка?",
-    "deleteConfirmMany": "Удалить {count, plural, one {# машину} few {# машины} many {# машин} other {# машины}} из списка?"
+    "deleteConfirmMany": "Удалить {count, plural, one {# машину} few {# машины} many {# машин} other {# машины}} из списка?",
+    "emptyHowTo": "Откройте любой лот на CarMax Auctions или ADESA и нажмите зелёную кнопку «+ В Dashboard» в правом нижнем углу. Машина появится здесь через несколько секунд.",
+    "emptyImageAlt": "Пример: кнопка «+ В Dashboard» на странице лота аукциона"
   },
   "autocheck": {
     "badgeYes": "✓ Есть",

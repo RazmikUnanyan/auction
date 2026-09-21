@@ -100,7 +100,9 @@
     "noResults": "No se encontró nada con estos filtros.",
     "deleteRow": "Eliminar",
     "deleteConfirmOne": "¿Eliminar este coche de la lista?",
-    "deleteConfirmMany": "¿Eliminar {count, plural, one {# coche} other {# coches}} de la lista?"
+    "deleteConfirmMany": "¿Eliminar {count, plural, one {# coche} other {# coches}} de la lista?",
+    "emptyHowTo": "Abre cualquier lote en CarMax Auctions o ADESA y pulsa el botón verde «+ Al Dashboard» en la esquina inferior derecha. El coche aparece aquí en unos segundos.",
+    "emptyImageAlt": "Ejemplo: el botón «+ Al Dashboard» en la página de un lote de la subasta"
   },
   "autocheck": {
     "badgeYes": "✓ Sí",
