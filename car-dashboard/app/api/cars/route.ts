@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { parseCar, serializeCarInput, normalizeCarInput } from "@/lib/car";
+import { ARCHIVE_STATUS, parseCar, serializeCarInput, normalizeCarInput } from "@/lib/car";
 import { getRequestUserId } from "@/lib/auth/request-user";
 
 // CORS + Authorization в заголовках — этот эндпоинт (с ?vin=) вызывается
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(car, { headers: CORS_HEADERS });
   }
 
-  const cars = await prisma.car.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+  const cars = await prisma.car.findMany({ where: { userId, status: { not: ARCHIVE_STATUS } }, orderBy: { createdAt: "desc" } });
   return NextResponse.json(cars.map(parseCar));
 }
 

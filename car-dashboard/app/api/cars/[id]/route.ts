@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { parseCar, serializeCarInput, normalizeCarInput } from "@/lib/car";
+import { parseCar, serializeCarInput, normalizeCarInput, buildArchiveUpdate } from "@/lib/car";
 import { getRequestUserId } from "@/lib/auth/request-user";
 
 // CORS открыт, потому что этот эндпоинт читает браузерное расширение
@@ -88,7 +88,25 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  const result = await prisma.car.deleteMany({ where: { id, userId } });
+
+  // "Удаление" машины на самом деле архивирует её (см. buildArchiveUpdate в
+  // lib/car.ts): строка остаётся в БД со статусом "archive", урезанная до
+  // базовых полей, MMR и одного фото. Читаем текущие фото, чтобы оставить
+  // только первое, — buildArchiveUpdate само данные не читает.
+  const current = await prisma.car.findFirst({ where: { id, userId }, select: { images: true } });
+  if (!current) {
+    return NextResponse.json({ error: "not found" }, { status: 404, headers: CORS_HEADERS });
+  }
+
+  let firstImage: string[] = [];
+  try {
+    const parsed = JSON.parse(current.images);
+    if (Array.isArray(parsed) && typeof parsed[0] === "string") firstImage = [parsed[0]];
+  } catch {
+    firstImage = [];
+  }
+
+  const result = await prisma.car.updateMany({ where: { id, userId }, data: buildArchiveUpdate(firstImage) });
   if (result.count === 0) {
     return NextResponse.json({ error: "not found" }, { status: 404, headers: CORS_HEADERS });
   }

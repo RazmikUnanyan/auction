@@ -377,6 +377,18 @@
   "admin": {
     "pageTitle": "Admin · Users",
     "pageSubtitle": "{count, plural, one {# user} other {# users}} total",
+    "archivedTitle": "Archived cars",
+    "archivedSubtitle": "{count, plural, one {# car} other {# cars}} deleted by users — kept as a basic record with MMR and one photo",
+    "archivedEmpty": "No archived cars yet.",
+    "archivedHeaders": {
+      "car": "Car",
+      "vin": "VIN",
+      "mileage": "Mileage",
+      "mmr": "MMR",
+      "price": "Price",
+      "owner": "Owner",
+      "archivedAt": "Archived"
+    },
     "periods": {
       "day": "Today",
       "week": "This week",

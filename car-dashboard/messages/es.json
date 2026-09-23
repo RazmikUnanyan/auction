@@ -377,6 +377,18 @@
   "admin": {
     "pageTitle": "Admin · Usuarios",
     "pageSubtitle": "{count, plural, one {# usuario} other {# usuarios}} en total",
+    "archivedTitle": "Coches archivados",
+    "archivedSubtitle": "{count, plural, one {# coche} other {# coches}} eliminados por usuarios — queda un registro básico con MMR y una foto",
+    "archivedEmpty": "Todavía no hay coches archivados.",
+    "archivedHeaders": {
+      "car": "Coche",
+      "vin": "VIN",
+      "mileage": "Kilometraje",
+      "mmr": "MMR",
+      "price": "Precio",
+      "owner": "Propietario",
+      "archivedAt": "Archivado"
+    },
     "periods": {
       "day": "Hoy",
       "week": "Esta semana",

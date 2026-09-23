@@ -1,4 +1,4 @@
-import type { Car as PrismaCar, Prisma } from "@prisma/client";
+import { Prisma, type Car as PrismaCar } from "@prisma/client";
 
 // Разобранная версия Car для использования в UI — JSON-строки полей
 // images/features/damage превращены обратно в массивы. Сами байты
@@ -153,4 +153,63 @@ export function serializeCarInput(input: CarInput) {
     features: input.features ? JSON.stringify(input.features) : undefined,
     images: input.images ? JSON.stringify(input.images) : undefined,
   };
+}
+
+// "Удаление" машины из CarTable на самом деле архивирует её (см. DELETE
+// /api/cars/[id]) — строка остаётся в БД со статусом "archive" вместо того,
+// чтобы правда исчезнуть. Из обычных списков (дашборд, анализ, сравнение,
+// /api/cars) archive-машины исключены фильтром по статусу; посмотреть их
+// может только админ на /admin (см. lib/admin-archived-cars.ts).
+export const ARCHIVE_STATUS = "archive";
+
+// Данные для перевода машины в архив: базовые поля (марка/модель/VIN/год/...),
+// MMR и одно фото остаются, всё "детальное" стирается — AI-анализ, отчёт
+// AutoCheck, полное описание, файл отчёта, заметки по расходам. firstImage —
+// не более одного элемента (первое фото машины, взятое до архивации).
+export function buildArchiveUpdate(firstImage: string[]) {
+  return {
+    status: ARCHIVE_STATUS,
+    images: JSON.stringify(firstImage),
+    damage: "[]",
+    features: "[]",
+    description: null,
+    reportFileName: null,
+    reportFileType: null,
+    reportFileData: null,
+    hasReport: false,
+    hasAutoCheck: false,
+    autoCheckVin: null,
+    autoCheckClass: null,
+    autoCheckAge: null,
+    autoCheckLastState: null,
+    autoCheckTitleNumber: null,
+    autoCheckOwnerStartDate: null,
+    autoCheckLastEventDate: null,
+    autoCheckOdometer: null,
+    autoCheckOdometerDate: null,
+    autoCheckRecordCount: null,
+    autoCheckProblems: Prisma.DbNull,
+    autoCheckRecalls: Prisma.DbNull,
+    autoCheckOdometerChecks: Prisma.DbNull,
+    autoCheckHistoryEvents: Prisma.DbNull,
+    autoCheckFetchedAt: null,
+    aiTitleStatus: null,
+    aiOpenComplaints: null,
+    aiOwnersCount: null,
+    aiMinBid: null,
+    aiMaxBid: null,
+    aiPurchaseFee: null,
+    aiTargetPrice: null,
+    aiSaleFee: null,
+    aiNetProceeds: null,
+    aiExpectedProfit: null,
+    aiRiskLevel: null,
+    aiComment: null,
+    aiAnalyzedAt: null,
+    expensesNotes: null,
+    expensesTotal: 0,
+    soldPrice: null,
+    soldAt: null,
+    listedAt: null,
+  } satisfies Prisma.CarUpdateManyMutationInput;
 }

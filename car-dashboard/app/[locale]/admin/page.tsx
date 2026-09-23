@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { getAdminUserStats } from "@/lib/admin-stats";
+import { getArchivedCars } from "@/lib/admin-archived-cars";
 import AdminUsersPage from "@/components/AdminUsersPage";
+import AdminArchivedCars from "@/components/AdminArchivedCars";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +15,7 @@ export default async function Admin() {
         redirect("/");
     }
 
-    const stats = await getAdminUserStats();
+    const [stats, archivedCars] = await Promise.all([getAdminUserStats(), getArchivedCars()]);
     const t = await getTranslations("admin");
 
     return (
@@ -24,6 +26,7 @@ export default async function Admin() {
                     <div className="page-subtitle">{t("pageSubtitle", { count: stats.totalUsers })}</div>
                 </div>
             </div>
+            <AdminArchivedCars cars={archivedCars} />
             <AdminUsersPage stats={stats} />
         </main>
     );

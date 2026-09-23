@@ -377,6 +377,18 @@
   "admin": {
     "pageTitle": "Админ · Пользователи",
     "pageSubtitle": "{count, plural, one {# пользователь} few {# пользователя} many {# пользователей} other {# пользователя}} всего",
+    "archivedTitle": "Архив машин",
+    "archivedSubtitle": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}} удалено пользователями — остались базовая запись, MMR и одно фото",
+    "archivedEmpty": "Архив пока пуст.",
+    "archivedHeaders": {
+      "car": "Машина",
+      "vin": "VIN",
+      "mileage": "Пробег",
+      "mmr": "MMR",
+      "price": "Цена",
+      "owner": "Владелец",
+      "archivedAt": "В архиве с"
+    },
     "periods": {
       "day": "За день",
       "week": "За неделю",

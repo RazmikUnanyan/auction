@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
+import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
 import FbSyncButton from "@/components/FbSyncButton";
 import ExtensionRequiredBanner from "@/components/ExtensionRequiredBanner";
@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const t = await getTranslations("dashboard");
-  const cars = await prisma.car.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
+  const cars = await prisma.car.findMany({ where: { userId: user.id, status: { not: ARCHIVE_STATUS } }, orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
   const parsed = cars.map(parseCarListItem);
   const inquiryGroups = await prisma.fbInquiry.groupBy({ by: ["carId"], where: { userId: user.id }, _count: { _all: true } });
   // Последняя цена, прочитанная расширением с Facebook, по каждой машине —
