@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { Puzzle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
@@ -38,6 +39,29 @@ export default async function DashboardPage() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <FbSyncButton />
+        </div>
+      </div>
+
+      {/* Временная подсказка, пока кнопка выше не так надёжна, как синк из
+          попапа расширения (там нет 2-минутного ожидания через service
+          worker, см. FbSyncButton.tsx) — убрать, когда все обновятся на
+          extension v0.16.5+ и дашборд-кнопка станет полностью надёжной. */}
+      <div
+        className="card"
+        style={{
+          display: "flex",
+          gap: 12,
+          alignItems: "flex-start",
+          padding: "14px 16px",
+          marginBottom: 16,
+          background: "var(--primary-soft)",
+          borderColor: "var(--primary)",
+        }}
+      >
+        <Puzzle size={20} style={{ color: "var(--primary)", flexShrink: 0, marginTop: 2 }} />
+        <div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 2 }}>{t("syncTipTitle")}</div>
+          <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>{t("syncTipText")}</div>
         </div>
       </div>
 

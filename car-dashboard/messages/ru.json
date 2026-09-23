@@ -73,7 +73,9 @@
     "subtitleCount": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}} в базе",
     "addCar": "+ Добавить машину",
     "hint": "Хочешь проверить спрос перед покупкой? Сделай анализ и опубликуй машину в Facebook Marketplace до того, как её купить.",
-    "supportedAuctions": "Поддерживаются аукционы: CarMax Auctions и ADESA. Manheim появится позже."
+    "supportedAuctions": "Поддерживаются аукционы: CarMax Auctions и ADESA. Manheim появится позже.",
+    "syncTipTitle": "Пока самый надёжный способ синхронизации — через само расширение",
+    "syncTipText": "Нажмите на значок Auction Flip на панели браузера, затем «Sync Facebook inbox» — достаточно раз в день, чтобы спрос и цены были актуальны. Мы работаем над тем, чтобы кнопка выше тоже стала надёжной."
   },
   "carTable": {
     "searchPlaceholder": "Поиск: VIN, марка, модель...",
