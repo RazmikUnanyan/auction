@@ -112,15 +112,18 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
   const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
   const [demandCarId, setDemandCarId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("new");
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const router = useRouter();
 
+  // "New" — первая вкладка и фильтр по умолчанию (см. statusFilter выше):
+  // это то, с чем чаще всего работают сразу после захвата машины с аукциона.
   const STATUS_TABS = [
+    { value: "new", label: tStatus("new") },
     { value: "all", label: t("statusTabAll") },
-    ...STATUS_VALUES.map((v) => ({ value: v, label: tStatus(v) })),
+    ...STATUS_VALUES.filter((v) => v !== "new").map((v) => ({ value: v, label: tStatus(v) })),
   ];
 
   const statusCounts = useMemo(() => {
