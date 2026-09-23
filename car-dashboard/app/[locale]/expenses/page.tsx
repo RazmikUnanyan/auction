@@ -32,7 +32,7 @@ export default async function Expenses() {
                     <div className="page-subtitle">{t("pageSubtitle")}</div>
                 </div>
             </div>
-            <ExpensesPage cars={parsed} />
+            <ExpensesPage cars={parsed} userSince={user.createdAt.toISOString()} />
         </main>
     );
 }

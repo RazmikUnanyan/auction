@@ -120,7 +120,7 @@ function EditableAmount({
 const STATUS_FILTER_VALUES = ["all", "sold", "listed"] as const;
 type StatusFilter = (typeof STATUS_FILTER_VALUES)[number];
 
-export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParsed[] }) {
+export default function ExpensesPage({ cars: initialCars, userSince }: { cars: CarWithParsed[]; userSince: string }) {
     const t = useTranslations("expenses");
     const tStatus = useTranslations("statuses");
     const locale = useLocale();
@@ -173,9 +173,21 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
         return groups;
     }, [filteredCars, safeYear]);
 
+    // Месяцы до регистрации пользователя не могут иметь данных в принципе —
+    // в самом раннем (первом) году вкладки для них не показываем вовсе, а не
+    // просто гасим. У остальных лет (после года регистрации) вкладки — все
+    // 12 месяцев, как обычно.
+    const signupDate = useMemo(() => new Date(userSince), [userSince]);
+    const signupYear = signupDate.getFullYear();
+    const firstVisibleMonth = safeYear === signupYear ? signupDate.getMonth() : 0;
+    const visibleMonthIndexes = useMemo(
+        () => Array.from({ length: 12 }, (_, i) => i).filter((i) => i >= firstVisibleMonth),
+        [firstVisibleMonth]
+    );
+
     const monthsWithData = useMemo(
-        () => monthGroups.map((_, i) => i).filter((i) => monthGroups[i].length > 0),
-        [monthGroups]
+        () => visibleMonthIndexes.filter((i) => monthGroups[i].length > 0),
+        [monthGroups, visibleMonthIndexes]
     );
 
     const [month, setMonth] = useState<number>(() => new Date().getMonth());
@@ -381,15 +393,15 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                 </div>
             ) : (
                 <div className="tabs">
-                    {monthGroups.map((group, i) => (
+                    {visibleMonthIndexes.map((i) => (
                         <button
                             key={i}
                             className={"tab-btn" + (activeMonth === i ? " active" : "")}
                             onClick={() => setMonth(i)}
-                            disabled={group.length === 0}
-                            style={group.length === 0 ? { opacity: 0.4, cursor: "default" } : undefined}
+                            disabled={monthGroups[i].length === 0}
+                            style={monthGroups[i].length === 0 ? { opacity: 0.4, cursor: "default" } : undefined}
                         >
-                            {capitalize(monthFormatter.format(new Date(safeYear, i, 1)))} ({group.length})
+                            {capitalize(monthFormatter.format(new Date(safeYear, i, 1)))} ({monthGroups[i].length})
                         </button>
                     ))}
                 </div>
