@@ -47,16 +47,26 @@ export async function PATCH(
   const { id } = await params;
   const raw = await req.json();
   const body = normalizeCarInput(raw);
-  const data: ReturnType<typeof serializeCarInput> & { soldAt?: Date | null } = serializeCarInput(body);
+  const data: ReturnType<typeof serializeCarInput> & { soldAt?: Date | null; listedAt?: Date | null } = serializeCarInput(body);
 
-  // soldAt выставляется автоматически по переходу статуса, а не руками —
-  // это дата, по которой машина попадает в нужный месяц на странице /expenses.
+  // soldAt/listedAt выставляются автоматически по переходу статуса, а не
+  // руками — это даты, по которым машина попадает в нужный месяц на
+  // странице /expenses (см. components/ExpensesPage.tsx: sold-машины
+  // группируются по soldAt, listed-неproданные всегда показываются в
+  // текущем месяце, listedAt хранится для истории).
   if (body.status !== undefined) {
     const current = await prisma.car.findFirst({ where: { id, userId }, select: { status: true } });
     if (body.status === "sold" && current?.status !== "sold") {
       data.soldAt = new Date();
     } else if (body.status !== "sold" && current?.status === "sold") {
       data.soldAt = null;
+    }
+    if (body.status === "listed" && current?.status !== "listed") {
+      data.listedAt = new Date();
+    } else if (body.status === "new" && current?.status !== "new") {
+      // Возврат в "new" — машину публикуют заново с нуля, старая дата публикации неактуальна.
+      // При listed -> sold listedAt намеренно не трогаем, это история.
+      data.listedAt = null;
     }
   }
 

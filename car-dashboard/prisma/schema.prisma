@@ -111,13 +111,17 @@ model Car {
   // Расходы, итоговая цена продажи и дата продажи — забиваются на странице
   // /expenses. expensesNotes — вольный текст ("тормозные колодки $120,
   // буксировка $80..."), expensesTotal — сумма, которую из этого текста
-  // считает Gemini (см. POST /api/cars/[id]/expenses-total). soldAt
-  // выставляется автоматически при переходе status -> "sold" (см. PATCH
-  // /api/cars/[id]) и используется, чтобы отнести машину к месяцу продажи.
+  // считает Gemini (см. POST /api/cars/[id]/expenses-total). soldAt и
+  // listedAt выставляются автоматически при переходе status -> "sold" /
+  // "listed" (см. PATCH /api/cars/[id]). soldAt относит проданную машину к
+  // месяцу продажи; listedAt хранится для истории, а не для группировки —
+  // опубликованная, но ещё не проданная машина показывается в текущем
+  // месяце на /expenses (вычисляется на лету, см. components/ExpensesPage.tsx).
   expensesNotes String?
   expensesTotal Float?    @default(0)
   soldPrice     Float?
   soldAt        DateTime?
+  listedAt      DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

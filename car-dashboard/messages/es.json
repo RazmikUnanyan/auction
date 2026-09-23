@@ -306,11 +306,13 @@
   },
   "expenses": {
     "pageTitle": "Gastos",
-    "pageSubtitle": "Coches vendidos agrupados por el mes de venta — gastos, precio de venta y beneficio",
-    "noCars": "Todavía no hay coches vendidos",
-    "noCarsHint": "Cambia el estado de un coche a «Vendido» en el panel — aparecerá aquí, en el mes en que se vendió.",
+    "pageSubtitle": "Coches publicados y vendidos agrupados por mes — gastos, precio de venta y beneficio. Los publicados pasan al mes actual mientras no se vendan.",
+    "noCars": "Todavía no hay coches publicados ni vendidos",
+    "noCarsHint": "Cambia el estado de un coche a «Publicado» o «Vendido» en el panel — aparecerá aquí automáticamente.",
     "monthNoCars": "Todavía no hay nada aquí",
-    "monthNoCarsHint": "Elige otro mes arriba, u otro año — los coches vendidos aparecerán aquí automáticamente.",
+    "monthNoCarsHint": "Elige otro mes arriba, otro año, u otro filtro de estado — los coches aparecerán aquí automáticamente.",
+    "statusTabAll": "Todos",
+    "tabWithCount": "{label} ({count})",
     "yearLabel": "Año:",
     "yearSummary": {
       "spent": "Gastado este año",
@@ -321,7 +323,8 @@
     "headers": {
       "car": "Coche",
       "vin": "VIN",
-      "soldDate": "Fecha de venta",
+      "status": "Estado",
+      "soldDate": "Fecha",
       "purchasePrice": "Precio de compra",
       "expenses": "Gastos",
       "totalCost": "Costo total",

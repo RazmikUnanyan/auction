@@ -12,8 +12,13 @@ export default async function Expenses() {
     if (!user) redirect("/login");
 
     const t = await getTranslations("expenses");
+    // Опубликованные (listed), но ещё не проданные машины тоже показываются
+    // здесь — их можно отфильтровать отдельно от проданных на клиенте
+    // (components/ExpensesPage.tsx). Сортировка по soldAt приемлема: у
+    // listed-машин soldAt всегда null, ExpensesPage всё равно перегруппирует
+    // список по месяцам сам.
     const cars = await prisma.car.findMany({
-        where: { userId: user.id, status: "sold" },
+        where: { userId: user.id, status: { in: ["sold", "listed"] } },
         orderBy: { soldAt: "desc" },
         select: CAR_LIST_SELECT,
     });

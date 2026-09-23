@@ -38,7 +38,7 @@ export const CAR_LIST_SELECT = {
   mileage: true, transmission: true, drivetrain: true, engine: true, body: true,
   exteriorColor: true, interiorColor: true, location: true, price: true, mmr: true,
   status: true, hasReport: true,
-  expensesNotes: true, expensesTotal: true, soldPrice: true, soldAt: true,
+  expensesNotes: true, expensesTotal: true, soldPrice: true, soldAt: true, listedAt: true,
   aiTitleStatus: true, aiOpenComplaints: true, aiOwnersCount: true, aiMinBid: true,
   aiMaxBid: true, aiPurchaseFee: true, aiTargetPrice: true, aiSaleFee: true,
   aiNetProceeds: true, aiExpectedProfit: true, aiRiskLevel: true, aiComment: true,

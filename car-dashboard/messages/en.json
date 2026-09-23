@@ -306,11 +306,13 @@
   },
   "expenses": {
     "pageTitle": "Expenses",
-    "pageSubtitle": "Sold cars grouped by the month they were sold — expenses, sale price and profit",
-    "noCars": "No sold cars yet",
-    "noCarsHint": "Switch a car's status to \"Sold\" on the dashboard — it'll show up here, filed under the month it sold.",
+    "pageSubtitle": "Listed and sold cars grouped by month — expenses, sale price and profit. Listed cars carry over into the current month until they're sold.",
+    "noCars": "No listed or sold cars yet",
+    "noCarsHint": "Switch a car's status to \"Listed\" or \"Sold\" on the dashboard — it'll show up here automatically.",
     "monthNoCars": "Nothing here yet",
-    "monthNoCarsHint": "Pick another month above, or another year — sold cars will show up here automatically.",
+    "monthNoCarsHint": "Pick another month above, another year, or another status filter — cars will show up here automatically.",
+    "statusTabAll": "All",
+    "tabWithCount": "{label} ({count})",
     "yearLabel": "Year:",
     "yearSummary": {
       "spent": "Spent this year",
@@ -321,7 +323,8 @@
     "headers": {
       "car": "Car",
       "vin": "VIN",
-      "soldDate": "Sold on",
+      "status": "Status",
+      "soldDate": "Date",
       "purchasePrice": "Purchase price",
       "expenses": "Expenses",
       "totalCost": "Total cost",

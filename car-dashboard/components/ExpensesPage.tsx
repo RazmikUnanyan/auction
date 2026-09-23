@@ -18,11 +18,23 @@ function fmt(n: number) {
     return sign + "$" + Math.round(Math.abs(n)).toLocaleString();
 }
 
-// Продажа могла случиться до того, как в базе появилось поле soldAt —
-// для таких старых записей падаем на updatedAt, чтобы машина всё равно
-// попала в какой-то месяц, а не пропала со страницы.
+// Месяц, в который попадает машина на этой странице. Проданные — по дате
+// продажи (soldAt; для старых записей до появления этого поля падаем на
+// updatedAt, чтобы машина не пропала со страницы). Опубликованные, но ещё
+// не проданные — всегда в текущем месяце: это вычисляется на лету при
+// каждом рендере, поэтому такая машина сама "переезжает" в новую вкладку
+// месяца, как только наступает следующий месяц, без каких-либо крон-джобов.
 function bucketDate(car: CarWithParsed): Date {
-    return new Date(car.soldAt ?? car.updatedAt);
+    if (car.status === "sold") return new Date(car.soldAt ?? car.updatedAt);
+    return new Date();
+}
+
+// Дата, которая показывается в столбце таблицы — в отличие от bucketDate,
+// это не "текущая дата" для listed-машин, а реальная дата события (когда
+// опубликована), иначе колонка была бы одинаковой у всех неproданных строк.
+function displayDate(car: CarWithParsed): Date | null {
+    if (car.status === "sold") return new Date(car.soldAt ?? car.updatedAt);
+    return car.listedAt ? new Date(car.listedAt) : null;
 }
 
 type Row = {
@@ -104,20 +116,40 @@ function EditableAmount({
     );
 }
 
+const STATUS_FILTER_VALUES = ["all", "sold", "listed"] as const;
+type StatusFilter = (typeof STATUS_FILTER_VALUES)[number];
+
 export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParsed[] }) {
     const t = useTranslations("expenses");
+    const tStatus = useTranslations("statuses");
     const locale = useLocale();
     const [cars, setCars] = useState(initialCars);
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
     const [savingId, setSavingId] = useState<string | null>(null);
     const [calcId, setCalcId] = useState<string | null>(null);
     const [calcErrors, setCalcErrors] = useState<Record<string, string>>({});
 
+    const statusCounts = useMemo(() => {
+        const counts: Record<string, number> = { all: cars.length };
+        for (const car of cars) counts[car.status] = (counts[car.status] ?? 0) + 1;
+        return counts;
+    }, [cars]);
+
+    // Отфильтрованный по статусу набор — из него считаются года, вкладки
+    // месяцев и суммы. Сам `cars` не трогаем: полный список нужен, чтобы
+    // верхний empty-state ("нет вообще ни одной машины") не путался с
+    // "у этого фильтра/месяца пусто" (см. монтаж ниже).
+    const filteredCars = useMemo(
+        () => (statusFilter === "all" ? cars : cars.filter((c) => c.status === statusFilter)),
+        [cars, statusFilter]
+    );
+
     const years = useMemo(() => {
         const set = new Set<number>();
         set.add(new Date().getFullYear());
-        for (const car of cars) set.add(bucketDate(car).getFullYear());
+        for (const car of filteredCars) set.add(bucketDate(car).getFullYear());
         return Array.from(set).sort((a, b) => b - a);
-    }, [cars]);
+    }, [filteredCars]);
 
     const [year, setYear] = useState<number>(() => years[0] ?? new Date().getFullYear());
     const safeYear = years.includes(year) ? year : years[0];
@@ -127,13 +159,13 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
 
     const monthGroups = useMemo(() => {
         const groups: CarWithParsed[][] = Array.from({ length: 12 }, () => []);
-        for (const car of cars) {
+        for (const car of filteredCars) {
             const d = bucketDate(car);
             if (d.getFullYear() !== safeYear) continue;
             groups[d.getMonth()].push(car);
         }
         return groups;
-    }, [cars, safeYear]);
+    }, [filteredCars, safeYear]);
 
     const monthsWithData = useMemo(
         () => monthGroups.map((_, i) => i).filter((i) => monthGroups[i].length > 0),
@@ -206,8 +238,8 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
     }
 
     const yearRows = useMemo(
-        () => cars.filter((c) => bucketDate(c).getFullYear() === safeYear).map(buildRow),
-        [cars, safeYear]
+        () => filteredCars.filter((c) => bucketDate(c).getFullYear() === safeYear).map(buildRow),
+        [filteredCars, safeYear]
     );
     const yearTotals = useMemo(() => sumRows(yearRows), [yearRows]);
 
@@ -226,6 +258,21 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
 
     return (
         <div>
+            <div className="tabs" style={{ marginBottom: 16 }}>
+                {STATUS_FILTER_VALUES.map((v) => (
+                    <button
+                        key={v}
+                        className={"tab-btn" + (statusFilter === v ? " active" : "")}
+                        onClick={() => setStatusFilter(v)}
+                    >
+                        {t("tabWithCount", {
+                            label: v === "all" ? t("statusTabAll") : tStatus(v),
+                            count: statusCounts[v] ?? 0,
+                        })}
+                    </button>
+                ))}
+            </div>
+
             <div className="card" style={{ padding: 16, marginBottom: 16 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginBottom: 16 }}>
                     <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("yearLabel")}</span>
@@ -277,12 +324,13 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                 />
             ) : (
                 <div className="card table-wrap" style={{ padding: 16 }}>
-                    <table className="data-table" style={{ minWidth: 1080 }}>
+                    <table className="data-table" style={{ minWidth: 1180 }}>
                         <thead>
                             <tr>
                                 <th style={{ cursor: "default" }}></th>
                                 <th style={{ cursor: "default" }}>{t("headers.car")}</th>
                                 <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
+                                <th style={{ cursor: "default" }}>{t("headers.status")}</th>
                                 <th style={{ cursor: "default" }}>{t("headers.soldDate")}</th>
                                 <th style={{ cursor: "default" }}>{t("headers.purchasePrice")}</th>
                                 <th style={{ cursor: "default" }}>{t("headers.expenses")}</th>
@@ -304,7 +352,12 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                                         {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
                                     </td>
                                     <td className="mono">{(car.vin || "").slice(-6) || "—"}</td>
-                                    <td>{dateFormatter.format(bucketDate(car))}</td>
+                                    <td>
+                                        <span className={"badge " + (car.status === "sold" ? "badge-danger" : "badge-success")}>
+                                            {tStatus(car.status)}
+                                        </span>
+                                    </td>
+                                    <td>{(() => { const d = displayDate(car); return d ? dateFormatter.format(d) : "—"; })()}</td>
                                     <td>
                                         <EditableAmount
                                             key={`price-${car.id}-${purchasePrice}`}
@@ -376,7 +429,7 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colSpan={6} style={{ textAlign: "right", fontWeight: 600, color: "var(--text-muted)" }}>
+                                <td colSpan={7} style={{ textAlign: "right", fontWeight: 600, color: "var(--text-muted)" }}>
                                     {t("totals.label")}
                                 </td>
                                 <td style={{ fontWeight: 700 }}>{fmt(monthTotals.spent)}</td>
