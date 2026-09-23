@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
 import ExtensionRequiredBanner from "@/components/ExtensionRequiredBanner";
+import GuideImage from "@/components/GuideImage";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 // Прямые ссылки на страницы Facebook, которые читает синхронизация —
@@ -49,36 +50,34 @@ export default async function DashboardPage() {
           того, что service worker расширения проживёт до 2 минут без
           перезапуска (см. FbSyncButton.tsx), а Chrome MV3 может убить его
           раньше — тогда кнопка молча зависает. Пока не все обновились на
-          extension v0.16.5+, вместо кнопки — инструкция со ссылками на сам
-          попап расширения. Вернуть кнопку: <FbSyncButton /> вместо этого блока. */}
-      <div
-        className="card"
-        style={{
-          display: "flex",
-          gap: 12,
-          alignItems: "flex-start",
-          padding: "14px 16px",
-          marginBottom: 16,
-          background: "var(--primary-soft)",
-          borderColor: "var(--primary)",
-        }}
-      >
-        <Puzzle size={20} style={{ color: "var(--primary)", flexShrink: 0, marginTop: 2 }} />
-        <div>
-          <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 4 }}>{t("syncInstructionsTitle")}</div>
-          <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 10 }}>
-            {t("syncInstructionsText")}
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <a href={FB_INBOX_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-              {t("openInboxLink")}
-            </a>
-            <a href={FB_LISTINGS_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-              {t("openListingsLink")}
-            </a>
-          </div>
+          extension v0.16.5+, вместо кнопки — сворачиваемая инструкция со
+          ссылками на сам попап расширения. Вернуть кнопку: <FbSyncButton />
+          вместо этого блока. */}
+      <details className="card" style={{ padding: "14px 16px", marginBottom: 16 }}>
+        <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 13.5, display: "flex", alignItems: "center", gap: 8 }}>
+          <Puzzle size={16} style={{ color: "var(--primary)", flexShrink: 0 }} />
+          {t("syncInstructionsTitle")}
+        </summary>
+        <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5, marginTop: 10 }}>
+          {t("syncInstructionsText")}
         </div>
-      </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+          <a href={FB_INBOX_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+            {t("openInboxLink")}
+          </a>
+          <a href={FB_LISTINGS_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+            {t("openListingsLink")}
+          </a>
+        </div>
+        {/* Скриншот попапа расширения — положи файл в car-dashboard/public/,
+            и он появится сам; пока файла нет, показывается пунктирная
+            заглушка с именем файла (см. GuideImage.tsx). */}
+        <GuideImage
+          src="/extension-popup-sync.png"
+          alt={t("syncInstructionsImageAlt")}
+          hint={t("syncInstructionsImageHint")}
+        />
+      </details>
 
       <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 8 }}>
         {t("hint")}

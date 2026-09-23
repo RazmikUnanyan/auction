@@ -74,10 +74,12 @@
     "addCar": "+ Añadir coche",
     "hint": "¿Quieres comprobar la demanda antes de comprar? Haz un análisis y publica el coche en Facebook Marketplace antes de comprarlo.",
     "supportedAuctions": "Subastas compatibles: CarMax Auctions y ADESA. Manheim llegará más adelante.",
-    "syncInstructionsTitle": "Por ahora, sincroniza con Facebook manualmente",
+    "syncInstructionsTitle": "Sincronizar con Facebook",
     "syncInstructionsText": "Abre tu bandeja de entrada y tus anuncios de Facebook con los enlaces de abajo, luego haz clic en el icono de Auction Flip en la barra del navegador y pulsa «Sync Facebook inbox» — con una vez al día basta para mantener la demanda y los precios al día.",
     "openInboxLink": "Abrir bandeja de Facebook",
-    "openListingsLink": "Abrir tus anuncios"
+    "openListingsLink": "Abrir tus anuncios",
+    "syncInstructionsImageAlt": "Dónde encontrar el icono de Auction Flip en la barra de Chrome y el botón «Sync Facebook inbox» en su ventana emergente",
+    "syncInstructionsImageHint": "Captura de pantalla de la ventana emergente de la extensión"
   },
   "carTable": {
     "searchPlaceholder": "Buscar: VIN, marca, modelo...",

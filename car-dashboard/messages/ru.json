@@ -74,10 +74,12 @@
     "addCar": "+ Добавить машину",
     "hint": "Хочешь проверить спрос перед покупкой? Сделай анализ и опубликуй машину в Facebook Marketplace до того, как её купить.",
     "supportedAuctions": "Поддерживаются аукционы: CarMax Auctions и ADESA. Manheim появится позже.",
-    "syncInstructionsTitle": "Пока синхронизируйте с Facebook вручную",
+    "syncInstructionsTitle": "Синхронизация с Facebook",
     "syncInstructionsText": "Откройте входящие и объявления Facebook по ссылкам ниже, затем нажмите на значок Auction Flip на панели браузера и выберите «Sync Facebook inbox» — достаточно раз в день, чтобы спрос и цены были актуальны.",
     "openInboxLink": "Открыть входящие Facebook",
-    "openListingsLink": "Открыть свои объявления"
+    "openListingsLink": "Открыть свои объявления",
+    "syncInstructionsImageAlt": "Где найти значок Auction Flip на панели Chrome и кнопку «Sync Facebook inbox» в его попапе",
+    "syncInstructionsImageHint": "Скриншот попапа расширения"
   },
   "carTable": {
     "searchPlaceholder": "Поиск: VIN, марка, модель...",
