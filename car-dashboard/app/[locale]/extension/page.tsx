@@ -1,17 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { AlertTriangle, Download } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import ExtensionStatus from "@/components/ExtensionStatus";
-import { Link } from "@/i18n/navigation";
 
 export const dynamic = "force-dynamic";
 
-type Step = { title: string; items: string[] };
 type Faq = { q: string; a: string };
-
-// Расширение опубликовано в Chrome Web Store — постоянная ссылка на карточку.
-const EXTENSION_STORE_URL = "https://chromewebstore.google.com/detail/fokeckinehmggnmglgecnlfhkokbcoam";
 
 // В текстах **так** выделяются названия кнопок и пунктов меню.
 function Rich({ text }: { text: string }) {
@@ -29,9 +24,6 @@ export default async function ExtensionPage() {
     if (!user) redirect("/login");
 
     const t = await getTranslations("extension");
-    const what = t.raw("what") as string[];
-    const steps = t.raw("steps") as Step[];
-    const privacy = t.raw("privacy") as string[];
     const faq = t.raw("faq") as Faq[];
 
     return (
@@ -61,62 +53,6 @@ export default async function ExtensionPage() {
             </div>
 
             <ExtensionStatus email={user.email} />
-
-            <div className="card" style={{ padding: 20, marginTop: 16, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
-                <a href={EXTENSION_STORE_URL} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                    <Download size={16} /> {t("storeBtn")}
-                </a>
-            </div>
-
-            <h2 style={H2}>{t("whatTitle")}</h2>
-            <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14.5, lineHeight: 1.6 }}>
-                {what.map((w, i) => (
-                    <li key={i} style={{ marginBottom: 6 }}><Rich text={w} /></li>
-                ))}
-            </ul>
-
-            <h2 style={H2}>{t("stepsTitle")}</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {steps.map((s, i) => (
-                    <section key={i} className="card" style={{ padding: 20, display: "flex", gap: 16 }}>
-                        <div
-                            aria-hidden="true"
-                            style={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: "50%",
-                                background: "var(--primary)",
-                                color: "#fff",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontWeight: 700,
-                                flexShrink: 0,
-                            }}
-                        >
-                            {i + 1}
-                        </div>
-                        <div style={{ minWidth: 0 }}>
-                            <h3 style={{ fontSize: 16, margin: "4px 0 8px" }}>{s.title}</h3>
-                            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14.5, lineHeight: 1.6 }}>
-                                {s.items.map((it, k) => (
-                                    <li key={k} style={{ marginBottom: 4 }}><Rich text={it} /></li>
-                                ))}
-                            </ul>
-                        </div>
-                    </section>
-                ))}
-            </div>
-
-            <h2 style={H2}>{t("privacyTitle")}</h2>
-            <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14.5, lineHeight: 1.6 }}>
-                {privacy.map((p, i) => (
-                    <li key={i} style={{ marginBottom: 6 }}><Rich text={p} /></li>
-                ))}
-            </ul>
-            <p style={{ fontSize: 14.5, marginTop: 10 }}>
-                <Link href="/privacy" className="link">{t("privacyLink")}</Link>
-            </p>
 
             <h2 style={H2}>{t("faqTitle")}</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

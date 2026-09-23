@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
 import FbSyncButton from "@/components/FbSyncButton";
+import ExtensionRequiredBanner from "@/components/ExtensionRequiredBanner";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="page">
+      <ExtensionRequiredBanner />
       <div className="page-header">
         <div>
           <div className="page-title">{t("title")}</div>

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Download, Loader2, XCircle } from "lucide-react";
 import { checkPairing, pairExtension, pingExtension } from "@/lib/extension-bridge";
+import { EXTENSION_STORE_URL } from "@/lib/extension-store";
 
 // Статус настройки на странице /extension: видит ли страница расширение и
 // подключено ли оно к этому аккаунту. Подключение происходит само при открытии
@@ -65,7 +66,22 @@ export default function ExtensionStatus({ email }: { email: string }) {
         ? row(null, "…")
         : detected
           ? row(true, t("detected"))
-          : row(false, t("notDetected"), <div style={{ color: "var(--text-muted)", fontWeight: 400, marginTop: 4 }}>{t("notDetectedHint")}</div>)}
+          : row(
+              false,
+              t("notDetected"),
+              <div style={{ marginTop: 6 }}>
+                <div style={{ color: "var(--text-muted)", fontWeight: 400, marginBottom: 8 }}>{t("notDetectedHint")}</div>
+                <a
+                  href={EXTENSION_STORE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary btn-sm"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <Download size={14} /> {t("storeBtn")}
+                </a>
+              </div>
+            )}
 
       {detected && (paired === null
         ? row(null, "…")

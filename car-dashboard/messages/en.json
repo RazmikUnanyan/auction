@@ -455,78 +455,13 @@
     "statusTitle": "Your setup status",
     "detected": "Extension detected: it is installed and turned on.",
     "notDetected": "Extension not detected.",
-    "notDetectedHint": "Install it using the steps below and make sure it is turned on at chrome://extensions. If you have just installed it, refresh this page.",
+    "notDetectedHint": "Install it from the Chrome Web Store and make sure it's turned on at chrome://extensions. If you just installed it, refresh this page.",
     "connected": "Extension is connected to your account.",
     "notConnected": "Extension is not connected to your account yet.",
     "connectAgain": "Connect again",
     "connecting": "Connecting…",
     "justConnected": "Extension connected to your account",
     "storeBtn": "Add to Chrome",
-    "whatTitle": "What the extension does",
-    "what": [
-      "**Saves cars** from CarMax Auctions and ADESA into this dashboard with one click (photos, price, VIN, mileage and the AutoCheck report).",
-      "**Fills in the Facebook Marketplace listing** for you. You only check it and press Publish.",
-      "**Reads Facebook for you**: your Marketplace inbox (how many people wrote about each car) and “Your listings” (current price and clicks).",
-      "**Feeds the charts**: this is how the “Demand” column and the price → demand chart get their data."
-    ],
-    "stepsTitle": "Step by step",
-    "steps": [
-      {
-        "title": "Use Google Chrome on a computer",
-        "items": [
-          "The extension works in Google Chrome (also Microsoft Edge and Brave) on Windows, Mac or Linux.",
-          "It does not work on a phone or tablet, and not in Safari or Firefox."
-        ]
-      },
-      {
-        "title": "Install the extension (once)",
-        "items": [
-          "Click **Add to Chrome** at the top of this page. It opens the Chrome Web Store.",
-          "In the store click **Add to Chrome**, then **Add extension**.",
-          "Click the puzzle icon in the Chrome toolbar and pin **Auction → FB Marketplace**, so its icon is always visible."
-        ]
-      },
-      {
-        "title": "Turn it on and open this dashboard",
-        "items": [
-          "Make sure the extension is turned on: at chrome://extensions the switch on its card must be blue.",
-          "Open this dashboard and log in. The extension connects to your account **by itself**: you do not type any address or key.",
-          "You will see “Extension connected to your account” and a green tick in **Your setup status** above."
-        ]
-      },
-      {
-        "title": "Add cars from the auction",
-        "items": [
-          "Open a car on CarMax Auctions or ADESA.",
-          "Click the green **+ To Dashboard** button in the bottom-right corner of the page. (Or click the extension icon, then **1. Collect car list from this page**, then **2. Send to Dashboard**.)",
-          "The car appears in **My Cars** within a few seconds."
-        ]
-      },
-      {
-        "title": "Publish to Facebook Marketplace",
-        "items": [
-          "In **My Cars** click **To Facebook** in the car's row and follow the steps.",
-          "The extension opens Facebook Marketplace and fills in the form for you. Check everything and press **Publish** on Facebook yourself.",
-          "Back in the dashboard set the car status to **Listed**."
-        ]
-      },
-      {
-        "title": "See the demand",
-        "items": [
-          "Stay logged in to facebook.com in the same Chrome.",
-          "In **My Cars** click **Sync Facebook**. The extension opens Facebook in background tabs, reads your inbox and “Your listings”, and closes them. It takes up to 1–2 minutes, keep Chrome open.",
-          "It also syncs by itself every 2 hours while Chrome is open.",
-          "Click the number in the **Demand** column to see the chart: how clicks and conversations change when you lower the price."
-        ]
-      }
-    ],
-    "privacyTitle": "What is read and what is sent",
-    "privacy": [
-      "The extension reads only two Facebook pages: your Marketplace inbox and “Your listings”. It works inside your own logged-in Chrome and never sees your Facebook password.",
-      "Only this leaves your browser: the listing title, the current price, the number of clicks, the time of the last message and the **initials** of the person who wrote (for example “J.S.”).",
-      "Full names and the text of messages are **never** collected or stored.",
-      "You can remove the extension at any time on chrome://extensions."
-    ],
     "faqTitle": "Something is not working?",
     "faq": [
       {
@@ -558,8 +493,7 @@
         "a": "Open this dashboard once so the extension connects (see the status at the top of this page), then try again."
       }
     ],
-    "needExtensionLink": "Extension required. How to install",
-    "privacyLink": "Read the full privacy policy"
+    "needExtensionLink": "Extension required. How to install"
   },
   "privacy": {
     "title": "Privacy Policy",

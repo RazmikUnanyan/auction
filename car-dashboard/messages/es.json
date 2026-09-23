@@ -455,78 +455,13 @@
     "statusTitle": "Estado de tu configuración",
     "detected": "Extensión detectada: está instalada y activada.",
     "notDetected": "Extensión no detectada.",
-    "notDetectedHint": "Instálala siguiendo los pasos de abajo y comprueba que esté activada en chrome://extensions. Si acabas de instalarla, actualiza esta página.",
+    "notDetectedHint": "Instálala desde Chrome Web Store y comprueba que esté activada en chrome://extensions. Si acabas de instalarla, actualiza esta página.",
     "connected": "La extensión está conectada a tu cuenta.",
     "notConnected": "La extensión aún no está conectada a tu cuenta.",
     "connectAgain": "Conectar de nuevo",
     "connecting": "Conectando…",
     "justConnected": "Extensión conectada a tu cuenta",
     "storeBtn": "Añadir a Chrome",
-    "whatTitle": "Qué hace la extensión",
-    "what": [
-      "**Guarda coches** de CarMax Auctions y ADESA en este panel con un clic (fotos, precio, VIN, kilometraje y el informe AutoCheck).",
-      "**Rellena el anuncio de Facebook Marketplace** por ti. Solo lo revisas y pulsas Publicar.",
-      "**Lee Facebook por ti**: tu bandeja de Marketplace (cuántas personas escribieron por cada coche) y «Tus anuncios» (precio actual y clics).",
-      "**Alimenta los gráficos**: de aquí salen los datos de la columna «Demanda» y del gráfico precio → demanda."
-    ],
-    "stepsTitle": "Paso a paso",
-    "steps": [
-      {
-        "title": "Usa Google Chrome en un ordenador",
-        "items": [
-          "La extensión funciona en Google Chrome (también en Microsoft Edge y Brave) en Windows, Mac o Linux.",
-          "No funciona en el móvil ni en la tableta, ni en Safari o Firefox."
-        ]
-      },
-      {
-        "title": "Instala la extensión (una sola vez)",
-        "items": [
-          "Pulsa **Añadir a Chrome** en la parte superior de esta página. Se abre Chrome Web Store.",
-          "En la tienda pulsa **Añadir a Chrome** y luego **Añadir extensión**.",
-          "Pulsa el icono de la pieza de puzle en la barra de Chrome y fija **Auction → FB Marketplace** para que su icono esté siempre visible."
-        ]
-      },
-      {
-        "title": "Actívala y abre este panel",
-        "items": [
-          "Comprueba que la extensión esté activada: en chrome://extensions el interruptor de su tarjeta debe estar azul.",
-          "Abre este panel e inicia sesión. La extensión se conecta a tu cuenta **sola**: no escribes ninguna dirección ni clave.",
-          "Verás «Extensión conectada a tu cuenta» y una marca verde en **Estado de tu configuración**, arriba."
-        ]
-      },
-      {
-        "title": "Añade coches desde la subasta",
-        "items": [
-          "Abre un coche en CarMax Auctions o ADESA.",
-          "Pulsa el botón verde **+ Al Dashboard** en la esquina inferior derecha de la página. (O pulsa el icono de la extensión, luego **1. Recoger la lista de coches de esta página** y **2. Enviar al Dashboard**.)",
-          "El coche aparece en **Mis coches** en unos segundos."
-        ]
-      },
-      {
-        "title": "Publica en Facebook Marketplace",
-        "items": [
-          "En **Mis coches** pulsa **A Facebook** en la fila del coche y sigue los pasos.",
-          "La extensión abre Facebook Marketplace y rellena el formulario por ti. Revisa todo y pulsa **Publicar** en Facebook tú mismo.",
-          "De vuelta en el panel, pon el coche en estado **Publicado**."
-        ]
-      },
-      {
-        "title": "Consulta la demanda",
-        "items": [
-          "Mantén la sesión iniciada en facebook.com en el mismo Chrome.",
-          "En **Mis coches** pulsa **Sincronizar Facebook**. La extensión abre Facebook en pestañas en segundo plano, lee tu bandeja y «Tus anuncios» y las cierra. Tarda hasta 1–2 minutos, mantén Chrome abierto.",
-          "También sincroniza sola cada 2 horas mientras Chrome esté abierto.",
-          "Pulsa el número de la columna **Demanda** para ver el gráfico: cómo cambian los clics y las conversaciones al bajar el precio."
-        ]
-      }
-    ],
-    "privacyTitle": "Qué se lee y qué se envía",
-    "privacy": [
-      "La extensión lee solo dos páginas de Facebook: tu bandeja de Marketplace y «Tus anuncios». Funciona dentro de tu Chrome, donde ya iniciaste sesión, y nunca ve tu contraseña de Facebook.",
-      "De tu navegador solo sale esto: el título del anuncio, el precio actual, el número de clics, la hora del último mensaje y las **iniciales** de quien escribió (por ejemplo, «J.S.»).",
-      "Los nombres completos y el texto de los mensajes **nunca** se recogen ni se guardan.",
-      "Puedes quitar la extensión en cualquier momento en chrome://extensions."
-    ],
     "faqTitle": "¿Algo no funciona?",
     "faq": [
       {
@@ -558,8 +493,7 @@
         "a": "Abre este panel una vez para que la extensión se conecte (mira el estado de arriba) e inténtalo de nuevo."
       }
     ],
-    "needExtensionLink": "Se necesita la extensión. Cómo instalarla",
-    "privacyLink": "Leer la política de privacidad completa"
+    "needExtensionLink": "Se necesita la extensión. Cómo instalarla"
   },
   "privacy": {
     "title": "Política de privacidad",
