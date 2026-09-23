@@ -211,7 +211,7 @@
   },
   "analysis": {
     "pageTitle": "Análisis",
-    "pageSubtitle": "Selecciona coches para el análisis — Gemini evaluará el riesgo y el potencial de cada uno",
+    "pageSubtitle": "Selecciona coches para el análisis — evaluaré el riesgo y el potencial de cada uno",
     "reportsTitle": "Coches seleccionados e informes ({count})",
     "intro": "Marca los coches para el análisis (puede ser solo uno). Si quieres, sube un archivo de informe (AutoCheck, etc.) para cada uno — si es HTML, leeré su texto. Las fotos de los coches no se envían al análisis — solo datos de texto (VIN, kilometraje, MMR, daños, informe).",
     "bulkUploadButton": "Subir varios informes a la vez",
@@ -440,10 +440,10 @@
     }
   },
   "apiErrors": {
-    "geminiKeyMissing": "GEMINI_API_KEY no está configurada en el servidor (añádela a .env y a las variables de entorno de Vercel).",
+    "aiKeyMissing": "La clave de API de IA no está configurada en el servidor (revisa las variables de entorno en Vercel).",
     "minOneCar": "Selecciona al menos un coche para el análisis.",
     "photoEditNoImage": "No se envió ninguna foto para editar.",
-    "unknownGeminiError": "Error desconocido de Gemini"
+    "unknownAiError": "Error desconocido de IA"
   },
   "fbDemand": {
     "title": "Demanda en Facebook",
@@ -588,7 +588,7 @@
           "**Vercel** aloja el sitio y su API.",
           "Una **base de datos PostgreSQL** gestionada almacena los datos.",
           "**Resend** envía los correos de acceso (recibe tu correo y el código).",
-          "**Google Gemini API** ejecuta las funciones de IA cuando las usas: análisis, totales de gastos, descripciones de anuncios y edición de fotos. Los datos del coche o las fotos de esa solicitud se envían a Google para su procesamiento.",
+          "**Nuestro proveedor de IA** ejecuta las funciones de IA cuando las usas: análisis, totales de gastos, descripciones de anuncios y edición de fotos. Los datos del coche o las fotos de esa solicitud se envían a nuestro proveedor de IA para su procesamiento.",
           "Estos proveedores tratan los datos solo por encargo nuestro. La extensión no envía los datos de tu panel a Facebook, CarMax, ADESA ni AutoCheck, salvo los datos del coche que escribe en tu propio formulario de anuncio de Facebook."
         ]
       },

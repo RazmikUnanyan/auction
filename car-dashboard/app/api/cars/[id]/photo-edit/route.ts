@@ -24,7 +24,7 @@ export async function POST(
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-        return NextResponse.json({ error: t("geminiKeyMissing") }, { status: 400 });
+        return NextResponse.json({ error: t("aiKeyMissing") }, { status: 400 });
     }
     if (!body.imageUrl) {
         return NextResponse.json({ error: t("photoEditNoImage") }, { status: 400 });
@@ -34,7 +34,7 @@ export async function POST(
         const dataUrl = await editCarPhoto(apiKey, body.imageUrl);
         return NextResponse.json({ dataUrl });
     } catch (e) {
-        const message = e instanceof Error ? e.message : t("unknownGeminiError");
+        const message = e instanceof Error ? e.message : t("unknownAiError");
         return NextResponse.json({ error: message }, { status: 500 });
     }
 }

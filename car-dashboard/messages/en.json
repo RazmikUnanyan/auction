@@ -211,7 +211,7 @@
   },
   "analysis": {
     "pageTitle": "Analysis",
-    "pageSubtitle": "Select cars for analysis — Gemini will assess the risk and potential of each",
+    "pageSubtitle": "Select cars for analysis — I'll assess the risk and potential of each",
     "reportsTitle": "Selected cars & reports ({count})",
     "intro": "Select cars for analysis (even just one). Optionally upload a report file (AutoCheck etc.) for each — if it's HTML, I'll read its text. Car photos are not sent for analysis — only text data (VIN, mileage, MMR, damage, report).",
     "bulkUploadButton": "Upload several reports at once",
@@ -440,10 +440,10 @@
     }
   },
   "apiErrors": {
-    "geminiKeyMissing": "GEMINI_API_KEY is not configured on the server (add it to .env and to the Vercel environment variables).",
+    "aiKeyMissing": "The AI API key is not configured on the server (check the environment variables on Vercel).",
     "minOneCar": "Select at least one car for analysis.",
     "photoEditNoImage": "No photo was provided to edit.",
-    "unknownGeminiError": "Unknown Gemini error"
+    "unknownAiError": "Unknown AI error"
   },
   "fbDemand": {
     "title": "Facebook demand",
@@ -588,7 +588,7 @@
           "**Vercel** hosts the website and its API.",
           "A managed **PostgreSQL database** stores the data.",
           "**Resend** sends the sign-in emails (it receives your email address and the code).",
-          "**Google Gemini API** runs the AI features when you use them: analysis, expense totals, listing descriptions and photo editing. The car data or photos in that request are sent to Google for processing.",
+          "**Our AI provider** runs the AI features when you use them: analysis, expense totals, listing descriptions and photo editing. The car data or photos in that request are sent to our AI provider for processing.",
           "These providers process data only on our behalf. The extension does not send your dashboard data to Facebook, CarMax, ADESA or AutoCheck, except the car details it types into your own Facebook listing form."
         ]
       },

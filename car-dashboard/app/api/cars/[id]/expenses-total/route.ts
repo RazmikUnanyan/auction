@@ -26,7 +26,7 @@ export async function POST(
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-        return NextResponse.json({ error: t("geminiKeyMissing") }, { status: 400 });
+        return NextResponse.json({ error: t("aiKeyMissing") }, { status: 400 });
     }
 
     const car = await prisma.car.findFirst({ where: { id, userId } });
@@ -45,7 +45,7 @@ export async function POST(
         const updated = await prisma.car.update({ where: { id }, data: { expensesTotal: total } });
         return NextResponse.json(parseCar(updated));
     } catch (e) {
-        const message = e instanceof Error ? e.message : t("unknownGeminiError");
+        const message = e instanceof Error ? e.message : t("unknownAiError");
         return NextResponse.json({ error: message }, { status: 500 });
     }
 }

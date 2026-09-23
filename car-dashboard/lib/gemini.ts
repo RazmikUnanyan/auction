@@ -93,23 +93,23 @@ export async function analyzeCarsWithGemini(
 
     const data = await resp.json();
     if (!resp.ok) {
-        throw new Error(data?.error?.message || "Ошибка Gemini API");
+        throw new Error(data?.error?.message || "Ошибка ИИ-сервиса");
     }
 
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-        throw new Error("Gemini не вернул текст ответа");
+        throw new Error("ИИ-сервис не вернул текст ответа");
     }
 
     let parsed: { results?: AiAnalysisResult[] };
     try {
         parsed = JSON.parse(text);
     } catch {
-        throw new Error("Не удалось разобрать JSON от Gemini: " + text.slice(0, 300));
+        throw new Error("Не удалось разобрать JSON от ИИ-сервиса: " + text.slice(0, 300));
     }
 
     if (!Array.isArray(parsed.results)) {
-        throw new Error("Ответ Gemini не содержит массив results");
+        throw new Error("Ответ ИИ-сервиса не содержит массив results");
     }
 
     // Комиссии — заданы пользователем, а не придуманы моделью, поэтому не
@@ -161,19 +161,19 @@ ${notes}`;
 
     const data = await resp.json();
     if (!resp.ok) {
-        throw new Error(data?.error?.message || "Ошибка Gemini API");
+        throw new Error(data?.error?.message || "Ошибка ИИ-сервиса");
     }
 
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-        throw new Error("Gemini не вернул текст ответа");
+        throw new Error("ИИ-сервис не вернул текст ответа");
     }
 
     let parsed: { total?: number };
     try {
         parsed = JSON.parse(text);
     } catch {
-        throw new Error("Не удалось разобрать JSON от Gemini: " + text.slice(0, 300));
+        throw new Error("Не удалось разобрать JSON от ИИ-сервиса: " + text.slice(0, 300));
     }
 
     const total = Number(parsed.total);
@@ -229,12 +229,12 @@ Return plain text only.`;
 
     const data = await resp.json();
     if (!resp.ok) {
-        throw new Error(data?.error?.message || "Ошибка Gemini API");
+        throw new Error(data?.error?.message || "Ошибка ИИ-сервиса");
     }
 
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-        throw new Error("Gemini не вернул текст ответа");
+        throw new Error("ИИ-сервис не вернул текст ответа");
     }
     return text.trim();
 }
@@ -394,13 +394,13 @@ export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<st
 
     const data = await resp.json();
     if (!resp.ok) {
-        throw new Error(data?.error?.message || "Ошибка Gemini API");
+        throw new Error(data?.error?.message || "Ошибка ИИ-сервиса");
     }
 
     const outParts: Array<{ inlineData?: { mimeType: string; data: string } }> = data?.candidates?.[0]?.content?.parts || [];
     const imgPart = outParts.find((p) => p.inlineData);
     if (!imgPart || !imgPart.inlineData) {
-        throw new Error("Gemini не вернул обработанное изображение");
+        throw new Error("ИИ-сервис не вернул обработанное изображение");
     }
     return `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}`;
 }
