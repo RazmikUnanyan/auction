@@ -411,7 +411,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                   {car.status === "listed" || inquiryCounts[car.id] ? (
                     <button
                       className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}
-                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
+                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
                       title={t("headers.demandHint")}
                       onClick={() => setDemandCarId(car.id)}
                     >
