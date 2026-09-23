@@ -736,6 +736,23 @@ thead .col-sticky {
   animation: spin 0.8s linear infinite;
 }
 
+/* ---------- Collapsible <details> (FAQ, dashboard sync instructions) ---------- */
+/* Прячем нативный треугольник-маркер браузера и рисуем свой шеврон
+   (.details-chevron на summary), который поворачивается при открытии —
+   без этого не всегда понятно, что блок вообще можно развернуть. */
+.details-plain > summary {
+  list-style: none;
+}
+.details-plain > summary::-webkit-details-marker {
+  display: none;
+}
+.details-chevron {
+  transition: transform 0.15s ease;
+}
+.details-plain[open] > summary .details-chevron {
+  transform: rotate(90deg);
+}
+
 /* ---------- Empty states ---------- */
 .empty-state {
   padding: 48px 24px;

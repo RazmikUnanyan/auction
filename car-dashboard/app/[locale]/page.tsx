@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { Puzzle } from "lucide-react";
+import { ChevronRight, Puzzle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
@@ -53,21 +53,25 @@ export default async function DashboardPage() {
           extension v0.16.5+, вместо кнопки — сворачиваемая инструкция со
           ссылками на сам попап расширения. Вернуть кнопку: <FbSyncButton />
           вместо этого блока. */}
-      <details className="card" style={{ padding: "14px 16px", marginBottom: 16 }}>
+      <details className="card details-plain" style={{ padding: "14px 16px", marginBottom: 16 }}>
         <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 13.5, display: "flex", alignItems: "center", gap: 8 }}>
           <Puzzle size={16} style={{ color: "var(--primary)", flexShrink: 0 }} />
           {t("syncInstructionsTitle")}
+          <ChevronRight size={16} className="details-chevron" style={{ color: "var(--text-muted)", marginLeft: "auto", flexShrink: 0 }} />
         </summary>
         <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5, marginTop: 10 }}>
-          {t("syncInstructionsText")}
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-          <a href={FB_INBOX_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-            {t("openInboxLink")}
-          </a>
-          <a href={FB_LISTINGS_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
-            {t("openListingsLink")}
-          </a>
+          {t.rich("syncInstructionsText", {
+            inbox: (chunks) => (
+              <a href={FB_INBOX_URL} target="_blank" rel="noreferrer" className="link" style={{ textDecoration: "underline" }}>
+                {chunks}
+              </a>
+            ),
+            listings: (chunks) => (
+              <a href={FB_LISTINGS_URL} target="_blank" rel="noreferrer" className="link" style={{ textDecoration: "underline" }}>
+                {chunks}
+              </a>
+            ),
+          })}
         </div>
         {/* Скриншот попапа расширения — положи файл в car-dashboard/public/,
             и он появится сам; пока файла нет, показывается пунктирная
