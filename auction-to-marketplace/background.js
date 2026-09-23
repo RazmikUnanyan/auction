@@ -30,45 +30,79 @@ function closeAutoSyncTab(tabId, timedOut) {
   chrome.tabs.remove(tabId).catch(() => {});
   if (timedOut) {
     console.warn('[fb-sync] no data from the', entry.kind, 'tab within', TAB_SYNC_TIMEOUT_MS / 1000, 's');
-    if (pendingSync) pendingSync.report(entry.kind, { timedOut: true });
+    reportSyncPart(entry.kind, { timedOut: true });
   }
 }
 
-// Синхронизация по запросу из дашборда (кнопка "Синхронизировать Facebook",
-// см. content-scripts/dashboard-bridge.js): запускаем ту же синхронизацию и
-// ждём итог обеих частей (инбокс + цены), чтобы вернуть его в дашборд. Пока одна
-// такая синхронизация идёт, повторные запросы получают тот же результат.
-// Пока ждём, будим сервис-воркер (Chrome усыпляет его через ~30 с простоя, и
-// тогда ответ дашборду потерялся бы).
-let pendingSync = null;
+// ---------- Состояние синхронизации, запущенной из дашборда ----------
+// Раньше это состояние (pendingSync/results) жило только в памяти service
+// worker'а, а дашборд ждал единственный ответ на chrome.runtime.sendMessage
+// до 2 минут через один открытый канал ("keep-alive" был просто периодическим
+// вызовом chrome.runtime.getPlatformInfo()). Chrome MV3 может убить воркер
+// после ~30 с простоя даже несмотря на такой keep-alive; если это происходит
+// посреди синхронизации — вся память стирается, открытый канал дашборда
+// никогда не получает ответ, и кнопка "зависает" молча (см. FbSyncButton.tsx).
+//
+// Поэтому состояние теперь в chrome.storage.session — переживает перезапуск
+// воркера (сбрасывается только при закрытии браузера), и дашборд не ждёт
+// один долгий ответ, а короткими сообщениями опрашивает статус (см.
+// DASHBOARD_SYNC_FB_STATUS ниже и CAR_DASHBOARD_SYNC_FB_STATUS в
+// content-scripts/dashboard-bridge.js) — каждый такой запрос сам будит
+// воркер при необходимости и завершается мгновенно, так что пережить
+// перезапуск воркера между опросами не проблема.
+const FB_SYNC_STATE_KEY = 'fbSyncState';
+const FB_SYNC_MAX_WAIT_MS = 120000;
 
-function syncFromDashboard() {
-  if (pendingSync) return pendingSync.promise;
-  const results = {};
-  let done;
-  const promise = new Promise(res => { done = res; });
-  const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);
-  const finish = (extra) => {
-    clearTimeout(timer);
-    clearInterval(keepAlive);
-    pendingSync = null;
-    console.log('[fb-sync] finished', results);
-    done({ ok: !extra, inbox: results.inbox, listings: results.listings, ...(extra || {}) });
-  };
-  const timer = setTimeout(() => finish(), 120000);
-  pendingSync = {
-    promise,
-    report(kind, result) {
-      results[kind] = result;
-      if (results.inbox && results.listings) finish();
-    }
-  };
+async function getSyncState() {
+  const stored = await chrome.storage.session.get(FB_SYNC_STATE_KEY);
+  return stored[FB_SYNC_STATE_KEY] || null;
+}
+function setSyncState(state) {
+  return chrome.storage.session.set({ [FB_SYNC_STATE_KEY]: state });
+}
+
+async function startSyncFromDashboard() {
+  const existing = await getSyncState();
+  if (existing && existing.active) return; // уже идёт — не запускаем повторно
   console.log('[fb-sync] started from dashboard');
-  chrome.storage.local.get(['dashboardUrl', 'apiKey']).then(({ dashboardUrl, apiKey }) => {
-    if (!dashboardUrl || !apiKey) finish({ error: 'not-configured' });
-    else runAutoSync();
-  });
-  return promise;
+  await setSyncState({ active: true, startedAt: Date.now(), results: {}, final: null });
+  const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
+  if (!dashboardUrl || !apiKey) {
+    await setSyncState({ active: false, startedAt: Date.now(), results: {}, final: { ok: false, error: 'not-configured' } });
+    return;
+  }
+  runAutoSync();
+}
+
+// Вызывается из обработчиков SYNC_FB_INBOX/SYNC_FB_LISTINGS (см. ниже) и из
+// closeAutoSyncTab (по таймауту) — каждый раз читает свежее состояние из
+// storage, а не из памяти воркера, дописывает результат этой части и, когда
+// готовы обе, завершает синхронизацию. Если синхронизация не запускалась из
+// дашборда (active нет) — просто ничего не делает, это тихий no-op.
+async function reportSyncPart(kind, result) {
+  const state = await getSyncState();
+  if (!state || !state.active) return;
+  const results = { ...state.results, [kind]: result };
+  if (results.inbox && results.listings) {
+    console.log('[fb-sync] finished', results);
+    await setSyncState({ ...state, active: false, results, final: { ok: true, inbox: results.inbox, listings: results.listings } });
+  } else {
+    await setSyncState({ ...state, results });
+  }
+}
+
+// Опрашивается с дашборда каждые несколько секунд (см. FbSyncButton.tsx).
+// ok: null — синхронизация ещё идёт; иначе — окончательный результат.
+async function getSyncStatus() {
+  const state = await getSyncState();
+  if (!state) return { ok: false, error: 'not-started' };
+  if (state.final) return state.final;
+  if (Date.now() - state.startedAt > FB_SYNC_MAX_WAIT_MS) {
+    const final = { ok: false, inbox: state.results.inbox, listings: state.results.listings, error: 'timeout' };
+    await setSyncState({ ...state, active: false, final });
+    return final;
+  }
+  return { ok: null };
 }
 
 async function runAutoSync() {
@@ -80,9 +114,9 @@ async function runAutoSync() {
       // Вкладка уже открыта — просим её синхронизироваться сейчас. Если она
       // ответила, что данных нет (или скрипт не подключён), сообщаем сразу.
       chrome.tabs.sendMessage(open[0].id, { type: 'FB_SYNC_NOW' }).then((r) => {
-        if (r && !r.ok && pendingSync) pendingSync.report(target.kind, { error: r.error || 'failed' });
+        if (r && !r.ok) reportSyncPart(target.kind, { error: r.error || 'failed' });
       }).catch((err) => {
-        if (pendingSync) pendingSync.report(target.kind, { error: String(err && err.message || err) });
+        reportSyncPart(target.kind, { error: String(err && err.message || err) });
       });
       continue;
     }
@@ -196,9 +230,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const result = await resp.json();
         sendResponse({ ok: true, result });
-        if (pendingSync) pendingSync.report(msg.type === 'SYNC_FB_LISTINGS' ? 'listings' : 'inbox', result);
+        reportSyncPart(msg.type === 'SYNC_FB_LISTINGS' ? 'listings' : 'inbox', result);
       } catch (e) {
         sendResponse({ ok: false, error: e.message });
+        reportSyncPart(msg.type === 'SYNC_FB_LISTINGS' ? 'listings' : 'inbox', { error: e.message });
       }
       if (sender.tab) setTimeout(() => closeAutoSyncTab(sender.tab.id), 500);
     })();
@@ -242,7 +277,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg && msg.type === 'DASHBOARD_SYNC_FB') {
-    syncFromDashboard().then(sendResponse);
+    startSyncFromDashboard().then(() => sendResponse({ ok: true, started: true }));
+    return true;
+  }
+
+  // Опрос статуса запущенной DASHBOARD_SYNC_FB синхронизации — см. комментарий
+  // у getSyncState() выше про то, почему дашборд опрашивает, а не ждёт.
+  if (msg && msg.type === 'DASHBOARD_SYNC_FB_STATUS') {
+    getSyncStatus().then(sendResponse);
     return true;
   }
 

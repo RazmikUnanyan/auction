@@ -7,8 +7,13 @@
 // Протокол (все сообщения только внутри своего окна и origin):
 //   страница -> мост:  { type: 'CAR_DASHBOARD_PING' }      "есть ли расширение?"
 //   мост -> страница:  { type: 'CAR_DASHBOARD_EXTENSION_READY' }
-//   страница -> мост:  { type: 'CAR_DASHBOARD_SYNC_FB' }   "синхронизируй"
-//   мост -> страница:  { type: 'CAR_DASHBOARD_SYNC_FB_RESULT', ok, inbox, listings, error }
+//   страница -> мост:  { type: 'CAR_DASHBOARD_SYNC_FB' }   "запусти синхронизацию"
+//   мост -> страница:  { type: 'CAR_DASHBOARD_SYNC_FB_RESULT', ok, started, error }
+//   страница -> мост:  { type: 'CAR_DASHBOARD_SYNC_FB_STATUS' }   "как дела с синхронизацией?"
+//   мост -> страница:  { type: 'CAR_DASHBOARD_SYNC_FB_STATUS_RESULT', ok, inbox, listings, error }
+//   (ok: null — ещё идёт; страница опрашивает статус, пока не получит true/false —
+//   синхронизация может занять до пары минут, а держать один канал открытым
+//   на это время ненадёжно, см. background.js)
 //   Автоподключение (пользователю ничего вводить не нужно):
 //   страница -> мост:  { type: 'CAR_DASHBOARD_PAIR_CHECK', id, origin, email }   "подключено ли к этому аккаунту?"
 //   мост -> страница:  { type: 'CAR_DASHBOARD_PAIR_STATUS', id, paired, error }
@@ -52,11 +57,27 @@ window.addEventListener('message', (e) => {
         if (chrome.runtime.lastError || !resp) {
           reply({ ok: false, error: (chrome.runtime.lastError && chrome.runtime.lastError.message) || 'no-response' });
         } else {
-          reply({ ok: !!resp.ok, inbox: resp.inbox, listings: resp.listings, error: resp.error });
+          reply({ ok: !!resp.ok, started: !!resp.started });
         }
       });
     } catch (err) {
       // Расширение перезагрузили, а страницу дашборда — нет: контекст скрипта устарел.
+      reply({ ok: false, error: 'extension-reloaded-refresh-the-page' });
+    }
+    return;
+  }
+
+  if (e.data.type === 'CAR_DASHBOARD_SYNC_FB_STATUS') {
+    const reply = (payload) => window.postMessage({ type: 'CAR_DASHBOARD_SYNC_FB_STATUS_RESULT', ...payload }, window.location.origin);
+    try {
+      chrome.runtime.sendMessage({ type: 'DASHBOARD_SYNC_FB_STATUS' }, (resp) => {
+        if (chrome.runtime.lastError || !resp) {
+          reply({ ok: false, error: (chrome.runtime.lastError && chrome.runtime.lastError.message) || 'no-response' });
+        } else {
+          reply(resp);
+        }
+      });
+    } catch (err) {
       reply({ ok: false, error: 'extension-reloaded-refresh-the-page' });
     }
   }
