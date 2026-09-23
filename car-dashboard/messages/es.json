@@ -476,7 +476,7 @@
     "colClicksPerDay": "Clics/día"
   },
   "fbSync": {
-    "button": "Sincronizar Facebook",
+    "button": "Sincronizar con Facebook",
     "syncing": "Sincronizando…",
     "done": "Listo: {convs, plural, one {# conversación} other {# conversaciones}}, {prices, plural, one {# precio actualizado} other {# precios actualizados}}",
     "failed": "No se recibió nada. Comprueba que Chrome esté abierto con la extensión, que hayas iniciado sesión en Facebook y que la extensión tenga la URL del panel y la clave API.",
@@ -487,7 +487,7 @@
     "pageTitle": "Extensión del navegador",
     "pageSubtitle": "Instálala una vez y mantenla activada; todo lo demás se conecta solo.",
     "warningTitle": "Este panel no funciona sin la extensión del navegador",
-    "warningText": "La extensión es la única forma de añadir coches al panel, rellenar los anuncios de Facebook Marketplace y traer de vuelta la demanda, los precios y los clics de Facebook. Sin ella el panel queda vacío y el botón «Sincronizar Facebook» está desactivado. Solo instálala y déjala activada: no hay nada que configurar.",
+    "warningText": "La extensión es la única forma de añadir coches al panel, rellenar los anuncios de Facebook Marketplace y traer de vuelta la demanda, los precios y los clics de Facebook. Sin ella el panel queda vacío y el botón «Sincronizar con Facebook» está desactivado. Solo instálala y déjala activada: no hay nada que configurar.",
     "statusTitle": "Estado de tu configuración",
     "detected": "Extensión detectada: está instalada y activada.",
     "notDetected": "Extensión no detectada.",
@@ -513,7 +513,7 @@
         "a": "La conexión pertenece a tu cuenta y a un ordenador a la vez. Al abrir el panel en el segundo ordenador se conecta y se desconecta el primero. Abre el panel de nuevo en el primero y se vuelve a conectar."
       },
       {
-        "q": "El botón «Sincronizar Facebook» está gris",
+        "q": "El botón «Sincronizar con Facebook» está gris",
         "a": "El panel no ve la extensión. Comprueba que está instalada y activada y actualiza esta página (F5)."
       },
       {

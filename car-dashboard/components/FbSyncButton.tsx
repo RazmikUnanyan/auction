@@ -12,7 +12,7 @@ type SyncResult = {
   listings?: { priceUpdates?: number; unmatchedListings?: string[] };
 };
 
-// Кнопка "Синхронизировать Facebook": просит расширение (через
+// Кнопка "Синхронизировать с Facebook": просит расширение (через
 // window.postMessage -> content-scripts/dashboard-bridge.js) в фоне прочитать
 // входящие и цены объявлений, показывает итог и обновляет таблицу.
 export default function FbSyncButton() {

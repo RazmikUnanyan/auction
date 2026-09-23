@@ -476,7 +476,7 @@
     "colClicksPerDay": "Clicks/day"
   },
   "fbSync": {
-    "button": "Sync Facebook",
+    "button": "Sync with Facebook",
     "syncing": "Syncing…",
     "done": "Synced: {convs, plural, one {# conversation} other {# conversations}}, {prices, plural, one {# price} other {# prices}} updated",
     "failed": "Nothing received. Make sure Chrome is open, the extension is installed, you're logged in to Facebook, and the extension has the dashboard URL and API key.",
@@ -487,7 +487,7 @@
     "pageTitle": "Browser extension",
     "pageSubtitle": "Install it once, keep it turned on, and everything connects by itself.",
     "warningTitle": "This dashboard does not work without the browser extension",
-    "warningText": "The extension is the only way to get cars into the dashboard, to fill in Facebook Marketplace listings and to bring demand, prices and clicks back from Facebook. Without it the dashboard stays empty and the “Sync Facebook” button is disabled. Just install it and keep it turned on: there is nothing to set up.",
+    "warningText": "The extension is the only way to get cars into the dashboard, to fill in Facebook Marketplace listings and to bring demand, prices and clicks back from Facebook. Without it the dashboard stays empty and the “Sync with Facebook” button is disabled. Just install it and keep it turned on: there is nothing to set up.",
     "statusTitle": "Your setup status",
     "detected": "Extension detected: it is installed and turned on.",
     "notDetected": "Extension not detected.",
@@ -513,7 +513,7 @@
         "a": "The connection belongs to your account and one computer at a time. Opening the dashboard on the second computer connects it and disconnects the first one. Open the dashboard on the first computer again and it reconnects."
       },
       {
-        "q": "The “Sync Facebook” button is grey",
+        "q": "The “Sync with Facebook” button is grey",
         "a": "The dashboard cannot see the extension. Check that it is installed and turned on, then refresh this page (F5)."
       },
       {
