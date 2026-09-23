@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Download } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { pingExtension } from "@/lib/extension-bridge";
-import { EXTENSION_STORE_URL } from "@/lib/extension-store";
+import { Link } from "@/i18n/navigation";
 
 // Явный баннер на дашборде, если расширение не обнаружено — без него дашборд
 // не наполняется машинами и не читает Facebook (см. ExtensionPairing для
@@ -46,15 +46,13 @@ export default function ExtensionRequiredBanner() {
                 <div style={{ fontSize: 15.5, fontWeight: 700, marginBottom: 4 }}>{t("warningTitle")}</div>
                 <div style={{ fontSize: 14, lineHeight: 1.5 }}>{t("warningText")}</div>
             </div>
-            <a
-                href={EXTENSION_STORE_URL}
-                target="_blank"
-                rel="noreferrer"
+            <Link
+                href="/extension"
                 className="btn btn-primary"
                 style={{ display: "inline-flex", alignItems: "center", gap: 8, flexShrink: 0 }}
             >
-                <Download size={16} /> {t("storeBtn")}
-            </a>
+                {t("needExtensionLink")} <ArrowRight size={16} />
+            </Link>
         </div>
     );
 }
