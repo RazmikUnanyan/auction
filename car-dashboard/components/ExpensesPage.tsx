@@ -428,6 +428,7 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                 ))}
             </div>
 
+            <div className="card" style={{ padding: 16, marginBottom: 16 }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16 }}>
                 <div style={{ position: "relative", flex: "1 1 260px", maxWidth: 360 }}>
                     <Search
@@ -490,7 +491,6 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                         display: "grid",
                         gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
                         gap: 12,
-                        marginBottom: 16,
                     }}
                 >
                     <KpiCard label={t("yearSummary.spent")} value={fmt(yearTotals.spent)} />
@@ -503,9 +503,10 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                     <KpiCard label={t("yearSummary.sold")} value={String(yearTotals.soldCount)} />
                 </div>
             )}
+            </div>
 
             {isSearching ? (
-                <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 12 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)", marginBottom: 12 }}>
                     {t("searchResultsCount", { count: displayedRows.length, query: search.trim() })}
                 </div>
             ) : (

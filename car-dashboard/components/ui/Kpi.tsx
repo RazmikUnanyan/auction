@@ -14,18 +14,19 @@ export function KpiCard({
     return (
         <div
             style={{
-                border: "1px solid var(--border)",
+                border: "1px solid var(--border-strong, var(--border))",
                 borderRadius: 10,
                 padding: "12px 14px",
                 background: "var(--surface-muted, transparent)",
             }}
         >
-            <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 4 }}>{label}</div>
+            <div style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 600, marginBottom: 4 }}>{label}</div>
             <div
                 style={{
-                    fontSize: 20,
-                    fontWeight: 700,
-                    color: accent === "success" ? "var(--success-text)" : accent === "danger" ? "var(--danger-text)" : "inherit",
+                    fontSize: 22,
+                    fontWeight: 800,
+                    letterSpacing: "-0.01em",
+                    color: accent === "success" ? "var(--success-text)" : accent === "danger" ? "var(--danger-text)" : "var(--text)",
                 }}
             >
                 {value}
