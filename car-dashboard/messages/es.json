@@ -314,6 +314,11 @@
     "statusTabAll": "Todos",
     "tabWithCount": "{label} ({count})",
     "yearLabel": "Año:",
+    "searchPlaceholder": "Buscar por marca, modelo, VIN o versión...",
+    "clearSearch": "Borrar búsqueda",
+    "searchResultsCount": "{count, plural, one {# resultado} other {# resultados}} para «{query}», en todos los años",
+    "searchNoResults": "Sin coincidencias",
+    "searchNoResultsHint": "Prueba con otra marca, modelo, VIN o versión.",
     "yearSummary": {
       "spent": "Gastado este año",
       "earned": "Ganado este año",
@@ -332,7 +337,8 @@
       "profit": "Beneficio"
     },
     "totals": {
-      "label": "Total del mes:"
+      "label": "Total del mes:",
+      "searchLabel": "Total de resultados:"
     },
     "purchasePricePlaceholder": "$ Precio",
     "soldPricePlaceholder": "$ Vendido por",
@@ -340,7 +346,10 @@
     "recalcButton": "Calcular",
     "recalculating": "Calculando…",
     "recalcError": "No se pudo calcular el total",
-    "aiTotalLabel": "Calculado:"
+    "aiTotalLabel": "Calculado:",
+    "savedFlash": "Guardado",
+    "scrollTableLeft": "Desplazar tabla a la izquierda",
+    "scrollTableRight": "Desplazar tabla a la derecha"
   },
   "market": {
     "pageTitle": "Análisis de mercado",

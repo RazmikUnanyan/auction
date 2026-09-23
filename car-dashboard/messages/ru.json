@@ -314,6 +314,11 @@
     "statusTabAll": "Все",
     "tabWithCount": "{label} ({count})",
     "yearLabel": "Год:",
+    "searchPlaceholder": "Поиск по марке, модели, VIN или комплектации...",
+    "clearSearch": "Очистить поиск",
+    "searchResultsCount": "{count, plural, one {# результат} few {# результата} many {# результатов} other {# результата}} по запросу «{query}», по всем годам",
+    "searchNoResults": "Ничего не найдено",
+    "searchNoResultsHint": "Попробуй другую марку, модель, VIN или комплектацию.",
     "yearSummary": {
       "spent": "Потрачено за год",
       "earned": "Заработано за год",
@@ -332,7 +337,8 @@
       "profit": "Прибыль"
     },
     "totals": {
-      "label": "Итог за месяц:"
+      "label": "Итог за месяц:",
+      "searchLabel": "Итог по результатам:"
     },
     "purchasePricePlaceholder": "$ Цена",
     "soldPricePlaceholder": "$ Продано за",
@@ -340,7 +346,10 @@
     "recalcButton": "Посчитать",
     "recalculating": "Считаю…",
     "recalcError": "Не удалось посчитать расходы",
-    "aiTotalLabel": "Посчитано:"
+    "aiTotalLabel": "Посчитано:",
+    "savedFlash": "Сохранено",
+    "scrollTableLeft": "Прокрутить таблицу влево",
+    "scrollTableRight": "Прокрутить таблицу вправо"
   },
   "market": {
     "pageTitle": "Аналитика рынка",

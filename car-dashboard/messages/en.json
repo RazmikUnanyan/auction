@@ -314,6 +314,11 @@
     "statusTabAll": "All",
     "tabWithCount": "{label} ({count})",
     "yearLabel": "Year:",
+    "searchPlaceholder": "Search by make, model, VIN, or trim...",
+    "clearSearch": "Clear search",
+    "searchResultsCount": "{count, plural, one {# result} other {# results}} for \"{query}\", across all years",
+    "searchNoResults": "No matches",
+    "searchNoResultsHint": "Try a different make, model, VIN, or trim.",
     "yearSummary": {
       "spent": "Spent this year",
       "earned": "Earned this year",
@@ -332,7 +337,8 @@
       "profit": "Profit"
     },
     "totals": {
-      "label": "Month total:"
+      "label": "Month total:",
+      "searchLabel": "Results total:"
     },
     "purchasePricePlaceholder": "$ Price",
     "soldPricePlaceholder": "$ Sold for",
@@ -340,7 +346,10 @@
     "recalcButton": "Calculate",
     "recalculating": "Calculating…",
     "recalcError": "Couldn't calculate the total",
-    "aiTotalLabel": "Calculated:"
+    "aiTotalLabel": "Calculated:",
+    "savedFlash": "Saved",
+    "scrollTableLeft": "Scroll table left",
+    "scrollTableRight": "Scroll table right"
   },
   "market": {
     "pageTitle": "Market Analytics",
