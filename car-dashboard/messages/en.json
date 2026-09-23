@@ -346,10 +346,7 @@
     "recalcButton": "Calculate",
     "recalculating": "Calculating…",
     "recalcError": "Couldn't calculate the total",
-    "aiTotalLabel": "Calculated:",
-    "savedFlash": "Saved",
-    "scrollTableLeft": "Scroll table left",
-    "scrollTableRight": "Scroll table right"
+    "aiTotalLabel": "Calculated:"
   },
   "market": {
     "pageTitle": "Market Analytics",

@@ -1,21 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import {
-    CalendarOff,
-    Check,
-    ChevronDown,
-    ChevronLeft,
-    ChevronRight,
-    ChevronUp,
-    PiggyBank,
-    Search,
-    SearchX,
-    Sparkles,
-    X,
-} from "lucide-react";
+import { CalendarOff, PiggyBank, Search, SearchX, Sparkles, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import CarThumb from "@/components/ui/CarThumb";
 import { KpiCard } from "@/components/ui/Kpi";
@@ -84,46 +72,6 @@ function sumRows(rows: Row[]) {
     return { spent, earned, profit, soldCount };
 }
 
-type SortKey = "car" | "date" | "purchasePrice" | "totalCost" | "soldPrice" | "profit";
-type SortDir = "asc" | "desc";
-
-// Пустые значения (машина ещё не продана — soldPrice/profit нет, или нет
-// даты) всегда уходят в конец списка, независимо от направления сортировки
-// — так же, как в CarTable на дашборде.
-function compareNullable(a: number | null, b: number | null, dir: SortDir): number {
-    if (a === null && b === null) return 0;
-    if (a === null) return 1;
-    if (b === null) return -1;
-    return dir === "asc" ? a - b : b - a;
-}
-
-function sortRows(rows: Row[], key: SortKey, dir: SortDir): Row[] {
-    const sorted = [...rows];
-    sorted.sort((a, b) => {
-        switch (key) {
-            case "car": {
-                const an = `${a.car.year ?? ""} ${a.car.make ?? ""} ${a.car.model ?? ""}`.trim();
-                const bn = `${b.car.year ?? ""} ${b.car.make ?? ""} ${b.car.model ?? ""}`.trim();
-                const cmp = an.localeCompare(bn);
-                return dir === "asc" ? cmp : -cmp;
-            }
-            case "date":
-                return compareNullable(displayDate(a.car)?.getTime() ?? null, displayDate(b.car)?.getTime() ?? null, dir);
-            case "purchasePrice":
-                return dir === "asc" ? a.purchasePrice - b.purchasePrice : b.purchasePrice - a.purchasePrice;
-            case "totalCost":
-                return dir === "asc" ? a.totalCost - b.totalCost : b.totalCost - a.totalCost;
-            case "soldPrice":
-                return compareNullable(a.soldPrice, b.soldPrice, dir);
-            case "profit":
-                return compareNullable(a.profit, b.profit, dir);
-            default:
-                return 0;
-        }
-    });
-    return sorted;
-}
-
 // Компактное редактируемое числовое поле ячейки таблицы — для цены покупки
 // и цены продажи. Сохраняет по blur/Enter, а не на каждое нажатие, чтобы не
 // заваливать API запросами. Ремонтируется (через key на месте использования)
@@ -169,26 +117,6 @@ function EditableAmount({
     );
 }
 
-// Небольшая зелёная галочка с подписью, которая появляется на секунду-две
-// после успешного сохранения поля — иначе автосохранение по blur проходит
-// незаметно, и не всегда понятно, применилось ли изменение.
-function SavedFlash({ label }: { label: string }) {
-    return (
-        <span
-            style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 3,
-                fontSize: 11.5,
-                fontWeight: 600,
-                color: "var(--success-text)",
-            }}
-        >
-            <Check size={12} /> {label}
-        </span>
-    );
-}
-
 const STATUS_FILTER_VALUES = ["all", "sold", "listed"] as const;
 type StatusFilter = (typeof STATUS_FILTER_VALUES)[number];
 
@@ -202,30 +130,6 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
     const [savingId, setSavingId] = useState<string | null>(null);
     const [calcId, setCalcId] = useState<string | null>(null);
     const [calcErrors, setCalcErrors] = useState<Record<string, string>>({});
-    const [sortKey, setSortKey] = useState<SortKey>("date");
-    const [sortDir, setSortDir] = useState<SortDir>("desc");
-    const [flashKey, setFlashKey] = useState<string | null>(null);
-    const flashTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    function flashSaved(key: string) {
-        if (flashTimeout.current) clearTimeout(flashTimeout.current);
-        setFlashKey(key);
-        flashTimeout.current = setTimeout(() => setFlashKey(null), 1600);
-    }
-
-    function toggleSort(key: SortKey) {
-        if (sortKey === key) {
-            setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-        } else {
-            setSortKey(key);
-            setSortDir(key === "car" ? "asc" : "desc");
-        }
-    }
-
-    function sortArrow(key: SortKey) {
-        if (sortKey !== key) return null;
-        return sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />;
-    }
 
     const statusCounts = useMemo(() => {
         const counts: Record<string, number> = { all: cars.length };
@@ -304,7 +208,6 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ price: priceStr }),
             });
-            flashSaved(`${id}:price`);
         } finally {
             setSavingId(null);
         }
@@ -319,7 +222,6 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ soldPrice: value }),
             });
-            flashSaved(`${id}:soldPrice`);
         } finally {
             setSavingId(null);
         }
@@ -334,7 +236,6 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ expensesNotes: text }),
             });
-            flashSaved(`${id}:notes`);
         } finally {
             setSavingId(null);
         }
@@ -367,39 +268,8 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
 
     const monthRows = useMemo(() => (monthGroups[activeMonth] ?? []).map(buildRow), [monthGroups, activeMonth]);
 
-    const activeRows = isSearching ? searchRows : monthRows;
-    const activeTotals = useMemo(() => sumRows(activeRows), [activeRows]);
-    const displayedRows = useMemo(() => sortRows(activeRows, sortKey, sortDir), [activeRows, sortKey, sortDir]);
-
-    // Стрелки прокрутки таблицы вбок + "прилипающая" колонка "Машина" — те же
-    // паттерны, что на /analysis, чтобы на узких экранах не приходилось
-    // гадать, что таблицу вообще можно листать по горизонтали.
-    const [carColScrolled, setCarColScrolled] = useState(false);
-    const [canScrollLeft, setCanScrollLeft] = useState(false);
-    const [canScrollRight, setCanScrollRight] = useState(false);
-    const tableWrapRef = useRef<HTMLDivElement>(null);
-
-    function updateScrollButtons(el: HTMLDivElement) {
-        setCanScrollLeft(el.scrollLeft > 0);
-        setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-    }
-    function handleTableScroll(e: React.UIEvent<HTMLDivElement>) {
-        const el = e.currentTarget;
-        setCarColScrolled(el.scrollLeft > 0);
-        updateScrollButtons(el);
-    }
-    function scrollTableBy(amount: number) {
-        tableWrapRef.current?.scrollBy({ left: amount, behavior: "smooth" });
-    }
-
-    useEffect(() => {
-        const el = tableWrapRef.current;
-        if (!el) return;
-        updateScrollButtons(el);
-        const observer = new ResizeObserver(() => updateScrollButtons(el));
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, [displayedRows.length]);
+    const displayedRows = isSearching ? searchRows : monthRows;
+    const activeTotals = useMemo(() => sumRows(displayedRows), [displayedRows]);
 
     if (cars.length === 0) {
         return (
@@ -429,80 +299,80 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
             </div>
 
             <div className="card" style={{ padding: 16, marginBottom: 16 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16 }}>
-                <div style={{ position: "relative", flex: "1 1 260px", maxWidth: 360 }}>
-                    <Search
-                        size={15}
-                        style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)", pointerEvents: "none" }}
-                    />
-                    <input
-                        className="input"
-                        style={{ paddingLeft: 34, paddingRight: search ? 34 : 12 }}
-                        placeholder={t("searchPlaceholder")}
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
-                    {search && (
-                        <button
-                            type="button"
-                            onClick={() => setSearch("")}
-                            aria-label={t("clearSearch")}
-                            style={{
-                                position: "absolute",
-                                right: 6,
-                                top: "50%",
-                                transform: "translateY(-50%)",
-                                border: "none",
-                                background: "none",
-                                color: "var(--text-muted)",
-                                cursor: "pointer",
-                                display: "flex",
-                                padding: 4,
-                                borderRadius: 6,
-                            }}
-                        >
-                            <X size={14} />
-                        </button>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16 }}>
+                    <div style={{ position: "relative", flex: "1 1 260px", maxWidth: 360 }}>
+                        <Search
+                            size={15}
+                            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)", pointerEvents: "none" }}
+                        />
+                        <input
+                            className="input"
+                            style={{ paddingLeft: 34, paddingRight: search ? 34 : 12 }}
+                            placeholder={t("searchPlaceholder")}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => setSearch("")}
+                                aria-label={t("clearSearch")}
+                                style={{
+                                    position: "absolute",
+                                    right: 6,
+                                    top: "50%",
+                                    transform: "translateY(-50%)",
+                                    border: "none",
+                                    background: "none",
+                                    color: "var(--text-muted)",
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    padding: 4,
+                                    borderRadius: 6,
+                                }}
+                            >
+                                <X size={14} />
+                            </button>
+                        )}
+                    </div>
+
+                    {!isSearching && (
+                        <>
+                            <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("yearLabel")}</span>
+                            <select
+                                className="select"
+                                style={{ width: "auto" }}
+                                value={safeYear}
+                                onChange={(e) => setYear(Number(e.target.value))}
+                            >
+                                {years.map((y) => (
+                                    <option key={y} value={y}>
+                                        {y}
+                                    </option>
+                                ))}
+                            </select>
+                        </>
                     )}
                 </div>
 
                 {!isSearching && (
-                    <>
-                        <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("yearLabel")}</span>
-                        <select
-                            className="select"
-                            style={{ width: "auto" }}
-                            value={safeYear}
-                            onChange={(e) => setYear(Number(e.target.value))}
-                        >
-                            {years.map((y) => (
-                                <option key={y} value={y}>
-                                    {y}
-                                </option>
-                            ))}
-                        </select>
-                    </>
+                    <div
+                        style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                            gap: 12,
+                        }}
+                    >
+                        <KpiCard label={t("yearSummary.spent")} value={fmt(yearTotals.spent)} />
+                        <KpiCard label={t("yearSummary.earned")} value={fmt(yearTotals.earned)} />
+                        <KpiCard
+                            label={t("yearSummary.profit")}
+                            value={fmt(yearTotals.profit)}
+                            accent={yearTotals.profit >= 0 ? "success" : "danger"}
+                        />
+                        <KpiCard label={t("yearSummary.sold")} value={String(yearTotals.soldCount)} />
+                    </div>
                 )}
-            </div>
-
-            {!isSearching && (
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                        gap: 12,
-                    }}
-                >
-                    <KpiCard label={t("yearSummary.spent")} value={fmt(yearTotals.spent)} />
-                    <KpiCard label={t("yearSummary.earned")} value={fmt(yearTotals.earned)} />
-                    <KpiCard
-                        label={t("yearSummary.profit")}
-                        value={fmt(yearTotals.profit)}
-                        accent={yearTotals.profit >= 0 ? "success" : "danger"}
-                    />
-                    <KpiCard label={t("yearSummary.sold")} value={String(yearTotals.soldCount)} />
-                </div>
-            )}
             </div>
 
             {isSearching ? (
@@ -536,211 +406,133 @@ export default function ExpensesPage({ cars: initialCars }: { cars: CarWithParse
                     />
                 )
             ) : (
-                <div className="card" style={{ padding: 16 }}>
-                    <div style={{ display: "flex", alignItems: "stretch" }}>
-                        <button
-                            type="button"
-                            onClick={() => scrollTableBy(-400)}
-                            disabled={!canScrollLeft}
-                            aria-label={t("scrollTableLeft")}
-                            style={{
-                                flexShrink: 0,
-                                width: 26,
-                                marginRight: 6,
-                                border: "none",
-                                borderRadius: 8,
-                                background: "rgba(15,23,42,0.22)",
-                                color: "#fff",
-                                cursor: canScrollLeft ? "pointer" : "default",
-                                opacity: canScrollLeft ? 1 : 0.35,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
-                        >
-                            <ChevronLeft size={18} />
-                        </button>
-
-                        <div
-                            ref={tableWrapRef}
-                            onScroll={handleTableScroll}
-                            className={"table-wrap" + (carColScrolled ? " is-scrolled" : "")}
-                            style={{ flex: 1, minWidth: 0 }}
-                        >
-                            <table className="data-table" style={{ minWidth: 1180 }}>
-                                <thead>
-                                    <tr>
-                                        <th style={{ cursor: "default" }}></th>
-                                        <th className="col-sticky" onClick={() => toggleSort("car")} style={{ minWidth: 200 }}>
-                                            {t("headers.car")} <span className="sort-arrow">{sortArrow("car")}</span>
-                                        </th>
-                                        <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
-                                        <th style={{ cursor: "default" }}>{t("headers.status")}</th>
-                                        <th onClick={() => toggleSort("date")}>
-                                            {t("headers.soldDate")} <span className="sort-arrow">{sortArrow("date")}</span>
-                                        </th>
-                                        <th className="num" onClick={() => toggleSort("purchasePrice")}>
-                                            {t("headers.purchasePrice")} <span className="sort-arrow">{sortArrow("purchasePrice")}</span>
-                                        </th>
-                                        <th style={{ cursor: "default" }}>{t("headers.expenses")}</th>
-                                        <th className="num" onClick={() => toggleSort("totalCost")}>
-                                            {t("headers.totalCost")} <span className="sort-arrow">{sortArrow("totalCost")}</span>
-                                        </th>
-                                        <th className="num" onClick={() => toggleSort("soldPrice")}>
-                                            {t("headers.soldPrice")} <span className="sort-arrow">{sortArrow("soldPrice")}</span>
-                                        </th>
-                                        <th className="num" onClick={() => toggleSort("profit")}>
-                                            {t("headers.profit")} <span className="sort-arrow">{sortArrow("profit")}</span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {displayedRows.map(({ car, purchasePrice, expensesTotal, totalCost, soldPrice, profit }) => {
-                                        const d = displayDate(car);
-                                        return (
-                                            <tr key={car.id} style={{ verticalAlign: "top" }}>
-                                                <td>
-                                                    <CarThumb carId={car.id} />
-                                                </td>
-                                                <td className="col-sticky">
-                                                    <Link href={`/cars/${car.id}`} className="link">
-                                                        {car.year} {car.make} {car.model}
-                                                    </Link>
-                                                    {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
-                                                </td>
-                                                <td className="mono">{(car.vin || "").slice(-6) || "—"}</td>
-                                                <td>
-                                                    <span className={"badge " + (car.status === "sold" ? "badge-danger" : "badge-success")}>
-                                                        {tStatus(car.status)}
-                                                    </span>
-                                                </td>
-                                                <td>{d ? (isSearching ? fullDateFormatter.format(d) : dateFormatter.format(d)) : "—"}</td>
-                                                <td>
-                                                    <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
-                                                        <EditableAmount
-                                                            key={`price-${car.id}-${purchasePrice}`}
-                                                            value={purchasePrice || null}
-                                                            placeholder={t("purchasePricePlaceholder")}
-                                                            disabled={savingId === car.id}
-                                                            onSave={(v) => savePrice(car.id, v)}
-                                                        />
-                                                        {flashKey === `${car.id}:price` && <SavedFlash label={t("savedFlash")} />}
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <textarea
-                                                        key={`notes-${car.id}`}
-                                                        className="input textarea-cell"
-                                                        defaultValue={car.expensesNotes ?? ""}
-                                                        placeholder={t("notesPlaceholder")}
-                                                        disabled={savingId === car.id}
-                                                        onBlur={(e) => {
-                                                            if (e.target.value !== (car.expensesNotes ?? "")) {
-                                                                saveExpensesNotes(car.id, e.target.value);
-                                                            }
-                                                        }}
-                                                    />
-                                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 8 }}>
-                                                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                                                            {t("aiTotalLabel")} <strong style={{ color: "var(--text)" }}>{fmt(expensesTotal)}</strong>
-                                                        </div>
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-outline btn-sm"
-                                                            style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0 }}
-                                                            onClick={() => recalcExpenses(car.id)}
-                                                            disabled={calcId === car.id}
-                                                        >
-                                                            <Sparkles size={13} />
-                                                            {calcId === car.id ? t("recalculating") : t("recalcButton")}
-                                                        </button>
-                                                    </div>
-                                                    {flashKey === `${car.id}:notes` && (
-                                                        <div style={{ marginTop: 4 }}>
-                                                            <SavedFlash label={t("savedFlash")} />
-                                                        </div>
-                                                    )}
-                                                    {calcErrors[car.id] && (
-                                                        <div style={{ fontSize: 12, color: "var(--danger-text)", marginTop: 4 }}>
-                                                            {calcErrors[car.id]}
-                                                        </div>
-                                                    )}
-                                                </td>
-                                                <td className="num cell-highlight">{fmt(totalCost)}</td>
-                                                <td>
-                                                    <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
-                                                        <EditableAmount
-                                                            key={`sold-${car.id}-${soldPrice}`}
-                                                            value={soldPrice}
-                                                            placeholder={t("soldPricePlaceholder")}
-                                                            disabled={savingId === car.id}
-                                                            onSave={(v) => saveSoldPrice(car.id, v)}
-                                                        />
-                                                        {flashKey === `${car.id}:soldPrice` && <SavedFlash label={t("savedFlash")} />}
-                                                    </div>
-                                                </td>
-                                                <td
-                                                    className="num"
-                                                    style={{
-                                                        fontWeight: 700,
-                                                        color:
-                                                            profit === null
-                                                                ? "var(--text-muted)"
-                                                                : profit >= 0
-                                                                    ? "var(--success-text)"
-                                                                    : "var(--danger-text)",
-                                                    }}
-                                                >
-                                                    {profit === null ? "—" : fmt(profit)}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colSpan={7} style={{ textAlign: "right", fontWeight: 600, color: "var(--text-muted)" }}>
-                                            {isSearching ? t("totals.searchLabel") : t("totals.label")}
+                <div className="card table-wrap" style={{ padding: 16 }}>
+                    <table className="data-table" style={{ minWidth: 1180 }}>
+                        <thead>
+                            <tr>
+                                <th style={{ cursor: "default" }}></th>
+                                <th style={{ cursor: "default" }}>{t("headers.car")}</th>
+                                <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
+                                <th style={{ cursor: "default" }}>{t("headers.status")}</th>
+                                <th style={{ cursor: "default" }}>{t("headers.soldDate")}</th>
+                                <th className="num" style={{ cursor: "default" }}>{t("headers.purchasePrice")}</th>
+                                <th style={{ cursor: "default" }}>{t("headers.expenses")}</th>
+                                <th className="num" style={{ cursor: "default" }}>{t("headers.totalCost")}</th>
+                                <th className="num" style={{ cursor: "default" }}>{t("headers.soldPrice")}</th>
+                                <th className="num" style={{ cursor: "default" }}>{t("headers.profit")}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {displayedRows.map(({ car, purchasePrice, expensesTotal, totalCost, soldPrice, profit }) => {
+                                const d = displayDate(car);
+                                return (
+                                    <tr key={car.id} style={{ verticalAlign: "top" }}>
+                                        <td>
+                                            <CarThumb carId={car.id} />
                                         </td>
-                                        <td className="num" style={{ fontWeight: 700 }}>{fmt(activeTotals.spent)}</td>
-                                        <td className="num" style={{ fontWeight: 700 }}>{fmt(activeTotals.earned)}</td>
+                                        <td>
+                                            <Link href={`/cars/${car.id}`} className="link">
+                                                {car.year} {car.make} {car.model}
+                                            </Link>
+                                            {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
+                                        </td>
+                                        <td className="mono">{(car.vin || "").slice(-6) || "—"}</td>
+                                        <td>
+                                            <span className={"badge " + (car.status === "sold" ? "badge-danger" : "badge-success")}>
+                                                {tStatus(car.status)}
+                                            </span>
+                                        </td>
+                                        <td>{d ? (isSearching ? fullDateFormatter.format(d) : dateFormatter.format(d)) : "—"}</td>
+                                        <td>
+                                            <EditableAmount
+                                                key={`price-${car.id}-${purchasePrice}`}
+                                                value={purchasePrice || null}
+                                                placeholder={t("purchasePricePlaceholder")}
+                                                disabled={savingId === car.id}
+                                                onSave={(v) => savePrice(car.id, v)}
+                                            />
+                                        </td>
+                                        <td>
+                                            <textarea
+                                                key={`notes-${car.id}`}
+                                                className="input textarea-cell"
+                                                defaultValue={car.expensesNotes ?? ""}
+                                                placeholder={t("notesPlaceholder")}
+                                                disabled={savingId === car.id}
+                                                onBlur={(e) => {
+                                                    if (e.target.value !== (car.expensesNotes ?? "")) {
+                                                        saveExpensesNotes(car.id, e.target.value);
+                                                    }
+                                                }}
+                                            />
+                                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 8 }}>
+                                                <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                                                    {t("aiTotalLabel")} <strong style={{ color: "var(--text)" }}>{fmt(expensesTotal)}</strong>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline btn-sm"
+                                                    style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0 }}
+                                                    onClick={() => recalcExpenses(car.id)}
+                                                    disabled={calcId === car.id}
+                                                >
+                                                    <Sparkles size={13} />
+                                                    {calcId === car.id ? t("recalculating") : t("recalcButton")}
+                                                </button>
+                                            </div>
+                                            {calcErrors[car.id] && (
+                                                <div style={{ fontSize: 12, color: "var(--danger-text)", marginTop: 4 }}>
+                                                    {calcErrors[car.id]}
+                                                </div>
+                                            )}
+                                        </td>
+                                        <td className="num cell-highlight">{fmt(totalCost)}</td>
+                                        <td>
+                                            <EditableAmount
+                                                key={`sold-${car.id}-${soldPrice}`}
+                                                value={soldPrice}
+                                                placeholder={t("soldPricePlaceholder")}
+                                                disabled={savingId === car.id}
+                                                onSave={(v) => saveSoldPrice(car.id, v)}
+                                            />
+                                        </td>
                                         <td
                                             className="num"
                                             style={{
                                                 fontWeight: 700,
-                                                color: activeTotals.profit >= 0 ? "var(--success-text)" : "var(--danger-text)",
+                                                color:
+                                                    profit === null
+                                                        ? "var(--text-muted)"
+                                                        : profit >= 0
+                                                            ? "var(--success-text)"
+                                                            : "var(--danger-text)",
                                             }}
                                         >
-                                            {fmt(activeTotals.profit)}
+                                            {profit === null ? "—" : fmt(profit)}
                                         </td>
                                     </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => scrollTableBy(400)}
-                            disabled={!canScrollRight}
-                            aria-label={t("scrollTableRight")}
-                            style={{
-                                flexShrink: 0,
-                                width: 26,
-                                marginLeft: 6,
-                                border: "none",
-                                borderRadius: 8,
-                                background: "rgba(15,23,42,0.22)",
-                                color: "#fff",
-                                cursor: canScrollRight ? "pointer" : "default",
-                                opacity: canScrollRight ? 1 : 0.35,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
-                        >
-                            <ChevronRight size={18} />
-                        </button>
-                    </div>
+                                );
+                            })}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colSpan={7} style={{ textAlign: "right", fontWeight: 600, color: "var(--text-muted)" }}>
+                                    {isSearching ? t("totals.searchLabel") : t("totals.label")}
+                                </td>
+                                <td className="num" style={{ fontWeight: 700 }}>{fmt(activeTotals.spent)}</td>
+                                <td className="num" style={{ fontWeight: 700 }}>{fmt(activeTotals.earned)}</td>
+                                <td
+                                    className="num"
+                                    style={{
+                                        fontWeight: 700,
+                                        color: activeTotals.profit >= 0 ? "var(--success-text)" : "var(--danger-text)",
+                                    }}
+                                >
+                                    {fmt(activeTotals.profit)}
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
             )}
         </div>

@@ -346,10 +346,7 @@
     "recalcButton": "Посчитать",
     "recalculating": "Считаю…",
     "recalcError": "Не удалось посчитать расходы",
-    "aiTotalLabel": "Посчитано:",
-    "savedFlash": "Сохранено",
-    "scrollTableLeft": "Прокрутить таблицу влево",
-    "scrollTableRight": "Прокрутить таблицу вправо"
+    "aiTotalLabel": "Посчитано:"
   },
   "market": {
     "pageTitle": "Аналитика рынка",

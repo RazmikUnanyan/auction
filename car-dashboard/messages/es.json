@@ -346,10 +346,7 @@
     "recalcButton": "Calcular",
     "recalculating": "Calculando…",
     "recalcError": "No se pudo calcular el total",
-    "aiTotalLabel": "Calculado:",
-    "savedFlash": "Guardado",
-    "scrollTableLeft": "Desplazar tabla a la izquierda",
-    "scrollTableRight": "Desplazar tabla a la derecha"
+    "aiTotalLabel": "Calculado:"
   },
   "market": {
     "pageTitle": "Análisis de mercado",
