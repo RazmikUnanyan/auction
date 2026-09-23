@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import ExtensionStatus from "@/components/ExtensionStatus";
 
@@ -30,27 +29,6 @@ export default async function ExtensionPage() {
         <main className="page" style={{ maxWidth: 820 }}>
             <h1 className="page-title">{t("pageTitle")}</h1>
             <p className="page-subtitle">{t("pageSubtitle")}</p>
-
-            <div
-                role="alert"
-                style={{
-                    display: "flex",
-                    gap: 14,
-                    alignItems: "flex-start",
-                    margin: "20px 0",
-                    padding: "18px 20px",
-                    borderRadius: 12,
-                    background: "var(--danger-bg)",
-                    color: "var(--danger-text)",
-                    border: "1px solid var(--danger-text)",
-                }}
-            >
-                <AlertTriangle size={26} style={{ flexShrink: 0, marginTop: 2 }} />
-                <div>
-                    <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>{t("warningTitle")}</div>
-                    <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>{t("warningText")}</div>
-                </div>
-            </div>
 
             <ExtensionStatus email={user.email} />
 
