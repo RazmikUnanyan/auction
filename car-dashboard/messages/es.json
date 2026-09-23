@@ -386,6 +386,9 @@
       "mileage": "Kilometraje",
       "mmr": "MMR",
       "price": "Precio",
+      "soldPrice": "Vendido por",
+      "demand": "Demanda",
+      "aiComment": "Comentario IA",
       "owner": "Propietario",
       "archivedAt": "Archivado"
     },

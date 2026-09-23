@@ -163,8 +163,10 @@ export function serializeCarInput(input: CarInput) {
 export const ARCHIVE_STATUS = "archive";
 
 // Данные для перевода машины в архив: базовые поля (марка/модель/VIN/год/...),
-// MMR и одно фото остаются, всё "детальное" стирается — AI-анализ, отчёт
-// AutoCheck, полное описание, файл отчёта, заметки по расходам. firstImage —
+// MMR, цены (price/soldPrice), спрос (FbInquiry — отдельная таблица, её
+// вообще не трогаем при архивации, см. DELETE /api/cars/[id]) и комментарий
+// ИИ (aiComment) остаются. Стирается только остальная "детальная" AI/AutoCheck
+// начинка, полное описание, файл отчёта, заметки по расходам. firstImage —
 // не более одного элемента (первое фото машины, взятое до архивации).
 export function buildArchiveUpdate(firstImage: string[]) {
   return {
@@ -204,11 +206,9 @@ export function buildArchiveUpdate(firstImage: string[]) {
     aiNetProceeds: null,
     aiExpectedProfit: null,
     aiRiskLevel: null,
-    aiComment: null,
     aiAnalyzedAt: null,
     expensesNotes: null,
     expensesTotal: 0,
-    soldPrice: null,
     soldAt: null,
     listedAt: null,
   } satisfies Prisma.CarUpdateManyMutationInput;

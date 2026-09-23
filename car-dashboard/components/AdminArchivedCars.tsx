@@ -47,6 +47,9 @@ export default function AdminArchivedCars({ cars }: { cars: ArchivedCar[] }) {
                                 <th style={{ cursor: "default" }}>{t("archivedHeaders.mileage")}</th>
                                 <th style={{ cursor: "default" }}>{t("archivedHeaders.mmr")}</th>
                                 <th style={{ cursor: "default" }}>{t("archivedHeaders.price")}</th>
+                                <th style={{ cursor: "default" }}>{t("archivedHeaders.soldPrice")}</th>
+                                <th style={{ cursor: "default" }}>{t("archivedHeaders.demand")}</th>
+                                <th style={{ cursor: "default" }}>{t("archivedHeaders.aiComment")}</th>
                                 <th style={{ cursor: "default" }}>{t("archivedHeaders.owner")}</th>
                                 <th style={{ cursor: "default" }}>{t("archivedHeaders.archivedAt")}</th>
                             </tr>
@@ -65,6 +68,21 @@ export default function AdminArchivedCars({ cars }: { cars: ArchivedCar[] }) {
                                     <td>{c.mileage ? `${Number(c.mileage).toLocaleString()} mi` : "—"}</td>
                                     <td>{c.mmr ? `$${Number(c.mmr).toLocaleString()}` : "—"}</td>
                                     <td>{c.price ? `$${Number(c.price).toLocaleString()}` : "—"}</td>
+                                    <td>{c.soldPrice !== null ? `$${Math.round(c.soldPrice).toLocaleString()}` : "—"}</td>
+                                    <td>{c.demandCount > 0 ? <span className="badge badge-success">{c.demandCount}</span> : "—"}</td>
+                                    <td
+                                        style={{
+                                            maxWidth: 260,
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            whiteSpace: "nowrap",
+                                            fontSize: 12.5,
+                                            color: "var(--text-muted)",
+                                        }}
+                                        title={c.aiComment ?? undefined}
+                                    >
+                                        {c.aiComment || "—"}
+                                    </td>
                                     <td style={{ fontSize: 12.5 }}>{c.userEmail}</td>
                                     <td style={{ fontSize: 12.5, color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                                         {dateFormatter.format(new Date(c.archivedAt))}

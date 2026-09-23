@@ -1,8 +1,8 @@
 // Список архивных машин для /admin. "Удаление" машины из CarTable на самом
 // деле архивирует её (см. buildArchiveUpdate в lib/car.ts) — строка остаётся
-// в БД со статусом "archive", урезанная до базовых полей, MMR и одного фото.
-// Тут просто читаем эти урезанные строки по всем пользователям сразу —
-// ничего дополнительно резать не нужно, archive-строка и так минимальна.
+// в БД со статусом "archive", урезанная до базовых полей, цен, спроса и
+// комментария ИИ. Спрос (fbInquiries) — отдельная таблица, которую
+// архивация не трогает вообще, поэтому просто считаем связанные записи.
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS } from "@/lib/car";
 
@@ -17,6 +17,9 @@ export interface ArchivedCar {
   mileage: string | null;
   mmr: string | null;
   price: string | null;
+  soldPrice: number | null;
+  demandCount: number;
+  aiComment: string | null;
   hasPhoto: boolean;
   archivedAt: string;
 }
@@ -32,8 +35,10 @@ export async function getArchivedCars(): Promise<ArchivedCar[]> {
     take: ARCHIVED_CARS_LIMIT,
     select: {
       id: true, vin: true, year: true, make: true, model: true, trim: true,
-      mileage: true, mmr: true, price: true, images: true, updatedAt: true,
+      mileage: true, mmr: true, price: true, soldPrice: true, aiComment: true,
+      images: true, updatedAt: true,
       user: { select: { email: true } },
+      _count: { select: { fbInquiries: true } },
     },
   });
 
@@ -56,6 +61,9 @@ export async function getArchivedCars(): Promise<ArchivedCar[]> {
       mileage: c.mileage,
       mmr: c.mmr,
       price: c.price,
+      soldPrice: c.soldPrice,
+      demandCount: c._count.fbInquiries,
+      aiComment: c.aiComment,
       hasPhoto,
       archivedAt: c.updatedAt.toISOString(),
     };

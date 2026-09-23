@@ -386,6 +386,9 @@
       "mileage": "Mileage",
       "mmr": "MMR",
       "price": "Price",
+      "soldPrice": "Sold for",
+      "demand": "Demand",
+      "aiComment": "AI comment",
       "owner": "Owner",
       "archivedAt": "Archived"
     },

@@ -386,6 +386,9 @@
       "mileage": "Пробег",
       "mmr": "MMR",
       "price": "Цена",
+      "soldPrice": "Продано за",
+      "demand": "Спрос",
+      "aiComment": "Комментарий ИИ",
       "owner": "Владелец",
       "archivedAt": "В архиве с"
     },
