@@ -266,10 +266,10 @@
       "risk": "Riesgo",
       "aiComment": "Comentario"
     },
-    "publishToFacebook": "A Facebook",
-    "marketSearch": "Mercado FB",
+    "publishToFacebook": "Publicar en Facebook",
+    "marketSearch": "Ver similares en Facebook",
     "deleteRow": "Eliminar",
-    "actionsHint": "\"A Facebook\" - publica el anuncio con las fotos ya preparadas para comprobar la demanda. \"Mercado FB\" - abre Marketplace y muestra qué autos similares se están vendiendo ahora y a qué precio.",
+    "actionsHint": "\"Publicar en Facebook\" — publica el anuncio con las fotos ya preparadas para comprobar la demanda. \"Ver similares en Facebook\" — abre Marketplace y muestra qué autos similares se están vendiendo ahora y a qué precio.",
     "scrollTableRight": "Desplazar la tabla a la derecha",
     "scrollTableLeft": "Desplazar la tabla a la izquierda",
     "fbModal": {

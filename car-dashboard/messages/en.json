@@ -266,10 +266,10 @@
       "risk": "Risk",
       "aiComment": "Comment"
     },
-    "publishToFacebook": "To Facebook",
-    "marketSearch": "FB Market",
+    "publishToFacebook": "Publish to Facebook",
+    "marketSearch": "See similar on Facebook",
     "deleteRow": "Delete",
-    "actionsHint": "\"To Facebook\" — publish a listing with the prepared photos to gauge demand. \"FB Market\" — open Marketplace to see which similar cars are listed right now and at what price.",
+    "actionsHint": "\"Publish to Facebook\" — publish a listing with the prepared photos to gauge demand. \"See similar on Facebook\" — open Marketplace to see which similar cars are listed right now and at what price.",
     "scrollTableRight": "Scroll table right",
     "scrollTableLeft": "Scroll table left",
     "fbModal": {

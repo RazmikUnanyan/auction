@@ -266,10 +266,10 @@
       "risk": "Риск",
       "aiComment": "Комментарий"
     },
-    "publishToFacebook": "В Facebook",
-    "marketSearch": "Рынок FB",
+    "publishToFacebook": "Опубликовать на Facebook",
+    "marketSearch": "Похожие машины на Facebook",
     "deleteRow": "Удалить",
-    "actionsHint": "«В Facebook» — выложить объявление с уже подготовленными фото, чтобы проверить спрос. «Рынок FB» — открыть Marketplace и посмотреть, какие похожие машины сейчас продаются и по какой цене.",
+    "actionsHint": "«Опубликовать на Facebook» — выложить объявление с уже подготовленными фото, чтобы проверить спрос. «Похожие машины на Facebook» — открыть Marketplace и посмотреть, какие похожие машины сейчас продаются и по какой цене.",
     "scrollTableRight": "Прокрутить таблицу вправо",
     "scrollTableLeft": "Прокрутить таблицу влево",
     "fbModal": {
