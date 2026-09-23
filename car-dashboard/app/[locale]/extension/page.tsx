@@ -28,7 +28,7 @@ export default async function ExtensionPage() {
     return (
         <main className="page" style={{ maxWidth: 820 }}>
             <h1 className="page-title">{t("pageTitle")}</h1>
-            <p className="page-subtitle">{t("pageSubtitle")}</p>
+            <p className="page-subtitle" style={{ marginBottom: 20 }}>{t("pageSubtitle")}</p>
 
             <ExtensionStatus email={user.email} />
 
