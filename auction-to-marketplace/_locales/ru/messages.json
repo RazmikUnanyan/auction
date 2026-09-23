@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Auction → FB"
+    "message": "Auction Flip"
   },
   "extDescription": {
     "message": "Сохраняет машины с CarMax / ADESA в дашборд Auction Flip и автозаполняет объявления в Facebook Marketplace. Показывает спрос."
@@ -60,10 +60,10 @@
   },
 
   "optionsDocTitle": {
-    "message": "Настройки — Auction → FB Marketplace"
+    "message": "Настройки — Auction Flip"
   },
   "optionsHeading": {
-    "message": "Настройки Auction → FB Marketplace"
+    "message": "Настройки Auction Flip"
   },
   "dashboardUrlLabel": {
     "message": "Адрес твоего dashboard (Next.js на Vercel)"

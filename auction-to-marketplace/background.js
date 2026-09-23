@@ -1,5 +1,5 @@
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('Auction → FB Marketplace: установлено');
+  console.log('Auction Flip: установлено');
 });
 
 // ---------- Синхронизация Marketplace (спрос + цена) — только по клику ----------

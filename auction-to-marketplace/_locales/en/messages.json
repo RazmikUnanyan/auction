@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Auction → FB"
+    "message": "Auction Flip"
   },
   "extDescription": {
     "message": "Save cars from CarMax / ADESA to your Auction Flip dashboard and auto-fill Facebook Marketplace listings. Tracks buyer demand."
@@ -60,10 +60,10 @@
   },
 
   "optionsDocTitle": {
-    "message": "Settings — Auction → FB Marketplace"
+    "message": "Settings — Auction Flip"
   },
   "optionsHeading": {
-    "message": "Auction → FB Marketplace settings"
+    "message": "Auction Flip settings"
   },
   "dashboardUrlLabel": {
     "message": "Your dashboard address (Next.js on Vercel)"
