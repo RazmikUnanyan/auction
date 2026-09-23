@@ -101,10 +101,10 @@
     "deleteRow": "Eliminar",
     "deleteConfirmOne": "¿Eliminar este coche de la lista?",
     "deleteConfirmMany": "¿Eliminar {count, plural, one {# coche} other {# coches}} de la lista?",
-    "emptyImageAlt": "Ejemplo: el botón «+ Al Dashboard» en la página de un lote de la subasta",
+    "emptyImageAlt": "Ejemplo: el botón «+ Al Dashboard» en la página de un coche en la subasta",
     "emptyTitle": "Añade tu primer coche",
     "emptySteps": [
-      "Abre un lote en CarMax Auctions o ADESA",
+      "Abre un coche en CarMax Auctions o ADESA",
       "Pulsa el botón verde «+ Al Dashboard»",
       "El coche aparece aquí en segundos"
     ],

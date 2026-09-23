@@ -101,10 +101,10 @@
     "deleteRow": "Delete",
     "deleteConfirmOne": "Delete this car from the list?",
     "deleteConfirmMany": "Delete {count, plural, one {# car} other {# cars}} from the list?",
-    "emptyImageAlt": "Example: the “+ To Dashboard” button on an auction lot page",
+    "emptyImageAlt": "Example: the “+ To Dashboard” button on an auction car page",
     "emptyTitle": "Add your first car",
     "emptySteps": [
-      "Open a lot on CarMax Auctions or ADESA",
+      "Open a car on CarMax Auctions or ADESA",
       "Click the green “+ To Dashboard” button",
       "The car shows up here in seconds"
     ],

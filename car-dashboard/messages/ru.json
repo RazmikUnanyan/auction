@@ -101,10 +101,10 @@
     "deleteRow": "Удалить",
     "deleteConfirmOne": "Удалить эту машину из списка?",
     "deleteConfirmMany": "Удалить {count, plural, one {# машину} few {# машины} many {# машин} other {# машины}} из списка?",
-    "emptyImageAlt": "Пример: кнопка «+ В Dashboard» на странице лота аукциона",
+    "emptyImageAlt": "Пример: кнопка «+ В Dashboard» на странице машины на аукционе",
     "emptyTitle": "Добавьте первую машину",
     "emptySteps": [
-      "Откройте лот на CarMax Auctions или ADESA",
+      "Откройте машину на CarMax Auctions или ADESA",
       "Нажмите зелёную кнопку «+ В Dashboard»",
       "Машина появится здесь за секунды"
     ],
