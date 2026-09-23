@@ -73,7 +73,7 @@
     "subtitleCount": "{count, plural, one {# car} other {# cars}} in the database",
     "addCar": "+ Add Car",
     "hint": "Want to check demand before buying? Run an analysis and publish the car to Facebook Marketplace before you buy it.",
-    "supportedAuctions": "Supported auctions: CarMax Auctions and ADESA. Manheim is coming later."
+    "supportedAuctions": "Supported auctions: CarMax Auctions and ADESA. Manheim support is coming soon."
   },
   "carTable": {
     "searchPlaceholder": "Search: VIN, make, model...",
@@ -86,7 +86,7 @@
     "headers": {
       "car": "Car",
       "vin": "VIN",
-      "lot": "Lot #",
+      "lot": "Line #",
       "mileage": "Mileage",
       "mmr": "MMR",
       "price": "Price",
@@ -96,7 +96,7 @@
       "demandHint": "Facebook Marketplace conversations",
       "mmrEdit": "Click to edit MMR"
     },
-    "noCars": "No cars yet. Collect them via the Auction → FB Marketplace extension right from the auction page.",
+    "noCars": "No cars yet. Add them straight from the auction page with the Auction → FB Marketplace extension.",
     "noResults": "Nothing found for these filters.",
     "deleteRow": "Delete",
     "deleteConfirmOne": "Delete this car from the list?",
@@ -216,7 +216,7 @@
     "bulkUploadHint": "The car for each file is matched by VIN in its name",
     "bulkResult": {
       "uploaded": "Uploaded ({count}): {list}",
-      "ambiguous": "Multiple cars with a similar VIN, skipped: {list}",
+      "ambiguous": "Several cars share a similar VIN, so these were skipped: {list}",
       "unmatched": "No car found by VIN in file name: {list}"
     },
     "noCars": "No cars yet.",
@@ -230,7 +230,7 @@
       "saveMarkup": "Save",
       "savingMarkup": "Saving…",
       "markupSaved": "Saved",
-      "markupHint": "Min bid = MMR, max bid = MMR + ${bidMarkup}. Target sale price = max bid + purchase fee + ${targetMarkup}. These values are saved in the database and shared by everyone analyzing cars."
+      "markupHint": "Min bid = MMR, max bid = MMR + ${bidMarkup}. Target sale price = max bid + purchase fee + ${targetMarkup}. These values are saved in the database and shared by everyone who analyzes cars."
     },
     "mmrLabel": "MMR ${value}",
     "uploadReport": "Upload report",
@@ -266,7 +266,7 @@
     "publishToFacebook": "To Facebook",
     "marketSearch": "FB Market",
     "deleteRow": "Delete",
-    "actionsHint": "\"To Facebook\" - publish a listing with the prepared photos to gauge demand. \"FB Market\" - open Marketplace and see which similar cars are currently listed and at what price.",
+    "actionsHint": "\"To Facebook\" — publish a listing with the prepared photos to gauge demand. \"FB Market\" — open Marketplace to see which similar cars are listed right now and at what price.",
     "scrollTableRight": "Scroll table right",
     "scrollTableLeft": "Scroll table left",
     "fbModal": {
@@ -409,7 +409,7 @@
   "fbDemand": {
     "title": "Facebook demand",
     "count": "{count, plural, one {# conversation} other {# conversations}}",
-    "empty": "No conversations yet. They sync automatically every 2 hours while Chrome is open with the extension installed.",
+    "empty": "No conversations yet. They sync automatically every 2 hours whenever Chrome is open and the extension is installed.",
     "last": "Last: {date}",
     "unknown": "Unknown buyer",
     "openChart": "Price & demand chart",
@@ -426,7 +426,7 @@
     "insightDown": "Price cut {from} → {to}:",
     "insightUp": "Price raised {from} → {to}:",
     "insightRate": "conversations per day {before} → {after}{pct}.",
-    "insightThin": "too little time since the change to be sure",
+    "insightThin": "too soon after the change to tell for sure",
     "byPriceChart": "Conversations per day at each price",
     "perDayUnit": "conversations / day",
     "clicksChart": "New clicks on the listing per day",
@@ -443,7 +443,7 @@
     "button": "Sync Facebook",
     "syncing": "Syncing…",
     "done": "Synced: {convs, plural, one {# conversation} other {# conversations}}, {prices, plural, one {# price} other {# prices}} updated",
-    "failed": "Nothing received. Make sure Chrome is open with the extension, you're logged into Facebook and the extension has the dashboard URL and API key.",
+    "failed": "Nothing received. Make sure Chrome is open, the extension is installed, you're logged in to Facebook, and the extension has the dashboard URL and API key.",
     "noExtension": "Extension not detected. Install/reload it and refresh this page."
   },
   "extension": {
@@ -462,7 +462,7 @@
     "connecting": "Connecting…",
     "justConnected": "Extension connected to your account",
     "storeBtn": "Add to Chrome",
-    "storeMissing": "The extension is waiting for Google's review and is not in the Chrome Web Store yet. Meanwhile install it from a file: it takes about two minutes (guide below).",
+    "storeMissing": "The extension is waiting on Google's review and isn't in the Chrome Web Store yet. In the meantime, install it from a file — it takes about two minutes (guide below).",
     "whatTitle": "What the extension does",
     "what": [
       "**Saves cars** from CarMax Auctions and ADESA into this dashboard with one click (photos, price, VIN, mileage and the AutoCheck report).",

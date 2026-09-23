@@ -86,7 +86,7 @@
     "headers": {
       "car": "Машина",
       "vin": "VIN",
-      "lot": "№ лота",
+      "lot": "№ линии",
       "mileage": "Пробег",
       "mmr": "MMR",
       "price": "Цена",
