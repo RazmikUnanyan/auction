@@ -51,43 +51,58 @@ export default function FbSyncButton() {
   }
 
   useEffect(() => {
+    // Показывает окончательный результат синхронизации — общий для нового
+    // протокола (CAR_DASHBOARD_SYNC_FB_STATUS_RESULT) и старого расширения,
+    // которое присылает готовый итог прямо в CAR_DASHBOARD_SYNC_FB_RESULT
+    // (см. ветку ниже про совместимость).
+    function finishWithResult(r: SyncStatus) {
+      stopPolling();
+      // Часть без цифр (timedOut/error) считаем "нет данных".
+      const hasData = r.inbox?.matched !== undefined || r.listings?.priceUpdates !== undefined;
+      setBusy(false);
+      setMessage(
+        r.ok && hasData
+          ? t("done", { convs: r.inbox?.matched ?? 0, prices: r.listings?.priceUpdates ?? 0 })
+          : t("failed") + (r.error ? ` (${r.error})` : "")
+      );
+      router.refresh();
+    }
+
     const onMessage = (e: MessageEvent) => {
       if (e.source !== window || !e.data) return;
 
       if (e.data.type === "CAR_DASHBOARD_EXTENSION_READY") setReady(true);
 
       if (e.data.type === "CAR_DASHBOARD_SYNC_FB_RESULT") {
-        // Ответ на "запусти синхронизацию" — приходит почти мгновенно, это
-        // не итог, а просто подтверждение старта. Дальше опрашиваем статус.
         if (!e.data.ok) {
           setBusy(false);
           setMessage(t("failed") + (e.data.error ? ` (${e.data.error})` : ""));
           return;
         }
-        window.postMessage({ type: "CAR_DASHBOARD_SYNC_FB_STATUS" }, window.location.origin);
-        pollTimer.current = setInterval(() => {
+        // Расширение v0.16.5+ отвечает на этот запрос сразу же — это не
+        // итог, а подтверждение старта (started: true), дальше опрашиваем
+        // статус. У расширений старее (ещё не обновились через Chrome Web
+        // Store) этот же ответ приходит один раз, но уже с готовым итогом
+        // (started нет) — тогда просто показываем его, без опроса.
+        if (e.data.started) {
           window.postMessage({ type: "CAR_DASHBOARD_SYNC_FB_STATUS" }, window.location.origin);
-        }, POLL_INTERVAL_MS);
-        giveUpTimer.current = setTimeout(() => {
-          stopPolling();
-          setBusy(false);
-          setMessage(t("failed"));
-        }, MAX_WAIT_MS);
+          pollTimer.current = setInterval(() => {
+            window.postMessage({ type: "CAR_DASHBOARD_SYNC_FB_STATUS" }, window.location.origin);
+          }, POLL_INTERVAL_MS);
+          giveUpTimer.current = setTimeout(() => {
+            stopPolling();
+            setBusy(false);
+            setMessage(t("failed"));
+          }, MAX_WAIT_MS);
+        } else {
+          finishWithResult(e.data as SyncStatus);
+        }
       }
 
       if (e.data.type === "CAR_DASHBOARD_SYNC_FB_STATUS_RESULT") {
         const r = e.data as SyncStatus;
         if (r.ok === null) return; // всё ещё идёт, ждём следующего опроса
-        stopPolling();
-        // Часть без цифр (timedOut/error) считаем "нет данных".
-        const hasData = r.inbox?.matched !== undefined || r.listings?.priceUpdates !== undefined;
-        setBusy(false);
-        setMessage(
-          r.ok && hasData
-            ? t("done", { convs: r.inbox?.matched ?? 0, prices: r.listings?.priceUpdates ?? 0 })
-            : t("failed") + (r.error ? ` (${r.error})` : "")
-        );
-        router.refresh();
+        finishWithResult(r);
       }
     };
     window.addEventListener("message", onMessage);
