@@ -633,6 +633,7 @@ thead .col-sticky {
   color: inherit;
   cursor: text;
   border-radius: 6px;
+  text-decoration: underline;
 }
 
 .mmr-edit:hover:not(:disabled) {
