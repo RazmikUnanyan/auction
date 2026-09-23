@@ -74,8 +74,10 @@
     "addCar": "+ Add Car",
     "hint": "Want to check demand before buying? Run an analysis and publish the car to Facebook Marketplace before you buy it.",
     "supportedAuctions": "Supported auctions: CarMax Auctions and ADESA. Manheim support is coming soon.",
-    "syncTipTitle": "For the most reliable sync, use the extension directly",
-    "syncTipText": "Click the Auction Flip icon in your browser toolbar, then “Sync Facebook inbox” — once a day is enough to keep demand and prices up to date. We're working on making the button above just as reliable."
+    "syncInstructionsTitle": "Sync with Facebook manually for now",
+    "syncInstructionsText": "Open your Facebook inbox and listings below, then click the Auction Flip icon in your browser toolbar and press “Sync Facebook inbox” — once a day is enough to keep demand and prices up to date.",
+    "openInboxLink": "Open Facebook inbox",
+    "openListingsLink": "Open your listings"
   },
   "carTable": {
     "searchPlaceholder": "Search: VIN, make, model...",

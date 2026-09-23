@@ -4,9 +4,15 @@ import { Puzzle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
-import FbSyncButton from "@/components/FbSyncButton";
 import ExtensionRequiredBanner from "@/components/ExtensionRequiredBanner";
 import { getCurrentUser } from "@/lib/auth/current-user";
+
+// Прямые ссылки на страницы Facebook, которые читает синхронизация —
+// открыть их можно и руками, тогда клик "Sync Facebook inbox" в попапе
+// расширения срабатывает сразу (иначе первый клик просто откроет эти же
+// вкладки, а синхронизация пройдёт только со второго, см. popup.js).
+const FB_INBOX_URL = "https://www.facebook.com/marketplace/inbox";
+const FB_LISTINGS_URL = "https://www.facebook.com/marketplace/you/selling";
 
 export const dynamic = "force-dynamic";
 
@@ -37,15 +43,14 @@ export default async function DashboardPage() {
           <div className="page-title">{t("title")}</div>
           <div className="page-subtitle">{t("subtitleCount", { count: parsed.length })}</div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <FbSyncButton />
-        </div>
       </div>
 
-      {/* Временная подсказка, пока кнопка выше не так надёжна, как синк из
-          попапа расширения (там нет 2-минутного ожидания через service
-          worker, см. FbSyncButton.tsx) — убрать, когда все обновятся на
-          extension v0.16.5+ и дашборд-кнопка станет полностью надёжной. */}
+      {/* "Sync with Facebook" на дашборде временно скрыта: она зависит от
+          того, что service worker расширения проживёт до 2 минут без
+          перезапуска (см. FbSyncButton.tsx), а Chrome MV3 может убить его
+          раньше — тогда кнопка молча зависает. Пока не все обновились на
+          extension v0.16.5+, вместо кнопки — инструкция со ссылками на сам
+          попап расширения. Вернуть кнопку: <FbSyncButton /> вместо этого блока. */}
       <div
         className="card"
         style={{
@@ -60,8 +65,18 @@ export default async function DashboardPage() {
       >
         <Puzzle size={20} style={{ color: "var(--primary)", flexShrink: 0, marginTop: 2 }} />
         <div>
-          <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 2 }}>{t("syncTipTitle")}</div>
-          <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>{t("syncTipText")}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 4 }}>{t("syncInstructionsTitle")}</div>
+          <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 10 }}>
+            {t("syncInstructionsText")}
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <a href={FB_INBOX_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+              {t("openInboxLink")}
+            </a>
+            <a href={FB_LISTINGS_URL} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+              {t("openListingsLink")}
+            </a>
+          </div>
         </div>
       </div>
 
