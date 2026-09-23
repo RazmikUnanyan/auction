@@ -45,37 +45,23 @@ function matchCarsForFile(fileName: string, cars: CarWithParsed[]): CarWithParse
 // Сворачиваемая карточка — используется и для блока загрузки отчётов, и для
 // настроек "Перед анализом", чтобы они не занимали место на экране, когда не
 // нужны прямо сейчас (обычно настраиваются один раз и потом не трогаются).
+// Открывать их не обязательно — у отчётов и наценок уже есть разумные
+// значения по умолчанию, анализ можно запускать и не заглядывая внутрь.
 function CollapsibleCard({
     title,
     defaultOpen = true,
-    requireOpen = false,
-    onOpen,
     children,
 }: {
     title: React.ReactNode;
     defaultOpen?: boolean;
-    // Если true, показываем точку-индикатор рядом с заголовком, пока секцию
-    // ни разу не открывали — используется вместе с onOpen на странице
-    // /analysis, чтобы блокировать запуск анализа, пока пользователь не
-    // заглянул в отчёты и настройки хотя бы раз.
-    requireOpen?: boolean;
-    onOpen?: () => void;
     children: React.ReactNode;
 }) {
     const [open, setOpen] = useState(defaultOpen);
-    const [everOpened, setEverOpened] = useState(defaultOpen);
     return (
         <div className="card" style={{ padding: 0, marginBottom: 12, overflow: "hidden" }}>
             <button
                 type="button"
-                onClick={() => {
-                    const next = !open;
-                    setOpen(next);
-                    if (next && !everOpened) {
-                        setEverOpened(true);
-                        onOpen?.();
-                    }
-                }}
+                onClick={() => setOpen((v) => !v)}
                 style={{
                     width: "100%",
                     display: "flex",
@@ -92,15 +78,7 @@ function CollapsibleCard({
                     textAlign: "left",
                 }}
             >
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                    {title}
-                    {requireOpen && !everOpened && (
-                        <span
-                            aria-hidden
-                            style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--danger-text)", flexShrink: 0 }}
-                        />
-                    )}
-                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{title}</span>
                 <ChevronDown
                     size={16}
                     style={{ flexShrink: 0, transition: "transform 0.15s", transform: open ? "rotate(180deg)" : undefined }}
@@ -128,12 +106,6 @@ export default function AnalysisPage({
     const locale = useLocale();
     const [cars, setCars] = useState(initialCars);
     const [selected, setSelected] = useState<Set<string>>(new Set(initialSelectedIds));
-    // Обе секции ("Отчёты" и "Перед анализом") свёрнуты по умолчанию, но
-    // пользователь обязан развернуть каждую хотя бы раз, прежде чем кнопка
-    // запуска анализа станет активной — чтобы не пропускал загрузку отчётов
-    // и настройки комиссий/наценок вслепую.
-    const [reportsOpened, setReportsOpened] = useState(false);
-    const [settingsOpened, setSettingsOpened] = useState(false);
     const [uploadingId, setUploadingId] = useState<string | null>(null);
     const [removingId, setRemovingId] = useState<string | null>(null);
     const [bulkUploading, setBulkUploading] = useState(false);
@@ -402,8 +374,6 @@ export default function AnalysisPage({
             <CollapsibleCard
                 title={t("reportsTitle", { count: selected.size })}
                 defaultOpen={false}
-                requireOpen
-                onOpen={() => setReportsOpened(true)}
             >
                 <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 10 }}>
                     {t("intro")}
@@ -495,8 +465,6 @@ export default function AnalysisPage({
             <CollapsibleCard
                 title={t("settings.title")}
                 defaultOpen={false}
-                requireOpen
-                onOpen={() => setSettingsOpened(true)}
             >
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
                     <div style={{ minWidth: 200 }}>
@@ -566,14 +534,11 @@ export default function AnalysisPage({
                 className="btn btn-primary"
                 style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                 onClick={runAnalysis}
-                disabled={loading || selected.size < 1 || !reportsOpened || !settingsOpened}
+                disabled={loading || selected.size < 1}
             >
                 <Bot size={16} />
                 {loading ? t("analyzing") : t("runAnalysis", { count: selected.size })}
             </button>
-            {(!reportsOpened || !settingsOpened) && (
-                <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>{t("expandSectionsHint")}</p>
-            )}
 
             {error && <p style={{ color: "var(--danger-text)", fontSize: 13, marginTop: 12 }}>{error}</p>}
 
