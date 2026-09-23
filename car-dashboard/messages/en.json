@@ -380,6 +380,8 @@
     "archivedTitle": "Archived cars",
     "archivedSubtitle": "{count, plural, one {# car} other {# cars}} deleted by users — kept as a basic record with MMR and one photo",
     "archivedEmpty": "No archived cars yet.",
+    "archivedSearchPlaceholder": "Search: VIN, make, model, owner...",
+    "archivedNoResults": "Nothing found for this search.",
     "archivedHeaders": {
       "car": "Car",
       "vin": "VIN",
@@ -392,6 +394,19 @@
       "owner": "Owner",
       "archivedAt": "Archived"
     },
+    "usersTableTitle": "All users",
+    "usersTableSubtitle": "{count, plural, one {# user} other {# users}} matching",
+    "usersSearchPlaceholder": "Search by email...",
+    "usersTableEmpty": "No users found for this search.",
+    "usersHeaders": {
+      "email": "Email",
+      "signedUp": "Signed up",
+      "cars": "Cars",
+      "lastActive": "Last active"
+    },
+    "usersPagePrev": "Previous page",
+    "usersPageNext": "Next page",
+    "usersPageOf": "Page {page} of {total}",
     "periods": {
       "day": "Today",
       "week": "This week",

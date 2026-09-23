@@ -380,6 +380,8 @@
     "archivedTitle": "Coches archivados",
     "archivedSubtitle": "{count, plural, one {# coche} other {# coches}} eliminados por usuarios — queda un registro básico con MMR y una foto",
     "archivedEmpty": "Todavía no hay coches archivados.",
+    "archivedSearchPlaceholder": "Buscar: VIN, marca, modelo, propietario...",
+    "archivedNoResults": "No se encontró nada para esta búsqueda.",
     "archivedHeaders": {
       "car": "Coche",
       "vin": "VIN",
@@ -392,6 +394,19 @@
       "owner": "Propietario",
       "archivedAt": "Archivado"
     },
+    "usersTableTitle": "Todos los usuarios",
+    "usersTableSubtitle": "{count, plural, one {# usuario} other {# usuarios}} encontrados",
+    "usersSearchPlaceholder": "Buscar por email...",
+    "usersTableEmpty": "No se encontraron usuarios para esta búsqueda.",
+    "usersHeaders": {
+      "email": "Email",
+      "signedUp": "Registrado",
+      "cars": "Coches",
+      "lastActive": "Última actividad"
+    },
+    "usersPagePrev": "Página anterior",
+    "usersPageNext": "Página siguiente",
+    "usersPageOf": "Página {page} de {total}",
     "periods": {
       "day": "Hoy",
       "week": "Esta semana",

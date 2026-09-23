@@ -4,8 +4,10 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { getAdminUserStats } from "@/lib/admin-stats";
 import { getArchivedCars } from "@/lib/admin-archived-cars";
+import { getAdminUsersList } from "@/lib/admin-users-list";
 import AdminUsersPage from "@/components/AdminUsersPage";
 import AdminArchivedCars from "@/components/AdminArchivedCars";
+import AdminUsersTable from "@/components/AdminUsersTable";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +17,11 @@ export default async function Admin() {
         redirect("/");
     }
 
-    const [stats, archivedCars] = await Promise.all([getAdminUserStats(), getArchivedCars()]);
+    const [stats, archivedCars, usersList] = await Promise.all([
+        getAdminUserStats(),
+        getArchivedCars(),
+        getAdminUsersList(),
+    ]);
     const t = await getTranslations("admin");
 
     return (
@@ -26,8 +32,9 @@ export default async function Admin() {
                     <div className="page-subtitle">{t("pageSubtitle", { count: stats.totalUsers })}</div>
                 </div>
             </div>
-            <AdminArchivedCars cars={archivedCars} />
             <AdminUsersPage stats={stats} />
+            <AdminUsersTable users={usersList} />
+            <AdminArchivedCars cars={archivedCars} />
         </main>
     );
 }

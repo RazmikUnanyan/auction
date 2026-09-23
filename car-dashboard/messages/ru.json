@@ -380,6 +380,8 @@
     "archivedTitle": "Архив машин",
     "archivedSubtitle": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}} удалено пользователями — остались базовая запись, MMR и одно фото",
     "archivedEmpty": "Архив пока пуст.",
+    "archivedSearchPlaceholder": "Поиск: VIN, марка, модель, владелец...",
+    "archivedNoResults": "По этому запросу ничего не найдено.",
     "archivedHeaders": {
       "car": "Машина",
       "vin": "VIN",
@@ -392,6 +394,19 @@
       "owner": "Владелец",
       "archivedAt": "В архиве с"
     },
+    "usersTableTitle": "Все пользователи",
+    "usersTableSubtitle": "{count, plural, one {# пользователь} few {# пользователя} many {# пользователей} other {# пользователя}} найдено",
+    "usersSearchPlaceholder": "Поиск по email...",
+    "usersTableEmpty": "По этому запросу пользователей не найдено.",
+    "usersHeaders": {
+      "email": "Email",
+      "signedUp": "Регистрация",
+      "cars": "Машин",
+      "lastActive": "Последняя активность"
+    },
+    "usersPagePrev": "Предыдущая страница",
+    "usersPageNext": "Следующая страница",
+    "usersPageOf": "Страница {page} из {total}",
     "periods": {
       "day": "За день",
       "week": "За неделю",
