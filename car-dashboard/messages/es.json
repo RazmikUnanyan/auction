@@ -588,7 +588,7 @@
           "**Vercel** aloja el sitio y su API.",
           "Una **base de datos PostgreSQL** gestionada almacena los datos.",
           "**Resend** envía los correos de acceso (recibe tu correo y el código).",
-          "**Nuestro proveedor de IA** ejecuta las funciones de IA cuando las usas: análisis, totales de gastos, descripciones de anuncios y edición de fotos. Los datos del coche o las fotos de esa solicitud se envían a nuestro proveedor de IA para su procesamiento.",
+          "**Google Gemini API** ejecuta las funciones de IA cuando las usas: análisis, totales de gastos, descripciones de anuncios y edición de fotos. Los datos del coche o las fotos de esa solicitud se envían a Google para su procesamiento.",
           "Estos proveedores tratan los datos solo por encargo nuestro. La extensión no envía los datos de tu panel a Facebook, CarMax, ADESA ni AutoCheck, salvo los datos del coche que escribe en tu propio formulario de anuncio de Facebook."
         ]
       },

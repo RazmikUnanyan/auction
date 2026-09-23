@@ -588,7 +588,7 @@
           "**Vercel** hosts the website and its API.",
           "A managed **PostgreSQL database** stores the data.",
           "**Resend** sends the sign-in emails (it receives your email address and the code).",
-          "**Our AI provider** runs the AI features when you use them: analysis, expense totals, listing descriptions and photo editing. The car data or photos in that request are sent to our AI provider for processing.",
+          "**Google Gemini API** runs the AI features when you use them: analysis, expense totals, listing descriptions and photo editing. The car data or photos in that request are sent to Google for processing.",
           "These providers process data only on our behalf. The extension does not send your dashboard data to Facebook, CarMax, ADESA or AutoCheck, except the car details it types into your own Facebook listing form."
         ]
       },
