@@ -1,9 +1,6 @@
 // Серверный вызов Gemini для анализа/ранжирования машин на странице /compare.
 // Работает только на сервере (использует process.env.GEMINI_API_KEY — не
 // NEXT_PUBLIC_, ключ никогда не попадает в браузер).
-
-import { readFile } from "fs/promises";
-import path from "path";
 //
 // targetPrice больше не выдумывается моделью с нуля — каждая машина приходит
 // с marketBenchmark, посчитанным из реальных сделок Houston (таблица
@@ -358,33 +355,15 @@ function dataUrlParts(dataUrl: string): { mimeType: string; base64: string } | n
     return { mimeType: match[1], base64: match[2] };
 }
 
-// Референс стиля ("Image 2" в промпте ниже) — тот же файл, что показывается
-// пользователю как пример "стало" в модалке "Отправить в Facebook" (см.
-// EXAMPLE_AFTER_SRC в components/PublishToFacebookModal.tsx). Кэшируем
-// base64 в памяти процесса — сам файл не меняется, читать его с диска на
-// каждый вызов незачем.
-let styleReferenceCache: { mimeType: string; base64: string } | null = null;
-async function getStyleReferenceImage(): Promise<{ mimeType: string; base64: string }> {
-    if (styleReferenceCache) return styleReferenceCache;
-    const filePath = path.join(process.cwd(), "public", "examples", "photo-after.jpg");
-    const buffer = await readFile(filePath);
-    styleReferenceCache = { mimeType: "image/jpeg", base64: buffer.toString("base64") };
-    return styleReferenceCache;
-}
-
 const PHOTO_EDIT_PROMPT = `You are editing a real car photo for a vehicle sales listing.
 
-INPUTS:
-- Image 1: the car to process (the SUBJECT).
-- Image 2: a style reference showing the desired mood, lighting, and overall look.
-
-TASK: Replace the background of Image 1 with a clean, attractive suburban parking scene inspired by the mood of Image 2, keeping the car itself 100% unchanged.
+TASK: Replace the background of this photo with a clean, attractive suburban parking scene as described below, keeping the car itself 100% unchanged.
 
 PRESERVE THE CAR EXACTLY (critical):
 - Do not alter the car's make, model, trim, color, paint finish, wheels, tires, badges, lights, windows, or body shape.
 - Keep every scratch, dent, scuff, chip, and imperfection exactly as in the original. Do not repair, smooth, or "improve" the car in any way.
-- Keep the license plate area as in the original (or blur it if it is visible).
-- Keep the same camera angle, perspective, and framing of the car as in Image 1 (side profile stays side profile, front 3/4 stays front 3/4).
+- Always blur the license plate area so that no character is legible — this is required whenever a plate is visible in the original photo, no exceptions.
+- Keep the same camera angle, perspective, and framing of the car as in the original photo (side profile stays side profile, front 3/4 stays front 3/4).
 
 BACKGROUND:
 - A quiet, clean suburban street or modern townhouse community parking area in Houston, with light beige or brick buildings softly blurred behind.
@@ -408,22 +387,23 @@ LIGHTING:
 
 STYLE:
 - Photorealistic, like a professional dealership photo taken with a modern smartphone or DSLR. Natural colors, not oversaturated, no HDR look, no filters, no text, no watermark.
-- Output the same aspect ratio as Image 1.
+- Output the same aspect ratio as the original photo.
 
-Reminder: there must be zero other vehicles in the image, and the car must remain exactly as in Image 1.`;
+Reminder: there must be zero other vehicles in the image, the license plate must always be blurred, and the car must remain exactly as in the original photo.`;
 
 // Заменяет фон фото на пригородную парковочную сцену (см. PHOTO_EDIT_PROMPT)
 // — машина сама по себе не должна меняться (тот же угол, цвета, форма,
-// повреждения, освещение). Промпт ссылается на два изображения: само фото
-// машины (Image 1) и статичный референс стиля "стало" (Image 2, см.
-// getStyleReferenceImage) — оба передаются модели в этом порядке.
+// повреждения, освещение), номер — всегда заблюрен. Только одно входное
+// фото (само фото машины) + текстовое описание желаемого фона — без
+// отдельного референсного изображения: так модель не тащит в кадр
+// конкретные детали чужой картинки (дом, композицию и т.п.), а следует
+// только текстовому описанию сцены.
 export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<string> {
     const dataUrl = await fetchImageAsDataUrl(imageUrl);
     const parts = dataUrlParts(dataUrl);
     if (!parts) {
         throw new Error("Не удалось прочитать исходное фото");
     }
-    const styleRef = await getStyleReferenceImage();
 
     const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -436,7 +416,6 @@ export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<st
                         parts: [
                             { text: PHOTO_EDIT_PROMPT },
                             { inlineData: { mimeType: parts.mimeType, data: parts.base64 } },
-                            { inlineData: { mimeType: styleRef.mimeType, data: styleRef.base64 } },
                         ],
                     },
                 ],
