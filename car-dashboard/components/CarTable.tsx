@@ -101,7 +101,7 @@ function displayPrice(car: CarWithParsed, fbPrices: Record<string, number>): num
 
 const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
-export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPrices = {} }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number>; fbPrices?: Record<string, number> }) {
+export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPrices = {}, isAdmin = false }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number>; fbPrices?: Record<string, number>; isAdmin?: boolean }) {
   const t = useTranslations("carTable");
   const tStatus = useTranslations("statuses");
   const tAnalysis = useTranslations("analysis");
@@ -460,7 +460,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
       </div>
 
       {fbModalCarId && (
-        <PublishToFacebookModal carId={fbModalCarId} onClose={() => setFbModalCarId(null)} />
+        <PublishToFacebookModal carId={fbModalCarId} isAdmin={isAdmin} onClose={() => setFbModalCarId(null)} />
       )}
 
       {autoCheckCarId && (() => {

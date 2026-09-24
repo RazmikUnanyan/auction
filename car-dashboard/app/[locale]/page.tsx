@@ -7,6 +7,7 @@ import CarTable from "@/components/CarTable";
 import ExtensionRequiredBanner from "@/components/ExtensionRequiredBanner";
 import GuideImage from "@/components/GuideImage";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { isAdminEmail } from "@/lib/auth/admin";
 
 // Прямые ссылки на страницы Facebook, которые читает синхронизация —
 // открыть их можно и руками, тогда клик "Sync Facebook inbox" в попапе
@@ -91,7 +92,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="card" style={{ padding: 16 }}>
-        <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} />
+        <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)} />
       </div>
     </main>
   );

@@ -27,7 +27,11 @@ type PhotoEditState = {
 // объявление и без обработанных фото.
 type StepKey = "fields" | "description" | "photos" | "processing";
 
-const MAX_PROCESS_SELECTION = 6;
+// Обработка фона у большего числа фото — только для админов (см. isAdmin
+// проп, приходит с сервера через lib/auth/admin.ts); остальным доступны
+// первые 3, как и раньше.
+const MAX_PROCESS_SELECTION_DEFAULT = 3;
+const MAX_PROCESS_SELECTION_ADMIN = 6;
 
 // Статичные фото-примеры "было/стало" (сама модель ничего не генерирует для
 // них) — положи файлы по этим путям в car-dashboard/public/examples/.
@@ -142,14 +146,17 @@ function ErrorNote({ children }: { children: React.ReactNode }) {
 export default function PublishToFacebookModal({
                                                      carId,
                                                      onClose,
+                                                     isAdmin = false,
                                                  }: {
     carId: string;
     onClose: () => void;
+    isAdmin?: boolean;
 }) {
     const t = useTranslations("analysis.fbModal");
     const tFields = useTranslations("carForm");
     const tCommon = useTranslations("common");
     const locale = useLocale();
+    const maxProcessSelection = isAdmin ? MAX_PROCESS_SELECTION_ADMIN : MAX_PROCESS_SELECTION_DEFAULT;
 
     const [car, setCar] = useState<CarWithParsed | null>(null);
     const [loadingCar, setLoadingCar] = useState(true);
@@ -274,7 +281,7 @@ export default function PublishToFacebookModal({
             if (next.has(i)) {
                 next.delete(i);
             } else {
-                if (next.size >= MAX_PROCESS_SELECTION) return prev;
+                if (next.size >= maxProcessSelection) return prev;
                 next.add(i);
             }
             return next;
@@ -460,7 +467,7 @@ export default function PublishToFacebookModal({
                                             <img src={EXAMPLE_AFTER_SRC} alt="" style={{ width: 200, height: 150, objectFit: "cover", borderRadius: 8, display: "block" }} />
                                         </div>
                                         <div style={{ fontSize: 12.5, color: "var(--text-muted)", flex: 1, minWidth: 160 }}>
-                                            {t("photoEditMaxHint", { max: MAX_PROCESS_SELECTION })}
+                                            {t("photoEditMaxHint", { max: maxProcessSelection })}
                                         </div>
                                     </div>
 
@@ -469,7 +476,7 @@ export default function PublishToFacebookModal({
                                             .sort((a, b) => a - b)
                                             .map((i) => {
                                                 const marked = processSelection.has(i);
-                                                const capped = !marked && processSelection.size >= MAX_PROCESS_SELECTION;
+                                                const capped = !marked && processSelection.size >= maxProcessSelection;
                                                 return (
                                                     <label key={i} style={thumbLabelStyle(marked, capped)}>
                                                         {/* eslint-disable-next-line @next/next/no-img-element -- превью произвольных источников (CDN аукциона), next/image тут не подходит */}

@@ -94,11 +94,13 @@ export default function AnalysisPage({
                                          initialSelectedIds = [],
                                          initialBidMarkupOverMmr = 1500,
                                          initialTargetMarkupOverCost = 2500,
+                                         isAdmin = false,
                                      }: {
     cars: CarWithParsed[];
     initialSelectedIds?: string[];
     initialBidMarkupOverMmr?: number;
     initialTargetMarkupOverCost?: number;
+    isAdmin?: boolean;
 }) {
     const t = useTranslations("analysis");
     const tRisk = useTranslations("riskLevels");
@@ -745,7 +747,7 @@ export default function AnalysisPage({
             )}
 
             {fbModalCarId && (
-                <PublishToFacebookModal carId={fbModalCarId} onClose={() => setFbModalCarId(null)} />
+                <PublishToFacebookModal carId={fbModalCarId} isAdmin={isAdmin} onClose={() => setFbModalCarId(null)} />
             )}
         </div>
     );
