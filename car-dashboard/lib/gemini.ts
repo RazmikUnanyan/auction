@@ -375,6 +375,7 @@ BACKGROUND:
 PARKING (must look legal and correct):
 - The car is parked neatly inside ONE parking space, centered between the white lines, straight and parallel to them.
 - No wheels on or over the lines. Not in a fire lane, not on red curb paint, not in a handicap space, not blocking a driveway or sidewalk.
+- The car must never sit crooked or diagonally across the parking lines — it must be fully aligned straight within its single space, not straddling two spaces or angled across the markings.
 
 NO OTHER VEHICLES:
 - No other cars, trucks, or motorcycles anywhere in the frame, including the far background. Empty neighboring spaces only.
@@ -389,7 +390,7 @@ STYLE:
 - Photorealistic, like a professional dealership photo taken with a modern smartphone or DSLR. Natural colors, not oversaturated, no HDR look, no filters, no text, no watermark.
 - Output the same aspect ratio as the original photo.
 
-Reminder: there must be zero other vehicles in the image, the license plate must always be blurred, and the car must remain exactly as in the original photo.`;
+Reminder: there must be zero other vehicles in the image, the license plate must always be blurred, the car must never sit crooked or diagonally across the parking lines, and the car must remain exactly as in the original photo.`;
 
 // Заменяет фон фото на пригородную парковочную сцену (см. PHOTO_EDIT_PROMPT)
 // — машина сама по себе не должна меняться (тот же угол, цвета, форма,
