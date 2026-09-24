@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Car, Puzzle } from "lucide-react";
 
-// Пустое состояние дашборда: приветствие, три шага и большой скриншот лота с кнопкой
+// Пустое состояние дашборда: приветствие, три шага и большой скриншот страницы машины с кнопкой
 // "+ To Dashboard" в рамке окна браузера. Скриншот — public/dashboard-empty.png;
 // пока его нет, рамка не показывается вовсе.
 export default function EmptyCarsState() {

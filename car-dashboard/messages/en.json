@@ -90,7 +90,7 @@
     "headers": {
       "car": "Car",
       "vin": "VIN",
-      "lot": "Line #",
+      "line": "Line #",
       "mileage": "Mileage",
       "mmr": "MMR",
       "price": "Price",

@@ -68,7 +68,7 @@ function MmrCell({ value, disabled, title, onSave }: { value: string | null; dis
   );
 }
 
-type SortKey = "createdAt" | "lot" | "mileage" | "price" | "mmr" | "make" | "demand";
+type SortKey = "createdAt" | "line" | "mileage" | "price" | "mmr" | "make" | "demand";
 type SortDir = "asc" | "desc";
 
 function toNumber(value: string | null | undefined): number {
@@ -77,16 +77,16 @@ function toNumber(value: string | null | undefined): number {
   return Number.isFinite(n) ? n : NaN;
 }
 
-// Номер лота на аукционе — первый сегмент в car.location до "•", вида
+// Номер линии на аукционе — первый сегмент в car.location до "•", вида
 // "A/82" (буква ряда + номер), см. carmax.js/adesa.js в auction-to-marketplace.
-// Строго проверяем форму, чтобы не принять за лот город/штат из старых
-// записей, у которых location — просто "Conroe, TX" без номера лота.
-const LOT_PATTERN = /^([A-Za-z]{0,3})\s*\/?\s*(\d+)\s*$/;
+// Строго проверяем форму, чтобы не принять за номер линии город/штат из старых
+// записей, у которых location — просто "Conroe, TX" без номера линии.
+const LINE_PATTERN = /^([A-Za-z]{0,3})\s*\/?\s*(\d+)\s*$/;
 
-function parseLot(location: string | null | undefined): { label: string; letter: string; num: number } | null {
+function parseLine(location: string | null | undefined): { label: string; letter: string; num: number } | null {
   if (!location) return null;
   const first = location.split("•")[0].trim();
-  const m = first.match(LOT_PATTERN);
+  const m = first.match(LINE_PATTERN);
   if (!m) return null;
   return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
 }
@@ -161,10 +161,10 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
         return sortDir === "asc" ? av - bv : bv - av;
       }
 
-      if (sortKey === "lot") {
-        const al = parseLot(a.location);
-        const bl = parseLot(b.location);
-        // Пустые (нет номера лота) — всегда в конец, независимо от направления сортировки.
+      if (sortKey === "line") {
+        const al = parseLine(a.location);
+        const bl = parseLine(b.location);
+        // Пустые (нет номера линии) — всегда в конец, независимо от направления сортировки.
         if (!al && !bl) return 0;
         if (!al) return 1;
         if (!bl) return -1;
@@ -341,7 +341,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
               <th style={{ cursor: "default" }}></th>
               <th onClick={() => toggleSort("make")}>{t("headers.car")} <span className="sort-arrow">{sortArrow("make")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
-              <th onClick={() => toggleSort("lot")}>{t("headers.lot")} <span className="sort-arrow">{sortArrow("lot")}</span></th>
+              <th onClick={() => toggleSort("line")}>{t("headers.line")} <span className="sort-arrow">{sortArrow("line")}</span></th>
               <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
               <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
@@ -367,7 +367,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                   {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
                 </td>
                 <td className="mono" title={car.vin || undefined}>{car.vin ? car.vin.slice(-6) : "—"}</td>
-                <td className="mono">{parseLot(car.location)?.label || "—"}</td>
+                <td className="mono">{parseLine(car.location)?.label || "—"}</td>
                 <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
                 <td>
                   <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateMmr(car.id, v)} />
