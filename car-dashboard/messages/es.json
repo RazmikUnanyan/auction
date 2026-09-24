@@ -291,7 +291,7 @@
       "photosStepInstruction": "Marca la casilla de las fotos que quieras que vean los compradores en el anuncio.",
       "processingStepLabel": "Edición",
       "processingStepTitle": "Edición de fotos",
-      "processingStepInstruction": "Opcional: cambia el fondo de una a tres fotos para que el anuncio parezca una venta particular normal y no delate que el auto viene directo de una subasta — así la prueba de demanda es más honesta. También puedes enviarlo sin retocar ninguna foto.",
+      "processingStepInstruction": "Opcional: cambia el fondo de hasta seis fotos para que el anuncio parezca una venta particular normal y no delate que el auto viene directo de una subasta — así la prueba de demanda es más honesta. También puedes enviarlo sin retocar ninguna foto.",
       "fieldsSectionTitle": "Datos del anuncio",
       "photosLabel": "{selected} de {total} seleccionadas.",
       "includeInListing": "Incluir en el anuncio",

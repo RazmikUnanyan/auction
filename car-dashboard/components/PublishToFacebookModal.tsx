@@ -27,7 +27,7 @@ type PhotoEditState = {
 // объявление и без обработанных фото.
 type StepKey = "fields" | "description" | "photos" | "processing";
 
-const MAX_PROCESS_SELECTION = 3;
+const MAX_PROCESS_SELECTION = 6;
 
 // Статичные фото-примеры "было/стало" (сама модель ничего не генерирует для
 // них) — положи файлы по этим путям в car-dashboard/public/examples/.

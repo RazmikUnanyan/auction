@@ -373,7 +373,7 @@ export default function AnalysisPage({
         <div>
             <CollapsibleCard
                 title={t("reportsTitle", { count: selected.size })}
-                defaultOpen={false}
+                defaultOpen
             >
                 <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 10 }}>
                     {t("intro")}
