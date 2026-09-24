@@ -100,7 +100,7 @@
       "demandHint": "Conversaciones en Facebook Marketplace",
       "mmrEdit": "Clic para editar el MMR"
     },
-    "noCars": "Todavía no hay coches. Recógelos con la extensión Auction → FB Marketplace directamente desde la página de la subasta.",
+    "noCars": "Todavía no hay coches. Recógelos con la extensión Auction Flip directamente desde la página de la subasta.",
     "noResults": "No se encontró nada con estos filtros.",
     "deleteRow": "Eliminar",
     "deleteConfirmOne": "¿Eliminar este coche de la lista?",
@@ -537,7 +537,7 @@
   "privacy": {
     "title": "Política de privacidad",
     "updated": "Última actualización: 20 de septiembre de 2026",
-    "intro": "Esta política explica qué recogen el sitio Car Dashboard (el «panel») y su extensión de navegador «Auction → FB Marketplace» (la «extensión»), para qué, y qué no recogen nunca. El panel y la extensión son herramientas independientes: no están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) ni Google.",
+    "intro": "Esta política explica qué recogen el sitio Auction Flip (el «panel») y su extensión de navegador «Auction Flip» (la «extensión»), para qué, y qué no recogen nunca. El panel y la extensión son herramientas independientes: no están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) ni Google.",
     "sections": [
       {
         "title": "En resumen",

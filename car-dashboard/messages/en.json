@@ -100,7 +100,7 @@
       "demandHint": "Facebook Marketplace conversations",
       "mmrEdit": "Click to edit MMR"
     },
-    "noCars": "No cars yet. Add them straight from the auction page with the Auction → FB Marketplace extension.",
+    "noCars": "No cars yet. Add them straight from the auction page with the Auction Flip extension.",
     "noResults": "Nothing found for these filters.",
     "deleteRow": "Delete",
     "deleteConfirmOne": "Delete this car from the list?",
@@ -537,7 +537,7 @@
   "privacy": {
     "title": "Privacy Policy",
     "updated": "Last updated: September 20, 2026",
-    "intro": "This policy explains what the Car Dashboard website (the “dashboard”) and its browser extension “Auction → FB Marketplace” (the “extension”) collect, why, and what they never collect. The dashboard and the extension are independent tools: they are not affiliated with, endorsed by or sponsored by Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) or Google.",
+    "intro": "This policy explains what the Auction Flip website (the “dashboard”) and its browser extension “Auction Flip” (the “extension”) collect, why, and what they never collect. The dashboard and the extension are independent tools: they are not affiliated with, endorsed by or sponsored by Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) or Google.",
     "sections": [
       {
         "title": "In short",
