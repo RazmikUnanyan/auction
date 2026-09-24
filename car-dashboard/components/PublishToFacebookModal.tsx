@@ -622,14 +622,19 @@ export default function PublishToFacebookModal({
                         </div>
                     </>
                 )}
+                {/* Внутри modal-panel (не рядом с ним): у него уже есть
+                    onClick={stopPropagation}, иначе клик по лайтбоксу
+                    (React-портал, но синтетическое событие всплывает по
+                    дереву React, а не по физическому DOM) долетал бы до
+                    modal-overlay и закрывал саму модалку отправки. */}
+                <Lightbox
+                    open={lightboxIndex >= 0}
+                    close={() => setLightboxIndex(-1)}
+                    index={lightboxIndex}
+                    slides={processedSlides}
+                    plugins={[Zoom]}
+                />
             </div>
-            <Lightbox
-                open={lightboxIndex >= 0}
-                close={() => setLightboxIndex(-1)}
-                index={lightboxIndex}
-                slides={processedSlides}
-                plugins={[Zoom]}
-            />
         </div>
     );
 }
