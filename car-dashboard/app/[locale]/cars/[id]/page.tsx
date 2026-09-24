@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import CarDescriptionSection from "@/components/CarDescriptionSection";
 import FbDemandCard from "@/components/FbDemandCard";
+import PhotoGallery from "@/components/PhotoGallery";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const dynamic = "force-dynamic";
@@ -88,14 +89,7 @@ export default async function CarDetailPage({
                 )}
             </div>
 
-            {parsed.images.length > 0 && (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginBottom: 20 }}>
-                    {parsed.images.map((src, i) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img key={i} src={src} alt="" style={{ width: "100%", height: 100, objectFit: "cover", borderRadius: 8 }} />
-                    ))}
-                </div>
-            )}
+            <PhotoGallery images={parsed.images} />
 
             <div className="card" style={{ padding: 20 }}>
                 <table style={{ fontSize: 14, borderCollapse: "collapse", width: "100%" }}>

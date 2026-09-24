@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, ArrowRight, Check, Loader2, X } from "lucide-react";
+import Lightbox from "yet-another-react-lightbox";
+import Zoom from "yet-another-react-lightbox/plugins/zoom";
+import "yet-another-react-lightbox/styles.css";
 import type { CarWithParsed } from "@/lib/car";
 import { buildHeaderLines } from "@/lib/description";
 
@@ -171,6 +174,9 @@ export default function PublishToFacebookModal({
     const [photoEdits, setPhotoEdits] = useState<Record<number, PhotoEditState>>({});
     const [processSelection, setProcessSelection] = useState<Set<number>>(new Set());
     const [stepIndex, setStepIndex] = useState(0);
+    // Индекс в processedSlides (см. ниже) для полноэкранного просмотра
+    // фото "до/после" обработки ИИ — -1 значит лайтбокс закрыт.
+    const [lightboxIndex, setLightboxIndex] = useState(-1);
 
     useEffect(() => {
         let cancelled = false;
@@ -343,6 +349,19 @@ export default function PublishToFacebookModal({
     }
 
     const hasPhotos = !!car && car.images.length > 0;
+    // Плоский список слайдов "до"/"после" для лайтбокса (см. lightboxIndex) —
+    // по каждому отмеченному на обработку фото: оригинал, и следом
+    // результат ИИ, если он уже готов.
+    const processedSlides = car
+        ? Array.from(processSelection)
+              .sort((a, b) => a - b)
+              .flatMap((i) => {
+                  const edit = photoEdits[i];
+                  const slides = [{ src: car.images[i] }];
+                  if (edit?.status === "done" && edit.dataUrl) slides.push({ src: edit.dataUrl });
+                  return slides;
+              })
+        : [];
     const steps: StepKey[] = hasPhotos ? ["fields", "description", "photos", "processing"] : ["fields", "description"];
     const currentStep = steps[Math.min(stepIndex, steps.length - 1)];
     const isFirstStep = stepIndex === 0;
@@ -514,7 +533,8 @@ export default function PublishToFacebookModal({
                                                             <img
                                                                 src={car.images[i]}
                                                                 alt=""
-                                                                style={{ width: 150, height: 112, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0 }}
+                                                                onClick={() => setLightboxIndex(processedSlides.findIndex((s) => s.src === car.images[i]))}
+                                                                style={{ width: 150, height: 112, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0, cursor: "zoom-in" }}
                                                             />
                                                             <ArrowRight size={18} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
                                                             {edit?.status === "done" && edit.dataUrl ? (
@@ -522,7 +542,8 @@ export default function PublishToFacebookModal({
                                                                 <img
                                                                     src={edit.dataUrl}
                                                                     alt=""
-                                                                    style={{ width: 150, height: 112, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0 }}
+                                                                    onClick={() => setLightboxIndex(processedSlides.findIndex((s) => s.src === edit.dataUrl))}
+                                                                    style={{ width: 150, height: 112, objectFit: "cover", borderRadius: 8, display: "block", flexShrink: 0, cursor: "zoom-in" }}
                                                                 />
                                                             ) : (
                                                                 <div
@@ -602,6 +623,13 @@ export default function PublishToFacebookModal({
                     </>
                 )}
             </div>
+            <Lightbox
+                open={lightboxIndex >= 0}
+                close={() => setLightboxIndex(-1)}
+                index={lightboxIndex}
+                slides={processedSlides}
+                plugins={[Zoom]}
+            />
         </div>
     );
 }
