@@ -1,6 +1,9 @@
 // Серверный вызов Gemini для анализа/ранжирования машин на странице /compare.
 // Работает только на сервере (использует process.env.GEMINI_API_KEY — не
 // NEXT_PUBLIC_, ключ никогда не попадает в браузер).
+
+import { readFile } from "fs/promises";
+import path from "path";
 //
 // targetPrice больше не выдумывается моделью с нуля — каждая машина приходит
 // с marketBenchmark, посчитанным из реальных сделок Houston (таблица
@@ -355,23 +358,72 @@ function dataUrlParts(dataUrl: string): { mimeType: string; base64: string } | n
     return { mimeType: match[1], base64: match[2] };
 }
 
-// Заменяет фон фото на привлекательную парковку жилого комплекса с
-// деревьями и заботится о номерном знаке (либо заблюривает уже видимый,
-// либо добавляет заблюренный на штатное место, если его не видно) —
-// машина сама по себе не должна меняться (тот же угол, цвета, форма,
-// освещение).
-export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<string> {
-    const instructions = [
-        "Replace only the background of this photo with an attractive apartment complex parking lot setting — clean paved parking area, nicely landscaped with lush green trees and soft natural daylight.",
-        "Handle the license plate: if this photo shows a visible license plate, make it heavily blurred/out-of-focus so that no digit or letter is readable. If no plate is visible, add a plate-shaped mount in the correct standard location for this angle (front or rear plate bracket, whichever applies), sized, angled and lit naturally to match the vehicle and photo perspective, and make that added plate heavily blurred too — just a plausible blurred plate-colored rectangle, with no specific legible characters rendered on it. Either way, nobody should be able to read any plate number in the final image.",
-        "Keep the vehicle itself completely unchanged otherwise: same angle, same colors, same shape, same body lighting and reflections. Do not add any other text, logos, or watermarks.",
-    ];
+// Референс стиля ("Image 2" в промпте ниже) — тот же файл, что показывается
+// пользователю как пример "стало" в модалке "Отправить в Facebook" (см.
+// EXAMPLE_AFTER_SRC в components/PublishToFacebookModal.tsx). Кэшируем
+// base64 в памяти процесса — сам файл не меняется, читать его с диска на
+// каждый вызов незачем.
+let styleReferenceCache: { mimeType: string; base64: string } | null = null;
+async function getStyleReferenceImage(): Promise<{ mimeType: string; base64: string }> {
+    if (styleReferenceCache) return styleReferenceCache;
+    const filePath = path.join(process.cwd(), "public", "examples", "photo-after.jpg");
+    const buffer = await readFile(filePath);
+    styleReferenceCache = { mimeType: "image/jpeg", base64: buffer.toString("base64") };
+    return styleReferenceCache;
+}
 
+const PHOTO_EDIT_PROMPT = `You are editing a real car photo for a vehicle sales listing.
+
+INPUTS:
+- Image 1: the car to process (the SUBJECT).
+- Image 2: a style reference showing the desired mood, lighting, and overall look.
+
+TASK: Replace the background of Image 1 with a clean, attractive suburban parking scene inspired by the mood of Image 2, keeping the car itself 100% unchanged.
+
+PRESERVE THE CAR EXACTLY (critical):
+- Do not alter the car's make, model, trim, color, paint finish, wheels, tires, badges, lights, windows, or body shape.
+- Keep every scratch, dent, scuff, chip, and imperfection exactly as in the original. Do not repair, smooth, or "improve" the car in any way.
+- Keep the license plate area as in the original (or blur it if it is visible).
+- Keep the same camera angle, perspective, and framing of the car as in Image 1 (side profile stays side profile, front 3/4 stays front 3/4).
+
+BACKGROUND:
+- A quiet, clean suburban street or modern townhouse community parking area in Houston, with light beige or brick buildings softly blurred behind.
+- One or two flowering crape myrtle trees in full bloom with deep pink to red blossoms, placed behind or beside the car so their branches partially frame the top of the image. A few fallen petals on the pavement are fine.
+- A few tall palm or live oak trees in the background for a warm Southern feel.
+- Fresh asphalt or light-gray concrete with crisp, clean white parking lines.
+- Neat green lawn and trimmed shrubs along the curb.
+
+PARKING (must look legal and correct):
+- The car is parked neatly inside ONE parking space, centered between the white lines, straight and parallel to them.
+- No wheels on or over the lines. Not in a fire lane, not on red curb paint, not in a handicap space, not blocking a driveway or sidewalk.
+
+NO OTHER VEHICLES:
+- No other cars, trucks, or motorcycles anywhere in the frame, including the far background. Empty neighboring spaces only.
+- No people, animals, trash, cones, or signs with readable text.
+
+LIGHTING:
+- Bright, soft natural daylight, late morning or golden hour, with a blue sky and a few soft white clouds, sunny and inviting.
+- Even light on the car with no harsh shadows across the body. A natural soft shadow under the car that matches the light direction.
+- Realistic reflections on the paint and glass that match the new environment.
+
+STYLE:
+- Photorealistic, like a professional dealership photo taken with a modern smartphone or DSLR. Natural colors, not oversaturated, no HDR look, no filters, no text, no watermark.
+- Output the same aspect ratio as Image 1.
+
+Reminder: there must be zero other vehicles in the image, and the car must remain exactly as in Image 1.`;
+
+// Заменяет фон фото на пригородную парковочную сцену (см. PHOTO_EDIT_PROMPT)
+// — машина сама по себе не должна меняться (тот же угол, цвета, форма,
+// повреждения, освещение). Промпт ссылается на два изображения: само фото
+// машины (Image 1) и статичный референс стиля "стало" (Image 2, см.
+// getStyleReferenceImage) — оба передаются модели в этом порядке.
+export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<string> {
     const dataUrl = await fetchImageAsDataUrl(imageUrl);
     const parts = dataUrlParts(dataUrl);
     if (!parts) {
         throw new Error("Не удалось прочитать исходное фото");
     }
+    const styleRef = await getStyleReferenceImage();
 
     const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -382,8 +434,9 @@ export async function editCarPhoto(apiKey: string, imageUrl: string): Promise<st
                 contents: [
                     {
                         parts: [
-                            { text: instructions.join(" ") },
+                            { text: PHOTO_EDIT_PROMPT },
                             { inlineData: { mimeType: parts.mimeType, data: parts.base64 } },
+                            { inlineData: { mimeType: styleRef.mimeType, data: styleRef.base64 } },
                         ],
                     },
                 ],
