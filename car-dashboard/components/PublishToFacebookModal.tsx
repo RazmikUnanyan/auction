@@ -41,6 +41,32 @@ const MAX_PROCESS_SELECTION_ADMIN = 6;
 const EXAMPLE_BEFORE_SRC = "/examples/photo-before.jpg";
 const EXAMPLE_AFTER_SRC = "/examples/photo-after.jpg";
 
+// Gemini отдаёт обработанное фото полноразмерным PNG в base64 (1.5–3 МБ
+// каждое), а все выбранные фото уходят одним PATCH /api/cars/[id] — на
+// Vercel тело запроса (и ответа GET, который читает расширение) ограничено
+// 4.5 МБ, и уже 2–3 фото давали 413. Пережимаем в JPEG с ограничением по
+// длинной стороне — Marketplace всё равно ужимает фото сам.
+const PROCESSED_MAX_SIDE = 1600;
+const PROCESSED_JPEG_QUALITY = 0.8;
+
+function compressDataUrl(dataUrl: string): Promise<string> {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            const scale = Math.min(1, PROCESSED_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.naturalWidth * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return resolve(dataUrl);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", PROCESSED_JPEG_QUALITY));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+    });
+}
+
 // Единый стиль превью-плиток с фото во всех трёх фото-гридах модалки —
 // рамка плавно подсвечивается при выборе, чекбокс крупнее нативного дефолта
 // и в цвет бренда (accentColor), чтобы не выглядеть как случайный элемент
@@ -260,7 +286,8 @@ export default function PublishToFacebookModal({
             });
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || t("photoEditErrorFallback"));
-            setPhotoEdits((prev) => ({ ...prev, [i]: { status: "done", dataUrl: data.dataUrl, useProcessed: false } }));
+            const dataUrl = await compressDataUrl(data.dataUrl);
+            setPhotoEdits((prev) => ({ ...prev, [i]: { status: "done", dataUrl, useProcessed: false } }));
         } catch (e) {
             setPhotoEdits((prev) => ({
                 ...prev,
