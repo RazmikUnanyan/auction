@@ -21,6 +21,8 @@ type PhotoEditState = {
     dataUrl?: string;
     error?: string;
     useProcessed?: boolean;
+    // Ссылка на это фото в Vercel Blob — появляется после первой отправки.
+    uploadedUrl?: string;
 };
 
 // Модалка — визард по шагам, а не одна длинная форма: на каждом шаге видно
@@ -41,11 +43,10 @@ const MAX_PROCESS_SELECTION_ADMIN = 6;
 const EXAMPLE_BEFORE_SRC = "/examples/photo-before.jpg";
 const EXAMPLE_AFTER_SRC = "/examples/photo-after.jpg";
 
-// Gemini отдаёт обработанное фото полноразмерным PNG в base64 (1.5–3 МБ
-// каждое), а все выбранные фото уходят одним PATCH /api/cars/[id] — на
-// Vercel тело запроса (и ответа GET, который читает расширение) ограничено
-// 4.5 МБ, и уже 2–3 фото давали 413. Пережимаем в JPEG с ограничением по
-// длинной стороне — Marketplace всё равно ужимает фото сам.
+// Gemini отдаёт обработанное фото полноразмерным PNG в base64 (1.5–3 МБ).
+// Пережимаем в JPEG с ограничением по длинной стороне, прежде чем заливать
+// в Blob (см. saveAndSend) — меньше трафика и места в хранилище, а
+// Marketplace всё равно ужимает фото сам.
 const PROCESSED_MAX_SIDE = 1600;
 const PROCESSED_JPEG_QUALITY = 0.8;
 
@@ -342,14 +343,36 @@ export default function PublishToFacebookModal({
             // Обработанные фото, для которых пользователь оставил галочку
             // "использовать в объявлении", подменяют оригинал по тому же
             // индексу — сохраняем их в карточку машины, чтобы расширение
-            // получило именно их через GET /api/cars/[id].
-            const hasProcessedInUse = Object.values(photoEdits).some((e) => e.status === "done" && e.useProcessed);
+            // получило именно их через GET /api/cars/[id]. Сами фото сначала
+            // заливаются в Blob (см. /api/cars/[id]/photos), в карточку идут
+            // только ссылки — base64 в теле PATCH давал 413.
+            const inUse = Object.entries(photoEdits)
+                .map(([k, e]) => [Number(k), e] as const)
+                .filter(([i, e]) => e.status === "done" && e.useProcessed && e.dataUrl && selectedImages.has(i));
+            const uploaded: Record<number, string> = {};
+            await Promise.all(
+                inUse.map(async ([i, e]) => {
+                    if (e.uploadedUrl) {
+                        uploaded[i] = e.uploadedUrl;
+                        return;
+                    }
+                    const resp = await fetch(`/api/cars/${carId}/photos`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ dataUrl: e.dataUrl }),
+                    });
+                    if (!resp.ok) throw new Error("HTTP " + resp.status);
+                    const { url } = (await resp.json()) as { url: string };
+                    uploaded[i] = url;
+                    // Запоминаем ссылку, чтобы при повторной попытке отправки
+                    // (если упал PATCH) не заливать то же фото ещё раз.
+                    setPhotoEdits((prev) => ({ ...prev, [i]: { ...prev[i], uploadedUrl: url } }));
+                })
+            );
+
             const body: Record<string, unknown> = { ...fields, description };
-            if (hasProcessedInUse) {
-                body.images = car.images.map((src, i) => {
-                    const edit = photoEdits[i];
-                    return edit && edit.status === "done" && edit.useProcessed && edit.dataUrl ? edit.dataUrl : src;
-                });
+            if (inUse.length > 0) {
+                body.images = car.images.map((src, i) => uploaded[i] ?? src);
             }
 
             const resp = await fetch(`/api/cars/${carId}`, {

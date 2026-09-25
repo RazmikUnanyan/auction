@@ -1,0 +1,57 @@
+import { NextRequest, NextResponse } from "next/server";
+import { put } from "@vercel/blob";
+import { prisma } from "@/lib/prisma";
+import { getRequestUserId } from "@/lib/auth/request-user";
+
+// Загружает одно обработанное ИИ фото (data: URL из /api/cars/[id]/photo-edit,
+// уже пережатое в JPEG на клиенте) в Vercel Blob и возвращает публичную
+// ссылку. В car.images сохраняются только такие ссылки, а не сами base64 —
+// иначе PATCH /api/cars/[id] и GET, который читает расширение, упирались в
+// лимит Vercel 4.5 МБ на тело запроса/ответа (413). Требует
+// BLOB_READ_WRITE_TOKEN (выдаётся при подключении Blob-хранилища к проекту).
+const MAX_BYTES = 4 * 1024 * 1024;
+const ALLOWED_TYPES: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+};
+
+export async function POST(
+    req: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const userId = await getRequestUserId(req);
+    if (!userId) {
+        return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    const car = await prisma.car.findFirst({ where: { id, userId }, select: { id: true } });
+    if (!car) {
+        return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
+
+    const body = (await req.json().catch(() => ({}))) as { dataUrl?: string };
+    const match = body.dataUrl?.match(/^data:([^;]+);base64,(.+)$/);
+    const ext = match ? ALLOWED_TYPES[match[1]] : undefined;
+    if (!match || !ext) {
+        return NextResponse.json({ error: "invalid image" }, { status: 400 });
+    }
+
+    const buffer = Buffer.from(match[2], "base64");
+    if (buffer.length > MAX_BYTES) {
+        return NextResponse.json({ error: "image too large" }, { status: 413 });
+    }
+
+    try {
+        const blob = await put(`cars/${id}/processed.${ext}`, buffer, {
+            access: "public",
+            contentType: match[1],
+            addRandomSuffix: true,
+        });
+        return NextResponse.json({ url: blob.url });
+    } catch (e) {
+        const message = e instanceof Error ? e.message : "upload failed";
+        return NextResponse.json({ error: message }, { status: 500 });
+    }
+}
