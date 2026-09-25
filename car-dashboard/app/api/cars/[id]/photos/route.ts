@@ -7,8 +7,10 @@ import { getRequestUserId } from "@/lib/auth/request-user";
 // уже пережатое в JPEG на клиенте) в Vercel Blob и возвращает публичную
 // ссылку. В car.images сохраняются только такие ссылки, а не сами base64 —
 // иначе PATCH /api/cars/[id] и GET, который читает расширение, упирались в
-// лимит Vercel 4.5 МБ на тело запроса/ответа (413). Требует
-// BLOB_READ_WRITE_TOKEN (выдаётся при подключении Blob-хранилища к проекту).
+// лимит Vercel 4.5 МБ на тело запроса/ответа (413). Авторизация в Blob —
+// через BLOB_STORE_ID + VERCEL_OIDC_TOKEN (оба выставляет Vercel при
+// подключении хранилища к проекту; локально — `vercel env pull`), либо
+// через BLOB_READ_WRITE_TOKEN.
 const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED_TYPES: Record<string, string> = {
     "image/jpeg": "jpg",
