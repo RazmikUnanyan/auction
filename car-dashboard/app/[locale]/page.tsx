@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
 
 // Прямые ссылки на страницы Facebook, которые читает синхронизация —
-// открыть их можно и руками, тогда клик "Sync Facebook inbox" в попапе
+// открыть их можно и руками, тогда клик "Sync with Facebook" в попапе
 // расширения срабатывает сразу (иначе первый клик просто откроет эти же
 // вкладки, а синхронизация пройдёт только со второго, см. popup.js).
 const FB_INBOX_URL = "https://www.facebook.com/marketplace/inbox";

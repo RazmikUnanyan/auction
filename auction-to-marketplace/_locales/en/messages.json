@@ -104,7 +104,7 @@
     "message": "unknown error"
   },
   "syncInboxButton": {
-    "message": "Sync Facebook inbox (demand)"
+    "message": "Sync with Facebook"
   },
   "statusInboxOpened": {
     "message": "Opening the Marketplace inbox — it will sync automatically once loaded. Go to the \"Selling\" tab."

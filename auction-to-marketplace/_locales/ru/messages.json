@@ -104,7 +104,7 @@
     "message": "неизвестная ошибка"
   },
   "syncInboxButton": {
-    "message": "Синхронизировать входящие Facebook (спрос)"
+    "message": "Синхронизировать с Facebook"
   },
   "statusInboxOpened": {
     "message": "Открываю входящие Marketplace — синхронизация пройдёт сама после загрузки. Перейдите на вкладку «Продажа»."

@@ -75,8 +75,8 @@
     "hint": "Хочешь проверить спрос перед покупкой? Сделай анализ и опубликуй машину в Facebook Marketplace до того, как её купить.",
     "supportedAuctions": "Поддерживаются аукционы: CarMax Auctions и ADESA. Manheim появится позже.",
     "syncInstructionsTitle": "Синхронизация с Facebook",
-    "syncInstructionsText": "Откройте <inbox>входящие</inbox> и <listings>объявления</listings> Facebook, затем нажмите на значок Auction Flip на панели браузера и выберите «Sync Facebook inbox» — достаточно раз в день, чтобы спрос и цены были актуальны.",
-    "syncInstructionsImageAlt": "Где найти значок Auction Flip на панели Chrome и кнопку «Sync Facebook inbox» в его попапе",
+    "syncInstructionsText": "Откройте <inbox>входящие</inbox> и <listings>объявления</listings> Facebook, затем нажмите на значок Auction Flip на панели браузера и выберите «Sync with Facebook» — достаточно раз в день, чтобы спрос и цены были актуальны.",
+    "syncInstructionsImageAlt": "Где найти значок Auction Flip на панели Chrome и кнопку «Sync with Facebook» в его попапе",
     "syncInstructionsImageHint": "Скриншот попапа расширения"
   },
   "carTable": {
@@ -108,9 +108,9 @@
     "emptyImageAlt": "Пример: кнопка «+ В Dashboard» на странице машины на аукционе",
     "emptyTitle": "Добавьте первую машину",
     "emptySteps": [
-      "Откройте машину на CarMax Auctions или ADESA",
+      "Выберите машину на CarMax Auctions / ADESA",
       "Нажмите зелёную кнопку «+ В Dashboard»",
-      "Машина появится здесь за секунды"
+      "Обновите эту страницу, чтобы добавить машину"
     ],
     "emptyCta": "Настроить расширение",
     "emptySupported": "Поддерживаемые аукционы",

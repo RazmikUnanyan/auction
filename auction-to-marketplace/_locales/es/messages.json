@@ -104,7 +104,7 @@
     "message": "error desconocido"
   },
   "syncInboxButton": {
-    "message": "Sincronizar bandeja de Facebook (demanda)"
+    "message": "Sincronizar con Facebook"
   },
   "statusInboxOpened": {
     "message": "Abriendo la bandeja de Marketplace: se sincronizará sola al cargar. Ve a la pestaña «Ventas»."
