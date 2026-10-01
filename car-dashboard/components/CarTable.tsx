@@ -360,8 +360,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
               <th onClick={() => toggleSort("line")}>{t("headers.line")} <span className="sort-arrow">{sortArrow("line")}</span></th>
               <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
               <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
-              <th onClick={() => toggleSort("minBid")}>{tAnalysis("headers.minBid")} <span className="sort-arrow">{sortArrow("minBid")}</span></th>
-              <th onClick={() => toggleSort("maxBid")}>{tAnalysis("headers.maxBid")} <span className="sort-arrow">{sortArrow("maxBid")}</span></th>
+              <th className="th-highlight" onClick={() => toggleSort("minBid")}>{tAnalysis("headers.minBid")} <span className="sort-arrow">{sortArrow("minBid")}</span></th>
+              <th className="th-highlight" onClick={() => toggleSort("maxBid")}>{tAnalysis("headers.maxBid")} <span className="sort-arrow">{sortArrow("maxBid")}</span></th>
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.status")}</th>
               <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
@@ -389,8 +389,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                 <td>
                   <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateMmr(car.id, v)} />
                 </td>
-                <td>{formatMoney(bidValue(car.aiMinBid))}</td>
-                <td style={{ fontWeight: 600 }}>{formatMoney(bidValue(car.aiMaxBid))}</td>
+                <td className="cell-highlight">{formatMoney(bidValue(car.aiMinBid))}</td>
+                <td className="cell-highlight">{formatMoney(bidValue(car.aiMaxBid))}</td>
                 <td>{Number.isNaN(displayPrice(car, fbPrices)) ? "—" : `$${Math.round(displayPrice(car, fbPrices)).toLocaleString()}`}</td>
                 <td>
                   <select

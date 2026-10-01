@@ -494,6 +494,12 @@ thead .col-sticky {
   font-weight: 600;
 }
 
+/* Заголовок над выделенной колонкой (мин./макс. ставка на дашборде). */
+.data-table thead th.th-highlight {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
 .cars-empty-root {
   display: flex;
   flex-direction: column;
