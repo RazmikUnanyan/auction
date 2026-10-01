@@ -385,7 +385,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                   {car.vin && <div className="mono" style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 2 }}>{car.vin}</div>}
                 </td>
                 <td className="mono">{parseLine(car.location)?.label || "—"}</td>
-                <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
+                <td>{car.mileage ? Number(car.mileage).toLocaleString() : "—"}</td>
                 <td>
                   <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateMmr(car.id, v)} />
                 </td>
