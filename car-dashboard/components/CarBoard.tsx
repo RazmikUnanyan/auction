@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Bot, CheckCircle2, Search, X } from "lucide-react";
+import { Bot, CheckCircle2, LayoutGrid, Rows3, Search, Trash2, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
-import CarCard, { STATUS_VALUES, displayPrice, isAnalyzed, parseLine, toNumber } from "@/components/CarCard";
+import CarCard, { STATUS_VALUES, displayPrice, isAnalyzed, parseLine, toNumber, type CardLayout } from "@/components/CarCard";
 import AnalyzeModal, { applyAnalysisResult } from "@/components/AnalyzeModal";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
@@ -17,6 +17,9 @@ import EmptyCarsState from "@/components/EmptyCarsState";
 // колонок, по которым можно было бы кликать, поэтому всё в одном селекте.
 const SORTS = ["newest", "oldest", "profit", "priceAsc", "priceDesc", "mileageAsc", "mmrDesc", "demand", "line", "make"] as const;
 type SortValue = (typeof SORTS)[number];
+
+// Выбранный вид карточек запоминаем в браузере.
+const LAYOUT_STORAGE_KEY = "dashboard-card-layout";
 
 // Пустые значения всегда уходят в конец, независимо от направления.
 function compareNumbers(a: number, b: number, dir: 1 | -1): number {
@@ -80,6 +83,38 @@ export default function CarBoard({
     const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
     const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
     const [demandCarId, setDemandCarId] = useState<string | null>(null);
+    const [layout, setLayout] = useState<CardLayout>("row");
+    // Плавающая панель действий нужна, только когда строка выбора в тулбаре
+    // уехала за экран — иначе одни и те же кнопки были бы видны дважды.
+    const selectionRowRef = useRef<HTMLDivElement>(null);
+    const [selectionRowVisible, setSelectionRowVisible] = useState(true);
+
+    useEffect(() => {
+        try {
+            const stored = localStorage.getItem(LAYOUT_STORAGE_KEY);
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage доступен только после монтирования
+            if (stored === "row" || stored === "grid") setLayout(stored);
+        } catch {
+            // хранилище недоступно — остаётся вид по умолчанию
+        }
+    }, []);
+
+    useEffect(() => {
+        const el = selectionRowRef.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(([entry]) => setSelectionRowVisible(entry.isIntersecting));
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [cars.length]);
+
+    function changeLayout(next: CardLayout) {
+        setLayout(next);
+        try {
+            localStorage.setItem(LAYOUT_STORAGE_KEY, next);
+        } catch {
+            // не запомнили — не страшно
+        }
+    }
 
     const statusCounts = useMemo(() => {
         const counts: Record<string, number> = { all: cars.length };
@@ -237,6 +272,40 @@ export default function CarBoard({
 
     const closeAnalyze = useCallback(() => setAnalyzeIds(null), []);
 
+    function analyzeSelected() {
+        setAnalyzeIds(cars.filter((c) => selected.has(c.id)).map((c) => c.id));
+    }
+
+    // Одни и те же действия над выбранными — в строке тулбара и в плавающей панели.
+    function bulkActions(variant: "toolbar" | "bar") {
+        const none = selected.size === 0;
+        return (
+            <>
+                <button className="btn btn-primary btn-sm" onClick={analyzeSelected} disabled={none || bulkBusy}>
+                    <Bot size={14} /> {t("analyzeSelected", { count: selected.size })}
+                </button>
+                {selectedAnalyzedCount > 0 && (
+                    <button className={"btn btn-sm " + (variant === "bar" ? "btn-ghost" : "btn-outline")} onClick={clearSelectedAnalysis} disabled={bulkBusy}>
+                        {t("clearAnalysisSelected", { count: selectedAnalyzedCount })}
+                    </button>
+                )}
+                <button
+                    className={"btn btn-sm " + (variant === "bar" ? "btn-danger-ghost" : "btn-outline")}
+                    style={variant === "toolbar" ? { color: "var(--danger-text)" } : undefined}
+                    onClick={deleteSelected}
+                    disabled={none || bulkBusy}
+                >
+                    <Trash2 size={14} /> {t("deleteSelected", { count: selected.size })}
+                </button>
+                {!none && (
+                    <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set())}>
+                        {t("resetSelection")}
+                    </button>
+                )}
+            </>
+        );
+    }
+
     if (!cars.length) return <EmptyCarsState />;
 
     const STATUS_TABS = [{ value: "all", label: t("statusTabAll") }, ...STATUS_VALUES.map((v) => ({ value: v, label: tStatus(v) }))];
@@ -277,10 +346,31 @@ export default function CarBoard({
                         </option>
                     ))}
                 </select>
+                <div className="view-toggle" role="group" aria-label={t("viewLabel")}>
+                    <button className={layout === "row" ? "is-active" : ""} aria-pressed={layout === "row"} onClick={() => changeLayout("row")} title={t("viewRows")} aria-label={t("viewRows")}>
+                        <Rows3 size={16} />
+                    </button>
+                    <button className={layout === "grid" ? "is-active" : ""} aria-pressed={layout === "grid"} onClick={() => changeLayout("grid")} title={t("viewGrid")} aria-label={t("viewGrid")}>
+                        <LayoutGrid size={16} />
+                    </button>
+                </div>
+            </div>
+
+            <div ref={selectionRowRef} className={"board-selection" + (selected.size > 0 ? " has-selection" : "")}>
                 <label className="board-select-all">
-                    <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} disabled={filtered.length === 0} />
-                    {t("selectAll", { count: filtered.length })}
+                    <input
+                        type="checkbox"
+                        checked={allFilteredSelected}
+                        ref={(el) => {
+                            if (el) el.indeterminate = !allFilteredSelected && filtered.some((c) => selected.has(c.id));
+                        }}
+                        onChange={toggleSelectAll}
+                        disabled={filtered.length === 0}
+                    />
+                    {selected.size > 0 ? t("selectedCount", { count: selected.size }) : t("selectAll", { count: filtered.length })}
                 </label>
+                {selected.size === 0 && <span className="board-selection-hint">{t("selectionHint")}</span>}
+                <div className="board-selection-actions">{bulkActions("toolbar")}</div>
             </div>
 
             {notice !== null && (
@@ -301,11 +391,12 @@ export default function CarBoard({
             {filtered.length === 0 ? (
                 <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 32, textAlign: "center" }}>{t("noResults")}</p>
             ) : (
-                <div className="car-grid">
+                <div className={"car-grid" + (layout === "row" ? " is-rows" : "")}>
                     {filtered.map((car) => (
                         <CarCard
                             key={car.id}
                             car={car}
+                            layout={layout}
                             rank={ranks.get(car.id) ?? null}
                             selected={selected.has(car.id)}
                             inquiryCount={inquiryCounts[car.id] ?? 0}
@@ -326,23 +417,10 @@ export default function CarBoard({
                 </div>
             )}
 
-            {selected.size > 0 && (
+            {selected.size > 0 && !selectionRowVisible && (
                 <div className="selection-bar" role="region" aria-label={t("selectedCount", { count: selected.size })}>
                     <span className="selection-bar-count">{t("selectedCount", { count: selected.size })}</span>
-                    <button className="btn btn-primary btn-sm" onClick={() => setAnalyzeIds(cars.filter((c) => selected.has(c.id)).map((c) => c.id))} disabled={bulkBusy}>
-                        <Bot size={14} /> {t("analyzeSelected", { count: selected.size })}
-                    </button>
-                    {selectedAnalyzedCount > 0 && (
-                        <button className="btn btn-ghost btn-sm" onClick={clearSelectedAnalysis} disabled={bulkBusy}>
-                            {t("clearAnalysisSelected", { count: selectedAnalyzedCount })}
-                        </button>
-                    )}
-                    <button className="btn btn-sm btn-danger-ghost" onClick={deleteSelected} disabled={bulkBusy}>
-                        {t("deleteSelected", { count: selected.size })}
-                    </button>
-                    <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setSelected(new Set())} aria-label={t("resetSelection")} title={t("resetSelection")}>
-                        <X size={15} />
-                    </button>
+                    {bulkActions("bar")}
                 </div>
             )}
 

@@ -10,6 +10,10 @@ import CarThumb from "@/components/ui/CarThumb";
 
 export const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
+// "row" — горизонтальная карточка (по умолчанию): фото слева, цифры и анализ
+// в одну строку, удобно сравнивать машины друг под другом. "grid" — плитка.
+export type CardLayout = "row" | "grid";
+
 export function toNumber(value: string | null | undefined): number {
     if (!value) return NaN;
     const n = Number(String(value).replace(/[^\d.]/g, ""));
@@ -112,6 +116,7 @@ function Stat({ label, children, title }: { label: string; children: React.React
 
 export default function CarCard({
     car,
+    layout,
     rank,
     selected,
     inquiryCount,
@@ -129,6 +134,7 @@ export default function CarCard({
     onDelete,
 }: {
     car: CarWithParsed;
+    layout: CardLayout;
     rank: number | null;
     selected: boolean;
     inquiryCount: number;
@@ -159,7 +165,7 @@ export default function CarCard({
     const showDemand = car.status === "listed" || inquiryCount > 0;
 
     return (
-        <article className={"car-card" + (selected ? " is-selected" : "")}>
+        <article className={"car-card" + (layout === "row" ? " car-card--row" : "") + (selected ? " is-selected" : "")}>
             <div className="car-card-media">
                 <Link href={`/cars/${car.id}`} aria-label={name} tabIndex={-1}>
                     <CarThumb carId={car.id} className="car-card-img" />
@@ -191,7 +197,7 @@ export default function CarCard({
             </div>
 
             <div className="car-card-body">
-                <div>
+                <div className="car-card-head">
                     <Link href={`/cars/${car.id}`} className="car-card-title">
                         {name || "—"}
                     </Link>
@@ -315,19 +321,21 @@ export default function CarCard({
                 <button className="btn btn-accent btn-sm" onClick={onPublish}>
                     <Share2 size={14} /> {tA("publishToFacebook")}
                 </button>
-                <button className="btn btn-outline btn-sm btn-icon" onClick={onMarketSearch} title={tA("marketSearch")} aria-label={tA("marketSearch")}>
-                    <Search size={14} />
-                </button>
-                <button
-                    className="btn btn-outline btn-sm btn-icon"
-                    style={{ color: "var(--danger-text)" }}
-                    onClick={onDelete}
-                    disabled={busy}
-                    title={t("deleteRow")}
-                    aria-label={t("deleteRow")}
-                >
-                    <Trash2 size={14} />
-                </button>
+                <div className="car-card-footer-icons">
+                    <button className="btn btn-outline btn-sm btn-icon" onClick={onMarketSearch} title={tA("marketSearch")} aria-label={tA("marketSearch")}>
+                        <Search size={14} />
+                    </button>
+                    <button
+                        className="btn btn-outline btn-sm btn-icon"
+                        style={{ color: "var(--danger-text)" }}
+                        onClick={onDelete}
+                        disabled={busy}
+                        title={t("deleteRow")}
+                        aria-label={t("deleteRow")}
+                    >
+                        <Trash2 size={14} />
+                    </button>
+                </div>
             </div>
         </article>
     );
