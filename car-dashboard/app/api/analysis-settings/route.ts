@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Синглтон-настройки формулы ставок/целевой цены из модалки анализа (components/AnalyzeModal.tsx)
+// Синглтон-настройки формулы ставок/целевой цены на странице /analysis
 // (см. prisma/schema.prisma: AnalysisSettings, всегда одна строка id=1).
 // bidMarkupOverMmr: maxBid = MMR + bidMarkupOverMmr.
 // targetMarkupOverCost: targetPrice = maxBid + purchaseFee + targetMarkupOverCost.

@@ -7,7 +7,7 @@ import MarketInsights from "@/components/MarketInsights";
 
 // "Пресет" здесь пока просто заглушка на будущее (например, разные срезы
 // рынка под разные стратегии) — ни на что в приложении не влияет и с
-// ИИ-анализом на дашборде не связан.
+// ИИ-анализом на странице /analysis не связан.
 type Preset = "flipper" | "dealer";
 
 export default function MarketPage({ comps }: { comps: Comp[] }) {

@@ -221,7 +221,7 @@ export default function PublishToFacebookModal({
                     model: data.model ?? "",
                     trim: data.trim ?? "",
                     mileage: data.mileage ?? "",
-                    // Целевая цена из ИИ-анализа (модалка анализа на дашборде) точнее сырой цены с
+                    // Целевая цена из ИИ-анализа (страница /analysis) точнее сырой цены с
                     // аукциона для выставления на продажу — приоритет ей, если она есть.
                     price: data.aiTargetPrice ? String(Math.round(data.aiTargetPrice)) : data.price ?? "",
                     vin: data.vin ?? "",

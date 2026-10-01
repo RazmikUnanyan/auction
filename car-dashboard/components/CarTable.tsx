@@ -1,0 +1,479 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import { ChevronUp, ChevronDown, Search, Share2, Trash2 } from "lucide-react";
+import type { CarWithParsed } from "@/lib/car";
+import { searchOnFacebookMarketplace } from "@/lib/facebook";
+import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
+import CarThumb from "@/components/ui/CarThumb";
+import PublishToFacebookModal from "@/components/PublishToFacebookModal";
+import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
+import FbDemandModal from "@/components/FbDemandModal";
+import EmptyCarsState from "@/components/EmptyCarsState";
+
+// MMR в таблице правится прямо в ячейке: клик — поле ввода, Enter/уход фокуса — сохранить,
+// Esc — отмена, пустое значение — очистить.
+function MmrCell({ value, disabled, title, onSave }: { value: string | null; disabled: boolean; title: string; onSave: (value: string | null) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const current = value ? toNumber(value) : NaN;
+
+  function start() {
+    setDraft(Number.isNaN(current) ? "" : String(Math.round(current)));
+    setEditing(true);
+  }
+
+  function commit() {
+    setEditing(false);
+    const trimmed = draft.trim();
+    if (trimmed === "") {
+      if (value) onSave(null);
+      return;
+    }
+    const n = Number(trimmed);
+    if (Number.isFinite(n) && n >= 0 && n !== current) onSave(String(Math.round(n)));
+  }
+
+  if (editing) {
+    return (
+      <input
+        className="input input-cell"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          if (e.key === "Escape") setEditing(false);
+        }}
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="mmr-edit"
+      disabled={disabled}
+      title={title}
+      onClick={start}
+    >
+      {Number.isNaN(current) ? "—" : `$${Math.round(current).toLocaleString()}`}
+    </button>
+  );
+}
+
+type SortKey = "createdAt" | "line" | "mileage" | "price" | "mmr" | "make" | "demand";
+type SortDir = "asc" | "desc";
+
+function toNumber(value: string | null | undefined): number {
+  if (!value) return NaN;
+  const n = Number(String(value).replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) ? n : NaN;
+}
+
+// Номер линии на аукционе — первый сегмент в car.location до "•", вида
+// "A/82" (буква ряда + номер), см. carmax.js/adesa.js в auction-to-marketplace.
+// Строго проверяем форму, чтобы не принять за номер линии город/штат из старых
+// записей, у которых location — просто "Conroe, TX" без номера линии.
+const LINE_PATTERN = /^([A-Za-z]{0,3})\s*\/?\s*(\d+)\s*$/;
+
+function parseLine(location: string | null | undefined): { label: string; letter: string; num: number } | null {
+  if (!location) return null;
+  const first = location.split("•")[0].trim();
+  const m = first.match(LINE_PATTERN);
+  if (!m) return null;
+  return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
+}
+
+// Колонка "Price": текущая цена на Facebook (последняя, прочитанная расширением
+// при синхронизации), а пока её нет — целевая цена из анализа (aiTargetPrice),
+// а если и анализа нет — прежняя цена машины. Само поле car.price не трогаем:
+// его использует страница расходов как цену покупки.
+function displayPrice(car: CarWithParsed, fbPrices: Record<string, number>): number {
+  return fbPrices[car.id] ?? car.aiTargetPrice ?? toNumber(car.price);
+}
+
+const STATUS_VALUES = ["new", "listed", "sold"] as const;
+
+export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPrices = {}, isAdmin = false }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number>; fbPrices?: Record<string, number>; isAdmin?: boolean }) {
+  const t = useTranslations("carTable");
+  const tStatus = useTranslations("statuses");
+  const tAnalysis = useTranslations("analysis");
+  const tAutoCheck = useTranslations("autocheck");
+  const [cars, setCars] = useState(initialCars);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
+  const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
+  const [demandCarId, setDemandCarId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>("createdAt");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const router = useRouter();
+
+  const STATUS_TABS = [
+    { value: "all", label: t("statusTabAll") },
+    ...STATUS_VALUES.map((v) => ({ value: v, label: tStatus(v) })),
+  ];
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: cars.length };
+    for (const car of cars) counts[car.status] = (counts[car.status] ?? 0) + 1;
+    return counts;
+  }, [cars]);
+
+  const makes = useMemo(
+    () => Array.from(new Set(cars.map((c) => c.make).filter(Boolean))) as string[],
+    [cars]
+  );
+  const [makeFilter, setMakeFilter] = useState<string>("all");
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    let list = cars.filter((car) => {
+      if (statusFilter !== "all" && car.status !== statusFilter) return false;
+      if (makeFilter !== "all" && car.make !== makeFilter) return false;
+      if (!q) return true;
+      const haystack = [car.title, car.vin, car.make, car.model, car.trim, car.location]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    list = [...list].sort((a, b) => {
+      const numericKeys: SortKey[] = ["mileage", "price", "mmr"];
+      if (numericKeys.includes(sortKey)) {
+        const key = sortKey as "mileage" | "price" | "mmr";
+        const av = key === "price" ? displayPrice(a, fbPrices) : toNumber(a[key]);
+        const bv = key === "price" ? displayPrice(b, fbPrices) : toNumber(b[key]);
+        // Пустые значения всегда уходят в конец списка, независимо от направления сортировки.
+        if (Number.isNaN(av) && Number.isNaN(bv)) return 0;
+        if (Number.isNaN(av)) return 1;
+        if (Number.isNaN(bv)) return -1;
+        return sortDir === "asc" ? av - bv : bv - av;
+      }
+
+      if (sortKey === "line") {
+        const al = parseLine(a.location);
+        const bl = parseLine(b.location);
+        // Пустые (нет номера линии) — всегда в конец, независимо от направления сортировки.
+        if (!al && !bl) return 0;
+        if (!al) return 1;
+        if (!bl) return -1;
+        // Сортируем по числу после слеша; буква ряда — только при равных номерах.
+        const cmp = al.num - bl.num || al.letter.localeCompare(bl.letter);
+        return sortDir === "asc" ? cmp : -cmp;
+      }
+
+      if (sortKey === "demand") {
+        const cmp = (inquiryCounts[a.id] ?? 0) - (inquiryCounts[b.id] ?? 0);
+        return sortDir === "asc" ? cmp : -cmp;
+      }
+
+      if (sortKey === "make") {
+        const cmp = (a.make || "").localeCompare(b.make || "");
+        return sortDir === "asc" ? cmp : -cmp;
+      }
+
+      // createdAt (по умолчанию)
+      const cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+
+    return list;
+  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts, fbPrices]);
+
+  function toggleSort(key: SortKey) {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  }
+
+  function sortArrow(key: SortKey) {
+    if (sortKey !== key) return null;
+    return sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />;
+  }
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const allFilteredSelected = filtered.length > 0 && filtered.every((c) => selected.has(c.id));
+
+  function toggleSelectAll() {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allFilteredSelected) {
+        filtered.forEach((c) => next.delete(c.id));
+      } else {
+        filtered.forEach((c) => next.add(c.id));
+      }
+      return next;
+    });
+  }
+
+  function openAnalysis() {
+    if (selected.size < 1) return;
+    router.push(`/analysis?ids=${Array.from(selected).join(",")}`);
+  }
+  async function deleteCar(id: string) {
+    if (!confirm(t("deleteConfirmOne"))) return;
+    await fetch(`/api/cars/${id}`, { method: "DELETE" });
+    setCars((prev) => prev.filter((c) => c.id !== id));
+    router.refresh();
+  }
+
+  async function updateStatus(id: string, status: string) {
+    setStatusUpdatingId(id);
+    try {
+      await fetch(`/api/cars/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      setCars((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  }
+
+  async function updateMmr(id: string, mmr: string | null) {
+    setStatusUpdatingId(id);
+    try {
+      const resp = await fetch(`/api/cars/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mmr }),
+      });
+      if (resp.ok) setCars((prev) => prev.map((c) => (c.id === id ? { ...c, mmr } : c)));
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  }
+
+  async function deleteSelected() {
+    if (selected.size === 0) return;
+    if (!confirm(t("deleteConfirmMany", { count: selected.size }))) return;
+    await Promise.all(Array.from(selected).map((id) => fetch(`/api/cars/${id}`, { method: "DELETE" })));
+    const deletedIds = selected;
+    setCars((prev) => prev.filter((c) => !deletedIds.has(c.id)));
+    setSelected(new Set());
+    router.refresh();
+  }
+
+  if (!cars.length) {
+    return (
+      <EmptyCarsState />
+    );
+  }
+
+  return (
+    <div>
+      <div className="tabs">
+        {STATUS_TABS.map((tab) => (
+          <button
+            key={tab.value}
+            className={"tab-btn" + (statusFilter === tab.value ? " active" : "")}
+            onClick={() => setStatusFilter(tab.value)}
+          >
+            {t("tabWithCount", { label: tab.label, count: statusCounts[tab.value] ?? 0 })}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
+        <input
+          className="input"
+          style={{ maxWidth: 240 }}
+          placeholder={t("searchPlaceholder")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select className="select" style={{ maxWidth: 160 }} value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
+          <option value="all">{t("makeFilterAll")}</option>
+          {makes.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+
+        <div style={{ flex: 1 }} />
+
+        <button
+          className="btn btn-primary btn-sm"
+          onClick={openAnalysis}
+          disabled={selected.size < 1}
+        >
+          {t("analysisButton", { count: selected.size })}
+        </button>
+        {selected.size > 0 && (
+          <button className="btn btn-outline btn-sm" onClick={deleteSelected} style={{ color: "var(--danger-text)" }}>
+            {t("deleteSelected", { count: selected.size })}
+          </button>
+        )}
+        {selected.size > 0 && (
+          <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set())}>
+            {t("resetSelection")}
+          </button>
+        )}
+      </div>
+
+      <div className="table-wrap">
+        <table className="data-table" style={{ minWidth: 900 }}>
+          <thead>
+            <tr>
+              <th style={{ cursor: "default" }}>
+                <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
+              </th>
+              <th style={{ cursor: "default" }}></th>
+              <th onClick={() => toggleSort("make")}>{t("headers.car")} <span className="sort-arrow">{sortArrow("make")}</span></th>
+              <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
+              <th onClick={() => toggleSort("line")}>{t("headers.line")} <span className="sort-arrow">{sortArrow("line")}</span></th>
+              <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
+              <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
+              <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
+              <th style={{ cursor: "default" }}>{t("headers.status")}</th>
+              <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
+              <th onClick={() => toggleSort("demand")} title={t("headers.demandHint")}>{t("headers.demand")} <span className="sort-arrow">{sortArrow("demand")}</span></th>
+              <th style={{ cursor: "default" }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((car) => (
+              <tr key={car.id}>
+                <td>
+                  <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggleSelect(car.id)} />
+                </td>
+                <td>
+                  <CarThumb carId={car.id} />
+                </td>
+                <td>
+                  <Link href={`/cars/${car.id}`} className="link">
+                    {car.year} {car.make} {car.model}
+                  </Link>
+                  {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
+                </td>
+                <td className="mono" title={car.vin || undefined}>{car.vin ? car.vin.slice(-6) : "—"}</td>
+                <td className="mono">{parseLine(car.location)?.label || "—"}</td>
+                <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
+                <td>
+                  <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateMmr(car.id, v)} />
+                </td>
+                <td>{Number.isNaN(displayPrice(car, fbPrices)) ? "—" : `$${Math.round(displayPrice(car, fbPrices)).toLocaleString()}`}</td>
+                <td>
+                  <select
+                    className={
+                      "select select-sm badge-select " +
+                      (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
+                    }
+                    value={car.status}
+                    disabled={statusUpdatingId === car.id}
+                    onChange={(e) => updateStatus(car.id, e.target.value)}
+                  >
+                    {STATUS_VALUES.map((v) => (
+                      <option key={v} value={v}>
+                        {tStatus(v)}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  {car.hasAutoCheck ? (
+                    <button
+                      className={"badge " + (isAutoCheckRisky(car) ? "badge-danger" : "badge-success")}
+                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
+                      onClick={() => setAutoCheckCarId(car.id)}
+                    >
+                      {isAutoCheckRisky(car)
+                        ? tAutoCheck("badgeRisk")
+                        : hasCleanTitle(car)
+                          ? tAutoCheck("badgeCleanTitle")
+                          : tAutoCheck("badgeYes")}
+                    </button>
+                  ) : (
+                    <span className="badge badge-neutral">{tAutoCheck("badgeNo")}</span>
+                  )}
+                </td>
+                <td>
+                  {car.status === "listed" || inquiryCounts[car.id] ? (
+                    <button
+                      className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}
+                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
+                      title={t("headers.demandHint")}
+                      onClick={() => setDemandCarId(car.id)}
+                    >
+                      {inquiryCounts[car.id] ?? 0}
+                    </button>
+                  ) : "—"}
+                </td>
+                <td style={{ whiteSpace: "nowrap" }}>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <button
+                      className="btn btn-accent btn-sm btn-icon"
+                      onClick={() => setFbModalCarId(car.id)}
+                      title={tAnalysis("publishToFacebook")}
+                      aria-label={tAnalysis("publishToFacebook")}
+                    >
+                      <Share2 size={14} />
+                    </button>
+                    <button
+                      className="btn btn-outline btn-sm btn-icon"
+                      onClick={() => searchOnFacebookMarketplace(car)}
+                      title={tAnalysis("marketSearch")}
+                      aria-label={tAnalysis("marketSearch")}
+                    >
+                      <Search size={14} />
+                    </button>
+                    <button
+                      className="btn btn-outline btn-sm btn-icon"
+                      style={{ color: "var(--danger-text)" }}
+                      onClick={() => deleteCar(car.id)}
+                      title={t("deleteRow")}
+                      aria-label={t("deleteRow")}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {filtered.length === 0 && (
+          <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 16, textAlign: "center" }}>
+            {t("noResults")}
+          </p>
+        )}
+      </div>
+
+      {fbModalCarId && (
+        <PublishToFacebookModal carId={fbModalCarId} isAdmin={isAdmin} onClose={() => setFbModalCarId(null)} />
+      )}
+
+      {autoCheckCarId && (() => {
+        const car = cars.find((c) => c.id === autoCheckCarId);
+        return car ? <AutoCheckDetailsModal car={car} onClose={() => setAutoCheckCarId(null)} /> : null;
+      })()}
+
+      {demandCarId && (() => {
+        const car = cars.find((c) => c.id === demandCarId);
+        return car ? (
+          <FbDemandModal carId={car.id} title={`${car.year ?? ""} ${car.make ?? ""} ${car.model ?? ""}`.trim()} onClose={() => setDemandCarId(null)} />
+        ) : null;
+      })()}
+    </div>
+  );
+}

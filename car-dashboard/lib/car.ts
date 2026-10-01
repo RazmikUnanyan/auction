@@ -26,7 +26,7 @@ export function parseCar(car: PrismaCar): CarWithParsed {
   };
 }
 
-// Набор полей для СПИСКОВЫХ страниц (/, /expenses, /compare) —
+// Набор полей для СПИСКОВЫХ страниц (/, /analysis, /expenses, /compare) —
 // сознательно БЕЗ images/damage/features/description/reportFileData и т.п.:
 // это как раз то, что раздувало RSC-payload при каждом переходе между
 // страницами (base64-фото и base64-отчёты, целиком тянущиеся из Prisma без

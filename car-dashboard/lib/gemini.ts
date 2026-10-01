@@ -17,7 +17,7 @@ const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
 // после ответа Gemini в analyzeCarsWithGemini).
 // minBid = MMR, maxBid = MMR + bidMarkupOverMmr.
 // targetPrice — от себестоимости, а не от MMR: maxBid + purchaseFee + targetMarkupOverCost.
-// Сами коэффициенты редактируются в модалке анализа на дашборде (components/AnalyzeModal.tsx) и
+// Сами коэффициенты редактируются на /analysis (карточка "Перед анализом") и
 // хранятся в БД — см. AnalysisSettings в schema.prisma и
 // app/api/analysis-settings/route.ts. Значения ниже — дефолт на случай,
 // если вызывающий код их не передал.
@@ -61,8 +61,8 @@ export interface AiAnalysisResult {
 
 export interface AnalysisOptions {
     marketContext?: string | null; // сводка по маркам ("FORD: наценка ~94%, n=23", ...), либо null
-    purchaseFee?: number; // комиссия при покупке в USD, задаётся пользователем в модалке анализа перед запуском
-    saleFee?: number; // комиссия при продаже в USD, задаётся пользователем в модалке анализа перед запуском
+    purchaseFee?: number; // комиссия при покупке в USD, задаётся пользователем на странице /analysis перед запуском
+    saleFee?: number; // комиссия при продаже в USD, задаётся пользователем на странице /analysis перед запуском
     bidMarkupOverMmr?: number; // maxBid = MMR + это значение (из AnalysisSettings в БД)
     targetMarkupOverCost?: number; // targetPrice = maxBid + purchaseFee + это значение (из AnalysisSettings в БД)
     language?: string; // язык комментария ИИ по-английски ("English" | "Spanish" | "Russian"); по умолчанию English
