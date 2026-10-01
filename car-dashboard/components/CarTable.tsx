@@ -68,7 +68,7 @@ function MmrCell({ value, disabled, title, onSave }: { value: string | null; dis
   );
 }
 
-type SortKey = "createdAt" | "line" | "mileage" | "price" | "mmr" | "make" | "demand";
+type SortKey = "createdAt" | "line" | "mileage" | "price" | "mmr" | "minBid" | "maxBid" | "make" | "demand";
 type SortDir = "asc" | "desc";
 
 function toNumber(value: string | null | undefined): number {
@@ -97,6 +97,16 @@ function parseLine(location: string | null | undefined): { label: string; letter
 // его использует страница расходов как цену покупки.
 function displayPrice(car: CarWithParsed, fbPrices: Record<string, number>): number {
   return fbPrices[car.id] ?? car.aiTargetPrice ?? toNumber(car.price);
+}
+
+// Мин./макс. ставка из ИИ-анализа (aiMinBid/aiMaxBid); пока анализа нет — NaN,
+// такие строки при сортировке уходят в конец, в ячейке показывается "—".
+function bidValue(value: number | null | undefined): number {
+  return value === null || value === undefined ? NaN : value;
+}
+
+function formatMoney(value: number): string {
+  return Number.isNaN(value) ? "—" : `$${Math.round(value).toLocaleString()}`;
 }
 
 const STATUS_VALUES = ["new", "listed", "sold"] as const;
@@ -149,11 +159,18 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
     });
 
     list = [...list].sort((a, b) => {
-      const numericKeys: SortKey[] = ["mileage", "price", "mmr"];
+      const numericKeys: SortKey[] = ["mileage", "price", "mmr", "minBid", "maxBid"];
       if (numericKeys.includes(sortKey)) {
-        const key = sortKey as "mileage" | "price" | "mmr";
-        const av = key === "price" ? displayPrice(a, fbPrices) : toNumber(a[key]);
-        const bv = key === "price" ? displayPrice(b, fbPrices) : toNumber(b[key]);
+        const value = (car: CarWithParsed) =>
+          sortKey === "price"
+            ? displayPrice(car, fbPrices)
+            : sortKey === "minBid"
+              ? bidValue(car.aiMinBid)
+              : sortKey === "maxBid"
+                ? bidValue(car.aiMaxBid)
+                : toNumber(car[sortKey as "mileage" | "mmr"]);
+        const av = value(a);
+        const bv = value(b);
         // Пустые значения всегда уходят в конец списка, независимо от направления сортировки.
         if (Number.isNaN(av) && Number.isNaN(bv)) return 0;
         if (Number.isNaN(av)) return 1;
@@ -332,7 +349,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
       </div>
 
       <div className="table-wrap">
-        <table className="data-table" style={{ minWidth: 900 }}>
+        <table className="data-table" style={{ minWidth: 1060 }}>
           <thead>
             <tr>
               <th style={{ cursor: "default" }}>
@@ -344,6 +361,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
               <th onClick={() => toggleSort("line")}>{t("headers.line")} <span className="sort-arrow">{sortArrow("line")}</span></th>
               <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
               <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
+              <th onClick={() => toggleSort("minBid")}>{tAnalysis("headers.minBid")} <span className="sort-arrow">{sortArrow("minBid")}</span></th>
+              <th onClick={() => toggleSort("maxBid")}>{tAnalysis("headers.maxBid")} <span className="sort-arrow">{sortArrow("maxBid")}</span></th>
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.status")}</th>
               <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
@@ -372,6 +391,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                 <td>
                   <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateMmr(car.id, v)} />
                 </td>
+                <td>{formatMoney(bidValue(car.aiMinBid))}</td>
+                <td style={{ fontWeight: 600 }}>{formatMoney(bidValue(car.aiMaxBid))}</td>
                 <td>{Number.isNaN(displayPrice(car, fbPrices)) ? "—" : `$${Math.round(displayPrice(car, fbPrices)).toLocaleString()}`}</td>
                 <td>
                   <select
