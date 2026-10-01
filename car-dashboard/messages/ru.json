@@ -114,7 +114,9 @@
     ],
     "emptyCta": "Настроить расширение",
     "emptySupported": "Поддерживаемые аукционы",
-    "emptySoon": "скоро"
+    "emptySoon": "скоро",
+    "copyVin": "Скопировать VIN",
+    "vinCopied": "VIN скопирован"
   },
   "autocheck": {
     "badgeYes": "✓ Есть",

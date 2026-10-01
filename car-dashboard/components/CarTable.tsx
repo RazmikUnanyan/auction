@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ChevronUp, ChevronDown, Search, Share2, Trash2 } from "lucide-react";
+import { Check, ChevronUp, ChevronDown, Copy, Search, Share2, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
@@ -12,6 +12,31 @@ import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
 import EmptyCarsState from "@/components/EmptyCarsState";
+
+// Под названием — последние 6 знаков VIN (их сверяют на аукционе), а кнопка
+// копирует VIN целиком: его вставляют в AutoCheck, поиск и т.п.
+function VinCopy({ vin, copyLabel, copiedLabel }: { vin: string; copyLabel: string; copiedLabel: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(vin);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // буфер обмена недоступен (не https и т.п.) — просто ничего не делаем
+    }
+  }
+
+  return (
+    <div className="vin-copy" title={vin}>
+      <span className="mono">{vin.slice(-6)}</span>
+      <button type="button" className={"vin-copy-btn" + (copied ? " is-copied" : "")} onClick={copy} aria-label={copied ? copiedLabel : copyLabel} title={copied ? copiedLabel : copyLabel}>
+        {copied ? <Check size={12} /> : <Copy size={12} />}
+      </button>
+    </div>
+  );
+}
 
 // MMR в таблице правится прямо в ячейке: клик — поле ввода, Enter/уход фокуса — сохранить,
 // Esc — отмена, пустое значение — очистить.
@@ -382,7 +407,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                   <Link href={`/cars/${car.id}`} className="link">
                     {car.year} {car.make} {car.model}
                   </Link>
-                  {car.vin && <div className="mono" style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 2 }}>{car.vin}</div>}
+                  {car.vin && <VinCopy vin={car.vin} copyLabel={t("copyVin")} copiedLabel={t("vinCopied")} />}
                 </td>
                 <td className="mono">{parseLine(car.location)?.label || "—"}</td>
                 <td>{car.mileage ? Number(car.mileage).toLocaleString() : "—"}</td>

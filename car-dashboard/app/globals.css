@@ -494,6 +494,30 @@ thead .col-sticky {
   font-weight: 600;
 }
 
+.vin-copy {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+.vin-copy .mono { font-size: 12px; }
+.vin-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.vin-copy-btn:hover { background: var(--neutral-bg); color: var(--text); }
+.vin-copy-btn.is-copied { color: var(--success-text); }
+
 /* Заголовок над выделенной колонкой (мин./макс. ставка на дашборде). */
 .data-table thead th.th-highlight {
   background: var(--primary-soft);

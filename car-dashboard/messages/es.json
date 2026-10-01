@@ -114,7 +114,9 @@
     ],
     "emptyCta": "Configurar la extensión",
     "emptySupported": "Subastas compatibles",
-    "emptySoon": "pronto"
+    "emptySoon": "pronto",
+    "copyVin": "Copiar VIN",
+    "vinCopied": "VIN copiado"
   },
   "autocheck": {
     "badgeYes": "✓ Sí",

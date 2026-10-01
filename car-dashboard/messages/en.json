@@ -114,7 +114,9 @@
     ],
     "emptyCta": "Set up the extension",
     "emptySupported": "Supported auctions",
-    "emptySoon": "soon"
+    "emptySoon": "soon",
+    "copyVin": "Copy VIN",
+    "vinCopied": "VIN copied"
   },
   "autocheck": {
     "badgeYes": "✓ Yes",
