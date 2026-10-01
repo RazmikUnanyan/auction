@@ -349,7 +349,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
       </div>
 
       <div className="table-wrap">
-        <table className="data-table" style={{ minWidth: 1060 }}>
+        <table className="data-table" style={{ minWidth: 1000 }}>
           <thead>
             <tr>
               <th style={{ cursor: "default" }}>
@@ -357,7 +357,6 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
               </th>
               <th style={{ cursor: "default" }}></th>
               <th onClick={() => toggleSort("make")}>{t("headers.car")} <span className="sort-arrow">{sortArrow("make")}</span></th>
-              <th style={{ cursor: "default" }}>{t("headers.vin")}</th>
               <th onClick={() => toggleSort("line")}>{t("headers.line")} <span className="sort-arrow">{sortArrow("line")}</span></th>
               <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
               <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
@@ -383,9 +382,8 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                   <Link href={`/cars/${car.id}`} className="link">
                     {car.year} {car.make} {car.model}
                   </Link>
-                  {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12 }}>{car.trim}</div>}
+                  {car.vin && <div className="mono" style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 2 }}>{car.vin}</div>}
                 </td>
-                <td className="mono" title={car.vin || undefined}>{car.vin ? car.vin.slice(-6) : "—"}</td>
                 <td className="mono">{parseLine(car.location)?.label || "—"}</td>
                 <td>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</td>
                 <td>
