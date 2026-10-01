@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Bot, ChevronRight, Gauge, MapPin, RotateCcw, Search, Share2, Trash2 } from "lucide-react";
+import { Bot, ChevronRight, RotateCcw, Search, Share2, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
 import CarThumb from "@/components/ui/CarThumb";
@@ -203,16 +203,8 @@ export default function CarCard({
                     </Link>
                     <div className="car-card-meta">
                         {car.trim && <span>{car.trim}</span>}
-                        {car.mileage && (
-                            <span className="car-chip">
-                                <Gauge size={13} /> {t("mileageValue", { value: Number(car.mileage).toLocaleString() })}
-                            </span>
-                        )}
-                        {line && (
-                            <span className="car-chip car-chip--accent">
-                                <MapPin size={13} /> {t("lineValue", { line })}
-                            </span>
-                        )}
+                        {car.mileage && <span>{t("mileageValue", { value: Number(car.mileage).toLocaleString() })}</span>}
+                        {line && <span>{t("lineValue", { line })}</span>}
                         {car.vin && (
                             <span className="mono" title={car.vin}>
                                 …{car.vin.slice(-6)}
