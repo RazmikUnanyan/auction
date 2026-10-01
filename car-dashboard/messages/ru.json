@@ -83,8 +83,8 @@
     "statusTabAll": "Все",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "Все марки",
-    "deleteSelected": "Удалить ({count})",
-    "resetSelection": "Снять выбор",
+    "deleteSelected": "Удалить выбранные ({count})",
+    "resetSelection": "Сбросить",
     "headers": {
       "mmr": "MMR",
       "price": "Цена",
@@ -143,11 +143,7 @@
     "dismiss": "Закрыть",
     "selectedCount": "Выбрано: {count}",
     "analyzeSelected": "Анализ ({count})",
-    "clearAnalysisSelected": "Удалить анализ ({count})",
-    "viewLabel": "Вид карточек",
-    "viewRows": "Горизонтальные карточки",
-    "viewGrid": "Вертикальные карточки",
-    "selectionHint": "Выберите машины, чтобы проанализировать или удалить несколько сразу"
+    "clearAnalysisSelected": "Удалить анализ ({count})"
   },
   "autocheck": {
     "badgeYes": "✓ Есть",

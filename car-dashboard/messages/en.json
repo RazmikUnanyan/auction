@@ -83,8 +83,8 @@
     "statusTabAll": "All",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "All makes",
-    "deleteSelected": "Delete ({count})",
-    "resetSelection": "Clear selection",
+    "deleteSelected": "Delete selected ({count})",
+    "resetSelection": "Reset",
     "headers": {
       "mmr": "MMR",
       "price": "Price",
@@ -143,11 +143,7 @@
     "dismiss": "Dismiss",
     "selectedCount": "{count} selected",
     "analyzeSelected": "Analyze ({count})",
-    "clearAnalysisSelected": "Clear analysis ({count})",
-    "viewLabel": "Card view",
-    "viewRows": "Horizontal cards",
-    "viewGrid": "Vertical cards",
-    "selectionHint": "Select cars to analyze or delete several at once"
+    "clearAnalysisSelected": "Clear analysis ({count})"
   },
   "autocheck": {
     "badgeYes": "✓ Yes",

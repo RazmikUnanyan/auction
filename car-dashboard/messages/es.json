@@ -83,8 +83,8 @@
     "statusTabAll": "Todos",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "Todas las marcas",
-    "deleteSelected": "Eliminar ({count})",
-    "resetSelection": "Quitar selección",
+    "deleteSelected": "Eliminar seleccionados ({count})",
+    "resetSelection": "Restablecer",
     "headers": {
       "mmr": "MMR",
       "price": "Precio",
@@ -143,11 +143,7 @@
     "dismiss": "Cerrar",
     "selectedCount": "{count, plural, one {# seleccionado} other {# seleccionados}}",
     "analyzeSelected": "Analizar ({count})",
-    "clearAnalysisSelected": "Borrar análisis ({count})",
-    "viewLabel": "Vista de tarjetas",
-    "viewRows": "Tarjetas horizontales",
-    "viewGrid": "Tarjetas verticales",
-    "selectionHint": "Selecciona carros para analizar o borrar varios a la vez"
+    "clearAnalysisSelected": "Borrar análisis ({count})"
   },
   "autocheck": {
     "badgeYes": "✓ Sí",
