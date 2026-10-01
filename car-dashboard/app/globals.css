@@ -916,3 +916,370 @@ thead .col-sticky {
 }
 .sidebar-logout:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
 .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ---------- Car board: дашборд карточками ----------
+   Дашборд и бывшая страница /analysis объединены: каждая машина — карточка
+   со всем сразу (фото, статус, цифры, спрос, результат анализа), а
+   настройки анализа открываются модалкой (components/AnalyzeModal.tsx). */
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.board-search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+.board-search .input { padding-left: 34px; }
+.board-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.board-toolbar .select { width: auto; }
+.board-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  margin-left: auto;
+}
+.board-select-all input, .car-card-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.board-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+
+.car-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.car-card:hover { box-shadow: var(--shadow-md); }
+.car-card.is-selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), var(--shadow-md);
+}
+
+.car-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--neutral-bg);
+}
+.car-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.car-card-check {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+  cursor: pointer;
+}
+.car-card-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+}
+.car-card-rank {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.car-card-rank.is-top { background: var(--primary); }
+
+.car-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+.car-card-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.car-card-title:hover { color: var(--primary); }
+.car-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.car-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.car-card-stat { padding: 8px 10px; min-width: 0; }
+.car-card-stat + .car-card-stat { border-left: 1px solid var(--border); }
+.car-stat-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car-stat-value {
+  margin-top: 3px;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.car-stat-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.car-analysis {
+  border-radius: 10px;
+  background: var(--primary-soft);
+  padding: 12px;
+}
+.car-analysis-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.car-analysis-profit {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+.car-analysis-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.car-analysis details { margin-top: 10px; }
+.car-analysis summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+  list-style: none;
+}
+.car-analysis summary::-webkit-details-marker { display: none; }
+.car-analysis details[open] > summary .details-chevron { transform: rotate(90deg); }
+.car-analysis-comment {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.car-analysis-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(109, 40, 217, 0.15);
+  font-size: 12.5px;
+}
+.car-analysis-dl dt { color: var(--text-muted); }
+.car-analysis-dl dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.car-analysis-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.car-analysis-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.car-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.car-card-footer .btn-accent { flex: 1; justify-content: center; }
+
+/* Плашка выбранных машин — липнет к низу экрана, пока список в зоне видимости. */
+.selection-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 14px;
+  background: #1e1533;
+  color: #fff;
+  box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.5);
+}
+.selection-bar-count { font-size: 14px; font-weight: 700; margin-right: auto; }
+.selection-bar .btn-ghost { color: #d6cfe6; }
+.selection-bar .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.selection-bar .btn-danger-ghost { background: transparent; color: #fca5a5; }
+.selection-bar .btn-danger-ghost:hover:not(:disabled) { background: rgba(252, 165, 165, 0.12); }
+
+/* ---------- Модалка анализа ---------- */
+.analyze-section + .analyze-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.analyze-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.analyze-section-hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.analyze-car-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.analyze-car-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.analyze-car-row + .analyze-car-row { border-top: 1px solid var(--border); }
+.analyze-car-row .thumb { width: 52px; height: 38px; flex-shrink: 0; }
+.analyze-car-name { font-size: 13.5px; font-weight: 600; }
+.analyze-car-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.analyze-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.money-input { position: relative; }
+.money-input .input { padding-left: 24px; font-variant-numeric: tabular-nums; }
+.money-input-prefix {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+.analyze-formula {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--surface-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--neutral-text);
+}
+
+@media (max-width: 560px) {
+  .analyze-fields { grid-template-columns: 1fr; }
+  .board-search { max-width: none; }
+  .board-select-all { margin-left: 0; }
+  .selection-bar { bottom: 10px; padding-left: 14px; }
+  .selection-bar-count { flex-basis: 100%; }
+}

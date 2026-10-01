@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ChevronRight, Puzzle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
-import CarTable from "@/components/CarTable";
+import CarBoard from "@/components/CarBoard";
 import ExtensionRequiredBanner from "@/components/ExtensionRequiredBanner";
 import GuideImage from "@/components/GuideImage";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -36,6 +36,9 @@ export default async function DashboardPage() {
   });
   const fbPrices = Object.fromEntries(latestFbPrices.map((p) => [p.carId, p.price]));
   const inquiryCounts = Object.fromEntries(inquiryGroups.map((g) => [g.carId, g._count._all]));
+  // Наценки для формулы ставок — общие для всех (одна строка id=1), правятся
+  // в модалке анализа (components/AnalyzeModal.tsx).
+  const analysisSettings = await prisma.analysisSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
   return (
     <main className="page">
@@ -91,9 +94,14 @@ export default async function DashboardPage() {
         {t("supportedAuctions")}
       </div>
 
-      <div className="card" style={{ padding: 16 }}>
-        <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)} />
-      </div>
+      <CarBoard
+        cars={parsed}
+        inquiryCounts={inquiryCounts}
+        fbPrices={fbPrices}
+        isAdmin={isAdminEmail(user.email)}
+        initialBidMarkupOverMmr={analysisSettings.bidMarkupOverMmr}
+        initialTargetMarkupOverCost={analysisSettings.targetMarkupOverCost}
+      />
     </main>
   );
 }
