@@ -692,6 +692,20 @@ thead .col-sticky {
   overflow: hidden;
 }
 
+/* Модалка на всё окно — для длинных визардов, где случайное закрытие
+   стоит дорого. */
+.modal-overlay--full {
+  padding: 0;
+}
+
+.modal-panel--full {
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+}
+
 .modal-header {
   display: flex;
   align-items: center;

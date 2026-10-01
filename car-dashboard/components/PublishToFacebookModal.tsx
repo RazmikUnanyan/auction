@@ -428,8 +428,10 @@ export default function PublishToFacebookModal({
     }
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+        // На всё окно и без закрытия по клику на фон: визард длинный, и
+        // случайный клик мимо панели терял весь ввод. Закрыть — только крестиком.
+        <div className="modal-overlay modal-overlay--full">
+            <div className="modal-panel modal-panel--full" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-header">
                     <div style={{ fontWeight: 700, fontSize: 15 }}>{t("title")}</div>
                     <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label={tCommon("cancel")}>
@@ -456,7 +458,7 @@ export default function PublishToFacebookModal({
 
                 {!loadingCar && car && fields && (
                     <>
-                        <div className="modal-body">
+                        <div className="modal-body" style={{ flex: 1 }}>
                             <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>{t(`${currentStep}StepTitle`)}</div>
                             <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>
                                 {t(`${currentStep}StepInstruction`)}
