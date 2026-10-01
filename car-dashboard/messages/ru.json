@@ -98,7 +98,8 @@
       "autocheck": "AutoCheck",
       "demand": "Спрос",
       "demandHint": "Диалоги в Facebook Marketplace",
-      "mmrEdit": "Нажмите, чтобы изменить MMR"
+      "mmrEdit": "Нажмите, чтобы изменить MMR",
+      "lineEdit": "Нажмите, чтобы изменить номер линии"
     },
     "noCars": "Машин пока нет. Собери их через расширение Auction Flip прямо со страницы аукциона.",
     "noResults": "Ничего не найдено по этим фильтрам.",

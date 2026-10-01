@@ -116,6 +116,73 @@ function parseLine(location: string | null | undefined): { label: string; letter
   return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
 }
 
+// Ручная правка линии: приводим ввод к виду расширения ("a55" -> "A/55") и
+// меняем только первый сегмент location, город/штат после "•" сохраняем.
+// null — ввод не похож на номер линии; "" — линию убрали.
+function normalizeLine(input: string): string | null {
+  const trimmed = input.trim();
+  if (trimmed === "") return "";
+  const m = trimmed.match(LINE_PATTERN);
+  if (!m) return null;
+  const letter = m[1].toUpperCase();
+  return letter ? `${letter}/${Number(m[2])}` : String(Number(m[2]));
+}
+
+function withLine(location: string | null, line: string): string | null {
+  const segments = (location ?? "").split("•").map((s) => s.trim()).filter(Boolean);
+  const rest = parseLine(location) ? segments.slice(1) : segments;
+  const next = [line, ...rest].filter(Boolean).join(" • ");
+  return next || null;
+}
+
+function LineCell({ location, disabled, title, onSave }: { location: string | null; disabled: boolean; title: string; onSave: (location: string | null) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const current = parseLine(location)?.label ?? "";
+  const invalid = normalizeLine(draft) === null;
+
+  function commit() {
+    const line = normalizeLine(draft);
+    setEditing(false);
+    if (line === null || line === current) return;
+    onSave(withLine(location, line));
+  }
+
+  if (editing) {
+    return (
+      <input
+        className="input input-cell mono"
+        style={{ width: 80, borderColor: invalid ? "var(--danger-text)" : undefined }}
+        placeholder="A/55"
+        autoFocus
+        value={draft}
+        aria-invalid={invalid}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          if (e.key === "Escape") setEditing(false);
+        }}
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="mmr-edit mono"
+      disabled={disabled}
+      title={title}
+      onClick={() => {
+        setDraft(current);
+        setEditing(true);
+      }}
+    >
+      {current || "—"}
+    </button>
+  );
+}
+
 // Колонка "Price": текущая цена на Facebook (последняя, прочитанная расширением
 // при синхронизации), а пока её нет — целевая цена из анализа (aiTargetPrice),
 // а если и анализа нет — прежняя цена машины. Само поле car.price не трогаем:
@@ -295,15 +362,15 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
     }
   }
 
-  async function updateMmr(id: string, mmr: string | null) {
+  async function updateField(id: string, patch: { mmr: string | null } | { location: string | null }) {
     setStatusUpdatingId(id);
     try {
       const resp = await fetch(`/api/cars/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mmr }),
+        body: JSON.stringify(patch),
       });
-      if (resp.ok) setCars((prev) => prev.map((c) => (c.id === id ? { ...c, mmr } : c)));
+      if (resp.ok) setCars((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
     } finally {
       setStatusUpdatingId(null);
     }
@@ -409,10 +476,12 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                   </Link>
                   {car.vin && <VinCopy vin={car.vin} copyLabel={t("copyVin")} copiedLabel={t("vinCopied")} />}
                 </td>
-                <td className="mono">{parseLine(car.location)?.label || "—"}</td>
+                <td className="mono">
+                  <LineCell location={car.location} disabled={statusUpdatingId === car.id} title={t("headers.lineEdit")} onSave={(v) => updateField(car.id, { location: v })} />
+                </td>
                 <td>{car.mileage ? Number(car.mileage).toLocaleString() : "—"}</td>
                 <td>
-                  <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateMmr(car.id, v)} />
+                  <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateField(car.id, { mmr: v })} />
                 </td>
                 <td className="cell-highlight">{formatMoney(bidValue(car.aiMinBid))}</td>
                 <td className="cell-highlight">{formatMoney(bidValue(car.aiMaxBid))}</td>

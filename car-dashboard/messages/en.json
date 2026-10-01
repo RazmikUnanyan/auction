@@ -98,7 +98,8 @@
       "autocheck": "AutoCheck",
       "demand": "Demand",
       "demandHint": "Facebook Marketplace conversations",
-      "mmrEdit": "Click to edit MMR"
+      "mmrEdit": "Click to edit MMR",
+      "lineEdit": "Click to edit the line number"
     },
     "noCars": "No cars yet. Add them straight from the auction page with the Auction Flip extension.",
     "noResults": "Nothing found for these filters.",

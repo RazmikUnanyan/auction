@@ -98,7 +98,8 @@
       "autocheck": "AutoCheck",
       "demand": "Demanda",
       "demandHint": "Conversaciones en Facebook Marketplace",
-      "mmrEdit": "Clic para editar el MMR"
+      "mmrEdit": "Clic para editar el MMR",
+      "lineEdit": "Haz clic para editar el número de línea"
     },
     "noCars": "Todavía no hay coches. Recógelos con la extensión Auction Flip directamente desde la página de la subasta.",
     "noResults": "No se encontró nada con estos filtros.",
