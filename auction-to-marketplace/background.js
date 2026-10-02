@@ -250,7 +250,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return;
       }
       try {
-        const resp = await fetch(`${dashboardUrl}/api/extension/whoami`, { headers: { Authorization: `Bearer ${apiKey}` } });
+        // credentials: 'omit' — проверяем именно ключ, кука дашборда тут только мешает.
+        const resp = await fetch(`${dashboardUrl}/api/extension/whoami`, { headers: { Authorization: `Bearer ${apiKey}` }, credentials: 'omit' });
         if (!resp.ok) { sendResponse({ paired: false }); return; }
         const { email } = await resp.json();
         sendResponse({ paired: !msg.email || email === msg.email });
