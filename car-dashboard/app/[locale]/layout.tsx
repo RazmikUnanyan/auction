@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Sidebar from "@/components/Sidebar";
 import ExtensionPairing from "@/components/ExtensionPairing";
+import MetaPixel from "@/components/MetaPixel";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { touchUserActivity } from "@/lib/auth/activity";
 import { isAdminEmail } from "@/lib/auth/admin";
@@ -52,6 +53,7 @@ export default async function LocaleLayout({
   return (
       <html lang={locale}>
       <body>
+      <MetaPixel />
       <NextIntlClientProvider messages={messages}>
         <div className="app-shell">
           <Sidebar isAdmin={isAdmin} />

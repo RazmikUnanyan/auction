@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
+import { trackPixel } from "@/lib/meta-pixel";
 
 type Step = "email" | "code";
 
@@ -80,17 +81,22 @@ export default function LoginForm() {
         e.preventDefault();
         setError(null);
         setLoading(true);
+        // Общий eventId для браузерного пикселя и Conversions API — Meta
+        // склеит два CompleteRegistration в одно (дедупликация).
+        const eventId = crypto.randomUUID();
         try {
             const res = await fetch("/api/auth/verify-code", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, code }),
+                body: JSON.stringify({ email, code, eventId }),
             });
             const data = await res.json();
             if (!res.ok) {
                 setError(errorMessage(data.error));
                 return;
             }
+            // Только для нового аккаунта: обычный вход — не регистрация.
+            if (data.isNewUser) trackPixel("CompleteRegistration", {}, eventId);
             router.push("/");
             router.refresh();
         } catch {

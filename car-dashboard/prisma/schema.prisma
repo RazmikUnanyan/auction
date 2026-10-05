@@ -202,6 +202,23 @@ model User {
   apiKeyHash String?  @unique
   createdAt  DateTime @default(now())
   cars       Car[]
+
+  // Атрибуция рекламы Meta (Pixel + Conversions API, см. lib/meta-capi.ts).
+  // Снимаются один раз при регистрации (app/api/auth/verify-code/route.ts) из
+  // кук _fbp/_fbc и utm_* (их ставит proxy.ts) и заголовков запроса — потом
+  // переиспользуются для серверных событий, у которых нет браузерного
+  // контекста (FirstLotAdded приходит от расширения).
+  fbp         String?
+  fbc         String?
+  signupIp    String?
+  signupUa    String?
+  utmSource   String?
+  utmCampaign String?
+  utmTerm     String?
+  utmContent  String?
+  // Когда отправлено событие FirstLotAdded — ставится атомарно
+  // (updateMany где поле ещё null), чтобы событие ушло ровно один раз.
+  firstLotEventSentAt DateTime?
 }
 
 // Лёгкий лог активности для админ-аналитики (/admin, только для

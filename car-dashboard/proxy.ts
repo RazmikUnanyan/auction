@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { SESSION_COOKIE, verifySessionValue } from "./lib/auth/session";
+import { captureAttribution } from "./lib/meta-attribution";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -29,6 +30,14 @@ function withLocale(pathname: string, target: string) {
 }
 
 export default async function middleware(req: NextRequest) {
+    // utm_*/fbclid из рекламного перехода — в куки, на любом ответе (лендинг,
+    // редирект на /login и т.п.), см. lib/meta-attribution.ts.
+    const res = await route(req);
+    captureAttribution(req, res);
+    return res;
+}
+
+async function route(req: NextRequest): Promise<NextResponse> {
     const pathWithoutLocale = stripLocale(req.nextUrl.pathname);
     const session = await verifySessionValue(req.cookies.get(SESSION_COOKIE)?.value);
     const isPublicPath = PUBLIC_PATHS.includes(pathWithoutLocale);

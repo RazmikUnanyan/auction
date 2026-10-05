@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, parseCar, serializeCarInput, normalizeCarInput } from "@/lib/car";
 import { getRequestUserId } from "@/lib/auth/request-user";
+import { sendFirstLotEventOnce } from "@/lib/meta-first-lot";
 
 // CORS + Authorization в заголовках — этот эндпоинт (с ?vin=) вызывается
 // расширением напрямую со страницы отчёта AutoCheck (другой origin), чтобы
@@ -64,5 +65,7 @@ export async function POST(req: NextRequest) {
   }
 
   const created = await prisma.car.create({ data: { ...serializeCarInput(body), userId } });
+  // Первый лот в аккаунте — событие FirstLotAdded в Meta (один раз, после ответа).
+  after(() => sendFirstLotEventOnce(userId, `${req.nextUrl.origin}/`, created.sourceUrl));
   return NextResponse.json(parseCar(created), { status: 201 });
 }

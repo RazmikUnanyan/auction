@@ -539,7 +539,7 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "updated": "Última actualización: 20 de septiembre de 2026",
+    "updated": "Última actualización: 5 de octubre de 2026",
     "intro": "Esta política explica qué recogen el sitio Auction Flip (el «panel») y su extensión de navegador «Auction Flip» (la «extensión»), para qué, y qué no recogen nunca. El panel y la extensión son herramientas independientes: no están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) ni Google.",
     "sections": [
       {
@@ -547,14 +547,14 @@
         "items": [
           "Solo recogemos lo necesario para que funcione el panel: tu correo, los coches que guardas y, si usas las funciones de Facebook, cifras de demanda tomadas de tus propias páginas de Facebook Marketplace.",
           "**Nunca** recogemos tu contraseña de Facebook, cookies, amigos, datos privados del perfil, los nombres completos de los compradores ni el texto de tus mensajes.",
-          "**No** vendemos tus datos, no mostramos anuncios y no usamos tus datos para nada más que las funciones que utilizas."
+          "**No** vendemos tus datos ni mostramos anuncios. Lo único que medimos además de las funciones que usas es si nuestros propios anuncios en Meta (Facebook/Instagram) funcionan; consulta «Medición de publicidad»."
         ]
       },
       {
         "title": "Datos de la cuenta",
         "items": [
           "**Tu correo electrónico.** Se usa para enviar códigos de acceso de un solo uso e identificar tu cuenta. Los códigos se guardan solo como hashes unidireccionales y caducan pronto.",
-          "**Una cookie de sesión** que te mantiene conectado (httpOnly, same-site). No usamos cookies de publicidad ni de analítica.",
+          "**Una cookie de sesión** que te mantiene conectado (httpOnly, same-site). También usamos cookies de Meta Pixel para medir nuestros anuncios; consulta «Medición de publicidad».",
           "**Una clave API personal** que conecta la extensión con tu cuenta. En nuestros servidores solo se guarda su hash unidireccional; la clave en sí la conserva la extensión en tu navegador. Una clave nueva sustituye a la anterior en cualquier momento (la anterior deja de funcionar al instante).",
           "**Los días en que usaste el panel** (un registro por día), para estadísticas agregadas de uso."
         ]
@@ -593,6 +593,15 @@
           "**Resend** envía los correos de acceso (recibe tu correo y el código).",
           "**Google Gemini API** ejecuta las funciones de IA cuando las usas: análisis, totales de gastos, descripciones de anuncios y edición de fotos. Los datos del coche o las fotos de esa solicitud se envían a Google para su procesamiento.",
           "Estos proveedores tratan los datos solo por encargo nuestro. La extensión no envía los datos de tu panel a Facebook, CarMax, ADESA ni AutoCheck, salvo los datos del coche que escribe en tu propio formulario de anuncio de Facebook."
+        ]
+      },
+      {
+        "title": "Medición de publicidad (Meta Pixel y Conversions API)",
+        "items": [
+          "Usamos el **Meta Pixel** en nuestro sitio web y la **Meta Conversions API** en nuestros servidores para saber si nuestros anuncios en Facebook e Instagram generan registros. Enviamos tres eventos: visitas a páginas, registro de la cuenta y el primer coche que añades al panel.",
+          "Con estos eventos Meta recibe: tu **correo electrónico como hash unidireccional SHA-256** (nunca en texto plano), un identificador interno de la cuenta (también con hash), tu **dirección IP**, el **user agent** de tu navegador, la dirección de la página y las cookies de Meta **_fbp** y **_fbc** (con el identificador de clic en anuncio fbclid que contienen). El evento del primer coche indica además de qué subasta proviene (CarMax o ADESA). No se envían datos del coche, precios ni notas.",
+          "Si llegas desde un anuncio, guardamos los parámetros de campaña (utm_source, utm_campaign, utm_term, utm_content, fbclid) en cookies durante 30 días y, al registrarte, los almacenamos en tu cuenta junto con la dirección IP y el user agent del registro.",
+          "Meta trata estos datos según sus propias condiciones y su Política de datos (facebook.com/privacy/policy). Puedes limitar el seguimiento en la configuración de anuncios de Facebook, bloquear scripts o cookies de terceros en tu navegador o pedirnos que eliminemos estos campos de tu cuenta."
         ]
       },
       {
