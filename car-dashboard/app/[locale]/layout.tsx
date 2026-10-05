@@ -26,6 +26,11 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("description"),
+    // Подтверждение домена в Meta Business Manager. Гостевая главная — статичный
+    // public/auction-flip.html, там этот тег продублирован.
+    other: {
+      "facebook-domain-verification": "aq6y468hdgud62mucoxliiejodn3kr",
+    },
   };
 }
 
