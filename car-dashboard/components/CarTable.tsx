@@ -585,7 +585,22 @@ export default function CarTable({
                   </select>
                 </td>
                 <td>
-                  {car.hasAutoCheck ? (
+                  {car.aiComment ? (
+                    // После анализа вместо бейджа — факты ИИ из отчёта (аварии,
+                    // пробег, владельцы, отзывы), строки в aiComment разделены " • ".
+                    // Клик по-прежнему открывает детали AutoCheck, если они есть.
+                    <button
+                      type="button"
+                      className="ai-facts"
+                      disabled={!car.hasAutoCheck}
+                      title={car.hasAutoCheck ? tAutoCheck("modalTitle") : undefined}
+                      onClick={() => setAutoCheckCarId(car.id)}
+                    >
+                      {car.aiComment.split(" • ").map((fact, i) => (
+                        <div key={i}>• {fact.trim()}</div>
+                      ))}
+                    </button>
+                  ) : car.hasAutoCheck ? (
                     <button
                       className={"badge " + (isAutoCheckRisky(car) ? "badge-danger" : "badge-success")}
                       style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}

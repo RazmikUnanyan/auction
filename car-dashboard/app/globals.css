@@ -691,12 +691,36 @@ thead .col-sticky {
   font-family: inherit;
 }
 
+/* Факты ИИ-анализа (aiComment) в колонке AutoCheck — по высоте вровень с
+   полем заметок, длинный список прокручивается внутри. */
+.ai-facts {
+  display: block;
+  width: 260px;
+  max-height: 130px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--neutral-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.ai-facts:disabled {
+  cursor: default;
+}
+
 /* Заметки по машине в таблице дашборда — компактнее, чем textarea-cell у
    расходов, чтобы строки не раздувались; при необходимости тянется вниз. */
 .textarea-notes {
-  width: 240px;
-  min-height: 56px;
-  height: 56px;
+  width: 260px;
+  min-height: 72px;
+  height: 130px;
   padding: 6px 8px;
   font-size: 12.5px;
   line-height: 1.45;
