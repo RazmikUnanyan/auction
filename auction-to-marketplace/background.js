@@ -139,6 +139,9 @@ chrome.alarms.clear(AUTO_SYNC_ALARM);
 function withCarId(url, carId) {
   try {
     const u = new URL(url);
+    // Ссылка Manheim на отчёт подписана (параметр cs=...) — не трогаем её,
+    // машину autocheck.js найдёт по VIN.
+    if (u.hostname === 'vehiclehistservice.manheim.com') return url;
     u.searchParams.set('carId', carId);
     return u.toString();
   } catch {

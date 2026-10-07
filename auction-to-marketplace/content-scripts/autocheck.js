@@ -324,9 +324,101 @@ function scrapeAutoCheckSummary() {
   };
 }
 
-// Пробует оба формата отчёта по очереди — какой подойдёт, тот и парсим.
+// ---- Snapshot Report (Manheim — кнопка "View Report" на карточке машины,
+// vehiclehistservice.manheim.com/vehiclehistservice/autocheckreport?vin=...).
+// Разметка подтверждена по реальному HTML (прислан пользователем 2026-10-07).
+// Короткий отчёт: шапка (год/модель, h2.vin), .veh-info.rTable с числом
+// событий / владельцев / аварий, последняя дата и пробег (<p><span>Label:
+// </span><span>value</span></p>), AutoCheck Score с таблицей факторов
+// (Positive / Negative Factors) и список проверок .summarycheckCellText
+// ("Damage Check - <span class=resulttext-bad>Damage Reported</span>").
+// Детальной истории, recall-таблиц и номера title здесь нет.
+function snapshotRowValue(label) {
+  const target = normalizeLabel(label);
+  for (const row of document.querySelectorAll('.veh-info.rTable .rTableRow')) {
+    const labelEl = row.querySelector('.rTableCell');
+    if (!labelEl || normalizeLabel(labelEl.textContent) !== target) continue;
+    const valueEl = labelEl.nextElementSibling;
+    if (valueEl && valueEl.textContent.trim()) return valueEl.textContent.trim();
+  }
+  return '';
+}
+
+// <p><span>Last Reported Mileage: </span><span>114,663</span></p>
+function snapshotPairValue(label) {
+  const target = normalizeLabel(label);
+  for (const span of document.querySelectorAll('p > span:first-child')) {
+    if (normalizeLabel(span.textContent).replace(/:$/, '') !== target) continue;
+    const valueEl = span.nextElementSibling;
+    if (valueEl && valueEl.textContent.trim()) return valueEl.textContent.trim();
+  }
+  return '';
+}
+
+// Проверки по пунктам: "Major State Title Brand Check" -> "OK",
+// "Damage Check" -> "Damage Reported" и т.п. Плюс факторы, которые ПОНИЖАЮТ
+// AutoCheck Score (например "Frame") — отдельным пунктом, это важный сигнал.
+function snapshotProblems() {
+  const problems = {};
+  document.querySelectorAll('.summarycheckCellText').forEach((cell) => {
+    const resultEl = cell.querySelector('span[class*="resulttext"]');
+    if (!resultEl) return;
+    const label = (cell.childNodes[0] ? cell.childNodes[0].textContent : '').replace(/\s*-\s*$/, '').trim();
+    const result = resultEl.textContent.trim();
+    if (label && result) problems[label] = result;
+  });
+
+  const accidents = parseInt(snapshotRowValue('Number of Accidents'), 10);
+  if (accidents > 0) problems['Number of Accidents'] = `${accidents} reported`;
+
+  const negative = [];
+  document.querySelectorAll('table').forEach((table) => {
+    const headers = Array.from(table.querySelectorAll('thead th')).map((th) => normalizeLabel(th.textContent));
+    const col = headers.indexOf('negative factors');
+    if (col === -1) return;
+    table.querySelectorAll('tbody tr').forEach((row) => {
+      const cell = row.querySelectorAll('td')[col];
+      const text = cell ? cell.textContent.trim() : '';
+      if (text) negative.push(text);
+    });
+  });
+  if (negative.length) problems['Score Negative Factors'] = negative.join(', ');
+  return problems;
+}
+
+// Возвращает null, если страница не похожа на Snapshot Report.
+function scrapeAutoCheckSnapshot() {
+  const vinEl = document.querySelector('h2.vin span');
+  const vin = vinEl ? vinEl.textContent.trim() : '';
+  if (!vin || vin.length < 11 || !document.querySelector('.summarycheckCellText')) return null;
+
+  const mileage = parseInt(snapshotPairValue('Last Reported Mileage').replace(/[^\d]/g, ''), 10);
+  const recordCount = parseInt(snapshotRowValue('No. of Historical Events').replace(/[^\d]/g, ''), 10);
+  // "Other comparable <b>2019</b> vehicles in the <b>Van - Mini</b> ..." — класс машины.
+  const scoreBolds = Array.from(document.querySelectorAll('.score-details b')).map((b) => b.textContent.trim());
+
+  return {
+    vin,
+    carClass: scoreBolds[1] || '',
+    vehicleAge: '',
+    lastState: '',
+    titleNumber: '',
+    ownerStartDate: '',
+    lastEventDate: snapshotPairValue('Last Reported Event Date'),
+    odometer: Number.isFinite(mileage) ? mileage : null,
+    odometerDate: '',
+    recordCount: Number.isFinite(recordCount) ? recordCount : null,
+    problems: snapshotProblems(),
+    recalls: [], // не показываются в Snapshot Report
+    odometerChecks: [],
+    historyEvents: [],
+    reportHtml: captureReportHtml(),
+  };
+}
+
+// Пробует форматы отчёта по очереди — какой подойдёт, тот и парсим.
 function scrapeAutoCheck() {
-  return scrapeAutoCheckFull() || scrapeAutoCheckSummary();
+  return scrapeAutoCheckFull() || scrapeAutoCheckSummary() || scrapeAutoCheckSnapshot();
 }
 
 // Запросы к дашборду идут через фоновый воркер: со страницы CarMax браузер

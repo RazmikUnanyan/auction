@@ -85,7 +85,13 @@ function fromAutoCheck(car: CarWithParsed): AutoCheckItem[] {
 
   for (const key of getFlaggedProblems(car)) {
     const value = String(problems[key]);
-    const { category, severity } = classify(key, true);
+    // Категорию ищем и по названию пункта, и по значению: у Snapshot Report
+    // (Manheim) "Score Negative Factors" -> "Title brand or other problem, Frame".
+    const classified = classify(`${key} ${value}`, true);
+    const category = classified.category;
+    // "Information Reported" — справочные записи (залог, дубликат title и т.п.),
+    // это повод посмотреть, но не красный флаг.
+    const severity = /information reported/i.test(value) ? "medium" : classified.severity;
     const text = category === "recalls" && recalls.length
       ? recalls.map((r) => [r.date, r.description].filter(Boolean).join(" — ")).join("; ")
       : value;

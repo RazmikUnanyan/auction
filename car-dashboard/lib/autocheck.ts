@@ -63,6 +63,11 @@ const OK_VALUE_PATTERNS = [
     /^no .*available$/i, // "No CPO Info Available"
     /^not applicable$/i,
     /^n\/a$/i,
+    // Snapshot Report (Manheim): "Accident Check - OK", "Vehicle Usage Check -
+    // Personal Use", "AutoCheck Buyback Protection - Qualifies".
+    /^ok$/i,
+    /^personal use$/i,
+    /^qualifies$/i,
 ];
 
 function isFlaggedValue(value: string): boolean {
@@ -107,6 +112,9 @@ export function hasCleanTitle(car: AutoCheckCar): boolean {
     if (!problems) return false;
     const titleBrand = problems["State Title Brand"];
     if (typeof titleBrand === "string") return /^clean$/i.test(titleBrand.trim());
+    // Snapshot Report (Manheim): "Major State Title Brand Check": "OK".
+    const majorBrandCheck = problems["Major State Title Brand Check"];
+    if (typeof majorBrandCheck === "string") return /^ok$/i.test(majorBrandCheck.trim());
 
     const titleChecks = Object.entries(problems).filter(([key]) => /title/i.test(key));
     return titleChecks.length > 0 && titleChecks.every(([, value]) => /^(no|clean)$/i.test(String(value).trim()));

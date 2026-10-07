@@ -19,6 +19,9 @@ export const dynamic = "force-dynamic";
 function withCarId(url: string, carId: string): string {
     try {
         const u = new URL(url);
+        // Ссылка Manheim на отчёт подписана (cs=...) — не меняем её, расширение
+        // найдёт машину по VIN.
+        if (u.hostname === "vehiclehistservice.manheim.com") return url;
         u.searchParams.set("carId", carId);
         return u.toString();
     } catch {
