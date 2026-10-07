@@ -6,7 +6,7 @@
 - Next.js (App Router)
 - Prisma ORM + PostgreSQL (не SQLite)
 - Деплой: Vercel, основной домен — https://www.auction-flip.com
-- Связан с расширением auction-to-marketplace-extension (Chrome extension, скрапит CarMax/ADESA → Gemini AI → автозаполнение Facebook Marketplace)
+- Связан с расширением auction-to-marketplace-extension (Chrome extension, скрапит CarMax/ADESA/Manheim → Gemini AI → автозаполнение Facebook Marketplace)
 
 ## Команды
 ```bash

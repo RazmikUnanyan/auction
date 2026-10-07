@@ -550,8 +550,8 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "updated": "Última actualización: 5 de octubre de 2026",
-    "intro": "Esta política explica qué recogen el sitio Auction Flip (el «panel») y su extensión de navegador «Auction Flip» (la «extensión»), para qué, y qué no recogen nunca. El panel y la extensión son herramientas independientes: no están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) ni Google.",
+    "updated": "Última actualización: 7 de octubre de 2026",
+    "intro": "Esta política explica qué recogen el sitio Auction Flip (el «panel») y su extensión de navegador «Auction Flip» (la «extensión»), para qué, y qué no recogen nunca. El panel y la extensión son herramientas independientes: no están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Manheim, Experian (AutoCheck) ni Google.",
     "sections": [
       {
         "title": "En resumen",
@@ -573,7 +573,7 @@
       {
         "title": "Tus coches y notas",
         "items": [
-          "Los coches que guardas desde CarMax Auctions y ADESA: fotos, VIN, precios, kilometraje, opciones, ubicación, la descripción del anuncio y los datos AutoCheck o el archivo del informe del coche.",
+          "Los coches que guardas desde CarMax Auctions, ADESA y Manheim: fotos, VIN, precios, kilometraje, opciones, ubicación, la descripción del anuncio y los datos AutoCheck o el archivo del informe del coche.",
           "Lo que añades tú: estado, gastos y sus notas, precio y fecha de venta, y tus ajustes de análisis.",
           "Los resultados del análisis con IA y las descripciones de anuncios generadas."
         ]
@@ -581,7 +581,7 @@
       {
         "title": "Qué lee y envía la extensión",
         "items": [
-          "En las páginas de CarMax Auctions, ADESA y AutoCheck, **solo cuando pulsas para guardar un coche**: los datos de ese coche.",
+          "En las páginas de CarMax Auctions, ADESA, Manheim y AutoCheck, **solo cuando pulsas para guardar un coche**: los datos de ese coche.",
           "En el formulario de anuncio de Facebook Marketplace, **solo para rellenar los campos** con los datos de tu coche. No se lee nada del formulario.",
           "En dos páginas de tu propia cuenta de Facebook, **tu bandeja de Marketplace y «Tus anuncios»**: por cada anuncio envía el título, el precio actual y el número de clics; por cada conversación envía el título del anuncio, la hora del último mensaje, las **iniciales** de quien escribió (por ejemplo, «J.S.») y un hash unidireccional de la conversación, usado solo para no contarla dos veces.",
           "**Nunca** envía nombres completos, texto de mensajes, contraseñas, cookies ni tokens de sesión de Facebook, ni nada de otras páginas de Facebook.",
@@ -603,14 +603,14 @@
           "Una **base de datos PostgreSQL** gestionada almacena los datos.",
           "**Resend** envía los correos de acceso (recibe tu correo y el código).",
           "**Google Gemini API** ejecuta las funciones de IA cuando las usas: análisis, totales de gastos, descripciones de anuncios y edición de fotos. Los datos del coche o las fotos de esa solicitud se envían a Google para su procesamiento.",
-          "Estos proveedores tratan los datos solo por encargo nuestro. La extensión no envía los datos de tu panel a Facebook, CarMax, ADESA ni AutoCheck, salvo los datos del coche que escribe en tu propio formulario de anuncio de Facebook."
+          "Estos proveedores tratan los datos solo por encargo nuestro. La extensión no envía los datos de tu panel a Facebook, CarMax, ADESA, Manheim ni AutoCheck, salvo los datos del coche que escribe en tu propio formulario de anuncio de Facebook."
         ]
       },
       {
         "title": "Medición de publicidad (Meta Pixel y Conversions API)",
         "items": [
           "Usamos el **Meta Pixel** en nuestro sitio web y la **Meta Conversions API** en nuestros servidores para saber si nuestros anuncios en Facebook e Instagram generan registros. Enviamos tres eventos: visitas a páginas, registro de la cuenta y el primer coche que añades al panel.",
-          "Con estos eventos Meta recibe: tu **correo electrónico como hash unidireccional SHA-256** (nunca en texto plano), un identificador interno de la cuenta (también con hash), tu **dirección IP**, el **user agent** de tu navegador, la dirección de la página y las cookies de Meta **_fbp** y **_fbc** (con el identificador de clic en anuncio fbclid que contienen). El evento del primer coche indica además de qué subasta proviene (CarMax o ADESA). No se envían datos del coche, precios ni notas.",
+          "Con estos eventos Meta recibe: tu **correo electrónico como hash unidireccional SHA-256** (nunca en texto plano), un identificador interno de la cuenta (también con hash), tu **dirección IP**, el **user agent** de tu navegador, la dirección de la página y las cookies de Meta **_fbp** y **_fbc** (con el identificador de clic en anuncio fbclid que contienen). El evento del primer coche indica además de qué subasta proviene (CarMax, ADESA o Manheim). No se envían datos del coche, precios ni notas.",
           "Si llegas desde un anuncio, guardamos los parámetros de campaña (utm_source, utm_campaign, utm_term, utm_content, fbclid) en cookies durante 30 días y, al registrarte, los almacenamos en tu cuenta junto con la dirección IP y el user agent del registro.",
           "Meta trata estos datos según sus propias condiciones y su Política de datos (facebook.com/privacy/policy). Puedes limitar el seguimiento en la configuración de anuncios de Facebook, bloquear scripts o cookies de terceros en tu navegador o pedirnos que eliminemos estos campos de tu cuenta."
         ]
@@ -654,14 +654,14 @@
   },
   "terms": {
     "title": "Términos de uso",
-    "updated": "Última actualización: 21 de septiembre de 2026",
+    "updated": "Última actualización: 7 de octubre de 2026",
     "intro": "Estos términos regulan el uso del sitio Auction Flip (el «panel») y de su extensión de navegador (la «extensión»). Al crear una cuenta o seguir usándolos, confirmas que has leído estos términos y la Política de privacidad y que los aceptas. Si no estás de acuerdo, no uses el servicio.",
     "sections": [
       {
         "title": "El servicio",
         "items": [
-          "Auction Flip te ayuda a seguir carros de subastas (CarMax Auctions, ADESA), estimar un tope de puja y preparar y publicar tus propios anuncios en Facebook Marketplace.",
-          "El panel y la extensión son herramientas independientes. No están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Experian (AutoCheck) ni Google.",
+          "Auction Flip te ayuda a seguir carros de subastas (CarMax Auctions, ADESA, Manheim), estimar un tope de puja y preparar y publicar tus propios anuncios en Facebook Marketplace.",
+          "El panel y la extensión son herramientas independientes. No están afiliados, respaldados ni patrocinados por Meta/Facebook, CarMax, ADESA, Manheim, Experian (AutoCheck) ni Google.",
           "El servicio es gratuito durante el acceso anticipado y puede cambiar o cerrarse en cualquier momento."
         ]
       },
@@ -676,7 +676,7 @@
         "title": "Uso aceptable",
         "items": [
           "Usa el servicio solo para tus propios carros y cuentas. No intentes vulnerarlo, sobrecargarlo, extraer datos en masa ni aplicar ingeniería inversa, ni acceder a datos de otros usuarios.",
-          "Cumple las reglas de los sitios con los que usas la extensión (CarMax Auctions, ADESA, AutoCheck, Facebook). Eres responsable de cómo los usas y del contenido de tus anuncios.",
+          "Cumple las reglas de los sitios con los que usas la extensión (CarMax Auctions, ADESA, Manheim, AutoCheck, Facebook). Eres responsable de cómo los usas y del contenido de tus anuncios.",
           "No uses el servicio para nada ilegal, engañoso o fraudulento, incluidas descripciones falsas de vehículos."
         ]
       },
