@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, Copy, Search, Share2, Sparkles, Trash2 } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Sparkles } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
-import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
-import CarThumb from "@/components/ui/CarThumb";
+import { parseLine, toNumber } from "@/lib/car-line";
+import VehicleCard, { STATUS_VALUES } from "@/components/VehicleCard";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
@@ -15,192 +15,9 @@ import EmptyCarsState from "@/components/EmptyCarsState";
 import AnalysisModal, { applyAnalysisResult } from "@/components/AnalysisModal";
 import AnalysisDetailsModal from "@/components/AnalysisDetailsModal";
 
-// Под названием — последние 6 знаков VIN (их сверяют на аукционе), а кнопка
-// копирует VIN целиком: его вставляют в AutoCheck, поиск и т.п.
-function VinCopy({ vin, copyLabel, copiedLabel }: { vin: string; copyLabel: string; copiedLabel: string }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(vin);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // буфер обмена недоступен (не https и т.п.) — просто ничего не делаем
-    }
-  }
-
-  return (
-    <div className="vin-copy" title={vin}>
-      <span className="mono">{vin.slice(-6)}</span>
-      <button type="button" className={"vin-copy-btn" + (copied ? " is-copied" : "")} onClick={copy} aria-label={copied ? copiedLabel : copyLabel} title={copied ? copiedLabel : copyLabel}>
-        {copied ? <Check size={12} /> : <Copy size={12} />}
-      </button>
-    </div>
-  );
-}
-
-// MMR в таблице правится прямо в ячейке: клик — поле ввода, Enter/уход фокуса — сохранить,
-// Esc — отмена, пустое значение — очистить.
-function MmrCell({ value, disabled, title, onSave }: { value: string | null; disabled: boolean; title: string; onSave: (value: string | null) => void }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState("");
-  const current = value ? toNumber(value) : NaN;
-
-  function start() {
-    setDraft(Number.isNaN(current) ? "" : String(Math.round(current)));
-    setEditing(true);
-  }
-
-  function commit() {
-    setEditing(false);
-    const trimmed = draft.trim();
-    if (trimmed === "") {
-      if (value) onSave(null);
-      return;
-    }
-    const n = Number(trimmed);
-    if (Number.isFinite(n) && n >= 0 && n !== current) onSave(String(Math.round(n)));
-  }
-
-  if (editing) {
-    return (
-      <input
-        className="input input-cell"
-        type="number"
-        inputMode="numeric"
-        min={0}
-        autoFocus
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-          if (e.key === "Escape") setEditing(false);
-        }}
-      />
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      className="mmr-edit"
-      disabled={disabled}
-      title={title}
-      onClick={start}
-    >
-      {Number.isNaN(current) ? "—" : `$${Math.round(current).toLocaleString()}`}
-    </button>
-  );
-}
-
-// Заметки по машине (с аукциона + свои) — сохраняются при уходе фокуса.
-// defaultValue + key по id: поле живёт само по себе, пока его редактируют.
-function NotesCell({ value, placeholder, onSave }: { value: string | null; placeholder: string; onSave: (value: string | null) => void }) {
-  return (
-    <textarea
-      className="input textarea-notes"
-      defaultValue={value ?? ""}
-      placeholder={placeholder}
-      onBlur={(e) => {
-        const next = e.target.value.trim();
-        if (next !== (value ?? "").trim()) onSave(next || null);
-      }}
-    />
-  );
-}
-
 const SORT_KEYS = ["createdAt", "profit", "maxBid", "minBid", "mmr", "price", "line", "mileage", "make", "demand"] as const;
 type SortKey = (typeof SORT_KEYS)[number];
 type SortDir = "asc" | "desc";
-
-function toNumber(value: string | null | undefined): number {
-  if (!value) return NaN;
-  const n = Number(String(value).replace(/[^\d.]/g, ""));
-  return Number.isFinite(n) ? n : NaN;
-}
-
-// Номер линии на аукционе — первый сегмент в car.location до "•", вида
-// "A/82" (буква ряда + номер), см. carmax.js/adesa.js в auction-to-marketplace.
-// Строго проверяем форму, чтобы не принять за номер линии город/штат из старых
-// записей, у которых location — просто "Conroe, TX" без номера линии.
-const LINE_PATTERN = /^([A-Za-z]{0,3})\s*\/?\s*(\d+)\s*$/;
-
-function parseLine(location: string | null | undefined): { label: string; letter: string; num: number } | null {
-  if (!location) return null;
-  const first = location.split("•")[0].trim();
-  const m = first.match(LINE_PATTERN);
-  if (!m) return null;
-  return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
-}
-
-// Ручная правка линии: приводим ввод к виду расширения ("a55" -> "A/55") и
-// меняем только первый сегмент location, город/штат после "•" сохраняем.
-// null — ввод не похож на номер линии; "" — линию убрали.
-function normalizeLine(input: string): string | null {
-  const trimmed = input.trim();
-  if (trimmed === "") return "";
-  const m = trimmed.match(LINE_PATTERN);
-  if (!m) return null;
-  const letter = m[1].toUpperCase();
-  return letter ? `${letter}/${Number(m[2])}` : String(Number(m[2]));
-}
-
-function withLine(location: string | null, line: string): string | null {
-  const segments = (location ?? "").split("•").map((s) => s.trim()).filter(Boolean);
-  const rest = parseLine(location) ? segments.slice(1) : segments;
-  const next = [line, ...rest].filter(Boolean).join(" • ");
-  return next || null;
-}
-
-function LineCell({ location, disabled, title, onSave }: { location: string | null; disabled: boolean; title: string; onSave: (location: string | null) => void }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState("");
-  const current = parseLine(location)?.label ?? "";
-  const invalid = normalizeLine(draft) === null;
-
-  function commit() {
-    const line = normalizeLine(draft);
-    setEditing(false);
-    if (line === null || line === current) return;
-    onSave(withLine(location, line));
-  }
-
-  if (editing) {
-    return (
-      <input
-        className="input input-cell mono"
-        style={{ width: 80, borderColor: invalid ? "var(--danger-text)" : undefined }}
-        placeholder="A/55"
-        autoFocus
-        value={draft}
-        aria-invalid={invalid}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-          if (e.key === "Escape") setEditing(false);
-        }}
-      />
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      className="mmr-edit mono"
-      disabled={disabled}
-      title={title}
-      onClick={() => {
-        setDraft(current);
-        setEditing(true);
-      }}
-    >
-      {current || "—"}
-    </button>
-  );
-}
 
 // Колонка "Price": текущая цена на Facebook (последняя, прочитанная расширением
 // при синхронизации), а пока её нет — целевая цена из анализа (aiTargetPrice),
@@ -216,11 +33,8 @@ function bidValue(value: number | null | undefined): number {
   return value === null || value === undefined ? NaN : value;
 }
 
-function formatMoney(value: number): string {
-  return Number.isNaN(value) ? "—" : `$${Math.round(value).toLocaleString()}`;
-}
-
-const STATUS_VALUES = ["new", "listed", "sold"] as const;
+// Сколько держим карточку "удалено — Отменить", прежде чем реально архивировать машину.
+const UNDO_DELETE_MS = 6000;
 
 type AnalysisSettings = { bidMarkupOverMmr: number; targetMarkupOverCost: number };
 
@@ -240,8 +54,7 @@ export default function CarTable({
   const t = useTranslations("carTable");
   const tStatus = useTranslations("statuses");
   const tAnalysis = useTranslations("analysis");
-  const tAutoCheck = useTranslations("autocheck");
-  const tRisk = useTranslations("riskLevels");
+  const tCard = useTranslations("vehicleCard");
   const [cars, setCars] = useState(initialCars);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
@@ -255,6 +68,9 @@ export default function CarTable({
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  // Удалённые, но ещё не отправленные на сервер машины (окно "Отменить").
+  const [pendingDeletes, setPendingDeletes] = useState<Set<string>>(new Set());
+  const deleteTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const router = useRouter();
 
   const STATUS_TABS = [
@@ -385,11 +201,60 @@ export default function CarTable({
     );
     setAnalysisDetailsCarId(null);
   }
-  async function deleteCar(id: string) {
-    if (!confirm(t("deleteConfirmOne"))) return;
+  // Удаление из меню карточки: сначала карточка сменяется плашкой "удалено —
+  // Отменить", а запрос (архивация, см. DELETE /api/cars/[id]) уходит только
+  // по истечении UNDO_DELETE_MS. Уход со страницы отправляет отложенные сразу.
+  function deleteCar(id: string) {
+    setPendingDeletes((prev) => new Set(prev).add(id));
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    deleteTimers.current.set(id, setTimeout(() => commitDelete(id), UNDO_DELETE_MS));
+  }
+
+  async function commitDelete(id: string) {
+    deleteTimers.current.delete(id);
     await fetch(`/api/cars/${id}`, { method: "DELETE" });
     setCars((prev) => prev.filter((c) => c.id !== id));
-    router.refresh();
+    setPendingDeletes((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  function undoDelete(id: string) {
+    const timer = deleteTimers.current.get(id);
+    if (timer) clearTimeout(timer);
+    deleteTimers.current.delete(id);
+    setPendingDeletes((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    const timers = deleteTimers.current;
+    return () => {
+      for (const [id, timer] of timers) {
+        clearTimeout(timer);
+        fetch(`/api/cars/${id}`, { method: "DELETE", keepalive: true });
+      }
+      timers.clear();
+    };
+  }, []);
+
+  // Заметки сохраняются тихо, без блокировки остальных полей карточки.
+  async function saveNotes(id: string, notes: string | null) {
+    const resp = await fetch(`/api/cars/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ notes }),
+    });
+    if (resp.ok) setCars((prev) => prev.map((c) => (c.id === id ? { ...c, notes } : c)));
   }
 
   async function updateStatus(id: string, status: string) {
@@ -406,7 +271,7 @@ export default function CarTable({
     }
   }
 
-  async function updateField(id: string, patch: { mmr: string | null } | { location: string | null } | { notes: string | null }) {
+  async function updateField(id: string, patch: { mmr: string | null } | { location: string | null }) {
     setStatusUpdatingId(id);
     try {
       const resp = await fetch(`/api/cars/${id}`, {
@@ -520,166 +385,35 @@ export default function CarTable({
       </div>
 
       <div className="car-cards">
-        {filtered.map((car) => {
-          const price = displayPrice(car, fbPrices);
-          return (
-            <div key={car.id} className={"car-card" + (selected.has(car.id) ? " is-selected" : "")}>
-              <div className="car-card-main">
-                <div className="car-card-head">
-                  <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggleSelect(car.id)} aria-label={t("selectCar")} />
-                  <CarThumb carId={car.id} className="thumb car-card-thumb" />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <Link href={`/cars/${car.id}`} className="link car-card-title">
-                      {car.year} {car.make} {car.model}
-                    </Link>
-                    {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12.5 }}>{car.trim}</div>}
-                    <div className="car-card-meta">
-                      {/* Номер линии — по нему машину ищут на аукционе, поэтому он заметнее остального. */}
-                      <span className="car-line-chip" title={t("headers.lineEdit")}>
-                        {t("headers.line")}
-                        <LineCell location={car.location} disabled={statusUpdatingId === car.id} title={t("headers.lineEdit")} onSave={(v) => updateField(car.id, { location: v })} />
-                      </span>
-                      {car.vin && <VinCopy vin={car.vin} copyLabel={t("copyVin")} copiedLabel={t("vinCopied")} />}
-                      <span>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</span>
-                    </div>
-                  </div>
-                  <div className="car-card-actions">
-                    <div style={{ display: "flex", gap: 4 }}>
-                      <select
-                        className={
-                          "select select-sm badge-select " +
-                          (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
-                        }
-                        value={car.status}
-                        disabled={statusUpdatingId === car.id}
-                        onChange={(e) => updateStatus(car.id, e.target.value)}
-                        aria-label={t("headers.status")}
-                      >
-                        {STATUS_VALUES.map((v) => (
-                          <option key={v} value={v}>
-                            {tStatus(v)}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        className="btn btn-outline btn-sm btn-icon"
-                        style={{ color: "var(--danger-text)" }}
-                        onClick={() => deleteCar(car.id)}
-                        title={t("deleteRow")}
-                        aria-label={t("deleteRow")}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                    <button className="btn btn-accent btn-sm car-card-fb-btn" onClick={() => setFbModalCarId(car.id)}>
-                      <Share2 size={14} /> {tAnalysis("publishToFacebook")}
-                    </button>
-                    <button className="btn btn-outline btn-sm car-card-fb-btn" onClick={() => searchOnFacebookMarketplace(car)}>
-                      <Search size={14} /> {tAnalysis("marketSearch")}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="car-card-stats">
-                  <div className="car-stat">
-                    <div className="car-stat-label">{t("headers.mmr")}</div>
-                    <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateField(car.id, { mmr: v })} />
-                  </div>
-                  <div className="car-stat is-highlight">
-                    <div className="car-stat-label">{tAnalysis("headers.minBid")}</div>
-                    <div className="car-stat-value">{formatMoney(bidValue(car.aiMinBid))}</div>
-                  </div>
-                  <div className="car-stat is-highlight">
-                    <div className="car-stat-label">{tAnalysis("headers.maxBid")}</div>
-                    <div className="car-stat-value">{formatMoney(bidValue(car.aiMaxBid))}</div>
-                  </div>
-                  <div className="car-stat">
-                    <div className="car-stat-label">{tAnalysis("headers.expectedProfit")}</div>
-                    <div
-                      className="car-stat-value"
-                      style={{ color: car.aiExpectedProfit === null ? undefined : car.aiExpectedProfit >= 0 ? "var(--success-text)" : "var(--danger-text)" }}
-                    >
-                      {formatMoney(bidValue(car.aiExpectedProfit))}
-                    </div>
-                  </div>
-                  <div className="car-stat">
-                    <div className="car-stat-label">{tAnalysis("headers.risk")}</div>
-                    <div className="car-stat-value">
-                      {car.aiRiskLevel ? (
-                        <button
-                          className={"badge " + (car.aiRiskLevel === "low" ? "badge-success" : car.aiRiskLevel === "high" ? "badge-danger" : "badge-neutral")}
-                          style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
-                          title={t("headers.riskHint")}
-                          onClick={() => setAnalysisDetailsCarId(car.id)}
-                        >
-                          {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
-                        </button>
-                      ) : "—"}
-                    </div>
-                  </div>
-                  <div className="car-stat">
-                    <div className="car-stat-label">{t("headers.price")}</div>
-                    <div className="car-stat-value">{formatMoney(price)}</div>
-                  </div>
-                  <div className="car-stat">
-                    <div className="car-stat-label" title={t("headers.demandHint")}>{t("headers.demand")}</div>
-                    <div className="car-stat-value">
-                      {car.status === "listed" || inquiryCounts[car.id] ? (
-                        <button
-                          className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}
-                          style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
-                          title={t("headers.demandHint")}
-                          onClick={() => setDemandCarId(car.id)}
-                        >
-                          {inquiryCounts[car.id] ?? 0}
-                        </button>
-                      ) : "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="car-stat-label" style={{ marginBottom: 4 }}>{t("headers.autocheck")}</div>
-                  {car.aiComment ? (
-                    // После анализа вместо бейджа — факты ИИ из отчёта (аварии,
-                    // пробег, владельцы, отзывы), строки в aiComment разделены " • ".
-                    // Клик по-прежнему открывает детали AutoCheck, если они есть.
-                    <button
-                      type="button"
-                      className="ai-facts"
-                      disabled={!car.hasAutoCheck}
-                      title={car.hasAutoCheck ? tAutoCheck("modalTitle") : undefined}
-                      onClick={() => setAutoCheckCarId(car.id)}
-                    >
-                      {car.aiComment.split(" • ").map((fact, i) => (
-                        <div key={i}>• {fact.trim()}</div>
-                      ))}
-                    </button>
-                  ) : car.hasAutoCheck ? (
-                    <button
-                      className={"badge " + (isAutoCheckRisky(car) ? "badge-danger" : "badge-success")}
-                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit" }}
-                      onClick={() => setAutoCheckCarId(car.id)}
-                    >
-                      {isAutoCheckRisky(car)
-                        ? tAutoCheck("badgeRisk")
-                        : hasCleanTitle(car)
-                          ? tAutoCheck("badgeCleanTitle")
-                          : tAutoCheck("badgeYes")}
-                    </button>
-                  ) : (
-                    <span className="badge badge-neutral">{tAutoCheck("badgeNo")}</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="car-card-notes">
-                <div className="car-stat-label" style={{ marginBottom: 4 }}>{t("headers.notes")}</div>
-                <NotesCell key={car.id} value={car.notes} placeholder={t("notesPlaceholder")} onSave={(v) => updateField(car.id, { notes: v })} />
-              </div>
+        {filtered.map((car) =>
+          pendingDeletes.has(car.id) ? (
+            <div key={car.id} className="vc-removed">
+              <span>{tCard("removed", { title: `${car.year ?? ""} ${car.make ?? ""} ${car.model ?? ""}`.trim() })}</span>
+              <button type="button" className="vc-text-link" onClick={() => undoDelete(car.id)}>
+                {tCard("undo")}
+              </button>
             </div>
-          );
-        })}
+          ) : (
+            <VehicleCard
+              key={car.id}
+              car={car}
+              price={displayPrice(car, fbPrices)}
+              demand={car.status === "listed" || inquiryCounts[car.id] ? inquiryCounts[car.id] ?? 0 : null}
+              selected={selected.has(car.id)}
+              busy={statusUpdatingId === car.id}
+              onToggleSelect={() => toggleSelect(car.id)}
+              onStatusChange={(status) => updateStatus(car.id, status)}
+              onFieldSave={(patch) => updateField(car.id, patch)}
+              onNotesSave={(notes) => saveNotes(car.id, notes)}
+              onPublish={() => setFbModalCarId(car.id)}
+              onDelete={() => deleteCar(car.id)}
+              onOpenRisk={() => setAnalysisDetailsCarId(car.id)}
+              onOpenDemand={() => setDemandCarId(car.id)}
+              onOpenAutoCheck={() => setAutoCheckCarId(car.id)}
+              onSearchSimilar={() => searchOnFacebookMarketplace(car)}
+            />
+          )
+        )}
         {filtered.length === 0 && (
           <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 16, textAlign: "center" }}>
             {t("noResults")}

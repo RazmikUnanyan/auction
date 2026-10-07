@@ -691,43 +691,6 @@ thead .col-sticky {
   font-family: inherit;
 }
 
-/* Факты ИИ-анализа (aiComment) в колонке AutoCheck — по высоте вровень с
-   полем заметок, длинный список прокручивается внутри. */
-.ai-facts {
-  display: block;
-  width: 100%;
-  max-height: 160px;
-  overflow-y: auto;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--neutral-bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.45;
-  text-align: left;
-  white-space: normal;
-  cursor: pointer;
-}
-
-.ai-facts:disabled {
-  cursor: default;
-}
-
-/* Заметки по машине в таблице дашборда — компактнее, чем textarea-cell у
-   расходов, чтобы строки не раздувались; при необходимости тянется вниз. */
-.textarea-notes {
-  width: 100%;
-  flex: 1;
-  min-height: 130px;
-  padding: 6px 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  resize: vertical;
-  font-family: inherit;
-}
-
 .data-table tfoot td {
   padding: 10px 12px;
   border-top: 2px solid var(--border);
@@ -984,181 +947,689 @@ thead .col-sticky {
 .sidebar-logout:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
 .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
-/* ---------- Карточки машин на дашборде (CarTable) ----------
-   Слева — шапка (фото, название, VIN, линия, статус, действия), цифры
-   анализа и факты AutoCheck/ИИ; справа — заметки на всю высоту карточки. */
+/* ---------- Карточка машины на дашборде (components/VehicleCard.tsx) ----------
+   По макету "Vehicle Card": слева шапка, три группы цифр и полоса AutoCheck,
+   справа заметки. Уже 900px карточки — заметки переносятся вниз (container query
+   по списку .car-cards, ширина которого = ширина карточки). */
 .car-cards {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  container-type: inline-size;
 }
 
-.car-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 16px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+.vc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e4e7ee;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.car-card.is-selected {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
+.vc.is-selected {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px #ede9fe;
 }
 
-.car-card-main {
+.vc-main {
+  flex: 1 1 560px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+  gap: 14px;
 }
 
-.car-card-head {
+.vc-notes-col {
+  flex: 0 1 320px;
+  min-width: 260px;
+  padding-left: 20px;
+  border-left: 1px solid #eef0f4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@container (max-width: 900px) {
+  .vc-notes-col {
+    flex: 1 1 100%;
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+/* --- шапка --- */
+.vc-head {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
-.car-card-head > input[type="checkbox"] {
+.vc-check {
+  width: 18px;
+  height: 18px;
   margin-top: 4px;
-}
-
-.car-card-thumb {
-  width: 120px;
-  height: 86px;
+  accent-color: #6d28d9;
   flex-shrink: 0;
 }
 
-.car-card-title {
-  font-weight: 700;
-  font-size: 15px;
+.vc-photo {
+  width: 136px;
+  height: 100px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #e5e7eb;
+  flex-shrink: 0;
+  display: block;
 }
 
-.car-card-meta {
+.vc-identity {
+  flex: 1 1 260px;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.vc-title-row {
+  display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: var(--text-muted);
+  gap: 8px;
 }
 
-.car-card-meta .vin-copy {
-  margin-top: 0;
-}
-
-/* Номер линии на аукционе — главный ориентир на площадке, выделен чипом. */
-.car-line-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.car-line-chip .mmr-edit {
-  font-size: 15px;
-  font-weight: 800;
+.vc-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #5b21b6;
   text-decoration: none;
 }
 
-.car-line-chip .mmr-edit:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+.vc-title:hover {
+  color: #4c1d95;
+  text-decoration: underline;
 }
 
-.car-line-chip .input-cell {
-  color: var(--text);
+.vc-trim {
+  font-size: 14px;
+  color: #6b7280;
 }
 
-.car-card-fb-btn {
+.vc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #374151;
+}
+
+.vc-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #6d28d9;
+  color: #fff;
+}
+
+.vc-line-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.vc-line-value {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  margin: 0 -2px;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: text;
+}
+
+.vc-line-value:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.vc-line-input {
+  width: 64px;
+  height: 20px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  outline: none;
+}
+
+.vc-line-input[aria-invalid="true"] {
+  box-shadow: 0 0 0 2px #fca5a5;
+}
+
+.vc-vin {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.vc-vin .mono {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.vc-vin-icon {
+  color: #9ca3af;
+}
+
+.vc-vin:hover .vc-vin-icon {
+  color: #4b5563;
+}
+
+.vc-copied {
+  font-size: 11px;
+  font-weight: 600;
+  color: #059669;
+}
+
+.vc-mileage {
+  background: #f3f4f6;
+}
+
+/* правая колонка шапки: сверху статус + меню, снизу действия Facebook —
+   растянута на высоту фото */
+.vc-side {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  align-self: stretch;
+  min-height: 100px;
+  gap: 8px;
+}
+
+.vc-side-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-side-row--wrap {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.vc-status-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.vc-status {
+  appearance: none;
+  height: 36px;
+  padding: 0 30px 0 14px;
+  border-radius: 999px;
+  border: 1px solid;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vc-status:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.vc-status--new { background: #f3f4f6; color: #374151; border-color: #e5e7eb; }
+.vc-status--listed { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+.vc-status--sold { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+
+.vc-status-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.vc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.vc-btn--secondary {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  color: #1f2937;
+}
+
+.vc-btn--secondary:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.vc-btn--primary {
+  background: #ea580c;
+  border: 1px solid #ea580c;
+  color: #fff;
+}
+
+.vc-btn--primary:hover {
+  background: #c2410c;
+  border-color: #c2410c;
+}
+
+.vc-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.vc-icon-btn:hover {
+  background: #f9fafb;
+}
+
+.vc-menu-wrap {
+  position: relative;
+}
+
+.vc-menu {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  z-index: 20;
+  min-width: 170px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.12);
+}
+
+.vc-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.vc-menu-item--danger { color: #b91c1c; }
+.vc-menu-item--danger:hover { background: #fef2f2; }
+
+/* --- группы цифр --- */
+.vc-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f6f7fa;
+}
+
+.vc-group--valuation { flex: 2 1 230px; }
+.vc-group--bid { flex: 2 1 200px; background: #f5f3ff; }
+.vc-group--outlook { flex: 3 1 300px; }
+
+.vc-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.vc-group-label--muted { color: #6b7280; }
+.vc-group-label--purple { color: #6d28d9; }
+
+.vc-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.vc-metric-label {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.vc-metric-value {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+  font-size: 18px;
+  color: #111827;
+}
+
+.vc-strong { font-weight: 700; color: #111827; }
+.vc-semi { font-weight: 600; color: #111827; }
+.vc-positive { color: #15803d; }
+.vc-negative { color: #b91c1c; }
+.vc-empty { font-weight: 600; color: #9ca3af; }
+
+.vc-link-value {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  text-decoration: underline;
+  text-decoration-color: #c4b5fd;
+  text-underline-offset: 3px;
+  cursor: text;
+}
+
+.vc-link-value:hover:not(:disabled) {
+  text-decoration-color: #6d28d9;
+}
+
+.vc-mmr-input {
+  width: 110px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #8b5cf6;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+  box-shadow: 0 0 0 3px #ede9fe;
+}
+
+.vc-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vc-pill--green { background: #dcfce7; color: #166534; }
+.vc-pill--amber { background: #fef3c7; color: #92400e; }
+.vc-pill--red { background: #fee2e2; color: #991b1b; }
+.vc-pill--gray { background: #f3f4f6; color: #374151; }
+
+/* --- полоса AutoCheck --- */
+.vc-ac {
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  background: #fffbeb;
+  overflow: hidden;
+}
+
+.vc-ac--clean { border-color: #bbf7d0; background: #f0fdf4; }
+.vc-ac--none { border-color: #e5e7eb; background: #f9fafb; }
+
+.vc-ac-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vc-ac-head:disabled {
+  cursor: default;
+}
+
+.vc-ac-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #92400e;
+}
+
+.vc-ac--clean .vc-ac-label { color: #166534; }
+.vc-ac--none .vc-ac-label { color: #6b7280; }
+
+.vc-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #78350f;
   white-space: nowrap;
 }
 
-.car-card-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+.vc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 
-.car-card-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 8px;
-}
+.vc-dot--lg { width: 7px; height: 7px; }
+.vc-dot--high { background: #dc2626; }
+.vc-dot--medium { background: #d97706; }
+.vc-dot--info { background: #9ca3af; }
 
-.car-stat {
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--neutral-bg);
-  min-width: 0;
-}
-
-.car-stat.is-highlight {
-  background: var(--primary-soft);
-}
-
-.car-stat-label {
-  font-size: 11.5px;
+.vc-clean-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  color: #166534;
 }
 
-.car-stat-value {
-  margin-top: 2px;
-  font-size: 14px;
-  font-weight: 700;
+.vc-none-text {
+  font-size: 13px;
+  color: #6b7280;
 }
 
-.car-stat .mmr-edit {
-  margin-top: 2px;
-  font-size: 14px;
-  font-weight: 700;
+.vc-ac-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #92400e;
+  white-space: nowrap;
 }
 
-.car-card-notes {
+.vc-ac--clean .vc-ac-toggle { color: #166534; }
+.vc-ac--none .vc-ac-toggle { color: #4b5563; }
+
+.vc-chevron {
+  transition: transform 0.15s;
+}
+
+.vc-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.vc-ac-body {
+  padding: 4px 14px;
+  border-top: 1px solid #fde68a;
+  background: #fff;
+}
+
+.vc-ac--clean .vc-ac-body { border-top-color: #bbf7d0; }
+.vc-ac--none .vc-ac-body { border-top-color: #e5e7eb; }
+
+.vc-ac-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.vc-ac-row + .vc-ac-row {
+  border-top: 1px solid #f3f4f6;
+}
+
+.vc-ac-row--action {
+  display: block;
+}
+
+.vc-ac-row-label {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #374151;
 }
 
-@media (max-width: 860px) {
-  .car-card {
-    grid-template-columns: minmax(0, 1fr);
+.vc-ac-row-text {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #1f2937;
+  text-wrap: pretty;
+}
+
+.vc-text-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b21b6;
+  cursor: pointer;
+}
+
+.vc-text-link:hover {
+  text-decoration: underline;
+}
+
+/* --- заметки --- */
+.vc-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vc-notes-count {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.vc-notes {
+  flex: 1;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fcfcfd;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #111827;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.vc-notes:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px #ede9fe;
+  background: #fff;
+}
+
+/* --- плашка "удалено — Отменить" --- */
+.vc-removed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 1px dashed #d1d5db;
+  border-radius: 14px;
+  font-size: 13.5px;
+  color: #4b5563;
+}
+
+@media (max-width: 600px) {
+  .vc-photo {
+    width: 104px;
+    height: 76px;
   }
 
-  .car-card-head {
-    flex-wrap: wrap;
-  }
-
-  .car-card-actions {
+  .vc-side {
+    margin-left: 0;
+    width: 100%;
+    min-height: 0;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    width: 100%;
-  }
-
-  .car-card-fb-btn {
-    width: auto;
-  }
-
-  .car-card-thumb {
-    width: 96px;
-    height: 70px;
   }
 }
