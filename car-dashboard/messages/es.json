@@ -73,7 +73,7 @@
     "subtitleCount": "{count, plural, one {# coche} other {# coches}} en la base de datos",
     "addCar": "+ Añadir coche",
     "hint": "¿Quieres comprobar la demanda antes de comprar? Haz un análisis y publica el coche en Facebook Marketplace antes de comprarlo.",
-    "supportedAuctions": "Subastas compatibles: CarMax Auctions y ADESA. Manheim llegará más adelante.",
+    "supportedAuctions": "Subastas compatibles: CarMax Auctions, ADESA y Manheim.",
     "syncInstructionsTitle": "Sincronizar con Facebook",
     "syncInstructionsText": "Abre tu <inbox>bandeja de entrada</inbox> y <listings>tus anuncios</listings> de Facebook, luego haz clic en el icono de Auction Flip en la barra del navegador y pulsa «Sync with Facebook» — con una vez al día basta para mantener la demanda y los precios al día.",
     "syncInstructionsImageAlt": "Dónde encontrar el icono de Auction Flip en la barra de Chrome y el botón «Sync with Facebook» en su ventana emergente",
@@ -111,7 +111,7 @@
     "emptyImageAlt": "Ejemplo: el botón «+ Al Dashboard» en la página de un coche en la subasta",
     "emptyTitle": "Añade tu primer coche",
     "emptySteps": [
-      "Elige un vehículo en CarMax Auctions / ADESA",
+      "Elige un vehículo en CarMax Auctions / ADESA / Manheim",
       "Pulsa el botón verde «+ Al Dashboard»",
       "Actualiza esta página para agregar el vehículo"
     ],

@@ -7,18 +7,20 @@ export function toNumber(value: string | null | undefined): number {
   return Number.isFinite(n) ? n : NaN;
 }
 
-// Номер линии на аукционе — первый сегмент в car.location до "•", вида
-// "A/82" (буква ряда + номер), см. carmax.js/adesa.js в auction-to-marketplace.
-// Строго проверяем форму, чтобы не принять за номер линии город/штат из старых
-// записей, у которых location — просто "Conroe, TX" без номера линии.
-const LINE_PATTERN = /^([A-Za-z]{0,3})\s*\/?\s*(\d+)\s*$/;
+// Lane/Run на аукционе — первый сегмент в car.location до "•": у CarMax вида
+// "A/82" (буква ряда + номер), у Manheim "12/45" (номер дорожки + номер
+// прогона), см. carmax.js/manheim.js в auction-to-marketplace. Строго проверяем
+// форму, чтобы не принять за lane/run город/штат из старых записей, у которых
+// location — просто "Conroe, TX". Числовая дорожка — только через "/", иначе
+// "1282" нельзя однозначно разделить.
+const LINE_PATTERN = /^(?:([A-Za-z]{0,3})\s*\/?\s*|(\d{1,3})\s*\/\s*)(\d+)\s*$/;
 
 export function parseLine(location: string | null | undefined): { label: string; letter: string; num: number } | null {
   if (!location) return null;
   const first = location.split("•")[0].trim();
   const m = first.match(LINE_PATTERN);
   if (!m) return null;
-  return { label: first, letter: m[1].toUpperCase(), num: Number(m[2]) };
+  return { label: first, letter: (m[1] ?? m[2] ?? "").toUpperCase(), num: Number(m[3]) };
 }
 
 // Ручная правка линии: приводим ввод к виду расширения ("a55" -> "A/55") и
@@ -29,8 +31,9 @@ export function normalizeLine(input: string): string | null {
   if (trimmed === "") return "";
   const m = trimmed.match(LINE_PATTERN);
   if (!m) return null;
-  const letter = m[1].toUpperCase();
-  return letter ? `${letter}/${Number(m[2])}` : String(Number(m[2]));
+  if (m[2]) return `${Number(m[2])}/${Number(m[3])}`;
+  const letter = (m[1] ?? "").toUpperCase();
+  return letter ? `${letter}/${Number(m[3])}` : String(Number(m[3]));
 }
 
 export function withLine(location: string | null, line: string): string | null {

@@ -2,13 +2,14 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "0.16.7",
+  "version": "0.17.0",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs", "alarms"],
   "host_permissions": [
     "https://*.carmaxauctions.com/*",
     "https://carmaxauctions.com/*",
     "https://*.adesa.com/*",
+    "https://*.manheim.com/*",
     "https://www.facebook.com/*",
     "https://www.auction-flip.com/*",
     "https://auction-flip.com/*",
@@ -41,6 +42,12 @@
       "run_at": "document_idle"
     },
     {
+      "matches": ["https://*.manheim.com/*"],
+      "exclude_matches": ["https://vehiclehistservice.manheim.com/*"],
+      "js": ["content-scripts/manheim.js", "content-scripts/save-to-dashboard-button.js"],
+      "run_at": "document_idle"
+    },
+    {
       "matches": ["https://www.facebook.com/marketplace/create/vehicle*"],
       "js": ["content-scripts/fb-field-mappings.js", "content-scripts/fb-fill.js"],
       "run_at": "document_idle"
@@ -67,6 +74,7 @@
       "matches": [
         "https://*.autocheck.com/*",
         "https://*.carmaxauctions.com/autocheck/*",
+        "https://vehiclehistservice.manheim.com/*",
         "https://cvnauctionvehicleprod.blob.core.windows.net/*"
       ],
       "js": ["content-scripts/autocheck.js"],

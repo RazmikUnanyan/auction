@@ -8,6 +8,7 @@ function auctionSource(sourceUrl: string | null | undefined): string | null {
     const host = new URL(sourceUrl).hostname;
     if (host.includes("carmax")) return "carmax";
     if (host.includes("adesa")) return "adesa";
+    if (host.includes("manheim")) return "manheim";
   } catch {
     // невалидный URL — источник неизвестен
   }

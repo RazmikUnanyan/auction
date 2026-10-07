@@ -293,7 +293,7 @@ EVERY car, do not guess your own, do not vary them car-to-car:
 - saleFee = ${saleFee} USD
 `;
 
-    return `You are an expert used-car flipping analyst in the US (Texas). You are given a list of cars sourced from a dealer auction (CarMax Auctions / ADESA). For EACH car, estimate a realistic flip plan. Since minBid/maxBid/targetPrice follow a fixed formula (see below) and purchaseFee/saleFee are fixed too, expectedProfit will come out identical for every car that has an mmr — so rank cars from BEST to WORST primarily by riskLevel/titleStatus/openComplaints (lowest risk first), using expectedProfit only as a tiebreaker.
+    return `You are an expert used-car flipping analyst in the US (Texas). You are given a list of cars sourced from a dealer auction (CarMax Auctions / ADESA / Manheim). For EACH car, estimate a realistic flip plan. Since minBid/maxBid/targetPrice follow a fixed formula (see below) and purchaseFee/saleFee are fixed too, expectedProfit will come out identical for every car that has an mmr — so rank cars from BEST to WORST primarily by riskLevel/titleStatus/openComplaints (lowest risk first), using expectedProfit only as a tiebreaker.
 ${benchmarkInstructions}${bidFormulaInstructions}${feeInstructions}
 For each car, produce:
 - titleStatus: short summary of title/accident status. Use the "knownDamage" list and "reportExcerpt" (an AutoCheck-style report, if provided) to judge this. If no data at all, say "Unknown — check AutoCheck".

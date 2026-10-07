@@ -2,3 +2,9 @@
 # корень проекта для удобной загрузки в Chrome Web Store, но не коммитим:
 # он всегда собирается заново из исходников.
 /auction-flip-extension.zip
+
+# Сохранённые страницы аукционов (образцы разметки для разработки
+# content-scripts) — в них чужие контакты продавцов, в git и в архив не идут.
+/auction-to-marketplace/*.html
+!/auction-to-marketplace/popup.html
+!/auction-to-marketplace/options.html

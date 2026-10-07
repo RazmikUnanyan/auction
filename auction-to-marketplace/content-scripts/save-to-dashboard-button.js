@@ -59,6 +59,9 @@ function createSaveButton() {
 
 function isSingleCarPage() {
   try {
+    // Скрипт аукциона может дать дешёвую проверку вместо полного scrape() —
+    // на тяжёлых страницах (Manheim) DOM меняется каждую секунду из-за таймера.
+    if (window.__auctionHasSingleCar) return window.__auctionHasSingleCar();
     const result = window.__auctionScraper ? window.__auctionScraper() : null;
     return !!(result && result.type === 'single' && result.cars && result.cars.length);
   } catch {

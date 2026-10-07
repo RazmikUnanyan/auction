@@ -73,7 +73,7 @@
     "subtitleCount": "{count, plural, one {# car} other {# cars}} in the database",
     "addCar": "+ Add Car",
     "hint": "Want to check demand before buying? Run an analysis and publish the car to Facebook Marketplace before you buy it.",
-    "supportedAuctions": "Supported auctions: CarMax Auctions and ADESA. Manheim support is coming soon.",
+    "supportedAuctions": "Supported auctions: CarMax Auctions, ADESA and Manheim.",
     "syncInstructionsTitle": "Sync with Facebook",
     "syncInstructionsText": "Open your Facebook <inbox>inbox</inbox> and <listings>listings</listings>, then click the Auction Flip icon in your browser toolbar and press “Sync with Facebook” — once a day is enough to keep demand and prices up to date.",
     "syncInstructionsImageAlt": "Where to find the Auction Flip icon in the Chrome toolbar and the “Sync with Facebook” button in its popup",
@@ -111,7 +111,7 @@
     "emptyImageAlt": "Example: the “+ To Dashboard” button on an auction car page",
     "emptyTitle": "Add your first car",
     "emptySteps": [
-      "Choose a vehicle on CarMax Auctions / ADESA",
+      "Choose a vehicle on CarMax Auctions / ADESA / Manheim",
       "Click the green “+ To Dashboard” button",
       "Refresh this page to add the vehicle"
     ],
