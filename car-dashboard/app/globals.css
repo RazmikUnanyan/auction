@@ -951,10 +951,22 @@ thead .col-sticky {
    По макету "Vehicle Card": слева шапка, три группы цифр и полоса AutoCheck,
    справа заметки. Уже 900px карточки — заметки переносятся вниз (container query
    по списку .car-cards, ширина которого = ширина карточки). */
+/* Фильтры и список машин — отдельные блоки: фильтры в своей белой карточке,
+   а машины лежат прямо на фоне страницы, чтобы каждая карточка читалась
+   самостоятельным блоком, а не строкой внутри общей рамки. */
+.car-filters {
+  padding: 4px 16px 14px;
+  margin-bottom: 18px;
+}
+
+.car-filters .tabs {
+  margin-bottom: 14px;
+}
+
 .car-cards {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   container-type: inline-size;
 }
 
@@ -966,8 +978,13 @@ thead .col-sticky {
   background: #fff;
   border: 1px solid #e4e7ee;
   border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06), 0 4px 14px rgba(17, 24, 39, 0.04);
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.vc:hover:not(.is-selected) {
+  border-color: #d5d9e2;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.08), 0 8px 20px rgba(17, 24, 39, 0.05);
 }
 
 .vc.is-selected {
@@ -1413,6 +1430,18 @@ thead .col-sticky {
 .vc-pill--amber { background: #fef3c7; color: #92400e; }
 .vc-pill--red { background: #fee2e2; color: #991b1b; }
 .vc-pill--gray { background: #f3f4f6; color: #374151; }
+
+/* Кликабельное значение (спрос → график диалогов) — подчёркнуто, чтобы было
+   видно, что это ссылка, а не просто цифра. */
+.vc-pill--link {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.vc-pill--link:hover {
+  filter: brightness(0.95);
+}
 
 /* --- полоса AutoCheck --- */
 .vc-ac {

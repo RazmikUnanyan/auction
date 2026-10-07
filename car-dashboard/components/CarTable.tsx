@@ -312,12 +312,15 @@ export default function CarTable({
 
   if (!cars.length) {
     return (
-      <EmptyCarsState />
+      <div className="card" style={{ padding: 16 }}>
+        <EmptyCarsState />
+      </div>
     );
   }
 
   return (
     <div>
+      <div className="card car-filters">
       <div className="tabs">
         {STATUS_TABS.map((tab) => (
           <button
@@ -330,7 +333,7 @@ export default function CarTable({
         ))}
       </div>
 
-      <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         <input
           className="input"
           style={{ maxWidth: 240 }}
@@ -382,6 +385,7 @@ export default function CarTable({
             {t("resetSelection")}
           </button>
         )}
+      </div>
       </div>
 
       <div className="car-cards">

@@ -92,7 +92,7 @@ export default async function DashboardPage() {
         {t("supportedAuctions")}
       </div>
 
-      <div className="card" style={{ padding: 16 }}>
+      <div>
         <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}
           analysisSettings={{ bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr, targetMarkupOverCost: analysisSettings.targetMarkupOverCost }}
         />

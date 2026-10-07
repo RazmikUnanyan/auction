@@ -464,7 +464,7 @@ export default function VehicleCard({
               </Metric>
               <Metric label={t("demand")}>
                 {demand !== null ? (
-                  <button type="button" className={"vc-pill " + (demand > 0 ? "vc-pill--green" : "vc-pill--gray")} onClick={onOpenDemand} title={t("demandHint")}>
+                  <button type="button" className={"vc-pill vc-pill--link " + (demand > 0 ? "vc-pill--green" : "vc-pill--gray")} onClick={onOpenDemand} title={t("demandHint")}>
                     {demand}
                   </button>
                 ) : (
