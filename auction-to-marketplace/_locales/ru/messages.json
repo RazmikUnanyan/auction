@@ -3,7 +3,7 @@
     "message": "Auction Flip"
   },
   "extDescription": {
-    "message": "Сохраняет машины с CarMax / ADESA / Manheim в дашборд Auction Flip и автозаполняет объявления в Facebook Marketplace. Показывает спрос."
+    "message": "Сохраняет машины с CarMax, ADESA и Manheim в дашборд Auction Flip, заполняет объявления в Facebook Marketplace, показывает спрос."
   },
 
   "openSettingsLink": {
