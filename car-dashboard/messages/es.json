@@ -755,6 +755,7 @@
     },
     "notes": "Notas",
     "chars": "{count, plural, one {# carácter} other {# caracteres}}",
-    "notesPlaceholder": "Notas de la subasta y tus comentarios…"
+    "notesPlaceholder": "Notas de la subasta y tus comentarios…",
+    "openLot": "Abrir el lote: {label}"
   }
 }

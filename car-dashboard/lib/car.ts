@@ -37,7 +37,7 @@ export const CAR_LIST_SELECT = {
   id: true, vin: true, title: true, year: true, make: true, model: true, trim: true,
   mileage: true, transmission: true, drivetrain: true, engine: true, body: true,
   exteriorColor: true, interiorColor: true, location: true, price: true, mmr: true,
-  status: true, hasReport: true, notes: true,
+  status: true, hasReport: true, notes: true, sourceUrl: true,
   expensesNotes: true, expensesTotal: true, soldPrice: true, soldAt: true, listedAt: true,
   aiTitleStatus: true, aiOpenComplaints: true, aiOwnersCount: true, aiMinBid: true,
   aiMaxBid: true, aiPurchaseFee: true, aiTargetPrice: true, aiSaleFee: true,
@@ -68,7 +68,6 @@ export function parseCarListItem(car: CarListRow): CarWithParsed {
     damage: [],
     description: null,
     autocheckUrl: null,
-    sourceUrl: null,
     reportFileName: null,
     reportFileType: null,
   };

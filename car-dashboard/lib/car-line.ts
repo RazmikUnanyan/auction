@@ -36,6 +36,13 @@ export function normalizeLine(input: string): string | null {
   return letter ? `${letter}/${Number(m[3])}` : String(Number(m[3]));
 }
 
+// Место продажи — сегменты location после lane/run: "Conroe, TX",
+// "TX - Manheim Texas Hobby", продавец у ADESA и т.п.
+export function placeFromLocation(location: string | null | undefined): string {
+  const segments = (location ?? "").split("•").map((s) => s.trim()).filter(Boolean);
+  return (parseLine(location) ? segments.slice(1) : segments).join(" • ");
+}
+
 export function withLine(location: string | null, line: string): string | null {
   const segments = (location ?? "").split("•").map((s) => s.trim()).filter(Boolean);
   const rest = parseLine(location) ? segments.slice(1) : segments;

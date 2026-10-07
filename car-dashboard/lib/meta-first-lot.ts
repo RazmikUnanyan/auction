@@ -1,19 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { sendCapiEvent } from "@/lib/meta-capi";
-
-// Аукцион по ссылке на лот — то, с какого сайта расширение прислало машину.
-function auctionSource(sourceUrl: string | null | undefined): string | null {
-  if (!sourceUrl) return null;
-  try {
-    const host = new URL(sourceUrl).hostname;
-    if (host.includes("carmax")) return "carmax";
-    if (host.includes("adesa")) return "adesa";
-    if (host.includes("manheim")) return "manheim";
-  } catch {
-    // невалидный URL — источник неизвестен
-  }
-  return null;
-}
+import { auctionSource } from "@/lib/auction-source";
 
 // FirstLotAdded (только сервер) — ровно один раз на пользователя. Флаг
 // ставится атомарно: при двух одновременных первых лотах updateMany обновит

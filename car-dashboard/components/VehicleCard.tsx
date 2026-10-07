@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Check, ChevronDown, Copy, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, MapPin, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
-import { normalizeLine, parseLine, toNumber, withLine } from "@/lib/car-line";
+import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
+import { AUCTION_NAMES, auctionSource } from "@/lib/auction-source";
 import { buildAutoCheckStrip, type AutoCheckItem } from "@/lib/autocheck-strip";
 import { hasCleanTitle } from "@/lib/autocheck";
 import CarThumb from "@/components/ui/CarThumb";
@@ -148,6 +149,32 @@ function MmrValue({ value, disabled, onSave }: { value: string | null; disabled:
     >
       {formatMoney(current) ?? "—"}
     </button>
+  );
+}
+
+// Откуда машина: аукцион (по ссылке на лот) и место продажи. Ссылка ведёт на
+// страницу лота на аукционе.
+function SourceChip({ sourceUrl, location }: { sourceUrl: string | null; location: string | null }) {
+  const t = useTranslations("vehicleCard");
+  const source = auctionSource(sourceUrl);
+  const place = placeFromLocation(location);
+  if (!source && !place) return null;
+  const label = [source ? AUCTION_NAMES[source] : null, place].filter(Boolean).join(" · ");
+  // Ссылкой делаем только обычный http(s)-адрес лота.
+  const href = sourceUrl && /^https?:\/\//i.test(sourceUrl) ? sourceUrl : null;
+  const content = (
+    <>
+      <MapPin size={13} className="vc-source-icon" />
+      <span className="vc-source-text">{label}</span>
+      {href && <ExternalLink size={12} className="vc-source-icon" />}
+    </>
+  );
+  return href ? (
+    <a className="vc-chip vc-source" href={href} target="_blank" rel="noreferrer" title={t("openLot", { label })}>
+      {content}
+    </a>
+  ) : (
+    <span className="vc-chip vc-source" title={label}>{content}</span>
   );
 }
 
@@ -388,6 +415,7 @@ export default function VehicleCard({
               <LineBadge location={car.location} disabled={busy} onSave={(location) => onFieldSave({ location })} />
               {car.vin && <VinChip vin={car.vin} />}
               {car.mileage && <span className="vc-chip vc-mileage">{Number(car.mileage).toLocaleString()} mi</span>}
+              <SourceChip sourceUrl={car.sourceUrl} location={car.location} />
             </div>
           </div>
 

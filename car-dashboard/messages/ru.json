@@ -755,6 +755,7 @@
     },
     "notes": "Заметки",
     "chars": "{count, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
-    "notesPlaceholder": "Заметки с аукциона и ваши комментарии…"
+    "notesPlaceholder": "Заметки с аукциона и ваши комментарии…",
+    "openLot": "Открыть лот: {label}"
   }
 }

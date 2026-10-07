@@ -1178,6 +1178,35 @@ thead .col-sticky {
   background: #f3f4f6;
 }
 
+.vc-source {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+  text-decoration: none;
+}
+
+a.vc-source:hover {
+  border-color: #c4b5fd;
+  color: #5b21b6;
+}
+
+.vc-source-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vc-source-icon {
+  flex-shrink: 0;
+  color: #9ca3af;
+}
+
+a.vc-source:hover .vc-source-icon {
+  color: #6d28d9;
+}
+
 /* правая колонка шапки: сверху статус + меню, снизу действия Facebook —
    растянута на высоту фото */
 .vc-side {

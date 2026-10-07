@@ -755,6 +755,7 @@
     },
     "notes": "Notes",
     "chars": "{count, plural, one {# char} other {# chars}}",
-    "notesPlaceholder": "Auction notes and your comments…"
+    "notesPlaceholder": "Auction notes and your comments…",
+    "openLot": "Open the lot on {label}"
   }
 }
