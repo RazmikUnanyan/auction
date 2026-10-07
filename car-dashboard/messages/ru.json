@@ -120,7 +120,13 @@
     "emptySoon": "скоро",
     "copyVin": "Скопировать VIN",
     "vinCopied": "VIN скопирован",
-    "notesPlaceholder": "Заметки с аукциона и ваши комментарии…"
+    "notesPlaceholder": "Заметки с аукциона и ваши комментарии…",
+    "sortBy": "Сортировка",
+    "sortCreatedAt": "Дата добавления",
+    "sortAsc": "По возрастанию",
+    "sortDesc": "По убыванию",
+    "selectAll": "Выбрать все",
+    "selectCar": "Выбрать машину"
   },
   "autocheck": {
     "badgeYes": "✓ Есть",

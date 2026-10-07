@@ -695,8 +695,8 @@ thead .col-sticky {
    полем заметок, длинный список прокручивается внутри. */
 .ai-facts {
   display: block;
-  width: 260px;
-  max-height: 130px;
+  width: 100%;
+  max-height: 160px;
   overflow-y: auto;
   padding: 6px 8px;
   border: 1px solid var(--border);
@@ -718,9 +718,9 @@ thead .col-sticky {
 /* Заметки по машине в таблице дашборда — компактнее, чем textarea-cell у
    расходов, чтобы строки не раздувались; при необходимости тянется вниз. */
 .textarea-notes {
-  width: 260px;
-  min-height: 72px;
-  height: 130px;
+  width: 100%;
+  flex: 1;
+  min-height: 130px;
   padding: 6px 8px;
   font-size: 12.5px;
   line-height: 1.45;
@@ -983,3 +983,142 @@ thead .col-sticky {
 }
 .sidebar-logout:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
 .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ---------- Карточки машин на дашборде (CarTable) ----------
+   Слева — шапка (фото, название, VIN, линия, статус, действия), цифры
+   анализа и факты AutoCheck/ИИ; справа — заметки на всю высоту карточки. */
+.car-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.car-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.car-card.is-selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.car-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.car-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.car-card-head > input[type="checkbox"] {
+  margin-top: 4px;
+}
+
+.car-card-thumb {
+  width: 120px;
+  height: 86px;
+  flex-shrink: 0;
+}
+
+.car-card-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.car-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.car-card-meta .vin-copy {
+  margin-top: 0;
+}
+
+.car-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.car-card-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.car-stat {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--neutral-bg);
+  min-width: 0;
+}
+
+.car-stat.is-highlight {
+  background: var(--primary-soft);
+}
+
+.car-stat-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.car-stat-value {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.car-stat .mmr-edit {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.car-card-notes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .car-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .car-card-head {
+    flex-wrap: wrap;
+  }
+
+  .car-card-actions {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .car-card-thumb {
+    width: 96px;
+    height: 70px;
+  }
+}

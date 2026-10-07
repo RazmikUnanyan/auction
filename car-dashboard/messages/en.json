@@ -120,7 +120,13 @@
     "emptySoon": "soon",
     "copyVin": "Copy VIN",
     "vinCopied": "VIN copied",
-    "notesPlaceholder": "Auction notes and your comments…"
+    "notesPlaceholder": "Auction notes and your comments…",
+    "sortBy": "Sort by",
+    "sortCreatedAt": "Date added",
+    "sortAsc": "Ascending",
+    "sortDesc": "Descending",
+    "selectAll": "Select all",
+    "selectCar": "Select car"
   },
   "autocheck": {
     "badgeYes": "✓ Yes",

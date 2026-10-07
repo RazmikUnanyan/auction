@@ -120,7 +120,13 @@
     "emptySoon": "pronto",
     "copyVin": "Copiar VIN",
     "vinCopied": "VIN copiado",
-    "notesPlaceholder": "Notas de la subasta y tus comentarios…"
+    "notesPlaceholder": "Notas de la subasta y tus comentarios…",
+    "sortBy": "Ordenar por",
+    "sortCreatedAt": "Fecha de alta",
+    "sortAsc": "Ascendente",
+    "sortDesc": "Descendente",
+    "selectAll": "Seleccionar todo",
+    "selectCar": "Seleccionar auto"
   },
   "autocheck": {
     "badgeYes": "✓ Sí",

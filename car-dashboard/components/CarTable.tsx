@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Check, ChevronUp, ChevronDown, Copy, Search, Share2, Sparkles, Trash2 } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, Copy, Search, Share2, Sparkles, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
@@ -111,7 +111,8 @@ function NotesCell({ value, placeholder, onSave }: { value: string | null; place
   );
 }
 
-type SortKey = "createdAt" | "line" | "mileage" | "price" | "mmr" | "minBid" | "maxBid" | "profit" | "make" | "demand";
+const SORT_KEYS = ["createdAt", "profit", "maxBid", "minBid", "mmr", "price", "line", "mileage", "make", "demand"] as const;
+type SortKey = (typeof SORT_KEYS)[number];
 type SortDir = "asc" | "desc";
 
 function toNumber(value: string | null | undefined): number {
@@ -338,20 +339,6 @@ export default function CarTable({
     return list;
   }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts, fbPrices]);
 
-  function toggleSort(key: SortKey) {
-    if (sortKey === key) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir("desc");
-    }
-  }
-
-  function sortArrow(key: SortKey) {
-    if (sortKey !== key) return null;
-    return sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />;
-  }
-
   function toggleSelect(id: string) {
     setSelected((prev) => {
       const next = new Set(prev);
@@ -443,6 +430,21 @@ export default function CarTable({
     router.refresh();
   }
 
+  function sortLabel(key: SortKey): string {
+    switch (key) {
+      case "createdAt": return t("sortCreatedAt");
+      case "make": return t("headers.car");
+      case "line": return t("headers.line");
+      case "mileage": return t("headers.mileage");
+      case "mmr": return t("headers.mmr");
+      case "minBid": return tAnalysis("headers.minBid");
+      case "maxBid": return tAnalysis("headers.maxBid");
+      case "profit": return tAnalysis("headers.expectedProfit");
+      case "price": return t("headers.price");
+      case "demand": return t("headers.demand");
+    }
+  }
+
   if (!cars.length) {
     return (
       <EmptyCarsState />
@@ -476,8 +478,27 @@ export default function CarTable({
           {makes.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
 
+        <select className="select" style={{ maxWidth: 200 }} value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label={t("sortBy")}>
+          {SORT_KEYS.map((key) => (
+            <option key={key} value={key}>{sortLabel(key)}</option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="btn btn-outline btn-sm btn-icon"
+          onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+          title={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
+          aria-label={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
+        >
+          {sortDir === "asc" ? <ArrowUpNarrowWide size={14} /> : <ArrowDownWideNarrow size={14} />}
+        </button>
+
         <div style={{ flex: 1 }} />
 
+        <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-muted)", cursor: "pointer" }}>
+          <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
+          {t("selectAll")}
+        </label>
         <button
           className="btn btn-primary btn-sm"
           onClick={openAnalysis}
@@ -498,93 +519,136 @@ export default function CarTable({
         )}
       </div>
 
-      <div className="table-wrap">
-        <table className="data-table" style={{ minWidth: 1400 }}>
-          <thead>
-            <tr>
-              <th style={{ cursor: "default" }}>
-                <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
-              </th>
-              <th style={{ cursor: "default" }}></th>
-              <th onClick={() => toggleSort("make")}>{t("headers.car")} <span className="sort-arrow">{sortArrow("make")}</span></th>
-              <th onClick={() => toggleSort("line")}>{t("headers.line")} <span className="sort-arrow">{sortArrow("line")}</span></th>
-              <th onClick={() => toggleSort("mileage")}>{t("headers.mileage")} <span className="sort-arrow">{sortArrow("mileage")}</span></th>
-              <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
-              <th className="th-highlight" onClick={() => toggleSort("minBid")}>{tAnalysis("headers.minBid")} <span className="sort-arrow">{sortArrow("minBid")}</span></th>
-              <th className="th-highlight" onClick={() => toggleSort("maxBid")}>{tAnalysis("headers.maxBid")} <span className="sort-arrow">{sortArrow("maxBid")}</span></th>
-              <th onClick={() => toggleSort("profit")}>{tAnalysis("headers.expectedProfit")} <span className="sort-arrow">{sortArrow("profit")}</span></th>
-              <th style={{ cursor: "default" }} title={t("headers.riskHint")}>{tAnalysis("headers.risk")}</th>
-              <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
-              <th style={{ cursor: "default" }}>{t("headers.status")}</th>
-              <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
-              <th onClick={() => toggleSort("demand")} title={t("headers.demandHint")}>{t("headers.demand")} <span className="sort-arrow">{sortArrow("demand")}</span></th>
-              <th style={{ cursor: "default" }}></th>
-              <th style={{ cursor: "default" }}>{t("headers.notes")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((car) => (
-              <tr key={car.id}>
-                <td>
-                  <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggleSelect(car.id)} />
-                </td>
-                <td>
-                  <CarThumb carId={car.id} />
-                </td>
-                <td>
-                  <Link href={`/cars/${car.id}`} className="link">
-                    {car.year} {car.make} {car.model}
-                  </Link>
-                  {car.vin && <VinCopy vin={car.vin} copyLabel={t("copyVin")} copiedLabel={t("vinCopied")} />}
-                </td>
-                <td className="mono">
-                  <LineCell location={car.location} disabled={statusUpdatingId === car.id} title={t("headers.lineEdit")} onSave={(v) => updateField(car.id, { location: v })} />
-                </td>
-                <td>{car.mileage ? Number(car.mileage).toLocaleString() : "—"}</td>
-                <td>
-                  <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateField(car.id, { mmr: v })} />
-                </td>
-                <td className="cell-highlight">{formatMoney(bidValue(car.aiMinBid))}</td>
-                <td className="cell-highlight">{formatMoney(bidValue(car.aiMaxBid))}</td>
-                <td
-                  style={{
-                    fontWeight: 700,
-                    color: car.aiExpectedProfit === null ? undefined : car.aiExpectedProfit >= 0 ? "var(--success-text)" : "var(--danger-text)",
-                  }}
-                >
-                  {formatMoney(bidValue(car.aiExpectedProfit))}
-                </td>
-                <td>
-                  {car.aiRiskLevel ? (
-                    <button
-                      className={"badge " + (car.aiRiskLevel === "low" ? "badge-success" : car.aiRiskLevel === "high" ? "badge-danger" : "badge-neutral")}
-                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
-                      title={t("headers.riskHint")}
-                      onClick={() => setAnalysisDetailsCarId(car.id)}
+      <div className="car-cards">
+        {filtered.map((car) => {
+          const price = displayPrice(car, fbPrices);
+          return (
+            <div key={car.id} className={"car-card" + (selected.has(car.id) ? " is-selected" : "")}>
+              <div className="car-card-main">
+                <div className="car-card-head">
+                  <input type="checkbox" checked={selected.has(car.id)} onChange={() => toggleSelect(car.id)} aria-label={t("selectCar")} />
+                  <CarThumb carId={car.id} className="thumb car-card-thumb" />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <Link href={`/cars/${car.id}`} className="link car-card-title">
+                      {car.year} {car.make} {car.model}
+                    </Link>
+                    {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12.5 }}>{car.trim}</div>}
+                    <div className="car-card-meta">
+                      {car.vin && <VinCopy vin={car.vin} copyLabel={t("copyVin")} copiedLabel={t("vinCopied")} />}
+                      <span title={t("headers.line")} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        {t("headers.line")}
+                        <LineCell location={car.location} disabled={statusUpdatingId === car.id} title={t("headers.lineEdit")} onSave={(v) => updateField(car.id, { location: v })} />
+                      </span>
+                      <span>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</span>
+                    </div>
+                  </div>
+                  <div className="car-card-actions">
+                    <select
+                      className={
+                        "select select-sm badge-select " +
+                        (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
+                      }
+                      value={car.status}
+                      disabled={statusUpdatingId === car.id}
+                      onChange={(e) => updateStatus(car.id, e.target.value)}
+                      aria-label={t("headers.status")}
                     >
-                      {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
-                    </button>
-                  ) : "—"}
-                </td>
-                <td>{Number.isNaN(displayPrice(car, fbPrices)) ? "—" : `$${Math.round(displayPrice(car, fbPrices)).toLocaleString()}`}</td>
-                <td>
-                  <select
-                    className={
-                      "select select-sm badge-select " +
-                      (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
-                    }
-                    value={car.status}
-                    disabled={statusUpdatingId === car.id}
-                    onChange={(e) => updateStatus(car.id, e.target.value)}
-                  >
-                    {STATUS_VALUES.map((v) => (
-                      <option key={v} value={v}>
-                        {tStatus(v)}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td>
+                      {STATUS_VALUES.map((v) => (
+                        <option key={v} value={v}>
+                          {tStatus(v)}
+                        </option>
+                      ))}
+                    </select>
+                    <div style={{ display: "flex", gap: 4 }}>
+                      <button
+                        className="btn btn-accent btn-sm btn-icon"
+                        onClick={() => setFbModalCarId(car.id)}
+                        title={tAnalysis("publishToFacebook")}
+                        aria-label={tAnalysis("publishToFacebook")}
+                      >
+                        <Share2 size={14} />
+                      </button>
+                      <button
+                        className="btn btn-outline btn-sm btn-icon"
+                        onClick={() => searchOnFacebookMarketplace(car)}
+                        title={tAnalysis("marketSearch")}
+                        aria-label={tAnalysis("marketSearch")}
+                      >
+                        <Search size={14} />
+                      </button>
+                      <button
+                        className="btn btn-outline btn-sm btn-icon"
+                        style={{ color: "var(--danger-text)" }}
+                        onClick={() => deleteCar(car.id)}
+                        title={t("deleteRow")}
+                        aria-label={t("deleteRow")}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="car-card-stats">
+                  <div className="car-stat">
+                    <div className="car-stat-label">{t("headers.mmr")}</div>
+                    <MmrCell value={car.mmr} disabled={statusUpdatingId === car.id} title={t("headers.mmrEdit")} onSave={(v) => updateField(car.id, { mmr: v })} />
+                  </div>
+                  <div className="car-stat is-highlight">
+                    <div className="car-stat-label">{tAnalysis("headers.minBid")}</div>
+                    <div className="car-stat-value">{formatMoney(bidValue(car.aiMinBid))}</div>
+                  </div>
+                  <div className="car-stat is-highlight">
+                    <div className="car-stat-label">{tAnalysis("headers.maxBid")}</div>
+                    <div className="car-stat-value">{formatMoney(bidValue(car.aiMaxBid))}</div>
+                  </div>
+                  <div className="car-stat">
+                    <div className="car-stat-label">{tAnalysis("headers.expectedProfit")}</div>
+                    <div
+                      className="car-stat-value"
+                      style={{ color: car.aiExpectedProfit === null ? undefined : car.aiExpectedProfit >= 0 ? "var(--success-text)" : "var(--danger-text)" }}
+                    >
+                      {formatMoney(bidValue(car.aiExpectedProfit))}
+                    </div>
+                  </div>
+                  <div className="car-stat">
+                    <div className="car-stat-label">{tAnalysis("headers.risk")}</div>
+                    <div className="car-stat-value">
+                      {car.aiRiskLevel ? (
+                        <button
+                          className={"badge " + (car.aiRiskLevel === "low" ? "badge-success" : car.aiRiskLevel === "high" ? "badge-danger" : "badge-neutral")}
+                          style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
+                          title={t("headers.riskHint")}
+                          onClick={() => setAnalysisDetailsCarId(car.id)}
+                        >
+                          {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
+                        </button>
+                      ) : "—"}
+                    </div>
+                  </div>
+                  <div className="car-stat">
+                    <div className="car-stat-label">{t("headers.price")}</div>
+                    <div className="car-stat-value">{formatMoney(price)}</div>
+                  </div>
+                  <div className="car-stat">
+                    <div className="car-stat-label" title={t("headers.demandHint")}>{t("headers.demand")}</div>
+                    <div className="car-stat-value">
+                      {car.status === "listed" || inquiryCounts[car.id] ? (
+                        <button
+                          className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}
+                          style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
+                          title={t("headers.demandHint")}
+                          onClick={() => setDemandCarId(car.id)}
+                        >
+                          {inquiryCounts[car.id] ?? 0}
+                        </button>
+                      ) : "—"}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="car-stat-label" style={{ marginBottom: 4 }}>{t("headers.autocheck")}</div>
                   {car.aiComment ? (
                     // После анализа вместо бейджа — факты ИИ из отчёта (аварии,
                     // пробег, владельцы, отзывы), строки в aiComment разделены " • ".
@@ -615,55 +679,16 @@ export default function CarTable({
                   ) : (
                     <span className="badge badge-neutral">{tAutoCheck("badgeNo")}</span>
                   )}
-                </td>
-                <td>
-                  {car.status === "listed" || inquiryCounts[car.id] ? (
-                    <button
-                      className={"badge " + (inquiryCounts[car.id] ? "badge-success" : "badge-neutral")}
-                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
-                      title={t("headers.demandHint")}
-                      onClick={() => setDemandCarId(car.id)}
-                    >
-                      {inquiryCounts[car.id] ?? 0}
-                    </button>
-                  ) : "—"}
-                </td>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  <div style={{ display: "flex", gap: 4 }}>
-                    <button
-                      className="btn btn-accent btn-sm btn-icon"
-                      onClick={() => setFbModalCarId(car.id)}
-                      title={tAnalysis("publishToFacebook")}
-                      aria-label={tAnalysis("publishToFacebook")}
-                    >
-                      <Share2 size={14} />
-                    </button>
-                    <button
-                      className="btn btn-outline btn-sm btn-icon"
-                      onClick={() => searchOnFacebookMarketplace(car)}
-                      title={tAnalysis("marketSearch")}
-                      aria-label={tAnalysis("marketSearch")}
-                    >
-                      <Search size={14} />
-                    </button>
-                    <button
-                      className="btn btn-outline btn-sm btn-icon"
-                      style={{ color: "var(--danger-text)" }}
-                      onClick={() => deleteCar(car.id)}
-                      title={t("deleteRow")}
-                      aria-label={t("deleteRow")}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  <NotesCell key={car.id} value={car.notes} placeholder={t("notesPlaceholder")} onSave={(v) => updateField(car.id, { notes: v })} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </div>
+              </div>
+
+              <div className="car-card-notes">
+                <div className="car-stat-label" style={{ marginBottom: 4 }}>{t("headers.notes")}</div>
+                <NotesCell key={car.id} value={car.notes} placeholder={t("notesPlaceholder")} onSave={(v) => updateField(car.id, { notes: v })} />
+              </div>
+            </div>
+          );
+        })}
         {filtered.length === 0 && (
           <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 16, textAlign: "center" }}>
             {t("noResults")}
