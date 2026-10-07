@@ -99,7 +99,9 @@
       "demand": "Demand",
       "demandHint": "Facebook Marketplace conversations",
       "mmrEdit": "Click to edit MMR",
-      "lineEdit": "Click to edit the line number"
+      "lineEdit": "Click to edit the line number",
+      "notes": "Notes",
+      "riskHint": "Click to see the full analysis"
     },
     "noCars": "No cars yet. Add them straight from the auction page with the Auction Flip extension.",
     "noResults": "Nothing found for these filters.",
@@ -117,7 +119,8 @@
     "emptySupported": "Supported auctions",
     "emptySoon": "soon",
     "copyVin": "Copy VIN",
-    "vinCopied": "VIN copied"
+    "vinCopied": "VIN copied",
+    "notesPlaceholder": "Auction notes and your comments…"
   },
   "autocheck": {
     "badgeYes": "✓ Yes",
@@ -308,7 +311,9 @@
       "processing": "Processing...",
       "photoEditErrorFallback": "Failed to process the photo",
       "useProcessed": "Replace original"
-    }
+    },
+    "modalTitle": "Run analysis",
+    "removeAnalysis": "Remove analysis"
   },
   "expenses": {
     "pageTitle": "Expenses",

@@ -99,7 +99,9 @@
       "demand": "Спрос",
       "demandHint": "Диалоги в Facebook Marketplace",
       "mmrEdit": "Нажмите, чтобы изменить MMR",
-      "lineEdit": "Нажмите, чтобы изменить номер линии"
+      "lineEdit": "Нажмите, чтобы изменить номер линии",
+      "notes": "Заметки",
+      "riskHint": "Нажмите, чтобы увидеть полный анализ"
     },
     "noCars": "Машин пока нет. Собери их через расширение Auction Flip прямо со страницы аукциона.",
     "noResults": "Ничего не найдено по этим фильтрам.",
@@ -117,7 +119,8 @@
     "emptySupported": "Поддерживаемые аукционы",
     "emptySoon": "скоро",
     "copyVin": "Скопировать VIN",
-    "vinCopied": "VIN скопирован"
+    "vinCopied": "VIN скопирован",
+    "notesPlaceholder": "Заметки с аукциона и ваши комментарии…"
   },
   "autocheck": {
     "badgeYes": "✓ Есть",
@@ -308,7 +311,9 @@
       "processing": "Обрабатываю…",
       "photoEditErrorFallback": "Не удалось обработать фото",
       "useProcessed": "Заменить оригинал"
-    }
+    },
+    "modalTitle": "Запуск анализа",
+    "removeAnalysis": "Удалить анализ"
   },
   "expenses": {
     "pageTitle": "Расходы",

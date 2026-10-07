@@ -36,9 +36,10 @@ export default async function DashboardPage() {
   });
   const fbPrices = Object.fromEntries(latestFbPrices.map((p) => [p.carId, p.price]));
   const inquiryCounts = Object.fromEntries(inquiryGroups.map((g) => [g.carId, g._count._all]));
+  const analysisSettings = await prisma.analysisSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
   return (
-    <main className="page">
+    <main className="page" style={{ maxWidth: 1500 }}>
       <ExtensionRequiredBanner />
       <div className="page-header">
         <div>
@@ -92,7 +93,9 @@ export default async function DashboardPage() {
       </div>
 
       <div className="card" style={{ padding: 16 }}>
-        <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)} />
+        <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}
+          analysisSettings={{ bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr, targetMarkupOverCost: analysisSettings.targetMarkupOverCost }}
+        />
       </div>
     </main>
   );

@@ -37,7 +37,7 @@ export const CAR_LIST_SELECT = {
   id: true, vin: true, title: true, year: true, make: true, model: true, trim: true,
   mileage: true, transmission: true, drivetrain: true, engine: true, body: true,
   exteriorColor: true, interiorColor: true, location: true, price: true, mmr: true,
-  status: true, hasReport: true,
+  status: true, hasReport: true, notes: true,
   expensesNotes: true, expensesTotal: true, soldPrice: true, soldAt: true, listedAt: true,
   aiTitleStatus: true, aiOpenComplaints: true, aiOwnersCount: true, aiMinBid: true,
   aiMaxBid: true, aiPurchaseFee: true, aiTargetPrice: true, aiSaleFee: true,
@@ -108,6 +108,7 @@ export type CarInput = {
   features?: string[];
   images?: string[];
   description?: string;
+  notes?: string | null;
   autocheckUrl?: string;
   sourceUrl?: string;
   status?: string;
@@ -130,7 +131,7 @@ const ALLOWED_KEYS = [
   "vin", "title", "year", "make", "model", "trim", "mileage",
   "transmission", "drivetrain", "engine", "body",
   "exteriorColor", "interiorColor", "location", "price", "mmr",
-  "damage", "features", "images", "description", "autocheckUrl",
+  "damage", "features", "images", "description", "notes", "autocheckUrl",
   "sourceUrl", "status", "expensesNotes", "expensesTotal", "soldPrice",
 ] as const;
 

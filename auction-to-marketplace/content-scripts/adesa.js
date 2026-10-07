@@ -98,6 +98,13 @@ function scrapeDetail() {
       || Array.from(document.querySelectorAll('a')).find(a => /history report|autocheck/i.test(a.textContent));
   const autocheckUrl = autocheckLink ? new URL(autocheckLink.getAttribute('href'), window.location.origin).href : '';
 
+  // Заметки покупателя, если на странице есть поле заметки — ищем по
+  // placeholder/aria-label, а не по классам (см. комментарий в начале файла).
+  const notes = Array.from(document.querySelectorAll('textarea[placeholder*="note" i], textarea[aria-label*="note" i], [data-qa*="note" i]'))
+      .map(el => (el.value || el.textContent || '').trim())
+      .filter((v, i, arr) => v && arr.indexOf(v) === i)
+      .join('\n');
+
   return {
     id: vin || fullTitle,
     title: fullTitle,
@@ -107,6 +114,7 @@ function scrapeDetail() {
     mileage, drivetrain, engine, transmission, fuelType,
     exteriorColor, interiorColor,
     location: seller,
+    notes,
     images,
     autocheckUrl,
     pageUrl: window.location.href,

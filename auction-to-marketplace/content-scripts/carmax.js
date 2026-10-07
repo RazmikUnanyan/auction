@@ -6,7 +6,7 @@
 // Если позже понадобится отдельная страница одной машины (VDP) — там,
 // вероятно, будет больше фото и полное описание; для неё стоит дописать
 // отдельную ветку scrapeSingle(), когда пришлёшь пример такой страницы.
-console.log('[auction-to-marketplace] carmax.js loaded, v0.3.0');
+console.log('[auction-to-marketplace] carmax.js loaded, v0.4.0');
 
 function parseTitle(fullTitle) {
   // "2013 Kia Sorento SX" -> year, make, model+trim
@@ -20,6 +20,16 @@ function parseTitle(fullTitle) {
     model: restWords[0] || '',
     trim: restWords.slice(1).join(' ')
   };
+}
+
+// Все заметки ("Add a note") внутри root — текстовые поля и уже сохранённые
+// заметки с aria-label "note". Пустые и повторяющиеся отбрасываем, остальные
+// склеиваем построчно — на дашборде они показываются как один текст.
+function collectNotes(root) {
+  const texts = Array.from(root.querySelectorAll('textarea, [aria-label*="note" i]:not(button)'))
+    .map(el => (el.value || el.textContent || '').trim())
+    .filter(Boolean);
+  return Array.from(new Set(texts)).join('\n');
 }
 
 function scrapeList() {
@@ -62,6 +72,7 @@ function scrapeList() {
 
     const locationP = paragraphs.find(p => /,\s*[A-Z]{2}\s*$/.test(p.textContent.trim()));
     const location = locationP ? locationP.textContent.trim() : '';
+    const notes = collectNotes(card);
 
     cars.push({
       id,
@@ -76,6 +87,7 @@ function scrapeList() {
       engine,
       vin,
       location,
+      notes,
       images: imageUrl ? [imageUrl] : [],
       pageUrl: window.location.href,
       sourceUrl: window.location.href,
@@ -141,14 +153,14 @@ function scrapeDetail() {
   const autocheckLink = document.querySelector('a[href*="/autocheck/"]');
   const autocheckUrl = autocheckLink ? new URL(autocheckLink.getAttribute('href'), window.location.origin).href : '';
 
-  // MMR — обычно вписан вручную в поле заметки ("Add a note") вида "MMR 4125".
-  const noteEl = document.querySelector('textarea, [aria-label*="note" i]');
+  // Заметки ищем внутри модалки VDP, а не по всей странице — под ней лежит
+  // список, где у других машин свои заметки.
+  const notes = collectNotes(titleEl.closest('[role="dialog"]') || document);
+
+  // MMR — обычно вписан вручную в заметку ("Add a note") вида "MMR 4125".
   let mmr = '';
-  if (noteEl) {
-    const noteText = noteEl.value || noteEl.textContent || '';
-    const mmrMatch = noteText.match(/MMR\s*\$?([\d,]+)/i);
-    if (mmrMatch) mmr = mmrMatch[1].replace(/,/g, '');
-  }
+  const mmrMatch = notes.match(/MMR\s*\$?([\d,]+)/i);
+  if (mmrMatch) mmr = mmrMatch[1].replace(/,/g, '');
 
   // Полная галерея фото — берём превью-миниатюры и меняем размер на побольше.
   const images = Array.from(document.querySelectorAll('.thumb-list-w5nYOy img'))
@@ -171,6 +183,7 @@ function scrapeDetail() {
     description,
     autocheckUrl,
     mmr,
+    notes,
     images,
     pageUrl: window.location.href,
     sourceUrl: window.location.href,

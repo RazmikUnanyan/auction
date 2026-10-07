@@ -56,6 +56,13 @@ export async function POST(req: NextRequest) {
   if (body.vin) {
     const existing = await prisma.car.findUnique({ where: { userId_vin: { userId, vin: body.vin } } });
     if (existing) {
+      // Заметки могли поправить руками на дашборде — не затираем их тем, что
+      // расширение снова прочитало с аукциона: пустые не трогают поле, уже
+      // известный текст пропускаем, новый дописываем в конец.
+      const incomingNotes = body.notes?.trim();
+      const currentNotes = existing.notes?.trim() ?? "";
+      if (!incomingNotes || currentNotes.includes(incomingNotes)) delete body.notes;
+      else if (currentNotes) body.notes = `${currentNotes}\n${incomingNotes}`;
       const updated = await prisma.car.update({
         where: { id: existing.id },
         data: serializeCarInput(body),

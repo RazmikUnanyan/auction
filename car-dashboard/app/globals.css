@@ -691,6 +691,19 @@ thead .col-sticky {
   font-family: inherit;
 }
 
+/* Заметки по машине в таблице дашборда — компактнее, чем textarea-cell у
+   расходов, чтобы строки не раздувались; при необходимости тянется вниз. */
+.textarea-notes {
+  width: 240px;
+  min-height: 56px;
+  height: 56px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  resize: vertical;
+  font-family: inherit;
+}
+
 .data-table tfoot td {
   padding: 10px 12px;
   border-top: 2px solid var(--border);

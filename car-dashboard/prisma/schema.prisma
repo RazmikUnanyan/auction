@@ -40,6 +40,10 @@ model Car {
   images   String  @default("[]")
 
   description  String?
+  // Заметки по машине: расширение забирает их с аукциона (поле "Add a note"
+  // на CarMax и т.п., см. content-scripts/carmax.js), а в таблице дашборда
+  // они редактируются как обычный текст (колонка справа, см. CarTable).
+  notes        String? @db.Text
   autocheckUrl String?
   sourceUrl    String?
 

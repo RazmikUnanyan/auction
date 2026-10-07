@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Check, ChevronUp, ChevronDown, Copy, Search, Share2, Trash2 } from "lucide-react";
+import { Check, ChevronUp, ChevronDown, Copy, Search, Share2, Sparkles, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { hasCleanTitle, isAutoCheckRisky } from "@/lib/autocheck";
@@ -12,6 +12,8 @@ import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
 import EmptyCarsState from "@/components/EmptyCarsState";
+import AnalysisModal, { applyAnalysisResult } from "@/components/AnalysisModal";
+import AnalysisDetailsModal from "@/components/AnalysisDetailsModal";
 
 // Под названием — последние 6 знаков VIN (их сверяют на аукционе), а кнопка
 // копирует VIN целиком: его вставляют в AutoCheck, поиск и т.п.
@@ -93,7 +95,23 @@ function MmrCell({ value, disabled, title, onSave }: { value: string | null; dis
   );
 }
 
-type SortKey = "createdAt" | "line" | "mileage" | "price" | "mmr" | "minBid" | "maxBid" | "make" | "demand";
+// Заметки по машине (с аукциона + свои) — сохраняются при уходе фокуса.
+// defaultValue + key по id: поле живёт само по себе, пока его редактируют.
+function NotesCell({ value, placeholder, onSave }: { value: string | null; placeholder: string; onSave: (value: string | null) => void }) {
+  return (
+    <textarea
+      className="input textarea-notes"
+      defaultValue={value ?? ""}
+      placeholder={placeholder}
+      onBlur={(e) => {
+        const next = e.target.value.trim();
+        if (next !== (value ?? "").trim()) onSave(next || null);
+      }}
+    />
+  );
+}
+
+type SortKey = "createdAt" | "line" | "mileage" | "price" | "mmr" | "minBid" | "maxBid" | "profit" | "make" | "demand";
 type SortDir = "asc" | "desc";
 
 function toNumber(value: string | null | undefined): number {
@@ -203,16 +221,34 @@ function formatMoney(value: number): string {
 
 const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
-export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPrices = {}, isAdmin = false }: { cars: CarWithParsed[]; inquiryCounts?: Record<string, number>; fbPrices?: Record<string, number>; isAdmin?: boolean }) {
+type AnalysisSettings = { bidMarkupOverMmr: number; targetMarkupOverCost: number };
+
+export default function CarTable({
+  cars: initialCars,
+  inquiryCounts = {},
+  fbPrices = {},
+  isAdmin = false,
+  analysisSettings: initialAnalysisSettings,
+}: {
+  cars: CarWithParsed[];
+  inquiryCounts?: Record<string, number>;
+  fbPrices?: Record<string, number>;
+  isAdmin?: boolean;
+  analysisSettings: AnalysisSettings;
+}) {
   const t = useTranslations("carTable");
   const tStatus = useTranslations("statuses");
   const tAnalysis = useTranslations("analysis");
   const tAutoCheck = useTranslations("autocheck");
+  const tRisk = useTranslations("riskLevels");
   const [cars, setCars] = useState(initialCars);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
   const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
   const [demandCarId, setDemandCarId] = useState<string | null>(null);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
+  const [analysisDetailsCarId, setAnalysisDetailsCarId] = useState<string | null>(null);
+  const [analysisSettings, setAnalysisSettings] = useState(initialAnalysisSettings);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
@@ -251,7 +287,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
     });
 
     list = [...list].sort((a, b) => {
-      const numericKeys: SortKey[] = ["mileage", "price", "mmr", "minBid", "maxBid"];
+      const numericKeys: SortKey[] = ["mileage", "price", "mmr", "minBid", "maxBid", "profit"];
       if (numericKeys.includes(sortKey)) {
         const value = (car: CarWithParsed) =>
           sortKey === "price"
@@ -260,7 +296,9 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
               ? bidValue(car.aiMinBid)
               : sortKey === "maxBid"
                 ? bidValue(car.aiMaxBid)
-                : toNumber(car[sortKey as "mileage" | "mmr"]);
+                : sortKey === "profit"
+                  ? bidValue(car.aiExpectedProfit)
+                  : toNumber(car[sortKey as "mileage" | "mmr"]);
         const av = value(a);
         const bv = value(b);
         // Пустые значения всегда уходят в конец списка, независимо от направления сортировки.
@@ -339,7 +377,26 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
 
   function openAnalysis() {
     if (selected.size < 1) return;
-    router.push(`/analysis?ids=${Array.from(selected).join(",")}`);
+    setAnalysisOpen(true);
+  }
+
+  async function removeAnalysis(id: string) {
+    const resp = await fetch(`/api/cars/${id}/analysis`, { method: "DELETE" });
+    if (!resp.ok) return;
+    setCars((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              aiTitleStatus: null, aiOpenComplaints: null, aiOwnersCount: null,
+              aiMinBid: null, aiMaxBid: null, aiPurchaseFee: null, aiTargetPrice: null,
+              aiSaleFee: null, aiNetProceeds: null, aiExpectedProfit: null,
+              aiRiskLevel: null, aiComment: null,
+            }
+          : c
+      )
+    );
+    setAnalysisDetailsCarId(null);
   }
   async function deleteCar(id: string) {
     if (!confirm(t("deleteConfirmOne"))) return;
@@ -362,7 +419,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
     }
   }
 
-  async function updateField(id: string, patch: { mmr: string | null } | { location: string | null }) {
+  async function updateField(id: string, patch: { mmr: string | null } | { location: string | null } | { notes: string | null }) {
     setStatusUpdatingId(id);
     try {
       const resp = await fetch(`/api/cars/${id}`, {
@@ -426,6 +483,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
           onClick={openAnalysis}
           disabled={selected.size < 1}
         >
+          <Sparkles size={14} style={{ marginRight: 4, verticalAlign: -2 }} />
           {t("analysisButton", { count: selected.size })}
         </button>
         {selected.size > 0 && (
@@ -441,7 +499,7 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
       </div>
 
       <div className="table-wrap">
-        <table className="data-table" style={{ minWidth: 1000 }}>
+        <table className="data-table" style={{ minWidth: 1400 }}>
           <thead>
             <tr>
               <th style={{ cursor: "default" }}>
@@ -454,11 +512,14 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
               <th onClick={() => toggleSort("mmr")}>{t("headers.mmr")} <span className="sort-arrow">{sortArrow("mmr")}</span></th>
               <th className="th-highlight" onClick={() => toggleSort("minBid")}>{tAnalysis("headers.minBid")} <span className="sort-arrow">{sortArrow("minBid")}</span></th>
               <th className="th-highlight" onClick={() => toggleSort("maxBid")}>{tAnalysis("headers.maxBid")} <span className="sort-arrow">{sortArrow("maxBid")}</span></th>
+              <th onClick={() => toggleSort("profit")}>{tAnalysis("headers.expectedProfit")} <span className="sort-arrow">{sortArrow("profit")}</span></th>
+              <th style={{ cursor: "default" }} title={t("headers.riskHint")}>{tAnalysis("headers.risk")}</th>
               <th onClick={() => toggleSort("price")}>{t("headers.price")} <span className="sort-arrow">{sortArrow("price")}</span></th>
               <th style={{ cursor: "default" }}>{t("headers.status")}</th>
               <th style={{ cursor: "default" }}>{t("headers.autocheck")}</th>
               <th onClick={() => toggleSort("demand")} title={t("headers.demandHint")}>{t("headers.demand")} <span className="sort-arrow">{sortArrow("demand")}</span></th>
               <th style={{ cursor: "default" }}></th>
+              <th style={{ cursor: "default" }}>{t("headers.notes")}</th>
             </tr>
           </thead>
           <tbody>
@@ -485,6 +546,26 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                 </td>
                 <td className="cell-highlight">{formatMoney(bidValue(car.aiMinBid))}</td>
                 <td className="cell-highlight">{formatMoney(bidValue(car.aiMaxBid))}</td>
+                <td
+                  style={{
+                    fontWeight: 700,
+                    color: car.aiExpectedProfit === null ? undefined : car.aiExpectedProfit >= 0 ? "var(--success-text)" : "var(--danger-text)",
+                  }}
+                >
+                  {formatMoney(bidValue(car.aiExpectedProfit))}
+                </td>
+                <td>
+                  {car.aiRiskLevel ? (
+                    <button
+                      className={"badge " + (car.aiRiskLevel === "low" ? "badge-success" : car.aiRiskLevel === "high" ? "badge-danger" : "badge-neutral")}
+                      style={{ border: "none", cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
+                      title={t("headers.riskHint")}
+                      onClick={() => setAnalysisDetailsCarId(car.id)}
+                    >
+                      {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
+                    </button>
+                  ) : "—"}
+                </td>
                 <td>{Number.isNaN(displayPrice(car, fbPrices)) ? "—" : `$${Math.round(displayPrice(car, fbPrices)).toLocaleString()}`}</td>
                 <td>
                   <select
@@ -561,6 +642,9 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
                     </button>
                   </div>
                 </td>
+                <td>
+                  <NotesCell key={car.id} value={car.notes} placeholder={t("notesPlaceholder")} onSave={(v) => updateField(car.id, { notes: v })} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -579,6 +663,32 @@ export default function CarTable({ cars: initialCars, inquiryCounts = {}, fbPric
       {autoCheckCarId && (() => {
         const car = cars.find((c) => c.id === autoCheckCarId);
         return car ? <AutoCheckDetailsModal car={car} onClose={() => setAutoCheckCarId(null)} /> : null;
+      })()}
+
+      {analysisOpen && (
+        <AnalysisModal
+          cars={cars.filter((c) => selected.has(c.id))}
+          initialBidMarkupOverMmr={analysisSettings.bidMarkupOverMmr}
+          initialTargetMarkupOverCost={analysisSettings.targetMarkupOverCost}
+          onReportUploaded={(id) => setCars((prev) => prev.map((c) => (c.id === id ? { ...c, hasReport: true } : c)))}
+          onAnalyzed={(results, settings) => {
+            const byId = new Map(results.map((r) => [r.id, r]));
+            setCars((prev) => prev.map((c) => {
+              const r = byId.get(c.id);
+              return r ? applyAnalysisResult(c, r) : c;
+            }));
+            setAnalysisSettings(settings);
+            setAnalysisOpen(false);
+          }}
+          onClose={() => setAnalysisOpen(false)}
+        />
+      )}
+
+      {analysisDetailsCarId && (() => {
+        const car = cars.find((c) => c.id === analysisDetailsCarId);
+        return car ? (
+          <AnalysisDetailsModal car={car} onRemove={() => removeAnalysis(car.id)} onClose={() => setAnalysisDetailsCarId(null)} />
+        ) : null;
       })()}
 
       {demandCarId && (() => {

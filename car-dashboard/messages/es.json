@@ -99,7 +99,9 @@
       "demand": "Demanda",
       "demandHint": "Conversaciones en Facebook Marketplace",
       "mmrEdit": "Clic para editar el MMR",
-      "lineEdit": "Haz clic para editar el número de línea"
+      "lineEdit": "Haz clic para editar el número de línea",
+      "notes": "Notas",
+      "riskHint": "Haz clic para ver el análisis completo"
     },
     "noCars": "Todavía no hay coches. Recógelos con la extensión Auction Flip directamente desde la página de la subasta.",
     "noResults": "No se encontró nada con estos filtros.",
@@ -117,7 +119,8 @@
     "emptySupported": "Subastas compatibles",
     "emptySoon": "pronto",
     "copyVin": "Copiar VIN",
-    "vinCopied": "VIN copiado"
+    "vinCopied": "VIN copiado",
+    "notesPlaceholder": "Notas de la subasta y tus comentarios…"
   },
   "autocheck": {
     "badgeYes": "✓ Sí",
@@ -308,7 +311,9 @@
       "processing": "Procesando...",
       "photoEditErrorFallback": "No se pudo procesar la foto",
       "useProcessed": "Reemplazar original"
-    }
+    },
+    "modalTitle": "Ejecutar análisis",
+    "removeAnalysis": "Eliminar análisis"
   },
   "expenses": {
     "pageTitle": "Gastos",
