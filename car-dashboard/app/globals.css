@@ -1050,6 +1050,42 @@ thead .col-sticky {
   margin-top: 0;
 }
 
+/* Номер линии на аукционе — главный ориентир на площадке, выделен чипом. */
+.car-line-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.car-line-chip .mmr-edit {
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.car-line-chip .mmr-edit:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.car-line-chip .input-cell {
+  color: var(--text);
+}
+
+.car-card-fb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  white-space: nowrap;
+}
+
 .car-card-actions {
   display: flex;
   flex-direction: column;
@@ -1112,9 +1148,13 @@ thead .col-sticky {
 
   .car-card-actions {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     width: 100%;
-    justify-content: space-between;
+  }
+
+  .car-card-fb-btn {
+    width: auto;
   }
 
   .car-card-thumb {

@@ -534,48 +534,33 @@ export default function CarTable({
                     </Link>
                     {car.trim && <div style={{ color: "var(--text-muted)", fontSize: 12.5 }}>{car.trim}</div>}
                     <div className="car-card-meta">
-                      {car.vin && <VinCopy vin={car.vin} copyLabel={t("copyVin")} copiedLabel={t("vinCopied")} />}
-                      <span title={t("headers.line")} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      {/* Номер линии — по нему машину ищут на аукционе, поэтому он заметнее остального. */}
+                      <span className="car-line-chip" title={t("headers.lineEdit")}>
                         {t("headers.line")}
                         <LineCell location={car.location} disabled={statusUpdatingId === car.id} title={t("headers.lineEdit")} onSave={(v) => updateField(car.id, { location: v })} />
                       </span>
+                      {car.vin && <VinCopy vin={car.vin} copyLabel={t("copyVin")} copiedLabel={t("vinCopied")} />}
                       <span>{car.mileage ? `${Number(car.mileage).toLocaleString()} mi` : "—"}</span>
                     </div>
                   </div>
                   <div className="car-card-actions">
-                    <select
-                      className={
-                        "select select-sm badge-select " +
-                        (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
-                      }
-                      value={car.status}
-                      disabled={statusUpdatingId === car.id}
-                      onChange={(e) => updateStatus(car.id, e.target.value)}
-                      aria-label={t("headers.status")}
-                    >
-                      {STATUS_VALUES.map((v) => (
-                        <option key={v} value={v}>
-                          {tStatus(v)}
-                        </option>
-                      ))}
-                    </select>
                     <div style={{ display: "flex", gap: 4 }}>
-                      <button
-                        className="btn btn-accent btn-sm btn-icon"
-                        onClick={() => setFbModalCarId(car.id)}
-                        title={tAnalysis("publishToFacebook")}
-                        aria-label={tAnalysis("publishToFacebook")}
+                      <select
+                        className={
+                          "select select-sm badge-select " +
+                          (car.status === "listed" ? "badge-success" : car.status === "sold" ? "badge-danger" : "badge-neutral")
+                        }
+                        value={car.status}
+                        disabled={statusUpdatingId === car.id}
+                        onChange={(e) => updateStatus(car.id, e.target.value)}
+                        aria-label={t("headers.status")}
                       >
-                        <Share2 size={14} />
-                      </button>
-                      <button
-                        className="btn btn-outline btn-sm btn-icon"
-                        onClick={() => searchOnFacebookMarketplace(car)}
-                        title={tAnalysis("marketSearch")}
-                        aria-label={tAnalysis("marketSearch")}
-                      >
-                        <Search size={14} />
-                      </button>
+                        {STATUS_VALUES.map((v) => (
+                          <option key={v} value={v}>
+                            {tStatus(v)}
+                          </option>
+                        ))}
+                      </select>
                       <button
                         className="btn btn-outline btn-sm btn-icon"
                         style={{ color: "var(--danger-text)" }}
@@ -586,6 +571,12 @@ export default function CarTable({
                         <Trash2 size={14} />
                       </button>
                     </div>
+                    <button className="btn btn-accent btn-sm car-card-fb-btn" onClick={() => setFbModalCarId(car.id)}>
+                      <Share2 size={14} /> {tAnalysis("publishToFacebook")}
+                    </button>
+                    <button className="btn btn-outline btn-sm car-card-fb-btn" onClick={() => searchOnFacebookMarketplace(car)}>
+                      <Search size={14} /> {tAnalysis("marketSearch")}
+                    </button>
                   </div>
                 </div>
 
