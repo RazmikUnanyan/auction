@@ -90,7 +90,7 @@
     "headers": {
       "car": "Car",
       "vin": "VIN",
-      "line": "Line #",
+      "line": "Lane/Run",
       "mileage": "Mileage",
       "mmr": "MMR",
       "price": "Price",
@@ -99,7 +99,7 @@
       "demand": "Demand",
       "demandHint": "Facebook Marketplace conversations",
       "mmrEdit": "Click to edit MMR",
-      "lineEdit": "Click to edit the line number",
+      "lineEdit": "Click to edit lane/run",
       "notes": "Notes",
       "riskHint": "Click to see the full analysis"
     },
@@ -714,8 +714,8 @@
   },
   "vehicleCard": {
     "select": "Select vehicle",
-    "line": "Line",
-    "lineEdit": "Click to edit the line number",
+    "line": "Lane/Run",
+    "lineEdit": "Click to edit lane/run",
     "copyVin": "Copy full VIN {vin}",
     "copied": "Copied",
     "status": "Status",

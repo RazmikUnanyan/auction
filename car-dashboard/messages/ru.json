@@ -90,7 +90,7 @@
     "headers": {
       "car": "Машина",
       "vin": "VIN",
-      "line": "№ линии",
+      "line": "Lane/Run",
       "mileage": "Пробег",
       "mmr": "MMR",
       "price": "Цена",
@@ -99,7 +99,7 @@
       "demand": "Спрос",
       "demandHint": "Диалоги в Facebook Marketplace",
       "mmrEdit": "Нажмите, чтобы изменить MMR",
-      "lineEdit": "Нажмите, чтобы изменить номер линии",
+      "lineEdit": "Нажмите, чтобы изменить lane/run",
       "notes": "Заметки",
       "riskHint": "Нажмите, чтобы увидеть полный анализ"
     },
@@ -714,8 +714,8 @@
   },
   "vehicleCard": {
     "select": "Выбрать машину",
-    "line": "Линия",
-    "lineEdit": "Нажмите, чтобы изменить номер линии",
+    "line": "Lane/Run",
+    "lineEdit": "Нажмите, чтобы изменить lane/run",
     "copyVin": "Скопировать VIN целиком {vin}",
     "copied": "Скопировано",
     "status": "Статус",
