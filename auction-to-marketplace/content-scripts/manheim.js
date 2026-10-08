@@ -109,18 +109,10 @@ function readNotes() {
   return Array.from(new Set(texts)).join('\n');
 }
 
-function readAutoCheck() {
+// Ссылка "View Report" на отчёт AutoCheck — его разбирает autocheck.js.
+function readAutoCheckUrl() {
   const link = document.querySelector('[data-test-id="autocheck-view-report-link"] a[href]');
-  const value = (key) => textOf(`[data-test-id="autocheck-value-${key}"]`);
-  const parts = [
-    value('accidents') && `${value('accidents')} accident(s)`,
-    value('owners') && `${value('owners')} owner(s)`,
-    value('score') && `score ${value('score')}`,
-  ].filter(Boolean);
-  return {
-    autocheckUrl: link ? new URL(link.getAttribute('href'), window.location.origin).href : '',
-    summary: parts.length ? `AutoCheck: ${parts.join(', ')}` : '',
-  };
+  return link ? new URL(link.getAttribute('href'), window.location.origin).href : '';
 }
 
 function scrapeDetail() {
@@ -162,19 +154,9 @@ function scrapeDetail() {
 
   const damage = readDamage(json);
   const features = readFeatures(json);
-  const autocheck = readAutoCheck();
-  const commentsHeader = document.querySelector('.seller-comments__header');
-  const sellerComments = (json.comments || (commentsHeader ? textOf('.expandable-text__body', commentsHeader.parentElement) : '')).trim();
-  const announcements = (json.announcements || []).filter(a => a && !/green light/i.test(a));
-
-  const descriptionParts = [];
-  if (features.length) descriptionParts.push('Features: ' + features.slice(0, 12).join(', '));
-  if (damage.length) descriptionParts.push('Noted damage: ' + damage.join('; '));
-  if (json.conditionGrade) descriptionParts.push('Condition grade: ' + json.conditionGrade);
-  if (announcements.length) descriptionParts.push('Announcements: ' + announcements.join('; '));
-  if (sellerComments) descriptionParts.push('Seller comments: ' + sellerComments);
-  if (autocheck.summary) descriptionParts.push(autocheck.summary);
-  if (json.buyNowPrice) descriptionParts.push('Buy Now: $' + Number(json.buyNowPrice).toLocaleString('en-US'));
+  // Описание уходит в объявление на Facebook (fb-fill.js) — только опции машины.
+  // Повреждения сюда не пишем: они хранятся отдельно в damage (для ИИ-анализа).
+  const description = features.length ? 'Features: ' + features.slice(0, 12).join(', ') : '';
 
   return {
     id: vin || fullTitle,
@@ -185,8 +167,8 @@ function scrapeDetail() {
     exteriorColor, interiorColor,
     price, mmr,
     damage, features,
-    description: descriptionParts.join('\n'),
-    autocheckUrl: autocheck.autocheckUrl,
+    description,
+    autocheckUrl: readAutoCheckUrl(),
     notes: readNotes(),
     images: readImages(json),
     pageUrl: window.location.href,

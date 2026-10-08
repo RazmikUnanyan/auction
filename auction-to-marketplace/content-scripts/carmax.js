@@ -167,10 +167,9 @@ function scrapeDetail() {
     .map(img => img.src.replace(/width=\d+&(amp;)?height=\d+/, 'width=1600&height=1200'))
     .filter((v, i, arr) => arr.indexOf(v) === i);
 
-  const descriptionParts = [];
-  if (features.length) descriptionParts.push('Features: ' + features.slice(0, 12).join(', '));
-  if (damage.length) descriptionParts.push('Noted damage: ' + damage.join('; '));
-  const description = descriptionParts.join('\n');
+  // Описание уходит в объявление на Facebook (fb-fill.js) — только опции машины.
+  // Повреждения сюда не пишем: они хранятся отдельно в damage (для ИИ-анализа).
+  const description = features.length ? 'Features: ' + features.slice(0, 12).join(', ') : '';
 
   return {
     id: (location.match(/\d+/) || [''])[0] || fullTitle,
