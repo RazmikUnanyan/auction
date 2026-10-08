@@ -724,9 +724,6 @@
     "removed": "{title} eliminado.",
     "undo": "Deshacer",
     "seeSimilar": "Ver similares",
-    "valuation": "Valoración",
-    "bidRange": "Rango de puja",
-    "outlook": "Previsión",
     "price": "Precio",
     "mmr": "MMR",
     "mmrEdit": "Haz clic para editar el MMR",
@@ -738,10 +735,6 @@
     "demand": "Demanda",
     "demandHint": "Conversaciones en Facebook Marketplace",
     "autocheck": "AutoCheck",
-    "fullReport": "Informe completo",
-    "hideReport": "Ocultar informe",
-    "cleanTitle": "Título limpio",
-    "noIssues": "Sin problemas",
     "noReport": "Aún no hay informe",
     "openReport": "Abrir el informe de AutoCheck",
     "categories": {
@@ -754,8 +747,8 @@
       "other": "Otros"
     },
     "notes": "Notas",
-    "chars": "{count, plural, one {# carácter} other {# caracteres}}",
     "notesPlaceholder": "Notas de la subasta y tus comentarios…",
-    "openLot": "Abrir el lote: {label}"
+    "openLot": "Abrir el lote: {label}",
+    "bidWindow": "Ventana de puja"
   }
 }

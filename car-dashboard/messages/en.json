@@ -724,9 +724,6 @@
     "removed": "{title} removed.",
     "undo": "Undo",
     "seeSimilar": "See similar",
-    "valuation": "Valuation",
-    "bidRange": "Bid range",
-    "outlook": "Outlook",
     "price": "Price",
     "mmr": "MMR",
     "mmrEdit": "Click to edit MMR",
@@ -738,10 +735,6 @@
     "demand": "Demand",
     "demandHint": "Facebook Marketplace conversations",
     "autocheck": "AutoCheck",
-    "fullReport": "Full report",
-    "hideReport": "Hide report",
-    "cleanTitle": "Clean title",
-    "noIssues": "No issues found",
     "noReport": "No report yet",
     "openReport": "Open the AutoCheck report",
     "categories": {
@@ -754,8 +747,8 @@
       "other": "Other"
     },
     "notes": "Notes",
-    "chars": "{count, plural, one {# char} other {# chars}}",
     "notesPlaceholder": "Auction notes and your comments…",
-    "openLot": "Open the lot on {label}"
+    "openLot": "Open the lot on {label}",
+    "bidWindow": "Bid window"
   }
 }

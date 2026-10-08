@@ -724,9 +724,6 @@
     "removed": "{title} удалена.",
     "undo": "Отменить",
     "seeSimilar": "Похожие",
-    "valuation": "Оценка",
-    "bidRange": "Ставка",
-    "outlook": "Прогноз",
     "price": "Цена",
     "mmr": "MMR",
     "mmrEdit": "Нажмите, чтобы изменить MMR",
@@ -738,10 +735,6 @@
     "demand": "Спрос",
     "demandHint": "Диалоги в Facebook Marketplace",
     "autocheck": "AutoCheck",
-    "fullReport": "Весь отчёт",
-    "hideReport": "Скрыть отчёт",
-    "cleanTitle": "Чистый титул",
-    "noIssues": "Проблем не найдено",
     "noReport": "Отчёта пока нет",
     "openReport": "Открыть отчёт AutoCheck",
     "categories": {
@@ -754,8 +747,8 @@
       "other": "Прочее"
     },
     "notes": "Заметки",
-    "chars": "{count, plural, one {# символ} few {# символа} many {# символов} other {# символа}}",
     "notesPlaceholder": "Заметки с аукциона и ваши комментарии…",
-    "openLot": "Открыть лот: {label}"
+    "openLot": "Открыть лот: {label}",
+    "bidWindow": "Окно ставки"
   }
 }

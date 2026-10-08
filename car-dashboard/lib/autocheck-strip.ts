@@ -6,8 +6,7 @@ import {
   getMileageDiscrepancy,
 } from "@/lib/autocheck";
 
-// Полоса AutoCheck в карточке машины (VehicleCard): в свёрнутом виде — короткие
-// флажки, в развёрнутом — полный текст по пунктам. Пункты строятся так:
+// Данные AutoCheck для карточки машины (VehicleCard). Факты строятся так:
 //  - есть ИИ-анализ (aiComment) — из его фактов: анализ уже прочитал отчёт и
 //    проверил факты, строки в aiComment разделены " • " (см. lib/gemini.ts);
 //  - иначе — из структурированных полей AutoCheck, которые прислало расширение.
@@ -24,14 +23,6 @@ export type AutoCheckItem = {
   summary: string; // текст флажка в свёрнутом виде
   severity: AutoCheckSeverity;
   text: string; // полный текст в развёрнутом виде
-};
-
-export type AutoCheckStrip = {
-  // issues — есть high/medium пункты; clean — отчёт/анализ есть, проблем нет;
-  // none — ни отчёта, ни анализа.
-  tone: "issues" | "clean" | "none";
-  cleanTitle: boolean;
-  items: AutoCheckItem[];
 };
 
 const CATEGORY_RULES: { category: AutoCheckCategory; re: RegExp; severity: AutoCheckSeverity }[] = [
@@ -112,19 +103,67 @@ function fromAutoCheck(car: CarWithParsed): AutoCheckItem[] {
   return items;
 }
 
-function hasCleanTitleFact(items: AutoCheckItem[]): boolean {
-  return items.some((i) => i.category === "title" && i.severity === "info");
+// Плитки AutoCheck в карточке машины (VehicleCard): пять фиксированных пунктов.
+// Категории фактов сводятся к плиткам: аварии -> "Accident history", титул,
+// повреждения и прочее -> "Other". Плитка "с проблемой", если в ней есть
+// красный/жёлтый факт; такие идут первыми, остальные — в порядке TILE_ORDER.
+export type AutoCheckTileKey = "recalls" | "other" | "owners" | "accidents" | "odometer";
+
+export type AutoCheckTile = {
+  key: AutoCheckTileKey;
+  value: string | null; // null — данных нет ("—")
+  problem: boolean;
+};
+
+const TILE_ORDER: AutoCheckTileKey[] = ["recalls", "other", "owners", "accidents", "odometer"];
+
+const TILE_OF: Record<AutoCheckCategory, AutoCheckTileKey> = {
+  accidents: "accidents",
+  recalls: "recalls",
+  owners: "owners",
+  odometer: "odometer",
+  title: "other",
+  damage: "other",
+  other: "other",
+};
+
+// Значения из анализа ИИ, когда в фактах этой плитки ничего нет.
+function usable(value: string | null | undefined): string | null {
+  const v = value?.trim();
+  return v && !/^unknown/i.test(v) ? v : null;
 }
 
-export function buildAutoCheckStrip(car: CarWithParsed, cleanTitleFromReport: boolean): AutoCheckStrip {
+export function buildAutoCheckTiles(car: CarWithParsed): { tiles: AutoCheckTile[]; hasData: boolean } {
   const items = car.aiComment ? fromAiComment(car.aiComment) : car.hasAutoCheck ? fromAutoCheck(car) : [];
-  items.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  const byTile = new Map<AutoCheckTileKey, AutoCheckItem[]>();
+  for (const item of items) {
+    const key = TILE_OF[item.category];
+    byTile.set(key, [...(byTile.get(key) ?? []), item]);
+  }
 
-  const hasIssues = items.some((i) => i.severity !== "info");
-  const hasSource = Boolean(car.aiComment) || car.hasAutoCheck;
-  return {
-    tone: hasIssues ? "issues" : hasSource ? "clean" : "none",
-    cleanTitle: cleanTitleFromReport || hasCleanTitleFact(items),
-    items,
+  const fallback: Partial<Record<AutoCheckTileKey, string | null>> = {
+    owners: usable(car.aiOwnersCount),
+    recalls: usable(car.aiOpenComplaints),
+    odometer: car.autoCheckOdometer !== null
+      ? `${car.autoCheckOdometer.toLocaleString()} mi${car.autoCheckOdometerDate ? ` (${car.autoCheckOdometerDate})` : ""}`
+      : null,
   };
+
+  const tiles = TILE_ORDER.map((key): AutoCheckTile => {
+    const list = byTile.get(key) ?? [];
+    if (list.length) {
+      list.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+      return {
+        key,
+        value: list.map((i) => (i.label ? `${i.label}: ${i.text}` : i.text)).join("; "),
+        problem: list.some((i) => i.severity !== "info"),
+      };
+    }
+    const value = fallback[key] ?? null;
+    return { key, value, problem: value !== null && classify(value, false).severity !== "info" };
+  });
+
+  // Проблемные — первыми; внутри групп порядок TILE_ORDER (sort стабильный).
+  tiles.sort((a, b) => Number(b.problem) - Number(a.problem));
+  return { tiles, hasData: tiles.some((t) => t.value !== null) };
 }
