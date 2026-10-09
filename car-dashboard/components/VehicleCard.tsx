@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowUpRight, Check, ChevronDown, Copy, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, ExternalLink, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
 import { AUCTION_NAMES, auctionSource } from "@/lib/auction-source";
@@ -203,17 +203,16 @@ function SourceLink({ sourceUrl, location }: { sourceUrl: string | null; locatio
   );
 }
 
-// Ссылка на объявление в Facebook Marketplace — появляется, когда расширение
-// поймало публикацию (см. /api/cars/[id]/fb-listing) или синхронизация нашла ID.
-// compact — значок "f" для строки списка, где мало места.
-function FbListingLink({ listingId, compact = false }: { listingId: string | null; compact?: boolean }) {
-  const t = useTranslations("vehicleCard");
-  if (!listingId) return null;
-  return (
-    <a className={"vc-fb-link" + (compact ? " vc-fb-link--compact" : "")} href={`https://www.facebook.com/marketplace/item/${listingId}/`} target="_blank" rel="noreferrer" title={t("openFbListing")}>
-      {compact ? "f" : <>{t("onFacebook")}<ArrowUpRight size={13} /></>}
-    </a>
-  );
+// Куда ведёт кнопка "Открыть в Facebook" у опубликованной (listed/sold)
+// машины: на само объявление, если расширение поймало его ID (см.
+// /api/cars/[id]/fb-listing), иначе — на "Ваши объявления". У остальных
+// статусов null — вместо неё кнопка публикации. Чтобы опубликовать машину
+// заново, достаточно вернуть ей статус New.
+function fbListingHref(car: CarWithParsed): string | null {
+  if (car.status !== "listed" && car.status !== "sold") return null;
+  return car.fbListingId
+    ? `https://www.facebook.com/marketplace/item/${car.fbListingId}/`
+    : "https://www.facebook.com/marketplace/you/selling";
 }
 
 function OverflowMenu({ onDelete }: { onDelete: () => void }) {
@@ -470,6 +469,7 @@ function VehicleRow(props: VehicleCardProps) {
   const profit = car.aiExpectedProfit;
   const profitText = formatMoney(profit);
   const source = auctionSource(car.sourceUrl);
+  const fbHref = fbListingHref(car);
 
   return (
     <div className={"vr" + (selected ? " is-selected" : "")}>
@@ -480,7 +480,6 @@ function VehicleRow(props: VehicleCardProps) {
           <Link href={`/cars/${car.id}`} className="vr-title">
             {car.year} {car.make} {car.model}
           </Link>
-          <FbListingLink listingId={car.fbListingId} compact />
           {car.trim && <span className="vr-trim" title={car.trim}>{car.trim}</span>}
         </div>
         <div className="vr-meta">
@@ -524,9 +523,15 @@ function VehicleRow(props: VehicleCardProps) {
       </div>
       <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" />
       <div className="vr-actions">
-        <button type="button" className="vr-icon vr-icon--primary" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
-          <Share2 size={17} />
-        </button>
+        {fbHref ? (
+          <a className="vr-icon vr-icon--fb" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")} aria-label={t("openFbListing")}>
+            <ExternalLink size={17} />
+          </a>
+        ) : (
+          <button type="button" className="vr-icon vr-icon--primary" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
+            <Share2 size={17} />
+          </button>
+        )}
         <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
           <Search size={17} />
         </button>
@@ -567,6 +572,7 @@ function VehicleCardBlock({
   const profit = car.aiExpectedProfit;
   const profitText = formatMoney(profit);
 
+  const fbHref = fbListingHref(car);
   return (
     <div className={"vc" + (layout === "vertical" ? " vc--vertical" : "") + (selected ? " is-selected" : "")}>
       <div className="vc-main">
@@ -593,15 +599,18 @@ function VehicleCardBlock({
               </Link>
               {car.trim && <span className="vc-trim" title={car.trim}>{car.trim}</span>}
             </div>
-            <div className="vc-links">
-              <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
-              <FbListingLink listingId={car.fbListingId} />
-            </div>
+            <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
           </div>
           <div className="vc-actions">
-            <button type="button" className="vc-btn vc-btn--primary" onClick={onPublish}>
-              <Share2 size={16} /> {tAnalysis("publishToFacebook")}
-            </button>
+            {fbHref ? (
+              <a className="vc-btn vc-btn--fb" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")}>
+                <ExternalLink size={16} /> {t("onFacebook")}
+              </a>
+            ) : (
+              <button type="button" className="vc-btn vc-btn--primary" onClick={onPublish}>
+                <Share2 size={16} /> {tAnalysis("publishToFacebook")}
+              </button>
+            )}
             <button type="button" className="vc-btn vc-btn--secondary" onClick={onSearchSimilar} title={tAnalysis("marketSearch")}>
               <Search size={16} /> {t("seeSimilar")}
             </button>
