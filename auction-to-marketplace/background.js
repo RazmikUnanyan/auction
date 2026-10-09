@@ -183,7 +183,73 @@ function closeAutoCheckTab(tabId) {
 // здесь, а не в content script: у service worker'а точно есть доступ
 // к host_permissions на адрес dashboard, независимо от CSP страницы
 // аукциона.
+// ---------- Связь машины с объявлением в момент публикации ----------
+// fb-fill.js шлёт FB_PUBLISH_CLICKED, когда пользователь жмёт Publish в форме,
+// открытой из дашборда. Запоминаем вкладку (в storage.session — воркер может
+// перезапуститься, пока Facebook публикует) и ждём, когда она уйдёт со
+// страницы создания объявления: это и есть подтверждение публикации. Если
+// новый адрес — само объявление (/marketplace/item/<id>), передаём и его ID.
+const PUBLISH_WAIT_MS = 10 * 60 * 1000;
+const CREATE_PAGE = /facebook\.com\/marketplace\/create\//;
+
+async function getPendingPublishes() {
+  const { pendingPublishes } = await chrome.storage.session.get('pendingPublishes');
+  return pendingPublishes || {};
+}
+
+async function markCarPublished(carId, listingId) {
+  const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);
+  if (!dashboardUrl || !apiKey) return;
+  try {
+    const resp = await fetch(`${dashboardUrl}/api/cars/${encodeURIComponent(carId)}/fb-listing`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+      body: JSON.stringify(listingId ? { listingId } : {})
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    console.log('[fb-publish] машина отмечена опубликованной', carId, listingId || '(без ID)');
+  } catch (e) {
+    console.warn('[fb-publish] не удалось отметить публикацию:', e.message);
+  }
+}
+
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+  if (!changeInfo.url) return;
+  const pending = await getPendingPublishes();
+  const entry = pending[tabId];
+  if (!entry) return;
+  if (Date.now() - entry.clickedAt > PUBLISH_WAIT_MS) {
+    delete pending[tabId];
+    await chrome.storage.session.set({ pendingPublishes: pending });
+    return;
+  }
+  if (CREATE_PAGE.test(changeInfo.url)) return;
+  delete pending[tabId];
+  await chrome.storage.session.set({ pendingPublishes: pending });
+  const m = changeInfo.url.match(/facebook\.com\/marketplace\/item\/(\d+)/);
+  // Ушли не на Facebook (закрыли форму, набрав другой адрес) — не публикация.
+  if (!m && !/^https:\/\/www\.facebook\.com\//.test(changeInfo.url)) return;
+  markCarPublished(entry.carId, m ? m[1] : null);
+});
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const pending = await getPendingPublishes();
+  if (!pending[tabId]) return;
+  delete pending[tabId];
+  await chrome.storage.session.set({ pendingPublishes: pending });
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg && msg.type === 'FB_PUBLISH_CLICKED' && sender.tab && typeof msg.carId === 'string') {
+    (async () => {
+      const pending = await getPendingPublishes();
+      pending[sender.tab.id] = { carId: msg.carId, clickedAt: Date.now() };
+      await chrome.storage.session.set({ pendingPublishes: pending });
+      sendResponse({ ok: true });
+    })();
+    return true;
+  }
+
   if (msg && msg.type === 'SAVE_CAR_TO_DASHBOARD') {
     (async () => {
       const { dashboardUrl, apiKey } = await chrome.storage.local.get(['dashboardUrl', 'apiKey']);

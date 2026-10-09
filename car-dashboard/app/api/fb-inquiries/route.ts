@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
 
   const cars = await prisma.car.findMany({
     where: { userId },
-    select: { id: true, year: true, make: true, model: true, status: true },
+    select: { id: true, year: true, make: true, model: true, status: true, fbListingId: true },
   });
 
   let matched = 0, unmatched = 0, ambiguous = 0;
@@ -74,12 +74,18 @@ export async function POST(req: NextRequest) {
 
   let priceUpdates = 0, priceUnchanged = 0;
   const unmatchedListings: string[] = [];
-  for (const raw of (listings as { title?: unknown; price?: unknown; clicks?: unknown }[]).slice(0, 200)) {
+  for (const raw of (listings as { title?: unknown; price?: unknown; clicks?: unknown; listingId?: unknown }[]).slice(0, 200)) {
     const title = str(raw?.title, 300);
     const price = parsePrice(raw?.price);
     if (!title || !price) continue;
     const { carId } = matchCarByTitle(title, cars);
     if (!carId) { unmatchedListings.push(title); continue; }
+    // ID объявления, если его не удалось поймать в момент публикации (см.
+    // /api/cars/[id]/fb-listing) — дописываем только пустой, не перезаписываем.
+    const listingId = typeof raw.listingId === "string" && /^\d{5,25}$/.test(raw.listingId) ? raw.listingId : null;
+    if (listingId && !cars.find((c) => c.id === carId)?.fbListingId) {
+      await prisma.car.updateMany({ where: { id: carId, userId, fbListingId: null }, data: { fbListingId: listingId } });
+    }
     if (await recordFbPrice(userId, carId, price)) priceUpdates++;
     else priceUnchanged++;
     if (typeof raw.clicks === "number") await recordFbClicks(userId, carId, raw.clicks);

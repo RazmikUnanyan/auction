@@ -54,7 +54,11 @@ function parseCard(card) {
   if (!prices.length) return null;
   // "34 clicks on listing" — просмотры страницы объявления за последние 14 дней.
   const m = (card.innerText || '').match(/(\d[\d,]*)\s+clicks?\s+on\s+listing/i);
-  return { title, price: Math.min(...prices), clicks: m ? Number(m[1].replace(/,/g, '')) : undefined };
+  // ID объявления — из ссылки на него внутри карточки или вокруг неё, если
+  // Facebook её отрисовал; дашборд дописывает его машине, у которой ID ещё нет.
+  const link = card.querySelector('a[href*="/marketplace/item/"]') || card.closest('a[href*="/marketplace/item/"]');
+  const idMatch = link && link.getAttribute('href').match(/\/marketplace\/item\/(\d+)/);
+  return { title, price: Math.min(...prices), clicks: m ? Number(m[1].replace(/,/g, '')) : undefined, listingId: idMatch ? idMatch[1] : undefined };
 }
 
 function collectListings() {

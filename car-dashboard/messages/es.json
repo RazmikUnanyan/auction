@@ -749,6 +749,8 @@
     "bidRange": "Rango de puja",
     "outlook": "Previsión",
     "showReport": "Ver informe",
-    "hideReport": "Ocultar informe"
+    "hideReport": "Ocultar informe",
+    "onFacebook": "Facebook",
+    "openFbListing": "Abrir el anuncio en Facebook Marketplace"
   }
 }

@@ -1272,6 +1272,52 @@ thead .col-sticky {
   text-underline-offset: 3px;
 }
 
+.vc-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+/* Ссылка на объявление в Facebook (FbListingLink в VehicleCard.tsx) — в
+   карточке рядом с источником лота, в списке в строке под названием. */
+.vc-fb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #1b5fc4;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.vc-fb-link:hover {
+  text-decoration: underline;
+}
+
+.vc-fb-link--compact {
+  flex: none;
+  align-self: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: #1877f2;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  padding-top: 2px;
+}
+
+.vc-fb-link--compact:hover {
+  background: #0f5fcc;
+  text-decoration: none;
+}
+
 a.vc-source:hover {
   color: var(--accent);
 }
@@ -2008,14 +2054,17 @@ a.vc-source:hover {
 .vr-title-row {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
 }
 
 .vr-title {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 15.5px;
   font-weight: 400;
   color: var(--ink);
@@ -2027,6 +2076,7 @@ a.vc-source:hover {
 }
 
 .vr-trim {
+  flex: 0 1000 auto; /* сжимается первой, название — только если не влезает и без неё */
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

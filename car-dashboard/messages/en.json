@@ -749,6 +749,8 @@
     "bidRange": "Bid range",
     "outlook": "Outlook",
     "showReport": "Show report",
-    "hideReport": "Hide report"
+    "hideReport": "Hide report",
+    "onFacebook": "Facebook",
+    "openFbListing": "Open the listing on Facebook Marketplace"
   }
 }

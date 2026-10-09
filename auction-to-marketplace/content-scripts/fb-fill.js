@@ -453,6 +453,25 @@ async function loadCarData() {
   return carData || null;
 }
 
+// Связь машины с объявлением: если форма открыта из дашборда
+// (?fillFromApp=<id>), ловим нажатие кнопки Publish и сообщаем background.js.
+// Сам факт публикации тот подтверждает уходом вкладки со страницы создания
+// объявления (Facebook после публикации переходит на объявление или на "Ваши
+// объявления") и тогда помечает машину в дашборде как Listed с ID объявления
+// (см. watchPublishedTab в background.js). Просто клик без ухода со страницы
+// (например, Facebook не пропустил форму) ничего не меняет.
+const PUBLISH_LABEL = /^(publish|publicar|опубликовать)$/i;
+const publishCarId = new URLSearchParams(window.location.search).get('fillFromApp');
+if (publishCarId) {
+  document.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[role="button"], button') : null;
+    if (!btn) return;
+    const label = (btn.getAttribute('aria-label') || btn.textContent || '').trim();
+    if (!PUBLISH_LABEL.test(label)) return;
+    chrome.runtime.sendMessage({ type: 'FB_PUBLISH_CLICKED', carId: publishCarId }, () => void chrome.runtime.lastError);
+  }, true);
+}
+
 const observer = new MutationObserver(() => {
   // [role="combobox"] всё ещё надёжный маркер того, что форма отрендерилась
   // (Vehicle Type/Year остались комбобоксами), даже несмотря на то, что

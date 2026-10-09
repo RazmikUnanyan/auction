@@ -127,6 +127,12 @@ model Car {
   soldAt        DateTime?
   listedAt      DateTime?
 
+  // ID объявления на Facebook Marketplace (facebook.com/marketplace/item/<id>).
+  // Ставит расширение сразу после публикации из дашборда (см. POST
+  // /api/cars/[id]/fb-listing) или позже — синхронизация "Ваших объявлений",
+  // если в момент публикации ID получить не удалось.
+  fbListingId   String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

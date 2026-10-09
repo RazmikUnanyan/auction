@@ -203,6 +203,19 @@ function SourceLink({ sourceUrl, location }: { sourceUrl: string | null; locatio
   );
 }
 
+// Ссылка на объявление в Facebook Marketplace — появляется, когда расширение
+// поймало публикацию (см. /api/cars/[id]/fb-listing) или синхронизация нашла ID.
+// compact — значок "f" для строки списка, где мало места.
+function FbListingLink({ listingId, compact = false }: { listingId: string | null; compact?: boolean }) {
+  const t = useTranslations("vehicleCard");
+  if (!listingId) return null;
+  return (
+    <a className={"vc-fb-link" + (compact ? " vc-fb-link--compact" : "")} href={`https://www.facebook.com/marketplace/item/${listingId}/`} target="_blank" rel="noreferrer" title={t("openFbListing")}>
+      {compact ? "f" : <>{t("onFacebook")}<ArrowUpRight size={13} /></>}
+    </a>
+  );
+}
+
 function OverflowMenu({ onDelete }: { onDelete: () => void }) {
   const t = useTranslations("vehicleCard");
   const [open, setOpen] = useState(false);
@@ -467,6 +480,7 @@ function VehicleRow(props: VehicleCardProps) {
           <Link href={`/cars/${car.id}`} className="vr-title">
             {car.year} {car.make} {car.model}
           </Link>
+          <FbListingLink listingId={car.fbListingId} compact />
           {car.trim && <span className="vr-trim" title={car.trim}>{car.trim}</span>}
         </div>
         <div className="vr-meta">
@@ -579,7 +593,10 @@ function VehicleCardBlock({
               </Link>
               {car.trim && <span className="vc-trim" title={car.trim}>{car.trim}</span>}
             </div>
-            <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
+            <div className="vc-links">
+              <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
+              <FbListingLink listingId={car.fbListingId} />
+            </div>
           </div>
           <div className="vc-actions">
             <button type="button" className="vc-btn vc-btn--primary" onClick={onPublish}>
