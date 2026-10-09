@@ -953,7 +953,11 @@ thead .col-sticky {
   --on-accent: #ffffff;
   --bar-line: #3d2575;
   --muted: #4f4866;
-  --line: #ddd6ee;
+  --line: #eeeaf6;
+  /* Линии карточки — приглушённые: контур и разделители блоков. Тёмными
+     (--ink) остаются только верхняя полоса и элементы управления. */
+  --outline: 1.5px solid #cbc2e2;
+  --rule: 1px solid #e3ddf0;
   --profit-bg: #dcfce7;
   --profit-fg: #166534;
   --danger: #e11d2e;
@@ -965,7 +969,7 @@ thead .col-sticky {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   overflow: hidden;
-  border: var(--frame);
+  border: var(--outline);
   border-radius: 16px;
   background: var(--paper);
   color: var(--ink);
@@ -1190,7 +1194,7 @@ thead .col-sticky {
   align-items: center;
   gap: 18px;
   padding: 20px;
-  border-bottom: var(--frame);
+  border-bottom: var(--rule);
 }
 
 .vc-check {
@@ -1206,7 +1210,7 @@ thead .col-sticky {
   display: block;
   width: 180px;
   height: 132px;
-  border: 1px solid var(--ink);
+  border: 1px solid #e3ddf0;
   border-radius: 12px;
   object-fit: cover;
   background: var(--line);
@@ -1327,7 +1331,7 @@ a.vc-source:hover {
 /* --- сетка цифр: группы 2 / 2 / 3 ячейки равной ширины --- */
 .vc-metrics {
   display: flex;
-  border-bottom: var(--frame);
+  border-bottom: var(--rule);
 }
 
 .vc-group {
@@ -1340,12 +1344,12 @@ a.vc-source:hover {
 .vc-group--3 { flex: 3 1 0; }
 
 .vc-group + .vc-group {
-  border-left: 1px solid var(--ink);
+  border-left: var(--rule);
 }
 
 .vc-group-head {
   padding: 8px 14px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: var(--rule);
   font-size: 11px;
 }
 
@@ -1473,7 +1477,7 @@ a.vc-source:hover {
   flex-wrap: wrap;
   gap: 8px;
   padding: 12px 20px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: var(--rule);
 }
 
 .vc-ac-bar .vc-section-label {
@@ -1486,7 +1490,7 @@ a.vc-source:hover {
   gap: 6px;
   max-width: 100%;
   padding: 3px 9px;
-  border: 1px solid var(--ink);
+  border: 1px solid #d8d0ea;
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 500;
@@ -1594,7 +1598,7 @@ a.vc-source:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  border-left: var(--frame);
+  border-left: var(--rule);
 }
 
 .vc-notes-head {
@@ -1603,7 +1607,7 @@ a.vc-source:hover {
   align-items: center;
   height: 40px;
   padding: 0 16px;
-  border-bottom: var(--frame);
+  border-bottom: var(--rule);
 }
 
 .vc-notes {
@@ -1664,7 +1668,7 @@ a.vc-source:hover {
 
   .vc-notes-col {
     border-left: 0;
-    border-top: var(--frame);
+    border-top: var(--rule);
   }
 
   .vc-notes {
@@ -1693,7 +1697,7 @@ a.vc-source:hover {
 
   .vc-group + .vc-group {
     border-left: 0;
-    border-top: 1px solid var(--ink);
+    border-top: var(--rule);
   }
 
   .vc-report-row {
