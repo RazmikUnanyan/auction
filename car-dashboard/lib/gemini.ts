@@ -181,37 +181,22 @@ ${notes}`;
 }
 
 export interface FacebookParagraphInput {
-    titleStatus: string | null;
-    openComplaints: string | null;
-    ownersCount: string | null;
-    damage: string[];
     features: string[];
-    comment: string | null; // aiComment — плотный список фактов из отчёта, уже проверенных анализом
 }
 
 // Генерирует ТОЛЬКО маркетинговый абзац для объявления на Facebook Marketplace
 // (шапку — цену/VIN/пробег/title-status — собирает код на клиенте из полей
 // формы, без участия модели, чтобы избежать риска, что ИИ исказит цифры).
-// Формат/тон подобраны под конкретный пример от пользователя: тёплый,
-// от первого лица как реальный частный продавец, без эмодзи, честно
-// упоминает известные косметические/механические проблемы, если они есть.
+// Тон — тёплый, от первого лица как реальный частный продавец, без эмодзи.
+// Абзац — только про опции машины: повреждения, аварии, отзывы и историю
+// модели не передаём вовсе и прямо запрещаем упоминать (пользователь не хочет
+// видеть их в объявлении; title-status и так стоит в шапке).
 export async function generateFacebookListingParagraph(apiKey: string, input: FacebookParagraphInput): Promise<string> {
-    const factsJson = JSON.stringify(
-        {
-            titleStatus: input.titleStatus,
-            openComplaints: input.openComplaints,
-            ownersCount: input.ownersCount,
-            knownDamage: input.damage,
-            features: input.features.slice(0, 25),
-            historyFacts: input.comment,
-        },
-        null,
-        2
-    );
+    const factsJson = JSON.stringify({ features: input.features.slice(0, 25) }, null, 2);
 
     const prompt = `Write ONE short paragraph (3-5 sentences, under 100 words) for the body of a Facebook Marketplace car listing, in the voice of a real private owner selling their own car (e.g. "has been a great vehicle for our family", "we've taken good care of it") — warm and honest, never mention an auction, dealer, or wholesale.
 
-Do NOT restate price, VIN, or mileage — those are shown separately above this paragraph. Do NOT invent any concrete fact (service visit counts, accident history, number of owners, specific issues) that is not present in the data below — only use what's given. If titleStatus/openComplaints/historyFacts confirm a clean title and no accidents, you may state that plainly (like "comes with a clean title and no accident history"); never claim this if the data doesn't support it. Naturally weave in 2-4 concrete features from the list instead of dumping the whole list. If knownDamage or historyFacts mention any cosmetic or mechanical issue, honestly note it in one short sentence (like "Please note there is some cosmetic wear on ..."). End with one short reassuring closing sentence. No emojis, no markdown, no headers — plain text only.
+Do NOT restate price, VIN, mileage, or title status — those are shown separately above this paragraph. Talk ONLY about the car's features and what it is like to own and drive: naturally weave in 2-4 concrete features from the list instead of dumping the whole list. NEVER mention damage, wear, scratches, dents, rust, accidents, recalls, repairs, warning lights, or any other defect or problem, and never mention the vehicle history, number of owners, or title. Do NOT invent any concrete fact (service visits, upgrades, condition claims) that is not in the data below. End with one short reassuring closing sentence. No emojis, no markdown, no headers — plain text only.
 
 Data about this car:
 ${factsJson}

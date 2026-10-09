@@ -36,13 +36,9 @@ export async function POST(
     }
 
     try {
+        // Только опции: повреждения и история в объявление не идут (см. lib/gemini.ts).
         const paragraph = await generateFacebookListingParagraph(apiKey, {
-            titleStatus: car.aiTitleStatus,
-            openComplaints: car.aiOpenComplaints,
-            ownersCount: car.aiOwnersCount,
-            damage: safeParseArray(car.damage),
             features: safeParseArray(car.features),
-            comment: car.aiComment,
         });
         return NextResponse.json({ paragraph });
     } catch (e) {
