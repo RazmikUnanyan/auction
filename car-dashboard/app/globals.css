@@ -2017,7 +2017,7 @@ a.vc-source:hover {
 .vr-title {
   flex: none;
   font-size: 15.5px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
   text-decoration: none;
 }
@@ -2103,7 +2103,7 @@ a.vc-source:hover {
 .vr-num {
   font-family: var(--mono);
   font-size: 15.5px;
-  font-weight: 600;
+  font-weight: 400;
   text-align: right;
   white-space: nowrap;
 }
@@ -2127,7 +2127,6 @@ a.vc-source:hover {
   padding: 10px 4px;
   background: #f3f1fa;
   box-shadow: -5px 0 0 #f3f1fa, 5px 0 0 #f3f1fa;
-  color: var(--accent);
 }
 
 .vr-head .vr-bid {
@@ -2135,15 +2134,10 @@ a.vc-source:hover {
   padding: 11px 4px;
   background: #ebe8f5;
   box-shadow: -5px 0 0 #ebe8f5, 5px 0 0 #ebe8f5;
-  color: var(--accent);
 }
 
-.vr-max {
-  font-weight: 700;
-}
-
-.vr-profit { color: var(--profit-fg); font-weight: 700; }
-.vr-loss { color: #8f4a50; font-weight: 700; }
+.vr-profit { color: var(--profit-fg); }
+.vr-loss { color: #8f4a50; }
 
 .vr .vc-mmr-input {
   width: 92px;
