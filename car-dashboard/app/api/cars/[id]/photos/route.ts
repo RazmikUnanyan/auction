@@ -46,10 +46,16 @@ export async function POST(
     }
 
     try {
+        // Явный read-write токен важнее OIDC: локально Vercel CLI выдаёт OIDC-токен
+        // окружения "development", а для него Blob-хранилище может быть не включено
+        // ("OIDC is enabled for this project, but not for the development
+        // environment"). На проде переменной нет — работает OIDC, как раньше.
+        const token = process.env.BLOB_READ_WRITE_TOKEN;
         const blob = await put(`cars/${id}/processed.${ext}`, buffer, {
             access: "public",
             contentType: match[1],
             addRandomSuffix: true,
+            ...(token ? { token } : {}),
         });
         return NextResponse.json({ url: blob.url });
     } catch (e) {

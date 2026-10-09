@@ -29,7 +29,8 @@ type FieldState = Record<EditableField, string>;
 
 // Замена фона, сделанная в этом окне. Сейчас в карточке стоит processedUrl или
 // (если вернули оригинал) originalUrl; dataUrl — то же фото локально, чтобы
-// показать его сразу, не дожидаясь загрузки из Blob.
+// показать его сразу, не дожидаясь загрузки из Blob. При ошибке сохранения
+// dataUrl остаётся — "Повторить" только сохраняет его, без нового вызова ИИ.
 type PhotoEditState = {
     status: "loading" | "done" | "error";
     error?: string;
@@ -243,33 +244,46 @@ export default function PublishToFacebookModal({
     // Замена фона через ИИ (/api/cars/[id]/photo-edit). Готовое фото пережимаем,
     // заливаем в Blob (/api/cars/[id]/photos) и сразу ставим вместо оригинала в
     // карточке машины. imageUrl передаётся явно при автозапуске из загрузки
-    // машины — там car в замыкании ещё не обновился.
-    async function processPhoto(i: number, imageUrl?: string) {
+    // машины — там car в замыкании ещё не обновился. readyDataUrl — результат ИИ
+    // из прошлой попытки, когда упало только сохранение: тогда ИИ не зовём.
+    async function processPhoto(i: number, imageUrl?: string, readyDataUrl?: string) {
         const src = imageUrl ?? imagesRef.current[i];
         if (!src) return;
         setPhotoEdits((prev) => ({ ...prev, [i]: { status: "loading" } }));
+        let dataUrl = readyDataUrl;
         try {
-            const resp = await fetch(`/api/cars/${carId}/photo-edit`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ imageUrl: src, locale }),
-            });
-            const data = await resp.json();
-            if (!resp.ok) throw new Error(data.error || t("photoEditErrorFallback"));
-            const dataUrl = await compressDataUrl(data.dataUrl);
+            if (!dataUrl) {
+                const resp = await fetch(`/api/cars/${carId}/photo-edit`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ imageUrl: src, locale }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || t("photoEditErrorFallback"));
+                dataUrl = await compressDataUrl(data.dataUrl);
+            }
             const upload = await fetch(`/api/cars/${carId}/photos`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ dataUrl }),
             });
-            if (!upload.ok) throw new Error(t("photoSaveError"));
+            if (!upload.ok) {
+                const detail = await upload.json().catch(() => null);
+                console.error("[publish] не удалось сохранить фото с новым фоном:", detail?.error ?? upload.status);
+                throw new Error(t("photoSaveError"));
+            }
             const { url } = (await upload.json()) as { url: string };
             persistImage(i, url);
             setPhotoEdits((prev) => ({ ...prev, [i]: { status: "done", originalUrl: src, processedUrl: url, dataUrl } }));
         } catch (e) {
             setPhotoEdits((prev) => ({
                 ...prev,
-                [i]: { status: "error", error: e instanceof Error ? e.message : t("photoEditErrorFallback") },
+                [i]: {
+                    status: "error",
+                    error: e instanceof Error ? e.message : t("photoEditErrorFallback"),
+                    originalUrl: src,
+                    dataUrl,
+                },
             }));
         }
     }
@@ -299,6 +313,9 @@ export default function PublishToFacebookModal({
             }
             if (markedCount >= maxBackgrounds) return;
             persistImage(i, e.processedUrl);
+        } else if (e?.status === "error" && e.dataUrl) {
+            // ИИ отработал, упало только сохранение — повторяем сохранение.
+            processPhoto(i, e.originalUrl, e.dataUrl);
         } else {
             // Фон уже заменён в прошлый раз — повторно не обрабатываем.
             if (hasNewBackground(i)) return;
