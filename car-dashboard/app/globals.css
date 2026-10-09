@@ -967,10 +967,10 @@ thead .col-sticky {
   --mono: var(--font-plex-mono), ui-monospace, monospace;
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) 280px;
   overflow: hidden;
   border: var(--outline);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
@@ -1001,18 +1001,18 @@ thead .col-sticky {
 .vc-bar {
   display: flex;
   align-items: stretch;
-  height: 34px;
+  height: 30px;
   background: var(--ink);
   color: var(--paper);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .vc-bar-cell {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-right: 1px solid var(--bar-line);
   white-space: nowrap;
 }
@@ -1033,7 +1033,7 @@ thead .col-sticky {
 }
 
 .vc-lane .vc-bar-label {
-  font-size: 11px;
+  font-size: 10px;
   opacity: 1;
 }
 
@@ -1042,7 +1042,7 @@ thead .col-sticky {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: inherit;
   cursor: text;
@@ -1054,7 +1054,7 @@ thead .col-sticky {
 
 .vc-lane-input {
   width: 64px;
-  height: 22px;
+  height: 20px;
   padding: 0 6px;
   border: 0;
   border-radius: 4px;
@@ -1073,8 +1073,8 @@ thead .col-sticky {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   border: 0;
   border-radius: 5px;
@@ -1142,8 +1142,8 @@ thead .col-sticky {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1157,7 +1157,7 @@ thead .col-sticky {
 
 .vc-menu {
   position: absolute;
-  top: 38px;
+  top: 34px;
   right: 4px;
   z-index: 20;
   min-width: 170px;
@@ -1192,8 +1192,8 @@ thead .col-sticky {
 .vc-hero {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 10px 14px;
   border-bottom: var(--rule);
 }
 
@@ -1208,10 +1208,10 @@ thead .col-sticky {
 .vc-photo {
   flex: none;
   display: block;
-  width: 132px;
-  height: 96px;
+  width: 104px;
+  height: 76px;
   border: 1px solid #e3ddf0;
-  border-radius: 10px;
+  border-radius: 8px;
   object-fit: cover;
   background: var(--line);
 }
@@ -1221,7 +1221,7 @@ thead .col-sticky {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .vc-title-row {
@@ -1234,7 +1234,7 @@ thead .col-sticky {
 
 .vc-title {
   min-width: 0;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -1252,7 +1252,7 @@ thead .col-sticky {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -1264,7 +1264,7 @@ thead .col-sticky {
   max-width: 100%;
   min-width: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1288,8 +1288,8 @@ a.vc-source:hover {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  width: 180px;
+  gap: 5px;
+  width: 168px;
 }
 
 .vc-btn {
@@ -1297,12 +1297,12 @@ a.vc-source:hover {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 34px;
+  height: 30px;
   padding: 0 12px;
   border: var(--frame);
-  border-radius: 9px;
+  border-radius: 8px;
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -1347,8 +1347,32 @@ a.vc-source:hover {
   border-left: var(--rule);
 }
 
+/* Ставка — главное решение: группа на светло-фиолетовом фоне, заголовок и
+   макс. ставка — цветом акцента. */
+.vc-group--bid {
+  background: #f3f1fa;
+}
+
+.vc-group--bid .vc-group-head {
+  color: var(--accent);
+}
+
+.vc-group--bid .vc-metric + .vc-metric {
+  border-left-color: #e2ddf2;
+}
+
+.vc-metric--max .vc-metric-label {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.vc-metric--max .vc-metric-value {
+  font-weight: 700;
+  color: var(--accent);
+}
+
 .vc-group-head {
-  padding: 6px 12px;
+  padding: 4px 12px;
   border-bottom: var(--rule);
   font-size: 10px;
 }
@@ -1361,7 +1385,7 @@ a.vc-source:hover {
 .vc-metric {
   flex: 1 1 0;
   min-width: 0;
-  padding: 9px 12px;
+  padding: 6px 12px 8px;
 }
 
 .vc-metric + .vc-metric {
@@ -1369,7 +1393,7 @@ a.vc-source:hover {
 }
 
 .vc-metric-label {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1377,10 +1401,10 @@ a.vc-source:hover {
 .vc-metric-value {
   display: flex;
   align-items: center;
-  min-height: 24px;
-  margin-top: 2px;
+  min-height: 20px;
+  margin-top: 1px;
   font-family: var(--mono);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1421,24 +1445,24 @@ a.vc-source:hover {
 .vc-mmr-input {
   width: 100%;
   max-width: 120px;
-  height: 26px;
+  height: 22px;
   padding: 0 6px;
   border: 1px solid var(--ink);
   border-radius: 6px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--ink);
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
 .vc-risk {
-  padding: 2px 7px;
+  padding: 1px 6px;
   border: 0;
   border-radius: 4px;
   background: var(--ink);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--paper);
   text-transform: uppercase;
@@ -1476,7 +1500,7 @@ a.vc-source:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 9px 16px;
+  padding: 6px 14px;
   border-bottom: var(--rule);
 }
 
@@ -1488,7 +1512,7 @@ a.vc-source:hover {
 .vc-ac-logo {
   display: block;
   flex: none;
-  height: 18px;
+  height: 16px;
   width: auto;
   max-width: 140px;
   margin-right: 4px;
@@ -1500,10 +1524,10 @@ a.vc-source:hover {
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  padding: 2px 8px;
+  padding: 1px 7px;
   border: 1px solid #d8d0ea;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -1534,7 +1558,7 @@ a.vc-source:hover {
   border: 0;
   background: none;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--ink);
   text-transform: uppercase;
@@ -1559,16 +1583,16 @@ a.vc-source:hover {
 }
 
 .vc-report {
-  padding: 0 16px 12px;
+  padding: 0 14px 10px;
 }
 
 .vc-report-row {
   display: grid;
   grid-template-columns: 170px minmax(0, 1fr);
   gap: 12px;
-  padding: 8px 0;
+  padding: 6px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .vc-report-key {
@@ -1616,19 +1640,19 @@ a.vc-source:hover {
   flex: none;
   display: flex;
   align-items: center;
-  height: 34px;
-  padding: 0 14px;
+  height: 30px;
+  padding: 0 12px;
   border-bottom: var(--rule);
 }
 
 .vc-notes {
   flex: 1;
-  min-height: 150px;
-  padding: 12px 14px;
+  min-height: 110px;
+  padding: 10px 12px;
   border: 0;
   background: var(--paper);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--ink);
   resize: none;
@@ -1728,17 +1752,17 @@ a.vc-source:hover {
   }
 
   .vc-hero {
-    padding: 12px;
-    gap: 12px;
+    padding: 10px 12px;
+    gap: 10px;
   }
 
   .vc-photo {
-    width: 104px;
-    height: 76px;
+    width: 88px;
+    height: 64px;
   }
 
   .vc-title {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .vc-actions {
@@ -1751,7 +1775,7 @@ a.vc-source:hover {
   }
 
   .vc-metric-value {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .vc-ac-bar,

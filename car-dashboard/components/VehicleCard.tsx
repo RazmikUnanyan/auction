@@ -469,11 +469,12 @@ export default function VehicleCard({
               </Metric>
             </div>
           </div>
-          <div className="vc-group vc-group--2">
+          {/* Ставка — главное решение на карточке, группа выделена цветом. */}
+          <div className="vc-group vc-group--2 vc-group--bid">
             <div className="vc-group-head vc-section-label">{t("bidRange")}</div>
             <div className="vc-group-cells">
               <Metric label={t("minBid")}>{formatMoney(car.aiMinBid) ?? <Empty />}</Metric>
-              <Metric label={t("maxBid")}>{formatMoney(car.aiMaxBid) ?? <Empty />}</Metric>
+              <Metric label={t("maxBid")} className="vc-metric--max">{formatMoney(car.aiMaxBid) ?? <Empty />}</Metric>
             </div>
           </div>
           <div className="vc-group vc-group--3">
