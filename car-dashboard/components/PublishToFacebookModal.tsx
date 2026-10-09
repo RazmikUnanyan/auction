@@ -130,8 +130,15 @@ export default function PublishToFacebookModal({
                 setCar(data);
                 setFields(initialFields);
                 setDescription(data.description ?? "");
-                setSelected([]);
                 setActive(0);
+                // Первое фото сразу идёт в объявление обложкой и отправляется на
+                // замену фона — пользователь видит его уже с новым фоном.
+                if (data.images.length > 0) {
+                    setSelected([0]);
+                    processPhoto(0, data.images[0]);
+                } else {
+                    setSelected([]);
+                }
 
                 // Автогенерация один раз при открытии, только если у машины ещё нет
                 // сохранённого описания — не перезаписываем то, что уже есть/отредактировано.
@@ -201,14 +208,17 @@ export default function PublishToFacebookModal({
 
     // Замена фона через ИИ (/api/cars/[id]/photo-edit); готовое фото сразу
     // подставляется вместо оригинала — вернуть оригинал можно той же кнопкой.
-    async function processPhoto(i: number) {
-        if (!car) return;
+    // imageUrl передаётся явно при автозапуске из загрузки машины — там car в
+    // замыкании ещё не обновился.
+    async function processPhoto(i: number, imageUrl?: string) {
+        const src = imageUrl ?? car?.images[i];
+        if (!src) return;
         setPhotoEdits((prev) => ({ ...prev, [i]: { status: "loading" } }));
         try {
             const resp = await fetch(`/api/cars/${carId}/photo-edit`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ imageUrl: car.images[i], locale }),
+                body: JSON.stringify({ imageUrl: src, locale }),
             });
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || t("photoEditErrorFallback"));
@@ -233,6 +243,10 @@ export default function PublishToFacebookModal({
     function toggleBackground(i: number) {
         const e = photoEdits[i];
         if (e?.status === "loading") return;
+        const turningOn = !(e?.status === "done" && e.useProcessed);
+        if (turningOn && !isMarked(i) && markedCount >= maxBackgrounds) return;
+        // Новый фон имеет смысл только для фото в объявлении — добавляем его.
+        if (turningOn && !selected.includes(i)) setSelected((prev) => (prev.includes(i) ? prev : [...prev, i]));
         if (e?.status === "done") {
             if (!e.useProcessed && markedCount >= maxBackgrounds) return;
             setPhotoEdits((prev) => ({ ...prev, [i]: { ...e, useProcessed: !e.useProcessed } }));
@@ -337,16 +351,16 @@ export default function PublishToFacebookModal({
     function backgroundButton(i: number) {
         const e = photoEdits[i];
         const marked = isMarked(i);
-        // Лимит исчерпан — кнопку показываем только на уже отмеченных фото.
-        if (!marked && markedCount >= maxBackgrounds) return null;
+        // Лимит исчерпан — кнопка видна, но выключена (кроме уже отмеченных фото).
+        const capped = !marked && markedCount >= maxBackgrounds;
         const loading = e?.status === "loading";
         const failed = e?.status === "error";
         return (
             <button
                 type="button"
                 className={"fbm-bg" + (marked && !loading ? " is-active" : "") + (failed ? " is-error" : "")}
-                disabled={loading}
-                title={failed ? e?.error : undefined}
+                disabled={loading || capped}
+                title={failed ? e?.error : capped ? t("backgroundLimit", { max: maxBackgrounds }) : undefined}
                 onClick={(ev) => {
                     ev.stopPropagation();
                     toggleBackground(i);
@@ -403,22 +417,7 @@ export default function PublishToFacebookModal({
                     <>
                         <div className="fbm-body">
                             <div className="fbm-main">
-                                <div className="fbm-sh">
-                                    <div className="fbm-sh-text">
-                                        <span className="fbm-h">{t("photosTitle")}</span>
-                                        <span className="fbm-sub">{hasPhotos ? t("photosHint") : t("noPhotos")}</span>
-                                    </div>
-                                    {hasPhotos && (
-                                        <div className="fbm-pills">
-                                            <span className="fbm-pill is-primary">
-                                                {t("selectedPill", { selected: selected.length, total: car.images.length })}
-                                            </span>
-                                            <span className="fbm-pill">
-                                                <Sparkles size={12} /> {t("backgroundsPill", { count: markedCount, max: maxBackgrounds })}
-                                            </span>
-                                        </div>
-                                    )}
-                                </div>
+                                {!hasPhotos && <span className="fbm-sub">{t("noPhotos")}</span>}
 
                                 {hasPhotos && (() => {
                                     const i = Math.min(active, car.images.length - 1);
@@ -431,6 +430,12 @@ export default function PublishToFacebookModal({
                                                 <img src={photoSrc(i)} alt={t("photoLabel", { n: i + 1 })} />
                                                 {on && <span className="fbm-num">{order + 1}</span>}
                                                 {order === 0 && <span className="fbm-cover">{t("cover")}</span>}
+                                                {photoEdits[i]?.status === "loading" && (
+                                                    <div className="fbm-stage-loading">
+                                                        <Loader2 size={22} className="spin" />
+                                                        {t("replacing")}
+                                                    </div>
+                                                )}
                                                 <span className="fbm-counter">
                                                     {i + 1} / {car.images.length}
                                                 </span>
@@ -455,7 +460,7 @@ export default function PublishToFacebookModal({
                                                         {on ? <Check size={15} /> : <Plus size={15} />}
                                                         {on ? t("inListing") : t("addToListing")}
                                                     </button>
-                                                    {on && backgroundButton(i)}
+                                                    {backgroundButton(i)}
                                                 </div>
                                             </div>
 

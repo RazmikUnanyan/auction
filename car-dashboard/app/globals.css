@@ -1758,8 +1758,8 @@ a.vc-source:hover {
 .fbm {
   width: 100%;
   max-width: 1200px;
-  max-height: calc(100vh - 40px);
-  max-height: calc(100dvh - 40px);
+  height: min(880px, calc(100vh - 40px));
+  height: min(880px, calc(100dvh - 40px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1830,23 +1830,20 @@ a.vc-source:hover {
 .fbm-body {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .fbm-main {
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 22px 24px 24px;
-}
-
-.fbm-sh {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
+  gap: 12px;
+  padding: 20px 24px;
 }
 
 .fbm-sh-text {
@@ -1871,46 +1868,43 @@ a.vc-source:hover {
   font-size: 12.5px;
 }
 
-.fbm-pills {
-  flex: none;
-  display: flex;
-  gap: 6px;
-}
-
-.fbm-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: #f3f2f6;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #4a4752;
-  white-space: nowrap;
-}
-
-.fbm-pill.is-primary {
-  background: #f1ebfd;
-  font-weight: 600;
-  color: #5a22c9;
-}
-
 /* просмотр фото: большое фото + лента миниатюр */
 .fbm-viewer {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+/* большое фото тянется на всю свободную высоту, лента и подсказка — под ним */
 .fbm-stage {
   position: relative;
-  aspect-ratio: 16 / 10;
-  max-height: 460px;
+  flex: 1;
+  min-height: 220px;
   overflow: hidden;
   border-radius: 14px;
   background: #18161d;
+}
+
+/* пока ИИ меняет фон — затемнение со спиннером */
+.fbm-stage-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(24, 22, 29, 0.55);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.fbm-note {
+  flex: none;
 }
 
 .fbm-stage > img {
@@ -2063,6 +2057,7 @@ a.vc-source:hover {
 
 /* лента миниатюр */
 .fbm-thumbs {
+  flex: none;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -2179,6 +2174,8 @@ a.vc-source:hover {
 /* правая колонка: данные машины и описание */
 .fbm-side {
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -2375,17 +2372,33 @@ a.vc-source:hover {
 
 @media (max-width: 900px) {
   .fbm-body {
+    overflow-y: auto;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  /* в одной колонке блоки занимают свою естественную высоту (min-height: 0
+     с десктопа позволил бы сетке их сплющить), прокручивается всё окно */
+  .fbm-main,
+  .fbm-side {
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .fbm-viewer {
+    flex: none;
+    min-height: auto;
+  }
+
+  .fbm-stage {
+    flex: none;
+    aspect-ratio: 16 / 10;
+    min-height: 0;
   }
 
   .fbm-side {
     border-left: 0;
     border-top: 1px solid #ebeaee;
-  }
-
-  .fbm-sh {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 
@@ -2426,10 +2439,6 @@ a.vc-source:hover {
     height: 34px;
     padding: 0 11px;
     font-size: 12.5px;
-  }
-
-  .fbm-pills {
-    flex-wrap: wrap;
   }
 
   /* подвал: итог отдельной строкой, ниже "Отмена" и широкая "Отправить" */

@@ -294,11 +294,7 @@
       "sending": "Abriendo...",
       "send": "Enviar a Facebook",
       "photoEditErrorFallback": "No se pudo procesar la foto",
-      "photosTitle": "Fotos del anuncio",
-      "photosHint": "Haz clic en una miniatura para ver la foto. Márcala en la esquina o usa «Añadir al anuncio»: la primera foto que añadas será la portada.",
       "noPhotos": "Este auto no tiene fotos, así que el anuncio se enviará sin ellas.",
-      "selectedPill": "{selected} de {total} seleccionadas",
-      "backgroundsPill": "{count}/{max} fondos",
       "photoLabel": "Foto {n}",
       "cover": "Portada",
       "replaceBackground": "Cambiar fondo",
@@ -315,7 +311,8 @@
       "inListing": "En el anuncio",
       "removeFromListing": "Quitar del anuncio",
       "prevPhoto": "Foto anterior",
-      "nextPhoto": "Foto siguiente"
+      "nextPhoto": "Foto siguiente",
+      "backgroundLimit": "Límite alcanzado: fondo nuevo en hasta {max} fotos"
     },
     "modalTitle": "Ejecutar análisis",
     "removeAnalysis": "Eliminar análisis"

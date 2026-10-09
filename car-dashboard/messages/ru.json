@@ -294,11 +294,7 @@
       "sending": "Открываю…",
       "send": "Отправить в Facebook",
       "photoEditErrorFallback": "Не удалось обработать фото",
-      "photosTitle": "Фото для объявления",
-      "photosHint": "Нажмите на миниатюру, чтобы посмотреть фото. Отметьте её в углу или нажмите «Добавить в объявление» — первое добавленное фото станет обложкой.",
       "noPhotos": "У этой машины нет фото, объявление уйдёт без них.",
-      "selectedPill": "Выбрано {selected} из {total}",
-      "backgroundsPill": "Фон: {count}/{max}",
       "photoLabel": "Фото {n}",
       "cover": "Обложка",
       "replaceBackground": "Заменить фон",
@@ -315,7 +311,8 @@
       "inListing": "В объявлении",
       "removeFromListing": "Убрать из объявления",
       "prevPhoto": "Предыдущее фото",
-      "nextPhoto": "Следующее фото"
+      "nextPhoto": "Следующее фото",
+      "backgroundLimit": "Лимит: новый фон можно сделать максимум у {max} фото"
     },
     "modalTitle": "Запуск анализа",
     "removeAnalysis": "Удалить анализ"
