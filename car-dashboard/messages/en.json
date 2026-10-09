@@ -70,7 +70,7 @@
   },
   "dashboard": {
     "title": "My Cars",
-    "subtitleCount": "{count, plural, one {# car} other {# cars}} in the database",
+    "subtitleCount": "{count, plural, one {# car} other {# cars}}",
     "addCar": "+ Add Car",
     "syncInstructionsTitle": "Sync with Facebook",
     "syncInstructionsText": "Open your Facebook <inbox>inbox</inbox> and <listings>listings</listings>, then click the Auction Flip icon in your browser toolbar and press “Sync with Facebook” — once a day is enough to keep demand and prices up to date.",

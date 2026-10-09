@@ -70,7 +70,7 @@
   },
   "dashboard": {
     "title": "Мои машины",
-    "subtitleCount": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}} в базе",
+    "subtitleCount": "{count, plural, one {# машина} few {# машины} many {# машин} other {# машины}}",
     "addCar": "+ Добавить машину",
     "syncInstructionsTitle": "Синхронизация с Facebook",
     "syncInstructionsText": "Откройте <inbox>входящие</inbox> и <listings>объявления</listings> Facebook, затем нажмите на значок Auction Flip на панели браузера и выберите «Sync with Facebook» — достаточно раз в день, чтобы спрос и цены были актуальны.",

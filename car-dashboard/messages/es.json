@@ -70,7 +70,7 @@
   },
   "dashboard": {
     "title": "Mis coches",
-    "subtitleCount": "{count, plural, one {# coche} other {# coches}} en la base de datos",
+    "subtitleCount": "{count, plural, one {# coche} other {# coches}}",
     "addCar": "+ Añadir coche",
     "syncInstructionsTitle": "Sincronizar con Facebook",
     "syncInstructionsText": "Abre tu <inbox>bandeja de entrada</inbox> y <listings>tus anuncios</listings> de Facebook, luego haz clic en el icono de Auction Flip en la barra del navegador y pulsa «Sync with Facebook» — con una vez al día basta para mantener la demanda y los precios al día.",
