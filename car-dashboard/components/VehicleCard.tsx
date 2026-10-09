@@ -486,7 +486,7 @@ function VehicleRow(props: VehicleCardProps) {
         {car.aiRiskLevel ? (
           <button
             type="button"
-            className={"vc-risk" + (car.aiRiskLevel === "high" ? " is-high" : "")}
+            className={"vc-risk is-" + car.aiRiskLevel}
             onClick={props.onOpenRisk}
             title={t("riskHint")}
           >
@@ -619,7 +619,7 @@ function VehicleCardBlock({
                 {car.aiRiskLevel ? (
                   <button
                     type="button"
-                    className={"vc-risk" + (car.aiRiskLevel === "high" ? " is-high" : "")}
+                    className={"vc-risk is-" + car.aiRiskLevel}
                     onClick={onOpenRisk}
                     title={t("riskHint")}
                   >

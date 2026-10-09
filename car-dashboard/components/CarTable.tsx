@@ -72,7 +72,8 @@ export default function CarTable({
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [layout, setLayout] = useState<CarsLayout>("horizontal");
+  // По умолчанию — список; выбранный вид запоминается (см. ниже).
+  const [layout, setLayout] = useState<CarsLayout>("list");
 
   // Сохранённый вид читаем после монтирования — на сервере localStorage нет,
   // иначе разметка разошлась бы с серверной.
