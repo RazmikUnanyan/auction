@@ -40,51 +40,53 @@ export default async function DashboardPage() {
 
   return (
     <main className="page" style={{ maxWidth: 1500 }}>
-      <div className="page-header">
+      <div className="page-header dash-header">
         <div>
           <div className="page-title">{t("title")}</div>
           <div className="page-subtitle">{t("subtitleCount", { count: parsed.length })}</div>
         </div>
-        {/* Статус расширения — справа от заголовка (page-header раскладывает по краям). */}
-        <ExtensionStatusBar email={user.email} />
-      </div>
-
-      {/* "Sync with Facebook" на дашборде временно скрыта: она зависит от
-          того, что service worker расширения проживёт до 2 минут без
-          перезапуска (см. FbSyncButton.tsx), а Chrome MV3 может убить его
-          раньше — тогда кнопка молча зависает. Пока не все обновились на
-          extension v0.16.5+, вместо кнопки — сворачиваемая инструкция со
-          ссылками на сам попап расширения. Вернуть кнопку: <FbSyncButton />
-          вместо этого блока. */}
-      <details className="card details-plain" style={{ padding: "14px 16px", marginBottom: 16 }}>
-        <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 13.5, display: "flex", alignItems: "center", gap: 8 }}>
-          <Puzzle size={16} style={{ color: "var(--primary)", flexShrink: 0 }} />
-          {t("syncInstructionsTitle")}
-          <ChevronRight size={16} className="details-chevron" style={{ color: "var(--text-muted)", marginLeft: "auto", flexShrink: 0 }} />
-        </summary>
-        <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5, marginTop: 10 }}>
-          {t.rich("syncInstructionsText", {
-            inbox: (chunks) => (
-              <a href={FB_INBOX_URL} target="_blank" rel="noreferrer" className="link" style={{ textDecoration: "underline" }}>
-                {chunks}
-              </a>
-            ),
-            listings: (chunks) => (
-              <a href={FB_LISTINGS_URL} target="_blank" rel="noreferrer" className="link" style={{ textDecoration: "underline" }}>
-                {chunks}
-              </a>
-            ),
-          })}
+        {/* Справа от заголовка: статус расширения и под ним инструкция по
+            синхронизации с Facebook (page-header раскладывает по краям). */}
+        <div className="dash-header-side">
+          <ExtensionStatusBar email={user.email} />
+          {/* "Sync with Facebook" на дашборде временно скрыта: она зависит от
+              того, что service worker расширения проживёт до 2 минут без
+              перезапуска (см. FbSyncButton.tsx), а Chrome MV3 может убить его
+              раньше — тогда кнопка молча зависает. Пока не все обновились на
+              extension v0.16.5+, вместо кнопки — сворачиваемая инструкция со
+              ссылками на сам попап расширения. Вернуть кнопку: <FbSyncButton />
+              вместо этого блока. */}
+          <details className="details-plain sync-bar">
+            <summary>
+              <Puzzle size={15} style={{ color: "var(--primary)", flexShrink: 0 }} />
+              {t("syncInstructionsTitle")}
+              <ChevronRight size={15} className="details-chevron" style={{ color: "var(--text-muted)", marginLeft: "auto", flexShrink: 0 }} />
+            </summary>
+            <div className="sync-bar-text">
+              {t.rich("syncInstructionsText", {
+                inbox: (chunks) => (
+                  <a href={FB_INBOX_URL} target="_blank" rel="noreferrer" className="link" style={{ textDecoration: "underline" }}>
+                    {chunks}
+                  </a>
+                ),
+                listings: (chunks) => (
+                  <a href={FB_LISTINGS_URL} target="_blank" rel="noreferrer" className="link" style={{ textDecoration: "underline" }}>
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </div>
+            {/* Скриншот попапа расширения — положи файл в car-dashboard/public/,
+                и он появится сам; пока файла нет, показывается пунктирная
+                заглушка с именем файла (см. GuideImage.tsx). */}
+            <GuideImage
+              src="/extension-popup-sync.png"
+              alt={t("syncInstructionsImageAlt")}
+              hint={t("syncInstructionsImageHint")}
+            />
+          </details>
         </div>
-        {/* Скриншот попапа расширения — положи файл в car-dashboard/public/,
-            и он появится сам; пока файла нет, показывается пунктирная
-            заглушка с именем файла (см. GuideImage.tsx). */}
-        <GuideImage
-          src="/extension-popup-sync.png"
-          alt={t("syncInstructionsImageAlt")}
-          hint={t("syncInstructionsImageHint")}
-        />
-      </details>
+      </div>
 
       <div>
         <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}
