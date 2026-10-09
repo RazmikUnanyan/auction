@@ -426,8 +426,13 @@
       "email": "Email",
       "signedUp": "Регистрация",
       "cars": "Машин",
-      "lastActive": "Последняя активность"
+      "lastActive": "Последняя активность",
+      "extension": "Расширение"
     },
+    "extensionConnected": "Подключено",
+    "extensionNotConnected": "Не подключено",
+    "extensionConnectedHint": "Хотя бы раз подключал расширение к этому аккаунту (с тех пор мог удалить)",
+    "extensionSummary": "Расширение подключили: {connected} из {total}",
     "usersPagePrev": "Предыдущая страница",
     "usersPageNext": "Следующая страница",
     "usersPageOf": "Страница {page} из {total}",

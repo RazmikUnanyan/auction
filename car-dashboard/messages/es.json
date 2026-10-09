@@ -426,8 +426,13 @@
       "email": "Email",
       "signedUp": "Registrado",
       "cars": "Coches",
-      "lastActive": "Última actividad"
+      "lastActive": "Última actividad",
+      "extension": "Extensión"
     },
+    "extensionConnected": "Conectada",
+    "extensionNotConnected": "No conectada",
+    "extensionConnectedHint": "Conectó la extensión a esta cuenta al menos una vez (puede haberla quitado después)",
+    "extensionSummary": "{connected} de {total} conectaron la extensión",
     "usersPagePrev": "Página anterior",
     "usersPageNext": "Página siguiente",
     "usersPageOf": "Página {page} de {total}",

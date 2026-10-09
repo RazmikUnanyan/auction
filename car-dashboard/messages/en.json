@@ -426,8 +426,13 @@
       "email": "Email",
       "signedUp": "Signed up",
       "cars": "Cars",
-      "lastActive": "Last active"
+      "lastActive": "Last active",
+      "extension": "Extension"
     },
+    "extensionConnected": "Connected",
+    "extensionNotConnected": "Not connected",
+    "extensionConnectedHint": "Connected the browser extension to this account at least once (it may have been removed since)",
+    "extensionSummary": "{connected} of {total} connected the extension",
     "usersPagePrev": "Previous page",
     "usersPageNext": "Next page",
     "usersPageOf": "Page {page} of {total}",

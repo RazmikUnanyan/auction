@@ -22,6 +22,8 @@ export default function AdminUsersTable({ users }: { users: AdminUserRow[] }) {
         return users.filter((u) => u.email.toLowerCase().includes(q));
     }, [users, search]);
 
+    const connectedCount = useMemo(() => users.filter((u) => u.extensionConnected).length, [users]);
+
     const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     // На случай если текущая страница стала пустой после смены поискового
     // запроса (переключаем страницу прямо в onChange, а не отдельным
@@ -37,6 +39,10 @@ export default function AdminUsersTable({ users }: { users: AdminUserRow[] }) {
     return (
         <div className="card" style={{ padding: 20, marginBottom: 16 }}>
             <SectionTitle title={t("usersTableTitle")} subtitle={t("usersTableSubtitle", { count: filtered.length })} />
+
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 10 }}>
+                {t("extensionSummary", { connected: connectedCount, total: users.length })}
+            </div>
 
             <input
                 className="input"
@@ -58,6 +64,7 @@ export default function AdminUsersTable({ users }: { users: AdminUserRow[] }) {
                                     <th style={{ cursor: "default" }}>{t("usersHeaders.signedUp")}</th>
                                     <th style={{ cursor: "default" }}>{t("usersHeaders.cars")}</th>
                                     <th style={{ cursor: "default" }}>{t("usersHeaders.lastActive")}</th>
+                                    <th style={{ cursor: "default" }}>{t("usersHeaders.extension")}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -68,6 +75,15 @@ export default function AdminUsersTable({ users }: { users: AdminUserRow[] }) {
                                         <td>{u.carCount}</td>
                                         <td style={{ whiteSpace: "nowrap", color: "var(--text-muted)" }}>
                                             {u.lastActiveAt ? dateFormatter.format(new Date(u.lastActiveAt)) : "—"}
+                                        </td>
+                                        <td style={{ whiteSpace: "nowrap" }}>
+                                            {u.extensionConnected ? (
+                                                <span style={{ color: "var(--success-text)", fontWeight: 600 }} title={t("extensionConnectedHint")}>
+                                                    ✓ {t("extensionConnected")}
+                                                </span>
+                                            ) : (
+                                                <span style={{ color: "var(--text-muted)" }}>{t("extensionNotConnected")}</span>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
