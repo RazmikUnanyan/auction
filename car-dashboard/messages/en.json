@@ -743,6 +743,11 @@
     "notes": "Notes",
     "notesPlaceholder": "Auction notes and your comments…",
     "openLot": "Open the lot on {label}",
-    "bidWindow": "Bid window"
+    "stock": "Stk",
+    "valuation": "Valuation",
+    "bidRange": "Bid range",
+    "outlook": "Outlook",
+    "showReport": "Show report",
+    "hideReport": "Hide report"
   }
 }

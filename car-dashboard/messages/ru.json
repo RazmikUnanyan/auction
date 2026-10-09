@@ -743,6 +743,11 @@
     "notes": "Заметки",
     "notesPlaceholder": "Заметки с аукциона и ваши комментарии…",
     "openLot": "Открыть лот: {label}",
-    "bidWindow": "Окно ставки"
+    "stock": "Лот",
+    "valuation": "Оценка",
+    "bidRange": "Ставка",
+    "outlook": "Прогноз",
+    "showReport": "Показать отчёт",
+    "hideReport": "Скрыть отчёт"
   }
 }

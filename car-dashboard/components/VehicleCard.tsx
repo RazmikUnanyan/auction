@@ -3,19 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowUpRight, Check, ChevronDown, Copy, MoreHorizontal, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
 import { AUCTION_NAMES, auctionSource } from "@/lib/auction-source";
 import { buildAutoCheckTiles } from "@/lib/autocheck-strip";
 import CarThumb from "@/components/ui/CarThumb";
-import PriceLadder from "@/components/PriceLadder";
 
-// Карточка лота на дашборде (см. CarTable), вариант "Bid ladder": главное —
-// сколько ставить, поэтому макс. ставка — самое крупное число, а под ней
-// шкала, где MMR, окно ставки и цена показаны в одном масштабе.
-// Шапка — фото, название, Lane/Run, VIN, пробег, откуда машина и действия;
-// тело — цифры, шкала, плитки AutoCheck; справа — заметки.
+// Карточка лота на дашборде (см. CarTable), вариант 2f "Violet": тёмная
+// верхняя полоса (Lane/Run, номер, пробег, статус, меню), строка с фото,
+// названием и действиями, сетка цифр (Оценка / Ставка / Прогноз), полоса
+// AutoCheck с чипами и раскрывающимся отчётом; справа — заметки.
 
 export const STATUS_VALUES = ["new", "listed", "sold"] as const;
 
@@ -28,8 +26,8 @@ function Empty() {
   return <span className="vc-empty">—</span>;
 }
 
-// Последние 6 знаков VIN — их сверяют на аукционе; копируется VIN целиком.
-function LotNumber({ vin }: { vin: string }) {
+// Номер лота — последние 6 знаков VIN (их сверяют на аукционе); копируется VIN целиком.
+function StockCell({ vin }: { vin: string }) {
   const t = useTranslations("vehicleCard");
   const [copied, setCopied] = useState(false);
 
@@ -44,8 +42,9 @@ function LotNumber({ vin }: { vin: string }) {
   }
 
   return (
-    <span className="vc-lot">
-      <span className="vc-lot-number">#{vin.slice(-6)}</span>
+    <div className="vc-bar-cell">
+      <span className="vc-bar-label">{t("stock")}</span>
+      <span>{vin.slice(-6)}</span>
       <button
         type="button"
         className={"vc-copy" + (copied ? " is-copied" : "")}
@@ -55,12 +54,12 @@ function LotNumber({ vin }: { vin: string }) {
       >
         {copied ? <Check size={13} /> : <Copy size={13} />}
       </button>
-    </span>
+    </div>
   );
 }
 
 // Lane/Run — клик переключает в поле ввода; Enter/уход фокуса — сохранить, Esc — отмена.
-function LaneChip({ location, disabled, onSave }: { location: string | null; disabled: boolean; onSave: (location: string | null) => void }) {
+function LaneCell({ location, disabled, onSave }: { location: string | null; disabled: boolean; onSave: (location: string | null) => void }) {
   const t = useTranslations("vehicleCard");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -75,8 +74,8 @@ function LaneChip({ location, disabled, onSave }: { location: string | null; dis
   }
 
   return (
-    <span className="vc-lane">
-      <span className="vc-lane-label">{t("line")}</span>
+    <div className="vc-bar-cell vc-lane">
+      <span className="vc-bar-label">{t("line")}</span>
       {editing ? (
         <input
           className="vc-lane-input"
@@ -105,7 +104,7 @@ function LaneChip({ location, disabled, onSave }: { location: string | null; dis
           {current || "—"}
         </button>
       )}
-    </span>
+    </div>
   );
 }
 
@@ -174,21 +173,12 @@ function SourceLink({ sourceUrl, location }: { sourceUrl: string | null; locatio
   return href ? (
     <a className="vc-source" href={href} target="_blank" rel="noreferrer" title={t("openLot", { label })}>
       <span className="vc-source-text">{label}</span>
-      <ArrowUpRight size={13} className="vc-source-icon" />
+      <ArrowUpRight size={14} className="vc-source-icon" />
     </a>
   ) : (
     <span className="vc-source" title={label}>
       <span className="vc-source-text">{label}</span>
     </span>
-  );
-}
-
-function Stat({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div className={"vc-stat" + (className ? " " + className : "")}>
-      <div className="vc-stat-label">{label}</div>
-      <div className="vc-stat-value">{children}</div>
-    </div>
   );
 }
 
@@ -217,14 +207,14 @@ function OverflowMenu({ onDelete }: { onDelete: () => void }) {
     <div className="vc-menu-wrap" ref={ref}>
       <button
         type="button"
-        className="vc-more"
+        className="vc-kebab"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("moreActions")}
         title={t("moreActions")}
         onClick={() => setOpen((v) => !v)}
       >
-        <MoreHorizontal size={18} />
+        <MoreVertical size={16} />
       </button>
       {open && (
         <div className="vc-menu" role="menu">
@@ -245,35 +235,65 @@ function OverflowMenu({ onDelete }: { onDelete: () => void }) {
   );
 }
 
-// Плитки AutoCheck: проблемные (красные) — первыми, подробности — в отчёте.
-function AutoCheckTiles({ car, onOpenReport }: { car: CarWithParsed; onOpenReport: () => void }) {
+// Чипы-флажки в полосе AutoCheck: сколько видно сразу, остальные — "+N".
+const MAX_CHIPS = 4;
+const CHIP_MAX_CHARS = 32;
+
+function shortText(text: string): string {
+  return text.length > CHIP_MAX_CHARS ? text.slice(0, CHIP_MAX_CHARS - 1).trimEnd() + "…" : text;
+}
+
+// AutoCheck: полоса с чипами и кнопкой "показать/скрыть отчёт"; отчёт — по
+// строке на пункт (открыт по умолчанию). Проблемные пункты — с красной точкой
+// и первыми.
+function AutoCheckSection({ car, onOpenReport }: { car: CarWithParsed; onOpenReport: () => void }) {
   const t = useTranslations("vehicleCard");
+  const [open, setOpen] = useState(true);
   const { tiles, hasData } = buildAutoCheckTiles(car);
+  const withValue = tiles.filter((tile) => tile.value !== null);
+  const chips = withValue.slice(0, MAX_CHIPS);
+  const rest = withValue.length - chips.length;
 
   return (
     <div className="vc-ac">
-      <div className="vc-ac-head">
+      <div className="vc-ac-bar">
         <span className="vc-section-label">{t("autocheck")}</span>
-        {car.hasAutoCheck && (
-          <button type="button" className="vc-ac-link" onClick={onOpenReport}>
-            {t("openReport")} <ArrowUpRight size={13} />
-          </button>
+        {hasData ? (
+          <>
+            {chips.map((tile) => (
+              <span key={tile.key} className="vc-chip" title={tile.value ?? undefined}>
+                <span className={"vc-dot" + (tile.problem ? " is-danger" : "")} />
+                {shortText(tile.value ?? "")}
+              </span>
+            ))}
+            {rest > 0 && <span className="vc-chip vc-chip--more">+{rest}</span>}
+            <button type="button" className="vc-ac-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+              {open ? t("hideReport") : t("showReport")}
+              <ChevronDown size={14} className={"vc-chevron" + (open ? " is-open" : "")} />
+            </button>
+          </>
+        ) : (
+          <span className="vc-ac-none">{t("noReport")}</span>
         )}
       </div>
-      {hasData ? (
-        <div className="vc-ac-tiles">
+
+      {hasData && open && (
+        <div className="vc-report">
           {tiles.map((tile) => (
-            <div key={tile.key} className={"vc-tile" + (tile.problem ? " is-problem" : "")} title={tile.value ?? undefined}>
-              <div className="vc-tile-label">
-                {tile.problem && <span className="vc-tile-dot" />}
+            <div key={tile.key} className="vc-report-row">
+              <div className="vc-report-key">
+                <span className={"vc-dot" + (tile.problem ? " is-danger" : "")} />
                 {t(`categories.${tile.key}`)}
               </div>
-              <div className="vc-tile-value">{tile.value ?? <Empty />}</div>
+              <div className="vc-report-value">{tile.value ?? <Empty />}</div>
             </div>
           ))}
+          {car.hasAutoCheck && (
+            <button type="button" className="vc-report-link" onClick={onOpenReport}>
+              {t("openReport")} <ArrowUpRight size={14} />
+            </button>
+          )}
         </div>
-      ) : (
-        <div className="vc-ac-empty">{t("noReport")}</div>
       )}
     </div>
   );
@@ -303,11 +323,14 @@ function NotesField({ value, onSave }: { value: string | null; onSave: (value: s
 
   return (
     <>
-      <span className="vc-section-label">{t("notes")}</span>
+      <div className="vc-notes-head">
+        <span className="vc-section-label">{t("notes")}</span>
+      </div>
       <textarea
         className="vc-notes"
         value={draft}
         placeholder={t("notesPlaceholder")}
+        aria-label={t("notes")}
         onChange={(e) => {
           const text = e.target.value;
           setDraft(text);
@@ -320,10 +343,13 @@ function NotesField({ value, onSave }: { value: string | null; onSave: (value: s
   );
 }
 
-const RISK_CLASS: Record<string, string> = { low: "vc-risk--low", medium: "vc-risk--medium", high: "vc-risk--high" };
-
-function finiteOrNull(v: number | null | undefined): number | null {
-  return typeof v === "number" && Number.isFinite(v) ? v : null;
+function Metric({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={"vc-metric" + (className ? " " + className : "")}>
+      <div className="vc-metric-label">{label}</div>
+      <div className="vc-metric-value">{children}</div>
+    </div>
+  );
 }
 
 export default function VehicleCard({
@@ -364,47 +390,21 @@ export default function VehicleCard({
   const tRisk = useTranslations("riskLevels");
   const tAnalysis = useTranslations("analysis");
   const profit = car.aiExpectedProfit;
-  const mmrNumber = finiteOrNull(car.mmr ? toNumber(car.mmr) : null);
-  const priceNumber = finiteOrNull(price);
-  const mmrValue = <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => onFieldSave({ mmr })} />;
-  // Шкала видна только при цене и макс. ставке — иначе MMR и цена остаются в ряду цифр.
-  const ladderShown = priceNumber !== null && finiteOrNull(car.aiMaxBid) !== null;
+  const profitText = formatMoney(profit);
 
   return (
     <div className={"vc" + (selected ? " is-selected" : "")}>
-      <div className="vc-head">
-        <input type="checkbox" className="vc-check" checked={selected} onChange={onToggleSelect} aria-label={t("select")} />
-        <CarThumb carId={car.id} className="vc-photo" />
-
-        <div className="vc-identity">
-          <div className="vc-title-row">
-            <Link href={`/cars/${car.id}`} className="vc-title">
-              {car.year} {car.make} {car.model}
-            </Link>
-            {car.trim && <span className="vc-trim" title={car.trim}>{car.trim}</span>}
-          </div>
-          <div className="vc-meta">
-            <LaneChip location={car.location} disabled={busy} onSave={(location) => onFieldSave({ location })} />
-            {car.vin && <LotNumber vin={car.vin} />}
-            {car.mileage && (
-              <>
-                <span className="vc-dot-sep">·</span>
-                <span className="vc-mileage">{Number(car.mileage).toLocaleString()} mi</span>
-              </>
-            )}
-            {(car.sourceUrl || placeFromLocation(car.location)) && <span className="vc-dot-sep">·</span>}
-            <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
-          </div>
-        </div>
-
-        <div className="vc-actions">
-          <button type="button" className="vc-btn vc-btn--secondary" onClick={onSearchSimilar} title={tAnalysis("marketSearch")}>
-            <Search size={14} /> {t("seeSimilar")}
-          </button>
-          <button type="button" className="vc-btn vc-btn--primary" onClick={onPublish}>
-            <Share2 size={14} /> {tAnalysis("publishToFacebook")}
-          </button>
-          <div className="vc-status-wrap">
+      <div className="vc-main">
+        <div className="vc-bar">
+          <LaneCell location={car.location} disabled={busy} onSave={(location) => onFieldSave({ location })} />
+          {car.vin && <StockCell vin={car.vin} />}
+          {car.mileage && (
+            <div className="vc-bar-cell">
+              {Number(car.mileage).toLocaleString()} <span className="vc-bar-label">mi</span>
+            </div>
+          )}
+          <div className="vc-bar-spacer" />
+          <div className="vc-bar-cell vc-status-cell">
             <select
               className="vc-status"
               value={car.status}
@@ -422,63 +422,87 @@ export default function VehicleCard({
           </div>
           <OverflowMenu onDelete={onDelete} />
         </div>
+
+        <div className="vc-hero">
+          <input type="checkbox" className="vc-check" checked={selected} onChange={onToggleSelect} aria-label={t("select")} />
+          <CarThumb carId={car.id} className="vc-photo" />
+          <div className="vc-identity">
+            <div className="vc-title-row">
+              <Link href={`/cars/${car.id}`} className="vc-title">
+                {car.year} {car.make} {car.model}
+              </Link>
+              {car.trim && <span className="vc-trim" title={car.trim}>{car.trim}</span>}
+            </div>
+            <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
+          </div>
+          <div className="vc-actions">
+            <button type="button" className="vc-btn vc-btn--primary" onClick={onPublish}>
+              <Share2 size={16} /> {tAnalysis("publishToFacebook")}
+            </button>
+            <button type="button" className="vc-btn vc-btn--secondary" onClick={onSearchSimilar} title={tAnalysis("marketSearch")}>
+              <Search size={16} /> {t("seeSimilar")}
+            </button>
+          </div>
+        </div>
+
+        <div className="vc-metrics">
+          <div className="vc-group vc-group--2">
+            <div className="vc-group-head vc-section-label">{t("valuation")}</div>
+            <div className="vc-group-cells">
+              <Metric label={t("price")}>{formatMoney(price) ?? <Empty />}</Metric>
+              <Metric label={t("mmr")}>
+                <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => onFieldSave({ mmr })} />
+              </Metric>
+            </div>
+          </div>
+          <div className="vc-group vc-group--2">
+            <div className="vc-group-head vc-section-label">{t("bidRange")}</div>
+            <div className="vc-group-cells">
+              <Metric label={t("minBid")}>{formatMoney(car.aiMinBid) ?? <Empty />}</Metric>
+              <Metric label={t("maxBid")}>{formatMoney(car.aiMaxBid) ?? <Empty />}</Metric>
+            </div>
+          </div>
+          <div className="vc-group vc-group--3">
+            <div className="vc-group-head vc-section-label">{t("outlook")}</div>
+            <div className="vc-group-cells">
+              <Metric
+                label={t("expectedProfit")}
+                className={profitText ? ((profit ?? 0) >= 0 ? "vc-metric--profit" : "vc-metric--loss") : undefined}
+              >
+                {profitText ? ((profit ?? 0) < 0 ? `−${formatMoney(Math.abs(profit ?? 0))}` : profitText) : <Empty />}
+              </Metric>
+              <Metric label={t("risk")}>
+                {car.aiRiskLevel ? (
+                  <button
+                    type="button"
+                    className={"vc-risk" + (car.aiRiskLevel === "high" ? " is-high" : "")}
+                    onClick={onOpenRisk}
+                    title={t("riskHint")}
+                  >
+                    {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
+                  </button>
+                ) : (
+                  <Empty />
+                )}
+              </Metric>
+              <Metric label={t("demand")}>
+                {demand !== null ? (
+                  <button type="button" className="vc-demand" onClick={onOpenDemand} title={t("demandHint")}>
+                    {demand}
+                  </button>
+                ) : (
+                  <Empty />
+                )}
+              </Metric>
+            </div>
+          </div>
+        </div>
+
+        <AutoCheckSection car={car} onOpenReport={onOpenAutoCheck} />
       </div>
 
-      <div className="vc-body">
-        <div className="vc-main">
-          <div className="vc-stats">
-            <Stat label={t("maxBid")} className="vc-stat--max">
-              {formatMoney(car.aiMaxBid) ?? <Empty />}
-            </Stat>
-            <Stat label={t("minBid")}>{formatMoney(car.aiMinBid) ?? <Empty />}</Stat>
-            {/* MMR редактируется на шкале; без шкалы (или без MMR на ней) — здесь. */}
-            {(!ladderShown || mmrNumber === null) && <Stat label={t("mmr")}>{mmrValue}</Stat>}
-            {!ladderShown && <Stat label={t("price")}>{formatMoney(priceNumber) ?? <Empty />}</Stat>}
-            <div className="vc-stats-divider" />
-            <Stat label={t("expectedProfit")} className="vc-stat--profit">
-              {formatMoney(profit) ? (
-                <span className={(profit ?? 0) >= 0 ? "vc-positive" : "vc-negative"}>
-                  {(profit ?? 0) >= 0 ? "+" : "−"}
-                  {formatMoney(Math.abs(profit ?? 0))}
-                </span>
-              ) : (
-                <Empty />
-              )}
-            </Stat>
-            <Stat label={t("risk")}>
-              {car.aiRiskLevel ? (
-                <button type="button" className={"vc-risk " + (RISK_CLASS[car.aiRiskLevel] ?? "vc-risk--medium")} onClick={onOpenRisk} title={t("riskHint")}>
-                  {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
-                </button>
-              ) : (
-                <Empty />
-              )}
-            </Stat>
-            <Stat label={t("demand")}>
-              {demand !== null ? (
-                <button type="button" className="vc-demand" onClick={onOpenDemand} title={t("demandHint")}>
-                  {demand}
-                </button>
-              ) : (
-                <Empty />
-              )}
-            </Stat>
-          </div>
-
-          <PriceLadder
-            mmr={mmrNumber}
-            minBid={finiteOrNull(car.aiMinBid)}
-            maxBid={finiteOrNull(car.aiMaxBid)}
-            price={priceNumber}
-            mmrContent={mmrValue}
-          />
-
-          <AutoCheckTiles car={car} onOpenReport={onOpenAutoCheck} />
-        </div>
-
-        <div className="vc-notes-col">
-          <NotesField value={car.notes} onSave={onNotesSave} />
-        </div>
+      <div className="vc-notes-col">
+        <NotesField value={car.notes} onSave={onNotesSave} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -11,6 +12,22 @@ import MetaPixel from "@/components/MetaPixel";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { touchUserActivity } from "@/lib/auth/activity";
 import { isAdminEmail } from "@/lib/auth/admin";
+
+// Шрифты карточки лота на дашборде (components/VehicleCard.tsx): Plex Sans —
+// текст, Plex Mono — цифры и служебные подписи. Подключаются как CSS-переменные
+// и используются только в карточке; остальной интерфейс — системный шрифт.
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-sans",
+  display: "swap",
+});
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -56,7 +73,7 @@ export default async function LocaleLayout({
   const isAdmin = isAdminEmail(user?.email);
 
   return (
-      <html lang={locale}>
+      <html lang={locale} className={`${plexSans.variable} ${plexMono.variable}`}>
       <body>
       <MetaPixel />
       <NextIntlClientProvider messages={messages}>

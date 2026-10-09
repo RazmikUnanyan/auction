@@ -743,6 +743,11 @@
     "notes": "Notas",
     "notesPlaceholder": "Notas de la subasta y tus comentarios…",
     "openLot": "Abrir el lote: {label}",
-    "bidWindow": "Ventana de puja"
+    "stock": "Lote",
+    "valuation": "Valoración",
+    "bidRange": "Rango de puja",
+    "outlook": "Previsión",
+    "showReport": "Ver informe",
+    "hideReport": "Ocultar informe"
   }
 }
