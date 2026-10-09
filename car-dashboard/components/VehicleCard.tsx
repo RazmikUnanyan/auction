@@ -26,7 +26,7 @@ function Empty() {
   return <span className="vc-empty">—</span>;
 }
 
-// Номер лота — последние 6 знаков VIN (их сверяют на аукционе); копируется VIN целиком.
+// VIN в верхней полосе — последние 6 знаков (их сверяют на аукционе); копируется VIN целиком.
 function StockCell({ vin }: { vin: string }) {
   const t = useTranslations("vehicleCard");
   const [copied, setCopied] = useState(false);

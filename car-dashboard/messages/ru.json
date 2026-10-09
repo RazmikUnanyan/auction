@@ -748,7 +748,7 @@
     "notes": "Заметки",
     "notesPlaceholder": "Заметки с аукциона и ваши комментарии…",
     "openLot": "Открыть лот: {label}",
-    "stock": "Лот",
+    "stock": "VIN",
     "valuation": "Оценка",
     "bidRange": "Ставка",
     "outlook": "Прогноз",
