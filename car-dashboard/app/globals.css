@@ -722,20 +722,6 @@ thead .col-sticky {
   overflow: hidden;
 }
 
-/* Модалка на всё окно — для длинных визардов, где случайное закрытие
-   стоит дорого. */
-.modal-overlay--full {
-  padding: 0;
-}
-
-.modal-panel--full {
-  max-width: none;
-  height: 100vh;
-  height: 100dvh;
-  max-height: none;
-  border-radius: 0;
-}
-
 .modal-header {
   display: flex;
   align-items: center;
@@ -757,17 +743,6 @@ thead .col-sticky {
   padding: 14px 16px;
   border-top: 1px solid var(--border);
   flex-shrink: 0;
-}
-
-/* Полоса шагов визарда — вне .modal-body, чтобы не уезжала при скролле
-   длинного шага. */
-.modal-stepper {
-  display: flex;
-  align-items: center;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-  overflow-x: auto;
 }
 
 @keyframes spin {
@@ -1742,5 +1717,553 @@ a.vc-source:hover {
 
   .vc-stats-divider {
     display: none;
+  }
+}
+
+/* ---------- Публикация в Facebook (components/PublishToFacebookModal.tsx) ----------
+   Один экран по макету "Publish to Facebook 2c": слева сетка фото (выбор
+   кликом, номер = порядок в объявлении, первое — обложка, кнопка замены фона
+   на выбранных), справа данные машины и описание, внизу итог и отправка. */
+.fbm {
+  width: 100%;
+  max-width: 1200px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(20, 16, 40, 0.12);
+  color: #18161d;
+  font-variant-numeric: tabular-nums;
+}
+
+.fbm-hd {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid #ebeaee;
+}
+
+.fbm-hd-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fbm-hd-text b {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.fbm-hd-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #7a7782;
+}
+
+.fbm-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #7a7782;
+  cursor: pointer;
+}
+
+.fbm-x:hover {
+  background: #f3f2f6;
+}
+
+.fbm-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 24px;
+  color: #7a7782;
+}
+
+.fbm-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+
+.fbm-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px 24px;
+}
+
+.fbm-sh {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.fbm-sh-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fbm-h {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.fbm-sub {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #7a7782;
+}
+
+.fbm-note {
+  font-size: 12.5px;
+}
+
+.fbm-pills {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.fbm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #f3f2f6;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4a4752;
+  white-space: nowrap;
+}
+
+.fbm-pill.is-primary {
+  background: #f1ebfd;
+  font-weight: 600;
+  color: #5a22c9;
+}
+
+/* сетка фото */
+.fbm-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fbm-tile {
+  position: relative;
+  aspect-ratio: 82 / 76;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f3f2f6;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+
+.fbm-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* невыбранные — приглушены; выбранные — фиолетовая рамка */
+.fbm-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background 0.15s, box-shadow 0.15s;
+  pointer-events: none;
+}
+
+.fbm-tile.is-on::after {
+  background: none;
+  box-shadow: inset 0 0 0 3px #6b2ee0;
+}
+
+.fbm-tile:focus-visible::after {
+  box-shadow: inset 0 0 0 3px #a78bfa;
+}
+
+.fbm-box {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #fff;
+  border-radius: 6px;
+  background: rgba(24, 22, 29, 0.3);
+}
+
+.fbm-num {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #6b2ee0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.fbm-cover {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgba(24, 22, 29, 0.7);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.fbm-bg {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: #18161d;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fbm-bg:hover:not(:disabled) {
+  color: #6b2ee0;
+}
+
+.fbm-bg:disabled {
+  cursor: progress;
+  color: #4a4752;
+}
+
+.fbm-bg.is-active {
+  background: #6b2ee0;
+  font-weight: 600;
+  color: #fff;
+}
+
+.fbm-bg.is-active:hover {
+  background: #5a22c9;
+  color: #fff;
+}
+
+.fbm-bg.is-error {
+  color: #b42318;
+}
+
+/* правая колонка: данные машины и описание */
+.fbm-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px 22px 24px;
+  border-left: 1px solid #ebeaee;
+  background: #fbfbfc;
+}
+
+.fbm-blk {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fbm-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fbm-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fbm-field.is-wide {
+  grid-column: span 2;
+}
+
+.fbm-field span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #7a7782;
+}
+
+.fbm-field input,
+.fbm-desc textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e6e4ea;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: #18161d;
+  outline: none;
+}
+
+.fbm-field input {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13.5px;
+}
+
+.fbm-field input:focus,
+.fbm-desc textarea:focus {
+  border-color: #6b2ee0;
+  box-shadow: 0 0 0 3px #ece4fd;
+}
+
+.fbm-desc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fbm-desc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fbm-gen {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #e6e4ea;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #18161d;
+  cursor: pointer;
+}
+
+.fbm-gen:hover:not(:disabled) {
+  border-color: #6b2ee0;
+  color: #6b2ee0;
+}
+
+.fbm-gen:disabled {
+  cursor: progress;
+  color: #7a7782;
+}
+
+.fbm-desc textarea {
+  flex: 1;
+  min-height: 240px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  resize: none;
+}
+
+.fbm-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #fdecea;
+  font-size: 12.5px;
+  color: #b42318;
+}
+
+/* подвал */
+.fbm-ft {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid #ebeaee;
+}
+
+.fbm-sum {
+  font-size: 13px;
+  color: #4a4752;
+}
+
+.fbm-sum b {
+  font-weight: 600;
+  color: #18161d;
+}
+
+.fbm-spacer {
+  flex: 1;
+}
+
+.fbm-cancel {
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a4752;
+  cursor: pointer;
+}
+
+.fbm-cancel:hover {
+  background: #f3f2f6;
+}
+
+.fbm-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #e8590c;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+
+.fbm-send:hover:not(:disabled) {
+  background: #cf4f0a;
+}
+
+.fbm-send:disabled {
+  background: #f6c3a6;
+  cursor: not-allowed;
+}
+
+.fbm-warn {
+  font-size: 13px;
+  color: #b42318;
+}
+
+@media (max-width: 900px) {
+  .fbm-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fbm-side {
+    border-left: 0;
+    border-top: 1px solid #ebeaee;
+  }
+
+  .fbm-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fbm-sh {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .fbm-overlay {
+    padding: 0;
+  }
+
+  .fbm {
+    max-height: 100vh;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .fbm-hd,
+  .fbm-main,
+  .fbm-ft {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .fbm-side {
+    padding: 18px 16px 20px;
+  }
+
+  .fbm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fbm-pills {
+    flex-wrap: wrap;
+  }
+
+  /* подвал: итог отдельной строкой, ниже "Отмена" и широкая "Отправить" */
+  .fbm-sum {
+    flex-basis: 100%;
+  }
+
+  .fbm-spacer {
+    display: none;
+  }
+
+  .fbm-send {
+    flex: 1;
+    justify-content: center;
   }
 }
