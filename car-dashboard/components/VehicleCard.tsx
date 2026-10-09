@@ -72,11 +72,14 @@ function LaneCell({
   disabled,
   onSave,
   className = "vc-bar-cell vc-lane",
+  showLabel = true,
 }: {
   location: string | null;
   disabled: boolean;
   onSave: (location: string | null) => void;
   className?: string;
+  // В списке подпись есть в заголовке колонки — в строках только значение.
+  showLabel?: boolean;
 }) {
   const t = useTranslations("vehicleCard");
   const [editing, setEditing] = useState(false);
@@ -93,7 +96,7 @@ function LaneCell({
 
   return (
     <div className={className}>
-      <span className="vc-bar-label">{t("line")}</span>
+      {showLabel && <span className="vc-bar-label">{t("line")}</span>}
       {editing ? (
         <input
           className="vc-lane-input"
@@ -472,7 +475,7 @@ function VehicleRow(props: VehicleCardProps) {
           {source && <span>{AUCTION_NAMES[source]}</span>}
         </div>
       </div>
-      <LaneCell location={car.location} disabled={busy} onSave={(location) => props.onFieldSave({ location })} className="vr-lane" />
+      <LaneCell location={car.location} disabled={busy} onSave={(location) => props.onFieldSave({ location })} className="vr-lane" showLabel={false} />
       <div className="vr-num">{formatMoney(price) ?? <Empty />}</div>
       <div className="vr-num">
         <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => props.onFieldSave({ mmr })} />
