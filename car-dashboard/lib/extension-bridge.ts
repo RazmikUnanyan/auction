@@ -1,6 +1,6 @@
 // Клиентская часть связи дашборд <-> расширение (window.postMessage через
 // content-scripts/dashboard-bridge.js). Используется в ExtensionPairing
-// (автоподключение при открытии дашборда) и ExtensionStatus (страница /extension).
+// (автоподключение при открытии дашборда) и ExtensionStatusBar (статус на главной).
 
 type Reply = { type: string; id?: string; [key: string]: unknown };
 

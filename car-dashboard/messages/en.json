@@ -13,7 +13,7 @@
       "market": "Market",
       "addCar": "Add Car",
       "admin": "Admin",
-      "extension": "Browser extension"
+      "faq": "FAQ"
     },
     "footerHint": "Analysis is available right from the car list — select a car (even just one) and click \"Analysis\".",
     "openMenu": "Open menu",
@@ -503,26 +503,14 @@
     "noExtension": "Extension not detected. Install/reload it and refresh this page."
   },
   "extension": {
-    "navTitle": "Browser extension",
-    "pageTitle": "Browser extension",
-    "pageSubtitle": "Install it once, keep it turned on, and everything connects by itself.",
-    "warningTitle": "This dashboard does not work without the browser extension",
-    "warningText": "The extension is the only way to get cars into the dashboard, to fill in Facebook Marketplace listings and to bring demand, prices and clicks back from Facebook. Without it the dashboard stays empty and the “Sync with Facebook” button is disabled. Just install it and keep it turned on: there is nothing to set up.",
-    "statusTitle": "Your setup status",
-    "detected": "Extension detected: it is installed and turned on.",
-    "notDetected": "Extension not detected.",
-    "notDetectedHint": "Install it from the Chrome Web Store and make sure it's turned on at chrome://extensions. If you just installed it, refresh this page.",
-    "connected": "Extension is connected to your account.",
-    "notConnected": "Extension is not connected to your account yet.",
     "connectAgain": "Connect again",
     "connecting": "Connecting…",
     "justConnected": "Extension connected to your account",
     "storeBtn": "Add to Chrome",
-    "faqTitle": "Something is not working?",
     "faq": [
       {
         "q": "The status says the extension is not detected",
-        "a": "Check that it is installed and turned on at chrome://extensions, then refresh this page (F5). Use the same Chrome profile in which the extension is installed."
+        "a": "Check that it is installed and turned on at chrome://extensions, then refresh the main page (F5). Use the same Chrome profile in which the extension is installed."
       },
       {
         "q": "The status says the extension is not connected",
@@ -534,11 +522,11 @@
       },
       {
         "q": "The “Sync with Facebook” button is grey",
-        "a": "The dashboard cannot see the extension. Check that it is installed and turned on, then refresh this page (F5)."
+        "a": "The dashboard cannot see the extension. Check that it is installed and turned on, then refresh the main page (F5)."
       },
       {
         "q": "Sync says nothing was received",
-        "a": "Chrome must be open and you must be logged in to facebook.com in it. Make sure the status at the top of this page is green and try again in a minute."
+        "a": "Chrome must be open and you must be logged in to facebook.com in it. Make sure the extension status at the top of the main page is green and try again in a minute."
       },
       {
         "q": "Some cars or conversations are missing",
@@ -546,10 +534,16 @@
       },
       {
         "q": "The car did not appear after “+ To Dashboard”",
-        "a": "Open this dashboard once so the extension connects (see the status at the top of this page), then try again."
+        "a": "Open this dashboard once so the extension connects (see the extension status at the top of the main page), then try again."
       }
     ],
-    "needExtensionLink": "Extension required. How to install"
+    "statusChecking": "Checking the browser extension…",
+    "statusOk": "Browser extension installed and connected",
+    "statusMissing": "The browser extension isn’t installed — without it cars don’t get into the dashboard and Facebook listings can’t be filled in.",
+    "statusUnpaired": "The browser extension is installed but not connected to this account.",
+    "faqLink": "FAQ",
+    "faqPageTitle": "FAQ",
+    "faqPageSubtitle": "The browser extension and Facebook sync: what to do if something isn’t working."
   },
   "privacy": {
     "title": "Privacy Policy",

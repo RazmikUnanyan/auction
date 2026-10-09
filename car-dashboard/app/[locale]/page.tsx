@@ -4,7 +4,7 @@ import { ChevronRight, Puzzle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
-import ExtensionRequiredBanner from "@/components/ExtensionRequiredBanner";
+import ExtensionStatusBar from "@/components/ExtensionStatusBar";
 import GuideImage from "@/components/GuideImage";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
@@ -40,7 +40,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="page" style={{ maxWidth: 1500 }}>
-      <ExtensionRequiredBanner />
+      <ExtensionStatusBar email={user.email} />
       <div className="page-header">
         <div>
           <div className="page-title">{t("title")}</div>

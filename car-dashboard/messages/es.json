@@ -13,7 +13,7 @@
       "market": "Mercado",
       "addCar": "Añadir coche",
       "admin": "Admin",
-      "extension": "Extensión"
+      "faq": "FAQ"
     },
     "footerHint": "El análisis está disponible directamente desde la lista de coches — selecciona un coche (puede ser solo uno) y pulsa «Análisis».",
     "openMenu": "Abrir menú",
@@ -503,26 +503,14 @@
     "noExtension": "Extensión no detectada. Instálala o recárgala y actualiza esta página."
   },
   "extension": {
-    "navTitle": "Extensión",
-    "pageTitle": "Extensión del navegador",
-    "pageSubtitle": "Instálala una vez y mantenla activada; todo lo demás se conecta solo.",
-    "warningTitle": "Este panel no funciona sin la extensión del navegador",
-    "warningText": "La extensión es la única forma de añadir coches al panel, rellenar los anuncios de Facebook Marketplace y traer de vuelta la demanda, los precios y los clics de Facebook. Sin ella el panel queda vacío y el botón «Sincronizar con Facebook» está desactivado. Solo instálala y déjala activada: no hay nada que configurar.",
-    "statusTitle": "Estado de tu configuración",
-    "detected": "Extensión detectada: está instalada y activada.",
-    "notDetected": "Extensión no detectada.",
-    "notDetectedHint": "Instálala desde Chrome Web Store y comprueba que esté activada en chrome://extensions. Si acabas de instalarla, actualiza esta página.",
-    "connected": "La extensión está conectada a tu cuenta.",
-    "notConnected": "La extensión aún no está conectada a tu cuenta.",
     "connectAgain": "Conectar de nuevo",
     "connecting": "Conectando…",
     "justConnected": "Extensión conectada a tu cuenta",
     "storeBtn": "Añadir a Chrome",
-    "faqTitle": "¿Algo no funciona?",
     "faq": [
       {
         "q": "El estado dice que no se detecta la extensión",
-        "a": "Comprueba que está instalada y activada en chrome://extensions y actualiza esta página (F5). Usa el mismo perfil de Chrome en el que está instalada."
+        "a": "Comprueba que está instalada y activada en chrome://extensions y actualiza la página principal (F5). Usa el mismo perfil de Chrome en el que está instalada."
       },
       {
         "q": "El estado dice que la extensión no está conectada",
@@ -534,11 +522,11 @@
       },
       {
         "q": "El botón «Sincronizar con Facebook» está gris",
-        "a": "El panel no ve la extensión. Comprueba que está instalada y activada y actualiza esta página (F5)."
+        "a": "El panel no ve la extensión. Comprueba que está instalada y activada y actualiza la página principal (F5)."
       },
       {
         "q": "La sincronización dice que no se recibió nada",
-        "a": "Chrome debe estar abierto y debes haber iniciado sesión en facebook.com en él. Comprueba que el estado de arriba está en verde e inténtalo de nuevo en un minuto."
+        "a": "Chrome debe estar abierto y debes haber iniciado sesión en facebook.com en él. Comprueba que el estado de la extensión arriba en la página principal está en verde e inténtalo de nuevo en un minuto."
       },
       {
         "q": "Faltan algunos coches o conversaciones",
@@ -546,10 +534,16 @@
       },
       {
         "q": "El coche no apareció tras «+ Al Dashboard»",
-        "a": "Abre este panel una vez para que la extensión se conecte (mira el estado de arriba) e inténtalo de nuevo."
+        "a": "Abre este panel una vez para que la extensión se conecte (mira el estado de la extensión arriba en la página principal) e inténtalo de nuevo."
       }
     ],
-    "needExtensionLink": "Se necesita la extensión. Cómo instalarla"
+    "statusChecking": "Comprobando la extensión del navegador…",
+    "statusOk": "Extensión del navegador instalada y conectada",
+    "statusMissing": "La extensión del navegador no está instalada: sin ella los autos no llegan al panel y no se pueden rellenar los anuncios de Facebook.",
+    "statusUnpaired": "La extensión del navegador está instalada, pero no está conectada a esta cuenta.",
+    "faqLink": "FAQ",
+    "faqPageTitle": "FAQ",
+    "faqPageSubtitle": "La extensión del navegador y la sincronización con Facebook: qué hacer si algo no funciona."
   },
   "privacy": {
     "title": "Política de privacidad",
