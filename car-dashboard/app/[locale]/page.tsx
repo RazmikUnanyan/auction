@@ -40,12 +40,13 @@ export default async function DashboardPage() {
 
   return (
     <main className="page" style={{ maxWidth: 1500 }}>
-      <ExtensionStatusBar email={user.email} />
       <div className="page-header">
         <div>
           <div className="page-title">{t("title")}</div>
           <div className="page-subtitle">{t("subtitleCount", { count: parsed.length })}</div>
         </div>
+        {/* Статус расширения — справа от заголовка (page-header раскладывает по краям). */}
+        <ExtensionStatusBar email={user.email} />
       </div>
 
       {/* "Sync with Facebook" на дашборде временно скрыта: она зависит от
