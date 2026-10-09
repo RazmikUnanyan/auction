@@ -86,13 +86,6 @@ export default async function DashboardPage() {
         />
       </details>
 
-      <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 8 }}>
-        {t("hint")}
-      </div>
-      <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>
-        {t("supportedAuctions")}
-      </div>
-
       <div>
         <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}
           analysisSettings={{ bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr, targetMarkupOverCost: analysisSettings.targetMarkupOverCost }}
