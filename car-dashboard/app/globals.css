@@ -1310,14 +1310,17 @@ a.vc-source:hover {
   transition: background 0.15s, color 0.15s;
 }
 
+/* Публикация в Facebook — оранжевая, как во всём продукте (чуть спокойнее яркого). */
 .vc-btn--primary {
-  background: var(--accent);
+  border-color: #e0662b;
+  background: #e0662b;
   font-weight: 700;
-  color: var(--on-accent);
+  color: #fff;
 }
 
 .vc-btn--primary:hover {
-  background: #5a5380;
+  border-color: #c9561f;
+  background: #c9561f;
 }
 
 .vc-btn--secondary {
@@ -2182,13 +2185,14 @@ a.vc-source:hover {
 }
 
 .vr-icon--primary {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: #e0662b;
+  background: #e0662b;
   color: #fff;
 }
 
 .vr-icon--primary:hover {
-  background: #5a5380;
+  border-color: #c9561f;
+  background: #c9561f;
   color: #fff;
 }
 
