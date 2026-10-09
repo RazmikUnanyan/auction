@@ -295,7 +295,7 @@
       "send": "Send to Facebook",
       "photoEditErrorFallback": "Failed to process the photo",
       "photosTitle": "Listing photos",
-      "photosHint": "Click a photo to add it to the listing. Use the button on a selected photo to replace its background.",
+      "photosHint": "Click a thumbnail to view the photo. Tick its corner or use “Add to listing” — the first photo you add becomes the cover.",
       "noPhotos": "This car has no photos, so the listing will be sent without them.",
       "selectedPill": "{selected} of {total} selected",
       "backgroundsPill": "{count}/{max} backgrounds",
@@ -310,7 +310,12 @@
       "detailsHint": "Filled in for you — fix anything that’s off.",
       "descriptionTitle": "Description",
       "summary": "<b>{photos}</b> {photos, plural, one {photo} other {photos}} · <b>{processed}</b> with new background",
-      "selectPhotoWarning": "Select at least one photo"
+      "selectPhotoWarning": "Select at least one photo",
+      "addToListing": "Add to listing",
+      "inListing": "In listing",
+      "removeFromListing": "Remove from listing",
+      "prevPhoto": "Previous photo",
+      "nextPhoto": "Next photo"
     },
     "modalTitle": "Run analysis",
     "removeAnalysis": "Remove analysis"

@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertCircle, Loader2, RotateCw, Sparkles, X } from "lucide-react";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, Loader2, Plus, RotateCw, Sparkles, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { buildHeaderLines } from "@/lib/description";
 
 // Публикация машины в Facebook Marketplace — один экран (макет "Publish to
-// Facebook 2c"): слева фото (выбор кликом, порядок = порядок в объявлении,
-// первое — обложка; на выбранном фото можно заменить фон), справа данные
-// машины и описание, внизу — итог и "Отправить в Facebook".
+// Facebook 2c"): слева просмотр фото — большое фото и лента миниатюр под ним
+// (клик по миниатюре — посмотреть, отметка в углу — добавить в объявление;
+// порядок добавления = порядок в объявлении, первое — обложка; на большом
+// фото можно заменить фон), справа данные машины и описание, внизу — итог и
+// "Отправить в Facebook".
 
 // Порядок — как в макете (две колонки, VIN во всю ширину последним).
 const EDITABLE_FIELDS = [
@@ -93,6 +95,9 @@ export default function PublishToFacebookModal({
     // Индексы выбранных фото в порядке клика — так они и уйдут в объявление,
     // первое станет обложкой (расширение сохраняет порядок, см. fb-fill.js).
     const [selected, setSelected] = useState<number[]>([]);
+    // Фото, открытое в большом просмотре (индекс в car.images).
+    const [active, setActive] = useState(0);
+    const thumbsRef = useRef<HTMLDivElement>(null);
     const [photoEdits, setPhotoEdits] = useState<Record<number, PhotoEditState>>({});
     const [sending, setSending] = useState(false);
     const [sendError, setSendError] = useState<string | null>(null);
@@ -126,6 +131,7 @@ export default function PublishToFacebookModal({
                 setFields(initialFields);
                 setDescription(data.description ?? "");
                 setSelected([]);
+                setActive(0);
 
                 // Автогенерация один раз при открытии, только если у машины ещё нет
                 // сохранённого описания — не перезаписываем то, что уже есть/отредактировано.
@@ -143,6 +149,32 @@ export default function PublishToFacebookModal({
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [carId]);
+
+    const photoCount = car?.images.length ?? 0;
+
+    function step(delta: number) {
+        if (photoCount < 2) return;
+        setActive((a) => (a + delta + photoCount) % photoCount);
+    }
+
+    // Листание стрелками ← → — кроме случаев, когда печатают в поле.
+    useEffect(() => {
+        if (photoCount < 2) return;
+        function onKeyDown(e: KeyboardEvent) {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            const el = e.target as HTMLElement | null;
+            if (el && el.closest("input, textarea, select, [contenteditable]")) return;
+            e.preventDefault();
+            setActive((a) => (a + (e.key === "ArrowLeft" ? -1 : 1) + photoCount) % photoCount);
+        }
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [photoCount]);
+
+    // Активная миниатюра всегда в видимой части ленты.
+    useEffect(() => {
+        thumbsRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }, [active]);
 
     async function generateDescription(overrideFields?: FieldState, overrideTitleStatus?: string | null) {
         const f = overrideFields ?? fields;
@@ -296,6 +328,12 @@ export default function PublishToFacebookModal({
               .join(" · ")
         : "";
 
+    // Фото с новым фоном показываем вместо оригинала.
+    function photoSrc(i: number): string {
+        const edit = photoEdits[i];
+        return edit?.status === "done" && edit.useProcessed && edit.dataUrl ? edit.dataUrl : car?.images[i] ?? "";
+    }
+
     function backgroundButton(i: number) {
         const e = photoEdits[i];
         const marked = isMarked(i);
@@ -382,39 +420,88 @@ export default function PublishToFacebookModal({
                                     )}
                                 </div>
 
-                                {hasPhotos && (
-                                    <div className="fbm-grid">
-                                        {car.images.map((src, i) => {
-                                            const order = selected.indexOf(i);
-                                            const on = order >= 0;
-                                            const edit = photoEdits[i];
-                                            const shown = edit?.status === "done" && edit.useProcessed && edit.dataUrl ? edit.dataUrl : src;
-                                            return (
-                                                <div
-                                                    key={i}
-                                                    role="button"
-                                                    tabIndex={0}
-                                                    aria-pressed={on}
-                                                    aria-label={t("photoLabel", { n: i + 1 })}
-                                                    className={"fbm-tile" + (on ? " is-on" : "")}
-                                                    onClick={() => toggleImage(i)}
-                                                    onKeyDown={(ev) => {
-                                                        if (ev.key === "Enter" || ev.key === " ") {
-                                                            ev.preventDefault();
-                                                            toggleImage(i);
-                                                        }
-                                                    }}
-                                                >
-                                                    {/* eslint-disable-next-line @next/next/no-img-element -- фото с CDN аукциона / data: URL из ИИ, next/image тут не подходит */}
-                                                    <img src={shown} alt="" />
-                                                    {on ? <span className="fbm-num">{order + 1}</span> : <span className="fbm-box" />}
-                                                    {order === 0 && <span className="fbm-cover">{t("cover")}</span>}
+                                {hasPhotos && (() => {
+                                    const i = Math.min(active, car.images.length - 1);
+                                    const order = selected.indexOf(i);
+                                    const on = order >= 0;
+                                    return (
+                                        <div className="fbm-viewer">
+                                            <div className="fbm-stage">
+                                                {/* eslint-disable-next-line @next/next/no-img-element -- фото с CDN аукциона / data: URL из ИИ, next/image тут не подходит */}
+                                                <img src={photoSrc(i)} alt={t("photoLabel", { n: i + 1 })} />
+                                                {on && <span className="fbm-num">{order + 1}</span>}
+                                                {order === 0 && <span className="fbm-cover">{t("cover")}</span>}
+                                                <span className="fbm-counter">
+                                                    {i + 1} / {car.images.length}
+                                                </span>
+                                                {car.images.length > 1 && (
+                                                    <>
+                                                        <button type="button" className="fbm-nav is-prev" onClick={() => step(-1)} aria-label={t("prevPhoto")} title={t("prevPhoto")}>
+                                                            <ChevronLeft size={20} />
+                                                        </button>
+                                                        <button type="button" className="fbm-nav is-next" onClick={() => step(1)} aria-label={t("nextPhoto")} title={t("nextPhoto")}>
+                                                            <ChevronRight size={20} />
+                                                        </button>
+                                                    </>
+                                                )}
+                                                <div className="fbm-stage-actions">
+                                                    <button
+                                                        type="button"
+                                                        className={"fbm-pick" + (on ? " is-on" : "")}
+                                                        onClick={() => toggleImage(i)}
+                                                        aria-pressed={on}
+                                                        title={on ? t("removeFromListing") : undefined}
+                                                    >
+                                                        {on ? <Check size={15} /> : <Plus size={15} />}
+                                                        {on ? t("inListing") : t("addToListing")}
+                                                    </button>
                                                     {on && backgroundButton(i)}
                                                 </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
+                                            </div>
+
+                                            <div className="fbm-thumbs" ref={thumbsRef}>
+                                                {car.images.map((_, j) => {
+                                                    const thumbOrder = selected.indexOf(j);
+                                                    const thumbOn = thumbOrder >= 0;
+                                                    const processed = photoEdits[j]?.status === "done" && photoEdits[j]?.useProcessed;
+                                                    return (
+                                                        <div
+                                                            key={j}
+                                                            data-i={j}
+                                                            className={"fbm-thumb" + (j === i ? " is-active" : "") + (thumbOn ? " is-on" : "")}
+                                                        >
+                                                            <button
+                                                                type="button"
+                                                                className="fbm-thumb-view"
+                                                                onClick={() => setActive(j)}
+                                                                aria-label={t("photoLabel", { n: j + 1 })}
+                                                                aria-current={j === i}
+                                                            >
+                                                                {/* eslint-disable-next-line @next/next/no-img-element -- фото с CDN аукциона / data: URL из ИИ, next/image тут не подходит */}
+                                                                <img src={photoSrc(j)} alt="" loading="lazy" />
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className={"fbm-thumb-check" + (thumbOn ? " is-on" : "")}
+                                                                onClick={() => toggleImage(j)}
+                                                                aria-pressed={thumbOn}
+                                                                aria-label={thumbOn ? t("removeFromListing") : t("addToListing")}
+                                                                title={thumbOn ? t("removeFromListing") : t("addToListing")}
+                                                            >
+                                                                {thumbOn ? thumbOrder + 1 : null}
+                                                            </button>
+                                                            {processed && (
+                                                                <span className="fbm-thumb-bg" aria-hidden="true">
+                                                                    <Sparkles size={10} />
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
 
                                 {hasPhotos && <span className="fbm-sub fbm-note">{t("backgroundNote", { max: maxBackgrounds })}</span>}
                             </div>
