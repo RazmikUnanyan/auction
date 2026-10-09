@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
     // ID объявления, если его не удалось поймать в момент публикации (см.
     // /api/cars/[id]/fb-listing) — дописываем только пустой, не перезаписываем.
     const listingId = typeof raw.listingId === "string" && /^\d{5,25}$/.test(raw.listingId) ? raw.listingId : null;
-    if (listingId && !cars.find((c) => c.id === carId)?.fbListingId) {
+    if (listingId && !cars.find((c) => c.id === carId)?.fbListingId && !cars.some((c) => c.fbListingId === listingId)) {
       await prisma.car.updateMany({ where: { id: carId, userId, fbListingId: null }, data: { fbListingId: listingId } });
     }
     if (await recordFbPrice(userId, carId, price)) priceUpdates++;

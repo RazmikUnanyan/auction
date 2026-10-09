@@ -55,10 +55,12 @@ function parseCard(card) {
   // "34 clicks on listing" — просмотры страницы объявления за последние 14 дней.
   const m = (card.innerText || '').match(/(\d[\d,]*)\s+clicks?\s+on\s+listing/i);
   // ID объявления — из ссылки на него внутри карточки или вокруг неё, если
-  // Facebook её отрисовал; дашборд дописывает его машине, у которой ID ещё нет.
+  // Facebook её отрисовал; обычно ссылки нет, и ID берём по названию из данных
+  // страницы (fb-listing-ids.js). Дашборд дописывает его машине без ID.
   const link = card.querySelector('a[href*="/marketplace/item/"]') || card.closest('a[href*="/marketplace/item/"]');
   const idMatch = link && link.getAttribute('href').match(/\/marketplace\/item\/(\d+)/);
-  return { title, price: Math.min(...prices), clicks: m ? Number(m[1].replace(/,/g, '')) : undefined, listingId: idMatch ? idMatch[1] : undefined };
+  const listingId = idMatch ? idMatch[1] : (typeof fbListingIdForTitle === 'function' ? fbListingIdForTitle(title) : null);
+  return { title, price: Math.min(...prices), clicks: m ? Number(m[1].replace(/,/g, '')) : undefined, listingId: listingId || undefined };
 }
 
 function collectListings() {

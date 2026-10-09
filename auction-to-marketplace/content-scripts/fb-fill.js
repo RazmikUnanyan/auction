@@ -356,6 +356,8 @@ async function fillForm() {
     }
   }
 
+  publishCarTitle = [carData.year, carData.make, carData.model].filter(Boolean).join(' ') || null;
+
   await sleep(1500);
 
   // Оборачиваем каждое поле отдельно: падение на одном (неожиданная ошибка,
@@ -462,13 +464,16 @@ async function loadCarData() {
 // (например, Facebook не пропустил форму) ничего не меняет.
 const PUBLISH_LABEL = /^(publish|publicar|опубликовать)$/i;
 const publishCarId = new URLSearchParams(window.location.search).get('fillFromApp');
+// "2018 Ford Focus" — по нему background.js находит ID объявления, если
+// Facebook после публикации ушёл не на само объявление (см. fillForm).
+let publishCarTitle = null;
 if (publishCarId) {
   document.addEventListener('click', (e) => {
     const btn = e.target instanceof Element ? e.target.closest('[role="button"], button') : null;
     if (!btn) return;
     const label = (btn.getAttribute('aria-label') || btn.textContent || '').trim();
     if (!PUBLISH_LABEL.test(label)) return;
-    chrome.runtime.sendMessage({ type: 'FB_PUBLISH_CLICKED', carId: publishCarId }, () => void chrome.runtime.lastError);
+    chrome.runtime.sendMessage({ type: 'FB_PUBLISH_CLICKED', carId: publishCarId, title: publishCarTitle }, () => void chrome.runtime.lastError);
   }, true);
 }
 

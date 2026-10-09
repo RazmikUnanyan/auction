@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "0.17.3",
+  "version": "0.18.0",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs", "alarms"],
   "host_permissions": [
@@ -46,6 +46,17 @@
       "exclude_matches": ["https://vehiclehistservice.manheim.com/*"],
       "js": ["content-scripts/manheim.js", "content-scripts/save-to-dashboard-button.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.facebook.com/marketplace/*"],
+      "js": ["content-scripts/fb-listing-ids-main.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.facebook.com/marketplace/*"],
+      "js": ["content-scripts/fb-listing-ids.js"],
+      "run_at": "document_start"
     },
     {
       "matches": ["https://www.facebook.com/marketplace/create/vehicle*"],

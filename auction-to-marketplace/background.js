@@ -229,25 +229,100 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
   const m = changeInfo.url.match(/facebook\.com\/marketplace\/item\/(\d+)/);
   // Ушли не на Facebook (закрыли форму, набрав другой адрес) — не публикация.
   if (!m && !/^https:\/\/www\.facebook\.com\//.test(changeInfo.url)) return;
-  markCarPublished(entry.carId, m ? m[1] : null);
+  await markCarPublished(entry.carId, m ? m[1] : null);
+  // Обычно Facebook уходит на "Ваши объявления", а не на само объявление —
+  // тогда ID ищем по названию машины в данных, которые эта вкладка загрузит
+  // (FB_LISTING_IDS от content-scripts/fb-listing-ids.js).
+  if (!m && entry.title) {
+    const { awaitingListingIds = {} } = await chrome.storage.session.get('awaitingListingIds');
+    awaitingListingIds[tabId] = { carId: entry.carId, title: entry.title, since: Date.now() };
+    await chrome.storage.session.set({ awaitingListingIds });
+    await resolveAwaitingListingId(tabId);
+  }
 });
 
+// ---------- ID объявления по названию, если его не было в адресе ----------
+// Пока вкладка публикует или ждёт ID, копим все пары ID → название, которые
+// она увидела (в т.ч. ответ Facebook на сам Publish), — в storage.session,
+// чтобы пережить перезапуск воркера.
+const MAX_TAB_LISTINGS = 300;
+
+const normListingTitle = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Подходит объявление, в названии которого есть все слова "год марка модель"
+// машины (как matchCarByTitle в дашборде). Из подходящих — самое новое: ID
+// Marketplace растут со временем, а у только что опубликованного он последний.
+function pickListingId(listings, carTitle) {
+  const words = normListingTitle(carTitle).split(' ').filter(Boolean);
+  if (!words.length) return null;
+  let best = null;
+  for (const l of listings) {
+    const have = new Set(normListingTitle(l.title).split(' '));
+    if (!words.every(w => have.has(w))) continue;
+    if (!best || BigInt(l.id) > BigInt(best)) best = l.id;
+  }
+  return best;
+}
+
+async function resolveAwaitingListingId(tabId) {
+  const { awaitingListingIds = {}, tabListingIds = {} } = await chrome.storage.session.get(['awaitingListingIds', 'tabListingIds']);
+  const entry = awaitingListingIds[tabId];
+  if (!entry) return;
+  if (Date.now() - entry.since > PUBLISH_WAIT_MS) {
+    delete awaitingListingIds[tabId];
+    delete tabListingIds[tabId];
+    await chrome.storage.session.set({ awaitingListingIds, tabListingIds });
+    return;
+  }
+  const id = pickListingId(tabListingIds[tabId] || [], entry.title);
+  if (!id) return;
+  delete awaitingListingIds[tabId];
+  delete tabListingIds[tabId];
+  await chrome.storage.session.set({ awaitingListingIds, tabListingIds });
+  await markCarPublished(entry.carId, id);
+}
+
+async function rememberTabListingIds(tabId, listings) {
+  const [{ awaitingListingIds = {}, tabListingIds = {} }, pending] = await Promise.all([
+    chrome.storage.session.get(['awaitingListingIds', 'tabListingIds']),
+    getPendingPublishes()
+  ]);
+  if (!pending[tabId] && !awaitingListingIds[tabId]) return;
+  const known = tabListingIds[tabId] || [];
+  const fresh = listings.filter(l => l && /^\d{5,25}$/.test(String(l.id)) && typeof l.title === 'string' && !known.some(k => k.id === l.id))
+    .map(l => ({ id: String(l.id), title: l.title.slice(0, 200) }));
+  if (!fresh.length) return;
+  tabListingIds[tabId] = known.concat(fresh).slice(-MAX_TAB_LISTINGS);
+  await chrome.storage.session.set({ tabListingIds });
+  await resolveAwaitingListingId(tabId);
+}
+
 chrome.tabs.onRemoved.addListener(async (tabId) => {
-  const pending = await getPendingPublishes();
-  if (!pending[tabId]) return;
+  const [pending, { awaitingListingIds = {}, tabListingIds = {} }] = await Promise.all([
+    getPendingPublishes(),
+    chrome.storage.session.get(['awaitingListingIds', 'tabListingIds'])
+  ]);
+  if (!pending[tabId] && !awaitingListingIds[tabId] && !tabListingIds[tabId]) return;
   delete pending[tabId];
-  await chrome.storage.session.set({ pendingPublishes: pending });
+  delete awaitingListingIds[tabId];
+  delete tabListingIds[tabId];
+  await chrome.storage.session.set({ pendingPublishes: pending, awaitingListingIds, tabListingIds });
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === 'FB_PUBLISH_CLICKED' && sender.tab && typeof msg.carId === 'string') {
     (async () => {
       const pending = await getPendingPublishes();
-      pending[sender.tab.id] = { carId: msg.carId, clickedAt: Date.now() };
+      pending[sender.tab.id] = { carId: msg.carId, title: typeof msg.title === 'string' ? msg.title : null, clickedAt: Date.now() };
       await chrome.storage.session.set({ pendingPublishes: pending });
       sendResponse({ ok: true });
     })();
     return true;
+  }
+
+  if (msg && msg.type === 'FB_LISTING_IDS' && sender.tab && Array.isArray(msg.listings)) {
+    rememberTabListingIds(sender.tab.id, msg.listings);
+    return;
   }
 
   if (msg && msg.type === 'SAVE_CAR_TO_DASHBOARD') {

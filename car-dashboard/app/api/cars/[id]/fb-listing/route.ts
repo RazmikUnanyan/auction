@@ -39,7 +39,13 @@ export async function POST(
   // Статус двигаем только из "new": проданную машину повторная публикация
   // не "распродаёт" обратно, а у уже опубликованной сохраняется listedAt.
   const data: { fbListingId?: string; status?: string; listedAt?: Date } = {};
-  if (listingId) data.fbListingId = listingId;
+  // ID, найденный расширением по названию (а не из адреса), теоретически может
+  // оказаться объявлением другой машины с тем же названием — уже занятый ID
+  // другой машине не отдаём.
+  const takenByOther = listingId
+    ? await prisma.car.findFirst({ where: { userId, fbListingId: listingId, NOT: { id } }, select: { id: true } })
+    : null;
+  if (listingId && !takenByOther) data.fbListingId = listingId;
   if (car.status === "new") {
     data.status = "listed";
     data.listedAt = new Date();
@@ -47,5 +53,5 @@ export async function POST(
   if (Object.keys(data).length) {
     await prisma.car.update({ where: { id }, data });
   }
-  return NextResponse.json({ ok: true, status: data.status ?? car.status, listingId }, { headers: CORS_HEADERS });
+  return NextResponse.json({ ok: true, status: data.status ?? car.status, listingId: data.fbListingId ?? null }, { headers: CORS_HEADERS });
 }
