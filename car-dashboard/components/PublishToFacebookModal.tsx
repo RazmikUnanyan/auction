@@ -269,7 +269,9 @@ export default function PublishToFacebookModal({
             });
             if (!upload.ok) {
                 const detail = await upload.json().catch(() => null);
-                console.error("[publish] не удалось сохранить фото с новым фоном:", detail?.error ?? upload.status);
+                // warn, а не error: в dev Next.js показывает console.error красным
+                // оверлеем поверх страницы, а ошибку пользователь и так видит на фото.
+                console.warn("[publish] не удалось сохранить фото с новым фоном:", detail?.error ?? upload.status);
                 throw new Error(t("photoSaveError"));
             }
             const { url } = (await upload.json()) as { url: string };
