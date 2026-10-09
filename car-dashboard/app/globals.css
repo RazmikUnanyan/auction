@@ -1484,6 +1484,17 @@ a.vc-source:hover {
   margin-right: 4px;
 }
 
+/* логотип AutoCheck вместо подписи (public/autocheck-logo.png) */
+.vc-ac-logo {
+  display: block;
+  flex: none;
+  height: 20px;
+  width: auto;
+  max-width: 140px;
+  margin-right: 4px;
+  object-fit: contain;
+}
+
 .vc-chip {
   display: inline-flex;
   align-items: center;

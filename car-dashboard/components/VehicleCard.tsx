@@ -243,12 +243,26 @@ function shortText(text: string): string {
   return text.length > CHIP_MAX_CHARS ? text.slice(0, CHIP_MAX_CHARS - 1).trimEnd() + "…" : text;
 }
 
+// Логотип AutoCheck вместо подписи — файл кладётся в public/. Пока файла нет
+// (или он не загрузился) — показываем текстовую подпись, как раньше.
+const AUTOCHECK_LOGO_SRC = "/autocheck-logo.png";
+
+function AutoCheckLogo() {
+  const t = useTranslations("vehicleCard");
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="vc-section-label">{t("autocheck")}</span>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- маленький статичный логотип из public/, next/image тут не нужен
+    <img src={AUTOCHECK_LOGO_SRC} alt={t("autocheck")} className="vc-ac-logo" onError={() => setFailed(true)} />
+  );
+}
+
 // AutoCheck: полоса с чипами и кнопкой "показать/скрыть отчёт"; отчёт — по
-// строке на пункт (открыт по умолчанию). Проблемные пункты — с красной точкой
+// строке на пункт (свёрнут по умолчанию). Проблемные пункты — с красной точкой
 // и первыми.
 function AutoCheckSection({ car, onOpenReport }: { car: CarWithParsed; onOpenReport: () => void }) {
   const t = useTranslations("vehicleCard");
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const { tiles, hasData } = buildAutoCheckTiles(car);
   const withValue = tiles.filter((tile) => tile.value !== null);
   const chips = withValue.slice(0, MAX_CHIPS);
@@ -257,7 +271,7 @@ function AutoCheckSection({ car, onOpenReport }: { car: CarWithParsed; onOpenRep
   return (
     <div className="vc-ac">
       <div className="vc-ac-bar">
-        <span className="vc-section-label">{t("autocheck")}</span>
+        <AutoCheckLogo />
         {hasData ? (
           <>
             {chips.map((tile) => (
