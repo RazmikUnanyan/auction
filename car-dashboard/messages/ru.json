@@ -126,7 +126,11 @@
     "sortAsc": "По возрастанию",
     "sortDesc": "По убыванию",
     "selectAll": "Выбрать все",
-    "selectCar": "Выбрать машину"
+    "selectCar": "Выбрать машину",
+    "viewLabel": "Вид",
+    "viewHorizontal": "Широкие карточки",
+    "viewVertical": "Сетка",
+    "viewList": "Список"
   },
   "autocheck": {
     "badgeYes": "✓ Есть",

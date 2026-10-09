@@ -126,7 +126,11 @@
     "sortAsc": "Ascending",
     "sortDesc": "Descending",
     "selectAll": "Select all",
-    "selectCar": "Select car"
+    "selectCar": "Select car",
+    "viewLabel": "View",
+    "viewHorizontal": "Wide cards",
+    "viewVertical": "Grid",
+    "viewList": "List"
   },
   "autocheck": {
     "badgeYes": "✓ Yes",

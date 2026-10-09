@@ -14,8 +14,16 @@ import CarThumb from "@/components/ui/CarThumb";
 // верхняя полоса (Lane/Run, номер, пробег, статус, меню), строка с фото,
 // названием и действиями, сетка цифр (Оценка / Ставка / Прогноз), полоса
 // AutoCheck с чипами и раскрывающимся отчётом; справа — заметки.
+//
+// Три вида (переключатель в CarTable):
+//  - "horizontal" — широкая карточка на всю строку;
+//  - "vertical"   — та же разметка, сложенная в колонку (сетка из карточек);
+//  - "list"       — компактная строка как в таблице (без AutoCheck и заметок),
+//                   заголовки колонок — VehicleListHeader.
 
 export const STATUS_VALUES = ["new", "listed", "sold"] as const;
+
+export type CarsLayout = "horizontal" | "vertical" | "list";
 
 function formatMoney(value: number | null | undefined): string | null {
   if (value === null || value === undefined || Number.isNaN(value)) return null;
@@ -27,7 +35,7 @@ function Empty() {
 }
 
 // VIN в верхней полосе — последние 6 знаков (их сверяют на аукционе); копируется VIN целиком.
-function StockCell({ vin }: { vin: string }) {
+function StockCell({ vin, className = "vc-bar-cell" }: { vin: string; className?: string }) {
   const t = useTranslations("vehicleCard");
   const [copied, setCopied] = useState(false);
 
@@ -42,7 +50,7 @@ function StockCell({ vin }: { vin: string }) {
   }
 
   return (
-    <div className="vc-bar-cell">
+    <div className={className}>
       <span className="vc-bar-label">{t("stock")}</span>
       <span>{vin.slice(-6)}</span>
       <button
@@ -59,7 +67,17 @@ function StockCell({ vin }: { vin: string }) {
 }
 
 // Lane/Run — клик переключает в поле ввода; Enter/уход фокуса — сохранить, Esc — отмена.
-function LaneCell({ location, disabled, onSave }: { location: string | null; disabled: boolean; onSave: (location: string | null) => void }) {
+function LaneCell({
+  location,
+  disabled,
+  onSave,
+  className = "vc-bar-cell vc-lane",
+}: {
+  location: string | null;
+  disabled: boolean;
+  onSave: (location: string | null) => void;
+  className?: string;
+}) {
   const t = useTranslations("vehicleCard");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -74,7 +92,7 @@ function LaneCell({ location, disabled, onSave }: { location: string | null; dis
   }
 
   return (
-    <div className="vc-bar-cell vc-lane">
+    <div className={className}>
       <span className="vc-bar-label">{t("line")}</span>
       {editing ? (
         <input
@@ -366,7 +384,149 @@ function Metric({ label, className, children }: { label: string; className?: str
   );
 }
 
-export default function VehicleCard({
+// Заголовки колонок для вида "список" — колонки те же, что у VehicleRow (CSS .vr).
+export function VehicleListHeader() {
+  const t = useTranslations("vehicleCard");
+  const tTable = useTranslations("carTable");
+  return (
+    <div className="vr vr-head" aria-hidden="true">
+      <span />
+      <span />
+      <span>{tTable("headers.car")}</span>
+      <span>{t("line")}</span>
+      <span className="vr-num">{t("price")}</span>
+      <span className="vr-num">{t("mmr")}</span>
+      <span className="vr-num vr-bid">{t("minBid")}</span>
+      <span className="vr-num vr-bid vr-max">{t("maxBid")}</span>
+      <span className="vr-num">{t("expectedProfit")}</span>
+      <span>{t("risk")}</span>
+      <span className="vr-num">{t("demand")}</span>
+      <span>{t("status")}</span>
+      <span />
+    </div>
+  );
+}
+
+type VehicleCardProps = {
+  car: CarWithParsed;
+  price: number;
+  demand: number | null; // null — у машины нет объявления и диалогов, спрос не показываем
+  selected: boolean;
+  busy: boolean;
+  layout?: CarsLayout;
+  onToggleSelect: () => void;
+  onStatusChange: (status: string) => void;
+  onFieldSave: (patch: { mmr: string | null } | { location: string | null }) => void;
+  onNotesSave: (notes: string | null) => void;
+  onPublish: () => void;
+  onDelete: () => void;
+  onOpenRisk: () => void;
+  onOpenDemand: () => void;
+  onOpenAutoCheck: () => void;
+  onSearchSimilar: () => void;
+};
+
+function StatusSelect({ status, disabled, onChange, className }: { status: string; disabled: boolean; onChange: (s: string) => void; className: string }) {
+  const t = useTranslations("vehicleCard");
+  const tStatus = useTranslations("statuses");
+  return (
+    <div className={className}>
+      <select className="vc-status" value={status} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-label={t("status")}>
+        {STATUS_VALUES.map((v) => (
+          <option key={v} value={v}>
+            {tStatus(v)}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={14} className="vc-status-chevron" />
+    </div>
+  );
+}
+
+// Вид "список": одна компактная строка на машину. Удаление — отдельной кнопкой
+// (выпадающее меню обрезалось бы в прокручиваемом списке); у удаления и так
+// есть "Отменить".
+function VehicleRow(props: VehicleCardProps) {
+  const { car, price, demand, selected, busy } = props;
+  const t = useTranslations("vehicleCard");
+  const tRisk = useTranslations("riskLevels");
+  const tAnalysis = useTranslations("analysis");
+  const profit = car.aiExpectedProfit;
+  const profitText = formatMoney(profit);
+  const source = auctionSource(car.sourceUrl);
+
+  return (
+    <div className={"vr" + (selected ? " is-selected" : "")}>
+      <input type="checkbox" className="vc-check" checked={selected} onChange={props.onToggleSelect} aria-label={t("select")} />
+      <CarThumb carId={car.id} className="vr-photo" />
+      <div className="vr-car">
+        <div className="vr-title-row">
+          <Link href={`/cars/${car.id}`} className="vr-title">
+            {car.year} {car.make} {car.model}
+          </Link>
+          {car.trim && <span className="vr-trim" title={car.trim}>{car.trim}</span>}
+        </div>
+        <div className="vr-meta">
+          {car.vin && <StockCell vin={car.vin} className="vr-vin" />}
+          {car.mileage && <span>{Number(car.mileage).toLocaleString()} mi</span>}
+          {source && <span>{AUCTION_NAMES[source]}</span>}
+        </div>
+      </div>
+      <LaneCell location={car.location} disabled={busy} onSave={(location) => props.onFieldSave({ location })} className="vr-lane" />
+      <div className="vr-num">{formatMoney(price) ?? <Empty />}</div>
+      <div className="vr-num">
+        <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => props.onFieldSave({ mmr })} />
+      </div>
+      <div className="vr-num vr-bid">{formatMoney(car.aiMinBid) ?? <Empty />}</div>
+      <div className="vr-num vr-bid vr-max">{formatMoney(car.aiMaxBid) ?? <Empty />}</div>
+      <div className={"vr-num" + (profitText ? ((profit ?? 0) >= 0 ? " vr-profit" : " vr-loss") : "")}>
+        {profitText ? ((profit ?? 0) < 0 ? `−${formatMoney(Math.abs(profit ?? 0))}` : profitText) : <Empty />}
+      </div>
+      <div>
+        {car.aiRiskLevel ? (
+          <button
+            type="button"
+            className={"vc-risk" + (car.aiRiskLevel === "high" ? " is-high" : "")}
+            onClick={props.onOpenRisk}
+            title={t("riskHint")}
+          >
+            {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
+          </button>
+        ) : (
+          <Empty />
+        )}
+      </div>
+      <div className="vr-num">
+        {demand !== null ? (
+          <button type="button" className="vc-demand" onClick={props.onOpenDemand} title={t("demandHint")}>
+            {demand}
+          </button>
+        ) : (
+          <Empty />
+        )}
+      </div>
+      <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" />
+      <div className="vr-actions">
+        <button type="button" className="vr-icon vr-icon--primary" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
+          <Share2 size={15} />
+        </button>
+        <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
+          <Search size={15} />
+        </button>
+        <button type="button" className="vr-icon vr-icon--danger" onClick={props.onDelete} title={t("deleteVehicle")} aria-label={t("deleteVehicle")}>
+          <Trash2 size={15} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function VehicleCard(props: VehicleCardProps) {
+  if (props.layout === "list") return <VehicleRow {...props} />;
+  return <VehicleCardBlock {...props} />;
+}
+
+function VehicleCardBlock({
   car,
   price,
   demand,
@@ -382,32 +542,16 @@ export default function VehicleCard({
   onOpenDemand,
   onOpenAutoCheck,
   onSearchSimilar,
-}: {
-  car: CarWithParsed;
-  price: number;
-  demand: number | null; // null — у машины нет объявления и диалогов, спрос не показываем
-  selected: boolean;
-  busy: boolean;
-  onToggleSelect: () => void;
-  onStatusChange: (status: string) => void;
-  onFieldSave: (patch: { mmr: string | null } | { location: string | null }) => void;
-  onNotesSave: (notes: string | null) => void;
-  onPublish: () => void;
-  onDelete: () => void;
-  onOpenRisk: () => void;
-  onOpenDemand: () => void;
-  onOpenAutoCheck: () => void;
-  onSearchSimilar: () => void;
-}) {
+  layout = "horizontal",
+}: VehicleCardProps) {
   const t = useTranslations("vehicleCard");
-  const tStatus = useTranslations("statuses");
   const tRisk = useTranslations("riskLevels");
   const tAnalysis = useTranslations("analysis");
   const profit = car.aiExpectedProfit;
   const profitText = formatMoney(profit);
 
   return (
-    <div className={"vc" + (selected ? " is-selected" : "")}>
+    <div className={"vc" + (layout === "vertical" ? " vc--vertical" : "") + (selected ? " is-selected" : "")}>
       <div className="vc-main">
         <div className="vc-bar">
           <LaneCell location={car.location} disabled={busy} onSave={(location) => onFieldSave({ location })} />
@@ -418,22 +562,7 @@ export default function VehicleCard({
             </div>
           )}
           <div className="vc-bar-spacer" />
-          <div className="vc-bar-cell vc-status-cell">
-            <select
-              className="vc-status"
-              value={car.status}
-              disabled={busy}
-              onChange={(e) => onStatusChange(e.target.value)}
-              aria-label={t("status")}
-            >
-              {STATUS_VALUES.map((v) => (
-                <option key={v} value={v}>
-                  {tStatus(v)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={14} className="vc-status-chevron" />
-          </div>
+          <StatusSelect status={car.status} disabled={busy} onChange={onStatusChange} className="vc-bar-cell vc-status-cell" />
           <OverflowMenu onDelete={onDelete} />
         </div>
 

@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Sparkles } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutGrid, List, RectangleHorizontal, Sparkles } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { parseLine, toNumber } from "@/lib/car-line";
-import VehicleCard, { STATUS_VALUES } from "@/components/VehicleCard";
+import VehicleCard, { STATUS_VALUES, VehicleListHeader, type CarsLayout } from "@/components/VehicleCard";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
@@ -32,6 +32,10 @@ function displayPrice(car: CarWithParsed, fbPrices: Record<string, number>): num
 function bidValue(value: number | null | undefined): number {
   return value === null || value === undefined ? NaN : value;
 }
+
+// Вид списка машин запоминается в браузере (только удобство, не данные).
+const LAYOUT_STORAGE_KEY = "af.carsLayout";
+const LAYOUTS: CarsLayout[] = ["horizontal", "vertical", "list"];
 
 // Сколько держим карточку "удалено — Отменить", прежде чем реально архивировать машину.
 const UNDO_DELETE_MS = 6000;
@@ -68,6 +72,28 @@ export default function CarTable({
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [layout, setLayout] = useState<CarsLayout>("horizontal");
+
+  // Сохранённый вид читаем после монтирования — на сервере localStorage нет,
+  // иначе разметка разошлась бы с серверной.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LAYOUT_STORAGE_KEY) as CarsLayout | null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- синхронизация с localStorage (внешний источник)
+      if (saved && LAYOUTS.includes(saved)) setLayout(saved);
+    } catch {
+      // хранилище недоступно (приватный режим и т.п.) — остаётся вид по умолчанию
+    }
+  }, []);
+
+  function changeLayout(next: CarsLayout) {
+    setLayout(next);
+    try {
+      localStorage.setItem(LAYOUT_STORAGE_KEY, next);
+    } catch {
+      // не сохранилось — не страшно, вид просто не запомнится
+    }
+  }
   // Удалённые, но ещё не отправленные на сервер машины (окно "Отменить").
   const [pendingDeletes, setPendingDeletes] = useState<Set<string>>(new Set());
   const deleteTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
@@ -361,6 +387,26 @@ export default function CarTable({
           {sortDir === "asc" ? <ArrowUpNarrowWide size={14} /> : <ArrowDownWideNarrow size={14} />}
         </button>
 
+        <div className="car-layout-switch" role="group" aria-label={t("viewLabel")}>
+          {([
+            ["horizontal", RectangleHorizontal, t("viewHorizontal")],
+            ["vertical", LayoutGrid, t("viewVertical")],
+            ["list", List, t("viewList")],
+          ] as const).map(([value, Icon, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={"car-layout-btn" + (layout === value ? " is-active" : "")}
+              onClick={() => changeLayout(value)}
+              aria-pressed={layout === value}
+              title={label}
+              aria-label={label}
+            >
+              <Icon size={15} />
+            </button>
+          ))}
+        </div>
+
         <div style={{ flex: 1 }} />
 
         <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-muted)", cursor: "pointer" }}>
@@ -388,7 +434,8 @@ export default function CarTable({
       </div>
       </div>
 
-      <div className="car-cards">
+      <div className={"car-cards car-cards--" + layout}>
+        {layout === "list" && filtered.length > 0 && <VehicleListHeader />}
         {filtered.map((car) =>
           pendingDeletes.has(car.id) ? (
             <div key={car.id} className="vc-removed">
@@ -405,6 +452,7 @@ export default function CarTable({
               demand={car.status === "listed" || inquiryCounts[car.id] ? inquiryCounts[car.id] ?? 0 : null}
               selected={selected.has(car.id)}
               busy={statusUpdatingId === car.id}
+              layout={layout}
               onToggleSelect={() => toggleSelect(car.id)}
               onStatusChange={(status) => updateStatus(car.id, status)}
               onFieldSave={(patch) => updateField(car.id, patch)}

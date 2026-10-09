@@ -1790,6 +1790,411 @@ a.vc-source:hover {
   }
 }
 
+/* ---------- Виды списка машин: широкие карточки / сетка / список ----------
+   Переключатель — в панели фильтров (CarTable), вид — класс .car-cards--*. */
+.car-layout-switch {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.car-layout-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.car-layout-btn + .car-layout-btn {
+  border-left: 1px solid var(--border);
+}
+
+.car-layout-btn:hover {
+  color: var(--text);
+}
+
+.car-layout-btn.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* --- сетка из вертикальных карточек --- */
+.car-cards--vertical {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.vc--vertical {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vc--vertical .vc-bar {
+  height: auto;
+  min-height: 30px;
+  flex-wrap: wrap;
+}
+
+.vc--vertical .vc-bar-spacer {
+  display: none;
+}
+
+.vc--vertical .vc-hero {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+}
+
+.vc--vertical .vc-check {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+}
+
+.vc--vertical .vc-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.vc--vertical .vc-title {
+  font-size: 17px;
+}
+
+.vc--vertical .vc-actions {
+  flex-direction: row;
+  width: 100%;
+}
+
+.vc--vertical .vc-actions .vc-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.vc--vertical .vc-metrics {
+  flex-direction: column;
+}
+
+.vc--vertical .vc-group + .vc-group {
+  border-left: 0;
+  border-top: var(--rule);
+}
+
+.vc--vertical .vc-metric-value {
+  font-size: 14px;
+}
+
+.vc--vertical .vc-report-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.vc--vertical .vc-notes-col {
+  border-left: 0;
+  border-top: var(--rule);
+}
+
+.vc--vertical .vc-notes {
+  min-height: 64px;
+}
+
+/* --- список: одна строка на машину --- */
+.car-cards--list {
+  --paper: #ffffff;
+  --ink: #26223a;
+  --accent: #5a4a9c;
+  --muted: #6b6680;
+  --line: #eeeaf6;
+  --profit-fg: #2e6b4a;
+  --danger: #c8424e;
+  --mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  display: block;
+  overflow-x: auto;
+  border: 1.5px solid #cbc2e2;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.vr {
+  display: grid;
+  grid-template-columns: 16px 56px minmax(190px, 2.2fr) 78px repeat(5, minmax(76px, 1fr)) 70px 56px 108px 96px;
+  align-items: center;
+  gap: 0 12px;
+  min-width: 1180px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.12s;
+}
+
+.vr:last-child {
+  border-bottom: 0;
+}
+
+.vr:hover:not(.vr-head) {
+  background: #fbfaff;
+}
+
+.vr.is-selected {
+  background: #f5f3fc;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.vr-head {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: #faf9fc;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.vr .vc-check {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.vr-photo {
+  display: block;
+  width: 56px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #eeeaf6;
+}
+
+.vr-car {
+  min-width: 0;
+}
+
+.vr-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.vr-title {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.vr-title:hover {
+  color: var(--accent);
+}
+
+.vr-trim {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.vr-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.vr-vin {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--mono);
+}
+
+.vr-vin .vc-copy {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.vr-vin .vc-copy:hover {
+  background: #f1eef9;
+  color: var(--accent);
+}
+
+.vr-vin .vc-copy.is-copied {
+  color: var(--profit-fg);
+}
+
+.vr-lane {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #efecf8;
+  font-family: var(--mono);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.vr-lane .vc-bar-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.vr-lane .vc-lane-value {
+  font-size: 13px;
+}
+
+.vr-lane .vc-lane-input {
+  width: 52px;
+  height: 18px;
+  font-size: 12px;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.vr-num {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vr-head .vr-num {
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+/* ставка — главная колонка: цветом акцента, макс. ставка жирным */
+.vr-bid {
+  color: var(--accent);
+}
+
+.vr-max {
+  font-weight: 700;
+}
+
+.vr-profit { color: var(--profit-fg); font-weight: 700; }
+.vr-loss { color: #9a3640; font-weight: 700; }
+
+.vr .vc-mmr-input {
+  width: 80px;
+  height: 24px;
+  font-size: 13px;
+}
+
+.vr .vc-risk {
+  background: var(--ink);
+  font-size: 11px;
+}
+
+.vr .vc-risk.is-high {
+  background: var(--danger);
+}
+
+.vr-status {
+  position: relative;
+  display: inline-flex;
+}
+
+.vr-status .vc-status {
+  width: 100%;
+  height: 28px;
+  padding: 0 26px 0 10px;
+  border-radius: 7px;
+  background: #f3f2f7;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.vr-status .vc-status:hover:not(:disabled) {
+  background: #ebe8f3;
+}
+
+.vr-status .vc-status-chevron {
+  right: 8px;
+  color: var(--ink);
+}
+
+.vr-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.vr-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #ddd6ee;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.vr-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.vr-icon--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.vr-icon--primary:hover {
+  background: #4c3e86;
+  color: #fff;
+}
+
+.vr-icon--danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.car-cards--list .vc-removed {
+  min-width: 1180px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
 /* ---------- Публикация в Facebook (components/PublishToFacebookModal.tsx) ----------
    Один экран по макету "Publish to Facebook 2c": слева сетка фото (выбор
    кликом, номер = порядок в объявлении, первое — обложка, кнопка замены фона
