@@ -2114,8 +2114,27 @@ a.vc-source:hover {
   white-space: normal;
 }
 
-/* ставка — главная колонка: цветом акцента, макс. ставка жирным */
+/* Ставка (мин. и макс.) — одна выделенная группа, как Bid range в карточках:
+   общий светло-фиолетовый фон на всю высоту строки. Ячейка растягивается на
+   отступы строки (margin/padding) и тенью заходит на половину промежутка
+   между колонками с обеих сторон — две колонки сливаются в одну полосу. */
 .vr-bid {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: -10px 0;
+  padding: 10px 4px;
+  background: #f3f1fa;
+  box-shadow: -5px 0 0 #f3f1fa, 5px 0 0 #f3f1fa;
+  color: var(--accent);
+}
+
+.vr-head .vr-bid {
+  margin: -11px 0;
+  padding: 11px 4px;
+  background: #ebe8f5;
+  box-shadow: -5px 0 0 #ebe8f5, 5px 0 0 #ebe8f5;
   color: var(--accent);
 }
 
