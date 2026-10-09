@@ -312,7 +312,10 @@
       "removeFromListing": "Remove from listing",
       "prevPhoto": "Previous photo",
       "nextPhoto": "Next photo",
-      "backgroundLimit": "Limit reached: a new background on up to {max} photos"
+      "backgroundLimit": "Limit reached: a new background on up to {max} photos",
+      "restoreOriginal": "Click to bring back the original photo",
+      "alreadyReplaced": "The background on this photo was already replaced",
+      "photoSaveError": "Couldn’t save the photo with the new background. Try again."
     },
     "modalTitle": "Run analysis",
     "removeAnalysis": "Remove analysis"

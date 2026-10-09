@@ -2055,6 +2055,13 @@ a.vc-source:hover {
   color: #fff;
 }
 
+/* фон заменён в прошлый раз — кнопка лишь показывает это */
+.fbm-bg.is-active:disabled {
+  background: #6b2ee0;
+  color: #fff;
+  cursor: default;
+}
+
 .fbm-bg.is-error {
   color: #b42318;
 }

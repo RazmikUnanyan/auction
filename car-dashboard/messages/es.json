@@ -312,7 +312,10 @@
       "removeFromListing": "Quitar del anuncio",
       "prevPhoto": "Foto anterior",
       "nextPhoto": "Foto siguiente",
-      "backgroundLimit": "Límite alcanzado: fondo nuevo en hasta {max} fotos"
+      "backgroundLimit": "Límite alcanzado: fondo nuevo en hasta {max} fotos",
+      "restoreOriginal": "Haz clic para volver a la foto original",
+      "alreadyReplaced": "El fondo de esta foto ya fue reemplazado",
+      "photoSaveError": "No se pudo guardar la foto con el fondo nuevo. Inténtalo de nuevo."
     },
     "modalTitle": "Ejecutar análisis",
     "removeAnalysis": "Eliminar análisis"

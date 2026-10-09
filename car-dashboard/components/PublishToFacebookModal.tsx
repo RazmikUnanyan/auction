@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, Check, ChevronLeft, ChevronRight, Loader2, Plus, RotateCw, Sparkles, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { buildHeaderLines } from "@/lib/description";
+import { isProcessedPhotoUrl } from "@/lib/photos";
 
 // Публикация машины в Facebook Marketplace — один экран (макет "Publish to
 // Facebook 2c"): слева просмотр фото — большое фото и лента миниатюр под ним
@@ -12,6 +13,11 @@ import { buildHeaderLines } from "@/lib/description";
 // порядок добавления = порядок в объявлении, первое — обложка; на большом
 // фото можно заменить фон), справа данные машины и описание, внизу — итог и
 // "Отправить в Facebook".
+//
+// Замена фона сохраняется сразу: обработанное фото заливается в Blob и
+// заменяет оригинал в карточке машины. В следующий раз оно показывается уже
+// обработанным, и замена для него не запускается (ни автоматически для
+// обложки, ни кнопкой). Вернуть оригинал можно в пределах этого окна.
 
 // Порядок — как в макете (две колонки, VIN во всю ширину последним).
 const EDITABLE_FIELDS = [
@@ -21,14 +27,15 @@ const EDITABLE_FIELDS = [
 type EditableField = (typeof EDITABLE_FIELDS)[number];
 type FieldState = Record<EditableField, string>;
 
+// Замена фона, сделанная в этом окне. Сейчас в карточке стоит processedUrl или
+// (если вернули оригинал) originalUrl; dataUrl — то же фото локально, чтобы
+// показать его сразу, не дожидаясь загрузки из Blob.
 type PhotoEditState = {
     status: "loading" | "done" | "error";
-    dataUrl?: string;
     error?: string;
-    // Использовать обработанное фото вместо оригинала (кнопка на плитке).
-    useProcessed?: boolean;
-    // Ссылка на это фото в Vercel Blob — появляется после первой отправки.
-    uploadedUrl?: string;
+    originalUrl?: string;
+    processedUrl?: string;
+    dataUrl?: string;
 };
 
 // Замена фона у большего числа фото — только для админов (см. isAdmin проп,
@@ -38,7 +45,7 @@ const MAX_PROCESS_SELECTION_ADMIN = 6;
 
 // Gemini отдаёт обработанное фото полноразмерным PNG в base64 (1.5–3 МБ).
 // Пережимаем в JPEG с ограничением по длинной стороне, прежде чем заливать
-// в Blob (см. saveAndSend) — меньше трафика и места в хранилище, а
+// в Blob (см. processPhoto) — меньше трафика и места в хранилище, а
 // Marketplace всё равно ужимает фото сам.
 const PROCESSED_MAX_SIDE = 1600;
 const PROCESSED_JPEG_QUALITY = 0.8;
@@ -101,6 +108,11 @@ export default function PublishToFacebookModal({
     const [photoEdits, setPhotoEdits] = useState<Record<number, PhotoEditState>>({});
     const [sending, setSending] = useState(false);
     const [sendError, setSendError] = useState<string | null>(null);
+    const [photoSaveError, setPhotoSaveError] = useState<string | null>(null);
+    // Актуальный список фото машины и очередь его сохранения: замены фона
+    // могут закончиться одновременно — сохраняем по одной, всегда свежий список.
+    const imagesRef = useRef<string[]>([]);
+    const saveChain = useRef<Promise<void>>(Promise.resolve());
 
     useEffect(() => {
         let cancelled = false;
@@ -128,14 +140,16 @@ export default function PublishToFacebookModal({
                     vin: data.vin ?? "",
                 };
                 setCar(data);
+                imagesRef.current = data.images;
                 setFields(initialFields);
                 setDescription(data.description ?? "");
                 setActive(0);
                 // Первое фото сразу идёт в объявление обложкой и отправляется на
-                // замену фона — пользователь видит его уже с новым фоном.
+                // замену фона — пользователь видит его уже с новым фоном. Если фон
+                // у него уже заменён (прошлое открытие окна) — повторно не запускаем.
                 if (data.images.length > 0) {
                     setSelected([0]);
-                    processPhoto(0, data.images[0]);
+                    if (!isProcessedPhotoUrl(data.images[0])) processPhoto(0, data.images[0]);
                 } else {
                     setSelected([]);
                 }
@@ -206,12 +220,32 @@ export default function PublishToFacebookModal({
         }
     }
 
-    // Замена фона через ИИ (/api/cars/[id]/photo-edit); готовое фото сразу
-    // подставляется вместо оригинала — вернуть оригинал можно той же кнопкой.
-    // imageUrl передаётся явно при автозапуске из загрузки машины — там car в
-    // замыкании ещё не обновился.
+    // Заменить фото по индексу в карточке машины: сразу в интерфейсе и в очередь
+    // сохранения (PATCH всего списка — того, что актуален в момент отправки).
+    function persistImage(i: number, url: string) {
+        const next = [...imagesRef.current];
+        next[i] = url;
+        imagesRef.current = next;
+        setCar((c) => (c ? { ...c, images: next } : c));
+        setPhotoSaveError(null);
+        saveChain.current = saveChain.current
+            .then(async () => {
+                const resp = await fetch(`/api/cars/${carId}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ images: imagesRef.current }),
+                });
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+            })
+            .catch(() => setPhotoSaveError(t("photoSaveError")));
+    }
+
+    // Замена фона через ИИ (/api/cars/[id]/photo-edit). Готовое фото пережимаем,
+    // заливаем в Blob (/api/cars/[id]/photos) и сразу ставим вместо оригинала в
+    // карточке машины. imageUrl передаётся явно при автозапуске из загрузки
+    // машины — там car в замыкании ещё не обновился.
     async function processPhoto(i: number, imageUrl?: string) {
-        const src = imageUrl ?? car?.images[i];
+        const src = imageUrl ?? imagesRef.current[i];
         if (!src) return;
         setPhotoEdits((prev) => ({ ...prev, [i]: { status: "loading" } }));
         try {
@@ -223,7 +257,15 @@ export default function PublishToFacebookModal({
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || t("photoEditErrorFallback"));
             const dataUrl = await compressDataUrl(data.dataUrl);
-            setPhotoEdits((prev) => ({ ...prev, [i]: { status: "done", dataUrl, useProcessed: true } }));
+            const upload = await fetch(`/api/cars/${carId}/photos`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ dataUrl }),
+            });
+            if (!upload.ok) throw new Error(t("photoSaveError"));
+            const { url } = (await upload.json()) as { url: string };
+            persistImage(i, url);
+            setPhotoEdits((prev) => ({ ...prev, [i]: { status: "done", originalUrl: src, processedUrl: url, dataUrl } }));
         } catch (e) {
             setPhotoEdits((prev) => ({
                 ...prev,
@@ -232,42 +274,43 @@ export default function PublishToFacebookModal({
         }
     }
 
-    // Сколько фото "заняли" лимит замены фона: в работе или с новым фоном.
+    // Сейчас в карточке стоит фото с новым фоном (сделанным здесь или раньше).
+    function hasNewBackground(i: number): boolean {
+        return isProcessedPhotoUrl(car?.images[i]);
+    }
+
+    // Лимит замен за одно открытие окна: фото в работе и замены, сделанные здесь
+    // и не отменённые. Обработанные в прошлые разы фото лимит не занимают.
     function isMarked(i: number): boolean {
         const e = photoEdits[i];
-        return !!e && (e.status === "loading" || (e.status === "done" && !!e.useProcessed));
+        return !!e && (e.status === "loading" || (e.status === "done" && car?.images[i] === e.processedUrl));
     }
-    const markedCount = selected.filter(isMarked).length;
-    const processedCount = selected.filter((i) => photoEdits[i]?.status === "done" && photoEdits[i]?.useProcessed).length;
+    const markedCount = photoCount ? Array.from({ length: photoCount }, (_, i) => i).filter(isMarked).length : 0;
+    const processedCount = selected.filter(hasNewBackground).length;
 
     function toggleBackground(i: number) {
         const e = photoEdits[i];
         if (e?.status === "loading") return;
-        const turningOn = !(e?.status === "done" && e.useProcessed);
-        if (turningOn && !isMarked(i) && markedCount >= maxBackgrounds) return;
-        // Новый фон имеет смысл только для фото в объявлении — добавляем его.
-        if (turningOn && !selected.includes(i)) setSelected((prev) => (prev.includes(i) ? prev : [...prev, i]));
-        if (e?.status === "done") {
-            if (!e.useProcessed && markedCount >= maxBackgrounds) return;
-            setPhotoEdits((prev) => ({ ...prev, [i]: { ...e, useProcessed: !e.useProcessed } }));
-            return;
+        if (e?.status === "done" && e.originalUrl && e.processedUrl) {
+            // Замена сделана в этом окне: можно вернуть оригинал и снова поставить новый фон.
+            if (car?.images[i] === e.processedUrl) {
+                persistImage(i, e.originalUrl);
+                return;
+            }
+            if (markedCount >= maxBackgrounds) return;
+            persistImage(i, e.processedUrl);
+        } else {
+            // Фон уже заменён в прошлый раз — повторно не обрабатываем.
+            if (hasNewBackground(i)) return;
+            if (markedCount >= maxBackgrounds) return;
+            processPhoto(i);
         }
-        if (markedCount >= maxBackgrounds) return;
-        processPhoto(i);
+        // Новый фон имеет смысл только для фото в объявлении — добавляем его.
+        if (!selected.includes(i)) setSelected((prev) => (prev.includes(i) ? prev : [...prev, i]));
     }
 
     function toggleImage(i: number) {
-        if (!selected.includes(i)) {
-            setSelected((prev) => (prev.includes(i) ? prev : [...prev, i]));
-            return;
-        }
-        setSelected((prev) => prev.filter((x) => x !== i));
-        // Сняли фото с объявления — снимаем и его новый фон (сам результат
-        // остаётся в кэше: при повторном выборе не нужно звать ИИ заново).
-        setPhotoEdits((edits) => {
-            const e = edits[i];
-            return e?.status === "done" && e.useProcessed ? { ...edits, [i]: { ...e, useProcessed: false } } : edits;
-        });
+        setSelected((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
     }
 
     function setField(key: EditableField, value: string) {
@@ -279,44 +322,14 @@ export default function PublishToFacebookModal({
         setSending(true);
         setSendError(null);
         try {
-            // Фото с новым фоном подменяют оригинал по тому же индексу —
-            // сохраняем их в карточку машины, чтобы расширение получило именно
-            // их через GET /api/cars/[id]. Сами фото сначала заливаются в Blob
-            // (см. /api/cars/[id]/photos), в карточку идут только ссылки —
-            // base64 в теле PATCH давал 413.
-            const inUse = Object.entries(photoEdits)
-                .map(([k, e]) => [Number(k), e] as const)
-                .filter(([i, e]) => e.status === "done" && e.useProcessed && e.dataUrl && selected.includes(i));
-            const uploaded: Record<number, string> = {};
-            await Promise.all(
-                inUse.map(async ([i, e]) => {
-                    if (e.uploadedUrl) {
-                        uploaded[i] = e.uploadedUrl;
-                        return;
-                    }
-                    const resp = await fetch(`/api/cars/${carId}/photos`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ dataUrl: e.dataUrl }),
-                    });
-                    if (!resp.ok) throw new Error("HTTP " + resp.status);
-                    const { url } = (await resp.json()) as { url: string };
-                    uploaded[i] = url;
-                    // Запоминаем ссылку, чтобы при повторной попытке отправки
-                    // (если упал PATCH) не заливать то же фото ещё раз.
-                    setPhotoEdits((prev) => ({ ...prev, [i]: { ...prev[i], uploadedUrl: url } }));
-                })
-            );
-
-            const body: Record<string, unknown> = { ...fields, description };
-            if (inUse.length > 0) {
-                body.images = car.images.map((src, i) => uploaded[i] ?? src);
-            }
-
+            // Фото с новым фоном уже сохранены в карточке (см. persistImage) —
+            // дожидаемся очереди сохранения, затем сохраняем поля и описание.
+            // Расширение заберёт всё это через GET /api/cars/[id].
+            await saveChain.current;
             const resp = await fetch(`/api/cars/${carId}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
+                body: JSON.stringify({ ...fields, description }),
             });
             if (!resp.ok) throw new Error("HTTP " + resp.status);
 
@@ -342,25 +355,38 @@ export default function PublishToFacebookModal({
               .join(" · ")
         : "";
 
-    // Фото с новым фоном показываем вместо оригинала.
+    // Текущее фото из карточки; только что обработанное — сразу из памяти.
     function photoSrc(i: number): string {
+        const url = car?.images[i] ?? "";
         const edit = photoEdits[i];
-        return edit?.status === "done" && edit.useProcessed && edit.dataUrl ? edit.dataUrl : car?.images[i] ?? "";
+        return edit?.status === "done" && edit.dataUrl && url === edit.processedUrl ? edit.dataUrl : url;
     }
 
     function backgroundButton(i: number) {
         const e = photoEdits[i];
-        const marked = isMarked(i);
-        // Лимит исчерпан — кнопка видна, но выключена (кроме уже отмеченных фото).
-        const capped = !marked && markedCount >= maxBackgrounds;
         const loading = e?.status === "loading";
         const failed = e?.status === "error";
+        const madeHere = e?.status === "done" && !!e.processedUrl;
+        const newBg = hasNewBackground(i);
+        // Фон заменён в прошлый раз — кнопка показывает это, но не запускает ИИ снова.
+        const alreadyDone = newBg && !madeHere;
+        // Лимит исчерпан — кнопка видна, но выключена.
+        const capped = !newBg && !loading && markedCount >= maxBackgrounds;
+        const title = failed
+            ? e?.error
+            : alreadyDone
+              ? t("alreadyReplaced")
+              : newBg
+                ? t("restoreOriginal")
+                : capped
+                  ? t("backgroundLimit", { max: maxBackgrounds })
+                  : undefined;
         return (
             <button
                 type="button"
-                className={"fbm-bg" + (marked && !loading ? " is-active" : "") + (failed ? " is-error" : "")}
-                disabled={loading || capped}
-                title={failed ? e?.error : capped ? t("backgroundLimit", { max: maxBackgrounds }) : undefined}
+                className={"fbm-bg" + (newBg && !loading ? " is-active" : "") + (failed ? " is-error" : "")}
+                disabled={loading || capped || alreadyDone}
+                title={title}
                 onClick={(ev) => {
                     ev.stopPropagation();
                     toggleBackground(i);
@@ -370,7 +396,7 @@ export default function PublishToFacebookModal({
                     <>
                         <Loader2 size={12} className="spin" /> {t("replacing")}
                     </>
-                ) : marked ? (
+                ) : newBg ? (
                     <>
                         <Sparkles size={12} /> {t("newBackground")}
                     </>
@@ -468,7 +494,7 @@ export default function PublishToFacebookModal({
                                                 {car.images.map((_, j) => {
                                                     const thumbOrder = selected.indexOf(j);
                                                     const thumbOn = thumbOrder >= 0;
-                                                    const processed = photoEdits[j]?.status === "done" && photoEdits[j]?.useProcessed;
+                                                    const processed = hasNewBackground(j);
                                                     return (
                                                         <div
                                                             key={j}
@@ -552,6 +578,7 @@ export default function PublishToFacebookModal({
                                 </span>
                             )}
                             {sendError && <span className="fbm-warn">{sendError}</span>}
+                            {photoSaveError && <span className="fbm-warn">{photoSaveError}</span>}
                             <div className="fbm-spacer" />
                             <button type="button" className="fbm-cancel" onClick={onClose}>
                                 {tCommon("cancel")}
