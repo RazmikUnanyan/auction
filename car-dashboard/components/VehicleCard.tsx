@@ -511,13 +511,13 @@ function VehicleRow(props: VehicleCardProps) {
       <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" />
       <div className="vr-actions">
         <button type="button" className="vr-icon vr-icon--primary" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
-          <Share2 size={15} />
+          <Share2 size={17} />
         </button>
         <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
-          <Search size={15} />
+          <Search size={17} />
         </button>
         <button type="button" className="vr-icon vr-icon--danger" onClick={props.onDelete} title={t("deleteVehicle")} aria-label={t("deleteVehicle")}>
-          <Trash2 size={15} />
+          <Trash2 size={17} />
         </button>
       </div>
     </div>
