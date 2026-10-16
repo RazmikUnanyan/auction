@@ -440,7 +440,7 @@ function DemandValue({ value, onOpen }: { value: number; onOpen: () => void }) {
 type VehicleCardProps = {
   car: CarWithParsed;
   price: number;
-  demand: number | null; // null — у машины нет объявления и диалогов, спрос не показываем
+  demand: number; // число диалогов; у машин без объявления — 0
   selected: boolean;
   busy: boolean;
   layout?: CarsLayout;
@@ -528,11 +528,7 @@ function VehicleRow(props: VehicleCardProps) {
         )}
       </div>
       <div className="vr-num">
-        {demand !== null ? (
-<DemandValue value={demand} onOpen={props.onOpenDemand} />
-        ) : (
-          <Empty />
-        )}
+        <DemandValue value={demand} onOpen={props.onOpenDemand} />
       </div>
       <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" />
       <div className="vr-actions">
@@ -672,11 +668,7 @@ function VehicleCardBlock({
                 )}
               </Metric>
               <Metric label={t("demand")}>
-                {demand !== null ? (
-<DemandValue value={demand} onOpen={onOpenDemand} />
-                ) : (
-                  <Empty />
-                )}
+                <DemandValue value={demand} onOpen={onOpenDemand} />
               </Metric>
             </div>
           </div>

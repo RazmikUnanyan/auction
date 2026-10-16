@@ -450,7 +450,7 @@ export default function CarTable({
               key={car.id}
               car={car}
               price={displayPrice(car, fbPrices)}
-              demand={car.status === "listed" || inquiryCounts[car.id] ? inquiryCounts[car.id] ?? 0 : null}
+              demand={inquiryCounts[car.id] ?? 0}
               selected={selected.has(car.id)}
               busy={statusUpdatingId === car.id}
               layout={layout}
