@@ -1507,34 +1507,42 @@ a.vc-source:hover {
   outline-offset: 1px;
 }
 
-/* Спрос: число + кнопка графика цены/спроса рядом. */
+/* Спрос: счётчики с иконками + огонь + кнопка графика. */
 .vc-demand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 
-/* Метка "горячее/тёплое предложение" рядом с числом диалогов. */
-.vc-heat {
+.vc-stat {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.vr .vc-stat {
+  font-size: 13.5px;
+}
+
+.vc-stat svg {
+  color: var(--text-muted);
+}
+
+/* Огонь у горячих (красный) и тёплых (жёлтый) предложений. */
+.vc-heat {
+  display: inline-flex;
   cursor: help;
 }
 
 .vc-heat.is-hot {
-  background: #fde4d8;
-  color: #c2410c;
+  color: #dc2626;
 }
 
 .vc-heat.is-warm {
-  background: #fef3c7;
-  color: #a16207;
+  color: #f59e0b;
 }
 
 .vc-demand-btn {
@@ -1994,11 +2002,11 @@ a.vc-source:hover {
 
 .vr {
   display: grid;
-  grid-template-columns: 18px 72px minmax(170px, 2fr) 70px repeat(5, minmax(70px, 1fr)) 66px 52px 104px 114px;
+  /* предпоследние колонки: риск 66px, спрос 200px (счётчики с иконками) */
+  grid-template-columns: 18px 72px minmax(170px, 2fr) 70px repeat(5, minmax(70px, 1fr)) 66px 200px 104px 114px;
   align-items: center;
   gap: 0 10px;
-  /* помещается в ~1160px — дашборд на экране 1440 рядом с боковым меню */
-  min-width: 1140px;
+  min-width: 1290px;
   padding: 10px 18px;
   border-bottom: 1px solid var(--line);
   transition: background 0.12s;

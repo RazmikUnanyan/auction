@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowUpRight, Check, ChevronDown, Copy, ExternalLink, Flame, LineChart, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Bookmark, Check, ChevronDown, Copy, ExternalLink, Flame, LineChart, MessageCircle, MoreVertical, MousePointerClick, Search, Share2, Trash2 } from "lucide-react";
 import type { Heat } from "@/lib/fb-heat";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
@@ -424,8 +424,9 @@ export function VehicleListHeader() {
 }
 
 
-// Спрос: число диалогов, метка "горячее/тёплое предложение" (lib/fb-heat.ts)
-// и отдельная кнопка графика цены/спроса (FbDemandModal).
+// Спрос: сообщения / сохранения / клики с иконками, огонь у горячих и тёплых
+// предложений (lib/fb-heat.ts) и отдельная кнопка графика (FbDemandModal).
+// Без данных с Facebook (heat нет) — только число диалогов.
 function DemandValue({ value, heat, onOpen }: { value: number; heat: Heat | null; onOpen: () => void }) {
   const t = useTranslations("vehicleCard");
   const hint = heat
@@ -433,11 +434,23 @@ function DemandValue({ value, heat, onOpen }: { value: number; heat: Heat | null
     : undefined;
   return (
     <span className="vc-demand">
-      <span title={t("demandHint")}>{value}</span>
       {heat && heat.level !== "cold" && (
-        <span className={"vc-heat is-" + heat.level} title={hint}>
-          <Flame size={13} /> {t(heat.level === "hot" ? "heatHot" : "heatWarm")}
+        <span className={"vc-heat is-" + heat.level} title={`${t(heat.level === "hot" ? "heatHot" : "heatWarm")}: ${hint}`} aria-label={t(heat.level === "hot" ? "heatHot" : "heatWarm")}>
+          <Flame size={16} fill="currentColor" />
         </span>
+      )}
+      <span className="vc-stat" title={t("statMessages")}>
+        <MessageCircle size={14} /> {value}
+      </span>
+      {heat && (
+        <>
+          <span className="vc-stat" title={t("statSaves")}>
+            <Bookmark size={14} /> {heat.saves}
+          </span>
+          <span className="vc-stat" title={t("statClicks")}>
+            <MousePointerClick size={14} /> {heat.clicks}
+          </span>
+        </>
       )}
       <button type="button" className="vc-demand-btn" onClick={onOpen} title={t("openStats")} aria-label={t("openStats")}>
         <LineChart size={15} />
