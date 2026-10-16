@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getRequestUserId } from "@/lib/auth/request-user";
 import { parsePrice } from "@/lib/fb-inquiries";
+import { messageTimeline } from "@/lib/fb-heat";
 
 // Данные для графика "цена / новые диалоги" (FbDemandModal): история цены на
 // Facebook и моменты, когда в дашборде впервые появился каждый диалог.
@@ -31,11 +32,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }),
   ]);
 
+  // Сообщения (= диалоги) — со страницы Listings (счётчик Messages в снимках);
+  // треды из старой синхронизации инбокса — только если таких снимков нет,
+  // иначе одни и те же диалоги посчитались бы дважды.
+  const messageTimes = clicks.some((c) => c.messages !== null) ? messageTimeline(clicks) : inquiries.map((i) => i.firstSeenAt);
+
   // Стартовая цена — целевая цена из анализа (Car.aiTargetPrice). Действует с момента первого
   // известного события (первый диалог или первое считанное с Facebook
   // изменение цены), а если их нет — с создания машины. Дальше идут цены,
   // прочитанные расширением; подряд идущие одинаковые схлопываем.
-  const events = [...prices.map((p) => +p.observedAt), ...inquiries.map((i) => +i.firstSeenAt)];
+  const events = [...prices.map((p) => +p.observedAt), ...messageTimes.map((d) => +d)];
   const baselineAt = events.length ? Math.min(...events) : +car.createdAt;
   const baseline = parsePrice(car.aiTargetPrice);
   const series = [
@@ -45,7 +51,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
   return NextResponse.json({
     prices: series,
-    inquiries: inquiries.map((i) => i.firstSeenAt.toISOString()),
+    inquiries: messageTimes.map((d) => d.toISOString()),
     clicks: clicks.map((c) => ({ at: c.observedAt.toISOString(), clicks: c.clicks, saves: c.saves, messages: c.messages })),
   });
 }

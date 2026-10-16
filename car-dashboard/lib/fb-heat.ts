@@ -36,6 +36,21 @@ export function fbTotals(snaps: { clicks: number; saves: number | null; messages
   };
 }
 
+// Моменты появления сообщений по снимкам Messages: значение первого снимка
+// засчитываем на его время, дальше — каждый прирост на время своего снимка.
+// Это та же сумма за всё время, что и totalOverTime, только разложенная по датам.
+export function messageTimeline(snaps: { messages: number | null; observedAt: Date }[]): Date[] {
+  const out: Date[] = [];
+  let prev: number | null = null;
+  for (const s of snaps) {
+    if (s.messages === null) continue;
+    const added = prev === null ? s.messages : Math.max(0, s.messages - prev);
+    for (let i = 0; i < added; i++) out.push(s.observedAt);
+    prev = s.messages;
+  }
+  return out;
+}
+
 export type HeatLevel = "hot" | "warm" | "cold";
 export type Heat = { level: HeatLevel; score: number; perDay: number; days: number; messages: number; saves: number; clicks: number };
 

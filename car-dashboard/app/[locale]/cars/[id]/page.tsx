@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import CarDescriptionSection from "@/components/CarDescriptionSection";
 import FbDemandCard from "@/components/FbDemandCard";
+import { fbTotals } from "@/lib/fb-heat";
 import PhotoGallery from "@/components/PhotoGallery";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
@@ -46,6 +47,12 @@ export default async function CarDetailPage({
         orderBy: [{ lastMessageAt: { sort: "desc", nulls: "last" } }, { firstSeenAt: "desc" }],
         select: { id: true, buyerName: true, lastMessage: true, lastMessageAt: true, firstSeenAt: true },
     });
+    const fbSnaps = await prisma.fbClickSnapshot.findMany({
+        where: { carId: id, userId: user.id },
+        orderBy: { observedAt: "asc" },
+        select: { clicks: true, saves: true, messages: true },
+    });
+    const fbMessages = Math.max(inquiries.length, fbTotals(fbSnaps).messages);
     const latestFb = await prisma.fbPriceSnapshot.findFirst({
         where: { carId: id, userId: user.id },
         orderBy: { observedAt: "desc" },
@@ -120,6 +127,7 @@ export default async function CarDetailPage({
             <FbDemandCard
                 carId={parsed.id}
                 title={`${parsed.year ?? ""} ${parsed.make ?? ""} ${parsed.model ?? ""}`.trim()}
+                messages={fbMessages}
                 inquiries={inquiries.map((i) => ({
                     id: i.id,
                     buyerName: i.buyerName,
