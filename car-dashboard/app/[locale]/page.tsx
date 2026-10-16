@@ -7,7 +7,7 @@ import ExtensionStatusBar from "@/components/ExtensionStatusBar";
 import FbSyncButton from "@/components/FbSyncButton";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
-import { computeHeat, type Heat } from "@/lib/fb-heat";
+import { computeHeat, fbTotals, type Heat } from "@/lib/fb-heat";
 
 export const dynamic = "force-dynamic";
 
@@ -28,24 +28,23 @@ export default async function DashboardPage() {
     select: { carId: true, price: true },
   });
   const fbPrices = Object.fromEntries(latestFbPrices.map((p) => [p.carId, p.price]));
-  // Число диалогов: счётчик Messages со страницы Listings (последний снимок)
-  // или число тредов из старой синхронизации инбокса — что больше.
-  const [latestFbStats, firstFbStats] = await Promise.all([
-    prisma.fbClickSnapshot.findMany({
-      where: { userId: user.id },
-      orderBy: { observedAt: "desc" },
-      distinct: ["carId"],
-      select: { carId: true, clicks: true, saves: true, messages: true },
-    }),
-    prisma.fbClickSnapshot.groupBy({ by: ["carId"], where: { userId: user.id }, _min: { observedAt: true } }),
-  ]);
+  // Clicks / Saves / Messages со страницы Listings — сумма за всё время по всем
+  // снимкам (см. totalOverTime). Число диалогов — Messages за всё время или
+  // число тредов из старой синхронизации инбокса, что больше.
+  const fbSnaps = await prisma.fbClickSnapshot.findMany({
+    where: { userId: user.id },
+    orderBy: { observedAt: "asc" },
+    select: { carId: true, clicks: true, saves: true, messages: true, observedAt: true },
+  });
+  const snapsByCar = new Map<string, typeof fbSnaps>();
+  for (const s of fbSnaps) snapsByCar.set(s.carId, [...(snapsByCar.get(s.carId) ?? []), s]);
+  const statsByCar = new Map([...snapsByCar].map(([carId, snaps]) => [carId, fbTotals(snaps)]));
+  const firstSeen = new Map([...snapsByCar].map(([carId, snaps]) => [carId, snaps[0].observedAt]));
   const inquiryCounts: Record<string, number> = Object.fromEntries(inquiryGroups.map((g) => [g.carId, g._count._all]));
-  for (const s of latestFbStats) inquiryCounts[s.carId] = Math.max(inquiryCounts[s.carId] ?? 0, s.messages ?? 0);
+  for (const [carId, s] of statsByCar) inquiryCounts[carId] = Math.max(inquiryCounts[carId] ?? 0, s.messages);
   // "Горячее предложение" (см. lib/fb-heat.ts) — для непроданных машин с
   // данными с Facebook (статус в дашборде могут не перевести в listed);
   // дни считаем с публикации, а если она неизвестна — с первого снимка.
-  const statsByCar = new Map(latestFbStats.map((s) => [s.carId, s]));
-  const firstSeen = new Map(firstFbStats.map((g) => [g.carId, g._min.observedAt]));
   const heat: Record<string, Heat> = {};
   for (const car of parsed) {
     if (car.status === "sold") continue;

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { X } from "lucide-react";
+import { fbTotals } from "@/lib/fb-heat";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Data = { prices: { price: number; at: string; source: string }[]; inquiries: string[]; clicks: { at: string; clicks: number; saves: number | null; messages: number | null }[] };
@@ -160,9 +161,10 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
     };
   }, [periods, active]);
 
-  // Текущие счётчики со страницы Listings — последний снимок; видны сразу,
-  // в отличие от графиков, которым нужен прирост между снимками.
+  // Счётчики со страницы Listings — сумма за всё время (см. totalOverTime);
+  // видны сразу, в отличие от графиков, которым нужен прирост между снимками.
   const latest = data?.clicks.at(-1) ?? null;
+  const totals = useMemo(() => (data?.clicks.length ? fbTotals(data.clicks) : null), [data]);
 
   const xAxis = <XAxis dataKey="label" tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={24} />;
 
@@ -188,7 +190,7 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
           {latest && (
             <div style={{ marginBottom: 14 }}>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                {([["statClicks", latest.clicks], ["statSaves", latest.saves], ["statMessages", latest.messages]] as const).map(([key, value]) => (
+                {([["statClicks", totals?.clicks], ["statSaves", totals?.saves], ["statMessages", totals?.messages]] as const).map(([key, value]) => (
                   <div key={key} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px" }}>
                     <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t(key)}</div>
                     <div style={{ fontSize: 20, fontWeight: 700 }}>{value ?? "—"}</div>

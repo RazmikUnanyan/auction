@@ -469,7 +469,7 @@
     "statClicks": "Clics",
     "statSaves": "Guardados",
     "statMessages": "Mensajes",
-    "statsAsOf": "Totales de Facebook Marketplace, última sincronización {date}",
+    "statsAsOf": "Totales históricos en Facebook Marketplace, última sincronización {date}",
     "title": "Demanda en Facebook",
     "count": "{count, plural, one {# conversación} other {# conversaciones}}",
     "empty": "Aún no hay conversaciones. Se sincronizan solas cada 2 horas mientras Chrome esté abierto con la extensión instalada.",

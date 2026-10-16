@@ -11,6 +11,31 @@ const HOT = { perDay: 0.5, minScore: 2 }; // ~сообщение раз в дв�
 const WARM = { perDay: 0.2, minScore: 1 };
 const DAY = 86400000;
 
+// Сумма за всё время по снимкам счётчика (по возрастанию времени): первое
+// значение + все приросты между снимками. Facebook может считать за скользящее
+// окно, тогда старые дни "выпадают" и счётчик падает — уменьшения игнорируем,
+// чтобы ранее набранное не терялось. null (счётчика в снимке не было) пропускаем.
+export function totalOverTime(values: (number | null | undefined)[]): number {
+  let total = 0;
+  let prev: number | null = null;
+  for (const v of values) {
+    if (v === null || v === undefined) continue;
+    total += prev === null ? v : Math.max(0, v - prev);
+    prev = v;
+  }
+  return total;
+}
+
+export type FbTotals = { clicks: number; saves: number; messages: number };
+
+export function fbTotals(snaps: { clicks: number; saves: number | null; messages: number | null }[]): FbTotals {
+  return {
+    clicks: totalOverTime(snaps.map((s) => s.clicks)),
+    saves: totalOverTime(snaps.map((s) => s.saves)),
+    messages: totalOverTime(snaps.map((s) => s.messages)),
+  };
+}
+
 export type HeatLevel = "hot" | "warm" | "cold";
 export type Heat = { level: HeatLevel; score: number; perDay: number; days: number; messages: number; saves: number; clicks: number };
 
