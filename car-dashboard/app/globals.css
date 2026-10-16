@@ -1507,19 +1507,28 @@ a.vc-source:hover {
   outline-offset: 1px;
 }
 
-/* Спрос кликабелен (график диалогов) — подчёркнут, чтобы это было видно. */
+/* Спрос: число + кнопка графика цены/спроса рядом. */
 .vc-demand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vc-demand-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  text-decoration: underline 2px;
-  text-underline-offset: 5px;
+  border: 1px solid #ddd6ee;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
-.vc-demand:hover {
+.vc-demand-btn:hover {
+  border-color: var(--accent);
   color: var(--accent);
 }
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowUpRight, Check, ChevronDown, Copy, ExternalLink, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, ExternalLink, LineChart, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
 import { AUCTION_NAMES, auctionSource } from "@/lib/auction-source";
@@ -422,6 +422,21 @@ export function VehicleListHeader() {
   );
 }
 
+
+// Спрос: само число — просто текст, график цены/спроса (FbDemandModal)
+// открывает отдельная кнопка с иконкой рядом.
+function DemandValue({ value, onOpen }: { value: number; onOpen: () => void }) {
+  const t = useTranslations("vehicleCard");
+  return (
+    <span className="vc-demand">
+      <span title={t("demandHint")}>{value}</span>
+      <button type="button" className="vc-demand-btn" onClick={onOpen} title={t("openStats")} aria-label={t("openStats")}>
+        <LineChart size={15} />
+      </button>
+    </span>
+  );
+}
+
 type VehicleCardProps = {
   car: CarWithParsed;
   price: number;
@@ -514,9 +529,7 @@ function VehicleRow(props: VehicleCardProps) {
       </div>
       <div className="vr-num">
         {demand !== null ? (
-          <button type="button" className="vc-demand" onClick={props.onOpenDemand} title={t("demandHint")}>
-            {demand}
-          </button>
+<DemandValue value={demand} onOpen={props.onOpenDemand} />
         ) : (
           <Empty />
         )}
@@ -660,9 +673,7 @@ function VehicleCardBlock({
               </Metric>
               <Metric label={t("demand")}>
                 {demand !== null ? (
-                  <button type="button" className="vc-demand" onClick={onOpenDemand} title={t("demandHint")}>
-                    {demand}
-                  </button>
+<DemandValue value={demand} onOpen={onOpenDemand} />
                 ) : (
                   <Empty />
                 )}

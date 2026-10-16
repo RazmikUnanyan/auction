@@ -734,6 +734,7 @@
     "riskHint": "Click to see the full analysis",
     "demand": "Demand",
     "demandHint": "Facebook Marketplace conversations",
+    "openStats": "Price & demand stats",
     "autocheck": "AutoCheck",
     "noReport": "No report yet",
     "openReport": "Open the AutoCheck report",
