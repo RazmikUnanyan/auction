@@ -466,6 +466,10 @@
     "unknownAiError": "Unknown AI error"
   },
   "fbDemand": {
+    "statClicks": "Clicks",
+    "statSaves": "Saves",
+    "statMessages": "Messages",
+    "statsAsOf": "Facebook Marketplace totals, last synced {date}",
     "title": "Facebook demand",
     "count": "{count, plural, one {# conversation} other {# conversations}}",
     "empty": "No conversations yet. They sync automatically every 2 hours whenever Chrome is open and the extension is installed.",

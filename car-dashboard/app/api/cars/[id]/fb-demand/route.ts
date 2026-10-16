@@ -27,7 +27,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     prisma.fbClickSnapshot.findMany({
       where: { carId: id, userId },
       orderBy: { observedAt: "asc" },
-      select: { clicks: true, observedAt: true },
+      select: { clicks: true, saves: true, messages: true, observedAt: true },
     }),
   ]);
 
@@ -46,6 +46,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   return NextResponse.json({
     prices: series,
     inquiries: inquiries.map((i) => i.firstSeenAt.toISOString()),
-    clicks: clicks.map((c) => ({ at: c.observedAt.toISOString(), clicks: c.clicks })),
+    clicks: clicks.map((c) => ({ at: c.observedAt.toISOString(), clicks: c.clicks, saves: c.saves, messages: c.messages })),
   });
 }

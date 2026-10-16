@@ -466,6 +466,10 @@
     "unknownAiError": "Неизвестная ошибка ИИ"
   },
   "fbDemand": {
+    "statClicks": "Клики",
+    "statSaves": "Сохранения",
+    "statMessages": "Сообщения",
+    "statsAsOf": "Всего на Facebook Marketplace, последняя синхронизация {date}",
     "title": "Спрос в Facebook",
     "count": "{count, plural, one {# диалог} few {# диалога} many {# диалогов} other {# диалога}}",
     "empty": "Пока нет диалогов. Они синхронизируются автоматически раз в 2 часа, пока открыт Chrome с установленным расширением.",
