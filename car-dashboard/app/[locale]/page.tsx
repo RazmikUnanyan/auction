@@ -7,6 +7,7 @@ import ExtensionStatusBar from "@/components/ExtensionStatusBar";
 import FbSyncButton from "@/components/FbSyncButton";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
+import { computeHeat, type Heat } from "@/lib/fb-heat";
 
 export const dynamic = "force-dynamic";
 
@@ -29,14 +30,31 @@ export default async function DashboardPage() {
   const fbPrices = Object.fromEntries(latestFbPrices.map((p) => [p.carId, p.price]));
   // Число диалогов: счётчик Messages со страницы Listings (последний снимок)
   // или число тредов из старой синхронизации инбокса — что больше.
-  const latestFbStats = await prisma.fbClickSnapshot.findMany({
-    where: { userId: user.id, messages: { not: null } },
-    orderBy: { observedAt: "desc" },
-    distinct: ["carId"],
-    select: { carId: true, messages: true },
-  });
+  const [latestFbStats, firstFbStats] = await Promise.all([
+    prisma.fbClickSnapshot.findMany({
+      where: { userId: user.id },
+      orderBy: { observedAt: "desc" },
+      distinct: ["carId"],
+      select: { carId: true, clicks: true, saves: true, messages: true },
+    }),
+    prisma.fbClickSnapshot.groupBy({ by: ["carId"], where: { userId: user.id }, _min: { observedAt: true } }),
+  ]);
   const inquiryCounts: Record<string, number> = Object.fromEntries(inquiryGroups.map((g) => [g.carId, g._count._all]));
   for (const s of latestFbStats) inquiryCounts[s.carId] = Math.max(inquiryCounts[s.carId] ?? 0, s.messages ?? 0);
+  // "Горячее предложение" (см. lib/fb-heat.ts) — для непроданных машин с
+  // данными с Facebook (статус в дашборде могут не перевести в listed);
+  // дни считаем с публикации, а если она неизвестна — с первого снимка.
+  const statsByCar = new Map(latestFbStats.map((s) => [s.carId, s]));
+  const firstSeen = new Map(firstFbStats.map((g) => [g.carId, g._min.observedAt]));
+  const heat: Record<string, Heat> = {};
+  for (const car of parsed) {
+    if (car.status === "sold") continue;
+    const s = statsByCar.get(car.id);
+    const messages = inquiryCounts[car.id] ?? 0;
+    if (!s && !messages) continue;
+    const since = car.listedAt ?? firstSeen.get(car.id) ?? car.createdAt;
+    heat[car.id] = computeHeat({ messages, saves: s?.saves ?? 0, clicks: s?.clicks ?? 0 }, new Date(since));
+  }
   const analysisSettings = await prisma.analysisSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
   return (
@@ -59,7 +77,7 @@ export default async function DashboardPage() {
       </div>
 
       <div>
-        <CarTable cars={parsed} inquiryCounts={inquiryCounts} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}
+        <CarTable cars={parsed} inquiryCounts={inquiryCounts} heat={heat} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}
           analysisSettings={{ bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr, targetMarkupOverCost: analysisSettings.targetMarkupOverCost }}
         />
       </div>

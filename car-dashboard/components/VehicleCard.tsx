@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowUpRight, Check, ChevronDown, Copy, ExternalLink, LineChart, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, ExternalLink, Flame, LineChart, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import type { Heat } from "@/lib/fb-heat";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
 import { AUCTION_NAMES, auctionSource } from "@/lib/auction-source";
@@ -423,13 +424,21 @@ export function VehicleListHeader() {
 }
 
 
-// Спрос: само число — просто текст, график цены/спроса (FbDemandModal)
-// открывает отдельная кнопка с иконкой рядом.
-function DemandValue({ value, onOpen }: { value: number; onOpen: () => void }) {
+// Спрос: число диалогов, метка "горячее/тёплое предложение" (lib/fb-heat.ts)
+// и отдельная кнопка графика цены/спроса (FbDemandModal).
+function DemandValue({ value, heat, onOpen }: { value: number; heat: Heat | null; onOpen: () => void }) {
   const t = useTranslations("vehicleCard");
+  const hint = heat
+    ? t("heatHint", { messages: heat.messages, saves: heat.saves, clicks: heat.clicks, days: heat.days, perDay: heat.perDay })
+    : undefined;
   return (
     <span className="vc-demand">
       <span title={t("demandHint")}>{value}</span>
+      {heat && heat.level !== "cold" && (
+        <span className={"vc-heat is-" + heat.level} title={hint}>
+          <Flame size={13} /> {t(heat.level === "hot" ? "heatHot" : "heatWarm")}
+        </span>
+      )}
       <button type="button" className="vc-demand-btn" onClick={onOpen} title={t("openStats")} aria-label={t("openStats")}>
         <LineChart size={15} />
       </button>
@@ -441,6 +450,7 @@ type VehicleCardProps = {
   car: CarWithParsed;
   price: number;
   demand: number; // число диалогов; у машин без объявления — 0
+  heat: Heat | null; // "горячее предложение" — только у опубликованных с данными FB
   selected: boolean;
   busy: boolean;
   layout?: CarsLayout;
@@ -528,7 +538,7 @@ function VehicleRow(props: VehicleCardProps) {
         )}
       </div>
       <div className="vr-num">
-        <DemandValue value={demand} onOpen={props.onOpenDemand} />
+        <DemandValue value={demand} heat={props.heat} onOpen={props.onOpenDemand} />
       </div>
       <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" />
       <div className="vr-actions">
@@ -561,6 +571,7 @@ function VehicleCardBlock({
   car,
   price,
   demand,
+  heat,
   selected,
   busy,
   onToggleSelect,
@@ -668,7 +679,7 @@ function VehicleCardBlock({
                 )}
               </Metric>
               <Metric label={t("demand")}>
-                <DemandValue value={demand} onOpen={onOpenDemand} />
+                <DemandValue value={demand} heat={heat} onOpen={onOpenDemand} />
               </Metric>
             </div>
           </div>

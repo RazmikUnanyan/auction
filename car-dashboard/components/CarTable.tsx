@@ -11,6 +11,7 @@ import VehicleCard, { STATUS_VALUES, VehicleListHeader, type CarsLayout } from "
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
+import type { Heat } from "@/lib/fb-heat";
 import EmptyCarsState from "@/components/EmptyCarsState";
 import AnalysisModal, { applyAnalysisResult } from "@/components/AnalysisModal";
 import AnalysisDetailsModal from "@/components/AnalysisDetailsModal";
@@ -45,12 +46,14 @@ type AnalysisSettings = { bidMarkupOverMmr: number; targetMarkupOverCost: number
 export default function CarTable({
   cars: initialCars,
   inquiryCounts = {},
+  heat = {},
   fbPrices = {},
   isAdmin = false,
   analysisSettings: initialAnalysisSettings,
 }: {
   cars: CarWithParsed[];
   inquiryCounts?: Record<string, number>;
+  heat?: Record<string, Heat>;
   fbPrices?: Record<string, number>;
   isAdmin?: boolean;
   analysisSettings: AnalysisSettings;
@@ -165,7 +168,8 @@ export default function CarTable({
       }
 
       if (sortKey === "demand") {
-        const cmp = (inquiryCounts[a.id] ?? 0) - (inquiryCounts[b.id] ?? 0);
+        // Сначала по темпу спроса (горячие выше), при равенстве — по числу диалогов.
+        const cmp = (heat[a.id]?.perDay ?? 0) - (heat[b.id]?.perDay ?? 0) || (inquiryCounts[a.id] ?? 0) - (inquiryCounts[b.id] ?? 0);
         return sortDir === "asc" ? cmp : -cmp;
       }
 
@@ -180,7 +184,7 @@ export default function CarTable({
     });
 
     return list;
-  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts, fbPrices]);
+  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts, heat, fbPrices]);
 
   function toggleSelect(id: string) {
     setSelected((prev) => {
@@ -451,6 +455,7 @@ export default function CarTable({
               car={car}
               price={displayPrice(car, fbPrices)}
               demand={inquiryCounts[car.id] ?? 0}
+              heat={heat[car.id] ?? null}
               selected={selected.has(car.id)}
               busy={statusUpdatingId === car.id}
               layout={layout}

@@ -1514,6 +1514,29 @@ a.vc-source:hover {
   gap: 8px;
 }
 
+/* Метка "горячее/тёплое предложение" рядом с числом диалогов. */
+.vc-heat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.vc-heat.is-hot {
+  background: #fde4d8;
+  color: #c2410c;
+}
+
+.vc-heat.is-warm {
+  background: #fef3c7;
+  color: #a16207;
+}
+
 .vc-demand-btn {
   display: grid;
   place-items: center;
