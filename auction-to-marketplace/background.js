@@ -2,31 +2,56 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log('Auction Flip: установлено');
 });
 
-// ---------- Синхронизация Marketplace (спрос + цена) — только по клику ----------
-// По клику (попап или кнопка в дашборде) открываем в фоне
-// (неактивными вкладками) входящие Marketplace и "Ваши объявления" — их
-// content scripts (fb-inbox.js / fb-selling.js) сами читают страницу и шлют
-// данные в дашборд, после чего вкладка закрывается (по завершению синка или
-// по таймауту). Если нужная вкладка уже открыта — вместо новой просим её
-// синхронизироваться сейчас. Нужен вход в Facebook; без dashboardUrl/apiKey в настройках ничего не делает.
+// ---------- Синхронизация Marketplace (цена + клики/сохранения/сообщения) — только по клику ----------
+// По клику (попап или кнопка в дашборде) открываем в фоне (неактивной
+// вкладкой) страницу Listings — там таблица со всеми объявлениями: цена,
+// Clicks, Saves, Messages. Её content script (fb-selling.js) сам читает
+// таблицу и шлёт данные в дашборд, после чего вкладка закрывается (по
+// завершению синка или по таймауту). Если вкладка уже открыта — вместо новой
+// просим её синхронизироваться сейчас. Нужен вход в Facebook; без
+// dashboardUrl/apiKey в настройках ничего не делает.
 const AUTO_SYNC_ALARM = 'fbAutoSync';
+const FB_LISTINGS_URL = 'https://www.facebook.com/marketplace/seller/listings/';
 const FB_SYNC_TARGETS = [
-  { kind: 'inbox', url: 'https://www.facebook.com/marketplace/inbox', patterns: ['https://www.facebook.com/marketplace/inbox*', 'https://www.facebook.com/messages/*'] },
-  { kind: 'listings', url: 'https://www.facebook.com/marketplace/you/selling', patterns: ['https://www.facebook.com/marketplace/you/selling*'] }
+  { kind: 'listings', url: FB_LISTINGS_URL, patterns: ['https://www.facebook.com/marketplace/seller/listings*'] }
 ];
 const TAB_SYNC_TIMEOUT_MS = 100000;
 
-// tabId -> { kind, timer } — только вкладки, открытые этим воркером.
+// tabId -> { kind, timer } — только вкладки, открытые этим воркером. Их id
+// дублируем в storage.session (AUTO_SYNC_TABS_KEY), чтобы вкладка могла
+// спросить "меня открыли для синка?" (FB_IS_AUTO_SYNC_TAB) даже после
+// перезапуска воркера.
 const autoSyncTabs = new Map();
+const AUTO_SYNC_TABS_KEY = 'fbAutoSyncTabIds';
+
+async function isAutoSyncTab(tabId) {
+  if (autoSyncTabs.has(tabId)) return true;
+  const stored = await chrome.storage.session.get(AUTO_SYNC_TABS_KEY);
+  return (stored[AUTO_SYNC_TABS_KEY] || []).includes(tabId);
+}
+async function rememberAutoSyncTab(tabId, add) {
+  const stored = await chrome.storage.session.get(AUTO_SYNC_TABS_KEY);
+  const ids = (stored[AUTO_SYNC_TABS_KEY] || []).filter((id) => id !== tabId);
+  if (add) ids.push(tabId);
+  await chrome.storage.session.set({ [AUTO_SYNC_TABS_KEY]: ids });
+}
 
 // Закрывает нашу фоновую вкладку. timedOut — вкладка не успела прислать данные
 // (страница ничего не нашла или не загрузилась): сообщаем об этом ожидающей
 // синхронизации из дашборда, чтобы она не висела до общего таймаута.
-function closeAutoSyncTab(tabId, timedOut) {
+async function closeAutoSyncTab(tabId, timedOut) {
   const entry = autoSyncTabs.get(tabId);
-  if (!entry) return;
+  // Воркер перезапускался — в памяти вкладки нет, но она наша (storage.session).
+  if (!entry) {
+    if (await isAutoSyncTab(tabId)) {
+      rememberAutoSyncTab(tabId, false);
+      chrome.tabs.remove(tabId).catch(() => {});
+    }
+    return;
+  }
   clearTimeout(entry.timer);
   autoSyncTabs.delete(tabId);
+  rememberAutoSyncTab(tabId, false);
   chrome.tabs.remove(tabId).catch(() => {});
   if (timedOut) {
     console.warn('[fb-sync] no data from the', entry.kind, 'tab within', TAB_SYNC_TIMEOUT_MS / 1000, 's');
@@ -77,15 +102,15 @@ async function startSyncFromDashboard() {
 // Вызывается из обработчиков SYNC_FB_INBOX/SYNC_FB_LISTINGS (см. ниже) и из
 // closeAutoSyncTab (по таймауту) — каждый раз читает свежее состояние из
 // storage, а не из памяти воркера, дописывает результат этой части и, когда
-// готовы обе, завершает синхронизацию. Если синхронизация не запускалась из
+// готовы все части (FB_SYNC_TARGETS), завершает синхронизацию. Если синхронизация не запускалась из
 // дашборда (active нет) — просто ничего не делает, это тихий no-op.
 async function reportSyncPart(kind, result) {
   const state = await getSyncState();
   if (!state || !state.active) return;
   const results = { ...state.results, [kind]: result };
-  if (results.inbox && results.listings) {
+  if (FB_SYNC_TARGETS.every((t) => results[t.kind])) {
     console.log('[fb-sync] finished', results);
-    await setSyncState({ ...state, active: false, results, final: { ok: true, inbox: results.inbox, listings: results.listings } });
+    await setSyncState({ ...state, active: false, results, final: { ok: !results.listings.error && !results.listings.timedOut, listings: results.listings, error: results.listings.error } });
   } else {
     await setSyncState({ ...state, results });
   }
@@ -124,6 +149,7 @@ async function runAutoSync() {
       if (!tab || !tab.id) return;
       console.log('[fb-sync] opened background tab for', target.kind);
       autoSyncTabs.set(tab.id, { kind: target.kind, timer: setTimeout(() => closeAutoSyncTab(tab.id, true), TAB_SYNC_TIMEOUT_MS) });
+      rememberAutoSyncTab(tab.id, true);
     });
   }
 }
@@ -227,6 +253,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
   delete pending[tabId];
   await chrome.storage.session.set({ pendingPublishes: pending });
   const m = changeInfo.url.match(/facebook\.com\/marketplace\/item\/(\d+)/);
+  console.log('[fb-publish] после Publish вкладка ушла на', changeInfo.url);
   // Ушли не на Facebook (закрыли форму, набрав другой адрес) — не публикация.
   if (!m && !/^https:\/\/www\.facebook\.com\//.test(changeInfo.url)) return;
   markCarPublished(entry.carId, m ? m[1] : null);
@@ -343,6 +370,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return;
     }
     chrome.storage.local.set({ dashboardUrl: url, apiKey: String(msg.apiKey) }).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
+  // fb-selling.js после загрузки спрашивает, открыта ли его вкладка для
+  // синхронизации (тогда синхронизируется сам, без клика).
+  if (msg && msg.type === 'FB_IS_AUTO_SYNC_TAB') {
+    isAutoSyncTab(sender.tab && sender.tab.id).then((auto) => sendResponse({ auto }));
     return true;
   }
 

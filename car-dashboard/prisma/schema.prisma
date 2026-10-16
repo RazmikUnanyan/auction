@@ -185,8 +185,9 @@ model FbPriceSnapshot {
   @@index([userId])
 }
 
-// Показатель "N clicks on listing" со страницы "Ваши объявления" — сколько раз
-// за последние 14 дней открывали страницу объявления (скользящее окно). Снимок
+// Статистика объявления со страницы Listings (facebook.com/marketplace/seller/listings):
+// Clicks — сколько раз открывали страницу объявления, Saves — сколько раз его
+// сохранили, Messages — сколько покупателей написали. Снимок
 // пишется при синхронизации, а прирост между снимками даёт "клики в день" для
 // графика цена -> спрос (см. FbDemandModal). Не пишем, если значение не менялось
 // и прошло меньше 3 часов — таблица не разрастается, но временная привязка есть.
@@ -196,6 +197,8 @@ model FbClickSnapshot {
   carId      String
   car        Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
   clicks     Int
+  saves      Int?
+  messages   Int?
   observedAt DateTime @default(now())
 
   @@index([carId, observedAt])

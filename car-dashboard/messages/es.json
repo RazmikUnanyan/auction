@@ -501,7 +501,7 @@
   "fbSync": {
     "button": "Sincronizar con Facebook",
     "syncing": "Sincronizando…",
-    "done": "Listo: {convs, plural, one {# conversación} other {# conversaciones}}, {prices, plural, one {# precio actualizado} other {# precios actualizados}}",
+    "done": "Actualizados {listings, plural, one {# anuncio} other {# anuncios}} (precio, clics, guardados, mensajes), {prices, plural, one {# cambio de precio} other {# cambios de precio}}",
     "failed": "No se recibió nada. Comprueba que Chrome esté abierto con la extensión, que hayas iniciado sesión en Facebook y que la extensión tenga la URL del panel y la clave API.",
     "noExtension": "Extensión no detectada. Instálala o recárgala y actualiza esta página."
   },

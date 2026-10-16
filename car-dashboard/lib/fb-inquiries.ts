@@ -70,12 +70,19 @@ export async function recordFbPrice(userId: string, carId: string, price: number
   return true;
 }
 
-// Снимок "clicks on listing" (см. FbClickSnapshot). Пишем, если значение
+export type FbStats = { clicks: number; saves: number | null; messages: number | null };
+
+// Счётчик со страницы Listings -> целое число или null, если его нет/мусор.
+export function parseCount(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 10_000_000 ? Math.round(v) : null;
+}
+
+// Снимок Clicks / Saves / Messages (см. FbClickSnapshot). Пишем, если что-то
 // изменилось или прошло 3+ часа с прошлой записи. Возвращает true, если записали.
-export async function recordFbClicks(userId: string, carId: string, clicks: number): Promise<boolean> {
-  if (!Number.isFinite(clicks) || clicks < 0 || clicks > 10_000_000) return false;
-  const last = await prisma.fbClickSnapshot.findFirst({ where: { carId, userId }, orderBy: { observedAt: "desc" }, select: { clicks: true, observedAt: true } });
-  if (last && last.clicks === clicks && Date.now() - +last.observedAt < 3 * 3600 * 1000) return false;
-  await prisma.fbClickSnapshot.create({ data: { userId, carId, clicks: Math.round(clicks) } });
+export async function recordFbStats(userId: string, carId: string, stats: FbStats): Promise<boolean> {
+  const last = await prisma.fbClickSnapshot.findFirst({ where: { carId, userId }, orderBy: { observedAt: "desc" }, select: { clicks: true, saves: true, messages: true, observedAt: true } });
+  const same = last && last.clicks === stats.clicks && last.saves === stats.saves && last.messages === stats.messages;
+  if (same && Date.now() - +last.observedAt < 3 * 3600 * 1000) return false;
+  await prisma.fbClickSnapshot.create({ data: { userId, carId, ...stats } });
   return true;
 }

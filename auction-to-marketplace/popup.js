@@ -80,7 +80,7 @@ document.getElementById('sendToDashboard').addEventListener('click', async () =>
 });
 
 // Ручная синхронизация Marketplace: просим content scripts открытых вкладок
-// (инбокс — fb-inbox.js, "Ваши объявления" — fb-selling.js) отправить данные
+// (инбокс — fb-inbox.js, Listings — fb-selling.js) отправить данные
 // прямо сейчас. Если ни одной такой вкладки нет — открываем обе, скрипты
 // синхронизируются сами после загрузки.
 document.getElementById('syncInbox').addEventListener('click', async () => {
@@ -88,12 +88,12 @@ document.getElementById('syncInbox').addEventListener('click', async () => {
     url: [
       'https://www.facebook.com/marketplace/inbox*',
       'https://www.facebook.com/messages/*',
-      'https://www.facebook.com/marketplace/you/selling*'
+      'https://www.facebook.com/marketplace/seller/listings*'
     ]
   });
   if (!tabs.length) {
     chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/inbox' });
-    chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/you/selling', active: false });
+    chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/seller/listings/', active: false });
     setStatus(chrome.i18n.getMessage('statusInboxOpened'));
     return;
   }

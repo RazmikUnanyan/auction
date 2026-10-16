@@ -1,95 +1,113 @@
-// Читает текущую цену своих объявлений на странице Marketplace → "Ваши
-// объявления" (facebook.com/marketplace/you/selling) и отправляет в дашборд —
-// там из этого строится история цены для графика "цена / спрос"
-// (FbPriceSnapshot). Запись создаётся только когда цена изменилась.
+// Читает свои объявления со страницы Marketplace → Listings
+// (facebook.com/marketplace/seller/listings) и отправляет в дашборд: текущую
+// цену (из неё строится история цены, FbPriceSnapshot) и статистику —
+// Clicks / Saves / Messages (FbClickSnapshot).
 //
-// Как и в fb-inbox.js, разметка Facebook нестабильна, поэтому разбор не
-// привязан к классам и ссылкам — см. parseFromPriceEl(). Если Facebook поменяет
-// вёрстку и цены перестанут читаться, в консоли страницы будет диагностика
-// [fb-selling]; цену всегда можно ввести вручную в модалке графика.
+// Страница — таблица (role="grid"), одна строка на объявление:
+//   <th aria-colindex="N">Price | Clicks | Saves | Messages ...</th>
+//   <tr role="row"><td aria-colindex="N">...</td>...</tr>
+// Колонки ищем по тексту заголовка, а если интерфейс не на английском — по
+// известным номерам (DEFAULT_COLS). Если Facebook снова поменяет вёрстку, в
+// консоли страницы будет диагностика [fb-selling].
 
-// Строка с одной только ценой: "$12,500", "US$12,500", "$ 12500".
-const PRICE_LINE = /^(?:US)?\$\s?([\d,]+(?:\.\d{2})?)$/;
 // Заголовок автомобиля начинается с года и слова: "2015 Chevrolet Suburban".
 const VEHICLE_TITLE = /^(19|20)\d{2}\s+[A-Za-z]/;
-let lastListingsHash = '';
+const MONEY = /\$\s?([\d,]+(?:\.\d{1,2})?)/;
+const DEFAULT_COLS = { item: 2, price: 3, clicks: 5, saves: 6, messages: 7 };
 
-// Разметка карточки на "Ваших объявлениях" (проверено на реальном HTML):
-//   <div role="button" aria-label="2018 Ford Focus">   <- вся карточка
-//     ... <span>2018 Ford Focus</span>
-//     ... <span dir="auto">$7,275</span>               <- текущая цена
-//     ... "Active · Listed on 9/19" / "Sold · Listed on ..."
-// После снижения цены Facebook добавляет рядом старую (вложенная в тот же
-// span): <span>$5,625<span><span>$86,000</span></span></span> — текущая цена
-// это собственный текст внешнего span'а, а вложенная старая зачёркнута.
-
-// Собственный текст элемента без вложенных тегов ("$5,625" из примера выше).
-function ownText(el) {
-  return Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+// { item, price, clicks, saves, messages } -> aria-colindex.
+function columnMap() {
+  const cols = { ...DEFAULT_COLS };
+  document.querySelectorAll('[role="columnheader"][aria-colindex]').forEach(th => {
+    const text = (th.innerText || '').trim().toLowerCase();
+    const key = Object.keys(DEFAULT_COLS).find(k => text.startsWith(k));
+    if (key) cols[key] = Number(th.getAttribute('aria-colindex'));
+  });
+  return cols;
 }
 
-// Зачёркнутая цена — СТАРАЯ; текущей она не является, игнорируем.
-function isStruck(el) {
-  for (let n = el, i = 0; n && i < 4; n = n.parentElement, i++) {
-    if ((getComputedStyle(n).textDecorationLine || '').includes('line-through')) return true;
+function rows() {
+  return Array.from(document.querySelectorAll('tr[role="row"]')).filter(r => r.querySelector('[role="gridcell"]'));
+}
+
+const cell = (row, i) => row.querySelector(`[role="gridcell"][aria-colindex="${i}"]`);
+
+function num(el) {
+  const m = el && (el.innerText || '').match(/\d[\d,]*/);
+  return m ? Number(m[0].replace(/,/g, '')) : undefined;
+}
+
+// "View listing: 2014 Jeep Grand" / "Select 2014 Jeep Grand" -> "2014 Jeep Grand".
+function titleOf(row, itemCell) {
+  const view = row.querySelector('[aria-label^="View listing: "]');
+  if (view) return view.getAttribute('aria-label').slice('View listing: '.length).trim();
+  const edit = row.querySelector('[aria-label^="Edit title for "]');
+  if (edit) return edit.getAttribute('aria-label').slice('Edit title for '.length).trim();
+  const line = itemCell && (itemCell.innerText || '').split('\n').map(s => s.trim()).find(Boolean);
+  return line || '';
+}
+
+// Цена: aria-label кнопки "Edit price for X, currently $9,625.00" — самое
+// надёжное (только текущая цена); иначе первая сумма в ячейке.
+function priceOf(priceCell) {
+  if (!priceCell) return undefined;
+  const btn = priceCell.querySelector('[aria-label*="currently"]');
+  const m = (btn && btn.getAttribute('aria-label').match(/currently\s+(?:US)?\$\s?([\d,]+(?:\.\d{1,2})?)/i))
+    || (priceCell.innerText || '').match(MONEY);
+  return m ? Math.round(Number(m[1].replace(/,/g, ''))) : undefined;
+}
+
+// ID объявления: ссылка "Edit" (listing_id=...) или "Promote" (target_id=...).
+function listingIdOf(row) {
+  for (const a of row.querySelectorAll('a[href]')) {
+    const m = a.getAttribute('href').match(/[?&](?:listing_id|target_id)=(\d{5,25})/) || a.getAttribute('href').match(/\/marketplace\/item\/(\d{5,25})/);
+    if (m) return m[1];
   }
-  return false;
-}
-
-function priceEls(root) {
-  return Array.from(root.querySelectorAll('span, div')).filter(e => PRICE_LINE.test(ownText(e)) && !isStruck(e));
-}
-
-const priceOf = el => Number(ownText(el).match(PRICE_LINE)[1].replace(/,/g, ''));
-
-// Одна карточка -> { title, price } или null. Заголовок берём из aria-label
-// карточки (он точный), цену — среди её неперечёркнутых цен; если пометку
-// зачёркивания прочитать не удалось и цен две, берём меньшую (старая цена
-// после снижения всегда выше). Проданные (Sold) и не-автомобили пропускаем.
-function parseCard(card) {
-  const title = (card.getAttribute('aria-label') || '').trim();
-  if (!VEHICLE_TITLE.test(title)) return null;
-  if (/^Sold\b/m.test(card.innerText || '')) return null;
-  const prices = priceEls(card).map(priceOf).filter(Boolean);
-  if (!prices.length) return null;
-  // "34 clicks on listing" — просмотры страницы объявления за последние 14 дней.
-  const m = (card.innerText || '').match(/(\d[\d,]*)\s+clicks?\s+on\s+listing/i);
-  // ID объявления — из ссылки на него внутри карточки или вокруг неё, если
-  // Facebook её отрисовал; дашборд дописывает его машине, у которой ID ещё нет.
-  const link = card.querySelector('a[href*="/marketplace/item/"]') || card.closest('a[href*="/marketplace/item/"]');
-  const idMatch = link && link.getAttribute('href').match(/\/marketplace\/item\/(\d+)/);
-  return { title, price: Math.min(...prices), clicks: m ? Number(m[1].replace(/,/g, '')) : undefined, listingId: idMatch ? idMatch[1] : undefined };
+  return undefined;
 }
 
 function collectListings() {
-  const byTitle = new Map();
-  document.querySelectorAll('[role="button"][aria-label]').forEach(card => {
-    if (!VEHICLE_TITLE.test(card.getAttribute('aria-label') || '')) return;
-    if (!card.querySelector('span, div')) return;
-    const l = parseCard(card);
-    if (l && (!byTitle.has(l.title) || l.price < byTitle.get(l.title).price)) byTitle.set(l.title, l);
-  });
-  return Array.from(byTitle.values());
+  const cols = columnMap();
+  const out = [];
+  for (const row of rows()) {
+    const itemCell = cell(row, cols.item);
+    const title = titleOf(row, itemCell);
+    if (!VEHICLE_TITLE.test(title)) continue;
+    // Проданные пропускаем — у них цена/спрос уже не меняются.
+    if (itemCell && /^Sold$/m.test(itemCell.innerText || '')) continue;
+    const price = priceOf(cell(row, cols.price));
+    if (!price) continue;
+    out.push({
+      title,
+      price,
+      clicks: num(cell(row, cols.clicks)),
+      saves: num(cell(row, cols.saves)),
+      messages: num(cell(row, cols.messages)),
+      listingId: listingIdOf(row)
+    });
+  }
+  return out;
 }
 
-// Диагностика для случая, когда ничего не нашли: сколько ценообразных
-// элементов и ссылок на объявления есть на странице + текст первого, чтобы
-// было видно, чем Facebook отличается от того, что ожидает разбор.
 function logDiagnostics() {
-  const priceEls = Array.from(document.querySelectorAll('span, div')).filter(e => /\$\s?\d/.test(ownText(e)));
   console.warn('[fb-selling] listings not parsed. url:', location.href,
-    '| cards [aria-label]:', document.querySelectorAll('[role="button"][aria-label]').length,
-    '| elements with "$":', priceEls.length,
-    '| first:', priceEls[0] ? JSON.stringify(priceEls[0].textContent.trim()) + ' in ' + JSON.stringify((priceEls[0].closest('a, [role="listitem"], li, div[role]') || priceEls[0].parentElement).innerText.slice(0, 200)) : null);
+    '| rows:', rows().length,
+    '| headers:', JSON.stringify(Array.from(document.querySelectorAll('[role="columnheader"]')).map(th => (th.innerText || '').trim())),
+    '| first row:', rows()[0] ? JSON.stringify((rows()[0].innerText || '').slice(0, 300)) : null);
 }
 
-// Facebook подгружает длинные списки по мере прокрутки, поэтому перед чтением
-// прокручиваем страницу (и её внутренние скролл-контейнеры) вниз, пока растёт
-// число найденных элементов, и возвращаем прокрутку наверх. Делаем это только
-// при принудительной синхронизации (кнопка) или в фоновой вкладке — иначе
-// страница "прыгала" бы под пользователем, который на ней сидит.
 function sleep(ms) {
   return new Promise(res => setTimeout(res, ms));
+}
+
+// Таблица рендерится не сразу после загрузки — ждём появления строк.
+async function waitForRows(timeoutMs = 20000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (rows().length) return true;
+    await sleep(500);
+  }
+  return false;
 }
 
 function scrollableBoxes() {
@@ -99,18 +117,18 @@ function scrollableBoxes() {
   });
 }
 
+// Длинные списки Facebook догружает при прокрутке — крутим вниз, пока растёт
+// число строк, потом возвращаемся наверх.
 let loading = null;
-let lastLoadAt = 0; // время последней автопрокрутки: без кнопки — не чаще раза в 5 минут
-
-function ensureLoaded(count) {
+function ensureLoaded() {
   if (!loading) {
     loading = (async () => {
       let prev = -1;
       let same = 0;
       for (let i = 0; i < 20; i++) {
-        const n = count();
+        const n = rows().length;
         if (n === prev) {
-          if (++same >= 2) break; // дважды подряд без прироста — всё загружено
+          if (++same >= 2) break;
         } else {
           same = 0;
         }
@@ -121,45 +139,49 @@ function ensureLoaded(count) {
       }
       window.scrollTo(0, 0);
       scrollableBoxes().forEach(b => { b.scrollTop = 0; });
-      lastLoadAt = Date.now();
     })().finally(() => { loading = null; });
   }
   return loading;
 }
 
-async function syncListings(force, done) {
-  if (force || (document.hidden && Date.now() - lastLoadAt > 300000)) await ensureLoaded(() => collectListings().length);
+async function syncListings(done) {
+  await waitForRows();
+  await ensureLoaded();
   const listings = collectListings();
   if (!listings.length) {
     logDiagnostics();
-    if (done) done({ ok: false, kind: 'listings', error: 'no-listings' });
+    done({ ok: false, kind: 'listings', error: 'no-listings' });
     return;
   }
-  const hash = JSON.stringify(listings);
-  if (!force && hash === lastListingsHash) return;
   chrome.runtime.sendMessage({ type: 'SYNC_FB_LISTINGS', listings }, (resp) => {
     if (chrome.runtime.lastError) {
       console.warn('[fb-selling]', chrome.runtime.lastError.message);
-      if (done) done({ ok: false, kind: 'listings', error: chrome.runtime.lastError.message });
+      done({ ok: false, kind: 'listings', error: chrome.runtime.lastError.message });
       return;
     }
     if (resp && resp.ok) {
-      lastListingsHash = hash;
       console.log('[fb-selling] synced', resp.result);
-      if (done) done({ ok: true, kind: 'listings', result: resp.result, total: listings.length });
+      done({ ok: true, kind: 'listings', result: resp.result, total: listings.length });
     } else {
       console.warn('[fb-selling] sync failed:', resp && resp.error);
-      if (done) done({ ok: false, kind: 'listings', error: resp && resp.error });
+      done({ ok: false, kind: 'listings', error: resp && resp.error });
     }
   });
 }
 
-// Синхронизация только по клику (FB_SYNC_NOW) — без автоотправки при изменении страницы.
-
-// Ручная синхронизация из попапа (общая кнопка "Синхронизировать").
+// Синхронизация по клику: FB_SYNC_NOW из попапа или от background.js, когда
+// вкладка уже была открыта.
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === 'FB_SYNC_NOW') {
-    syncListings(true, sendResponse);
+    syncListings(sendResponse);
     return true;
   }
+});
+
+// Фоновая вкладка, которую открыл background.js для синхронизации из
+// дашборда, синхронизируется сама сразу после загрузки (вкладку он потом
+// закрывает). Открытую пользователем вкладку не трогаем — только по клику.
+chrome.runtime.sendMessage({ type: 'FB_IS_AUTO_SYNC_TAB' }, (resp) => {
+  if (chrome.runtime.lastError) return;
+  if (resp && resp.auto) syncListings(() => {});
 });

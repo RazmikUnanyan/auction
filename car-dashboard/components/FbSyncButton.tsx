@@ -9,7 +9,7 @@ type SyncStatus = {
   ok: boolean | null; // null — синхронизация ещё идёт
   error?: string;
   inbox?: { matched?: number };
-  listings?: { priceUpdates?: number; unmatchedListings?: string[] };
+  listings?: { matchedListings?: number; priceUpdates?: number; unmatchedListings?: string[] };
 };
 
 const POLL_INTERVAL_MS = 4000;
@@ -62,7 +62,7 @@ export default function FbSyncButton() {
       setBusy(false);
       setMessage(
         r.ok && hasData
-          ? t("done", { convs: r.inbox?.matched ?? 0, prices: r.listings?.priceUpdates ?? 0 })
+          ? t("done", { listings: r.listings?.matchedListings ?? 0, prices: r.listings?.priceUpdates ?? 0 })
           : t("failed") + (r.error ? ` (${r.error})` : "")
       );
       router.refresh();

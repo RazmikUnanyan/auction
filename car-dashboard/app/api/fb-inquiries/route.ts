@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getRequestUserId } from "@/lib/auth/request-user";
-import { matchCarByTitle, parsePrice, recordFbClicks, recordFbPrice, toInitials, type InboxThread } from "@/lib/fb-inquiries";
+import { matchCarByTitle, parseCount, parsePrice, recordFbPrice, recordFbStats, toInitials, type InboxThread } from "@/lib/fb-inquiries";
 
 // Вызывается расширением со страницы facebook.com (через background.js), но
 // CORS всё равно открыт — по аналогии с /api/cars/[id]/autocheck.
@@ -18,11 +18,11 @@ export async function OPTIONS() {
 
 const str = (v: unknown, max: number): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
-// Тело: { threads?: InboxThread[], listings?: { title, price }[] }.
+// Тело: { threads?: InboxThread[], listings?: { title, price, clicks?, saves?, messages?, listingId? }[] }.
 // threads — снимок тредов инбокса (upsert по (carId, threadId), повторная
 // синхронизация безопасна); listings — объявления со страницы "Ваши
-// объявления", из них берём текущую цену (снимок пишется, только если цена
-// изменилась).
+// объявления" (Listings), из них берём текущую цену (снимок пишется, только
+// если цена изменилась) и счётчики Clicks / Saves / Messages.
 export async function POST(req: NextRequest) {
   const userId = await getRequestUserId(req);
   if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: CORS_HEADERS });
@@ -72,14 +72,15 @@ export async function POST(req: NextRequest) {
   }
   await prisma.$transaction(ops);
 
-  let priceUpdates = 0, priceUnchanged = 0;
+  let priceUpdates = 0, priceUnchanged = 0, matchedListings = 0;
   const unmatchedListings: string[] = [];
-  for (const raw of (listings as { title?: unknown; price?: unknown; clicks?: unknown; listingId?: unknown }[]).slice(0, 200)) {
+  for (const raw of (listings as { title?: unknown; price?: unknown; clicks?: unknown; saves?: unknown; messages?: unknown; listingId?: unknown }[]).slice(0, 200)) {
     const title = str(raw?.title, 300);
     const price = parsePrice(raw?.price);
     if (!title || !price) continue;
     const { carId } = matchCarByTitle(title, cars);
     if (!carId) { unmatchedListings.push(title); continue; }
+    matchedListings++;
     // ID объявления, если его не удалось поймать в момент публикации (см.
     // /api/cars/[id]/fb-listing) — дописываем только пустой, не перезаписываем.
     const listingId = typeof raw.listingId === "string" && /^\d{5,25}$/.test(raw.listingId) ? raw.listingId : null;
@@ -88,8 +89,9 @@ export async function POST(req: NextRequest) {
     }
     if (await recordFbPrice(userId, carId, price)) priceUpdates++;
     else priceUnchanged++;
-    if (typeof raw.clicks === "number") await recordFbClicks(userId, carId, raw.clicks);
+    const clicks = parseCount(raw.clicks);
+    if (clicks !== null) await recordFbStats(userId, carId, { clicks, saves: parseCount(raw.saves), messages: parseCount(raw.messages) });
   }
 
-  return NextResponse.json({ ok: true, matched, unmatched, ambiguous, priceUpdates, priceUnchanged, unmatchedListings }, { headers: CORS_HEADERS });
+  return NextResponse.json({ ok: true, matched, unmatched, ambiguous, matchedListings, priceUpdates, priceUnchanged, unmatchedListings }, { headers: CORS_HEADERS });
 }
