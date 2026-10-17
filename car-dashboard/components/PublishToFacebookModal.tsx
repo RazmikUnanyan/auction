@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, Check, ChevronLeft, ChevronRight, Loader2, Plus, RotateCw, Sparkles, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
-import { buildHeaderLines } from "@/lib/description";
+import { buildFbDescription } from "@/lib/description";
 import { isProcessedPhotoUrl } from "@/lib/photos";
 
 // Публикация машины в Facebook Marketplace — один экран (макет "Publish to
@@ -98,8 +98,6 @@ export default function PublishToFacebookModal({
     const [loadError, setLoadError] = useState<string | null>(null);
     const [fields, setFields] = useState<FieldState | null>(null);
     const [description, setDescription] = useState("");
-    const [generating, setGenerating] = useState(false);
-    const [genError, setGenError] = useState<string | null>(null);
     // Индексы выбранных фото в порядке клика — так они и уйдут в объявление,
     // первое станет обложкой (расширение сохраняет порядок, см. fb-fill.js).
     const [selected, setSelected] = useState<number[]>([]);
@@ -158,7 +156,7 @@ export default function PublishToFacebookModal({
                 // Автогенерация один раз при открытии, только если у машины ещё нет
                 // сохранённого описания — не перезаписываем то, что уже есть/отредактировано.
                 if (!data.description) {
-                    generateDescription(initialFields, data.aiTitleStatus);
+                    setDescription(buildFbDescription(initialFields, data.aiTitleStatus, data.features));
                 }
             } catch {
                 if (!cancelled) setLoadError(t("loadError"));
@@ -198,27 +196,10 @@ export default function PublishToFacebookModal({
         thumbsRef.current?.querySelector(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }, [active]);
 
-    async function generateDescription(overrideFields?: FieldState, overrideTitleStatus?: string | null) {
-        const f = overrideFields ?? fields;
-        if (!f) return;
-        setGenerating(true);
-        setGenError(null);
-        try {
-            const resp = await fetch(`/api/cars/${carId}/fb-description`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ locale }),
-            });
-            const data = await resp.json();
-            if (!resp.ok) throw new Error(data.error || t("descriptionErrorFallback"));
-            const titleStatus = overrideTitleStatus !== undefined ? overrideTitleStatus : car?.aiTitleStatus;
-            const header = buildHeaderLines(f, titleStatus).join("\n");
-            setDescription([header, data.paragraph].filter(Boolean).join("\n\n"));
-        } catch (e) {
-            setGenError(e instanceof Error ? e.message : t("descriptionErrorFallback"));
-        } finally {
-            setGenerating(false);
-        }
+    // Пересобрать описание по шаблону (lib/description.ts) из текущих полей формы.
+    function generateDescription() {
+        if (!fields || !car) return;
+        setDescription(buildFbDescription(fields, car.aiTitleStatus, car.features));
     }
 
     // Заменить фото по индексу в карточке машины: сразу в интерфейсе и в очередь
@@ -575,12 +556,10 @@ export default function PublishToFacebookModal({
                                 <div className="fbm-desc">
                                     <div className="fbm-desc-head">
                                         <span className="fbm-h">{t("descriptionTitle")}</span>
-                                        <button type="button" className="fbm-gen" onClick={() => generateDescription()} disabled={generating}>
-                                            {generating ? <Loader2 size={13} className="spin" /> : <RotateCw size={13} />}
-                                            {generating ? t("generating") : t("regenerate")}
+                                        <button type="button" className="fbm-gen" onClick={generateDescription}>
+                                            <RotateCw size={13} /> {t("regenerate")}
                                         </button>
                                     </div>
-                                    {genError && <ErrorNote>{genError}</ErrorNote>}
                                     <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
                                 </div>
                             </div>

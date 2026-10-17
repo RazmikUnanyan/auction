@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, RefreshCw } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
-import { buildHeaderLines } from "@/lib/description";
+import { buildFbDescription } from "@/lib/description";
 
 // Авто-генерирует car.description в том же формате, что и модалка
 // "Опубликовать в Facebook" (заголовок "Год Марка Модель Комплектация -
 // <статус title>" / "Price: $..." / "VIN: ..." / "... miles", затем
-// AI-абзац по отчёту), но сразу для карточки машины на /cars/[id] — не
+// "Features: ..." — см. buildFbDescription), но сразу для карточки машины на /cars/[id] — не
 // только в момент публикации. Генерируется один раз автоматически при
 // первой загрузке, если описания ещё нет; кнопка позволяет перегенерировать
 // вручную (например, после того как обновились цена/анализ).
@@ -25,28 +25,20 @@ export default function CarDescriptionSection({ car: initialCar }: { car: CarWit
         setGenerating(true);
         setError(null);
         try {
-            const resp = await fetch(`/api/cars/${car.id}/fb-description`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({}),
-            });
-            const data = await resp.json();
-            if (!resp.ok) throw new Error(data.error || tFb("descriptionErrorFallback"));
-
-            const header = buildHeaderLines(
+            const description = buildFbDescription(
                 {
                     year: car.year ?? "",
                     make: car.make ?? "",
                     model: car.model ?? "",
                     trim: car.trim ?? "",
-                    price: car.price ?? "",
+                    // Как в модалке публикации: целевая цена из анализа приоритетнее аукционной.
+                    price: car.aiTargetPrice ? String(Math.round(car.aiTargetPrice)) : car.price ?? "",
                     vin: car.vin ?? "",
                     mileage: car.mileage ?? "",
                 },
-                car.aiTitleStatus
-            ).join("\n");
-            const description = [header, data.paragraph].filter(Boolean).join("\n\n");
-
+                car.aiTitleStatus,
+                car.features
+            );
             const patchResp = await fetch(`/api/cars/${car.id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
