@@ -78,11 +78,13 @@
     "syncInstructionsImageHint": "Скриншот попапа расширения"
   },
   "carTable": {
-    "searchPlaceholder": "Поиск: VIN, марка, модель...",
+    "makeLabel": "Марка",
+    "filters": "Фильтры",
+    "searchPlaceholder": "Поиск по VIN, марке, модели",
     "statusTabAll": "Все",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "Все марки",
-    "analysisButton": "Анализ ({count})",
+    "analysisButton": "Анализ {count}",
     "deleteSelected": "Удалить выбранные ({count})",
     "resetSelection": "Сбросить",
     "headers": {
@@ -510,6 +512,7 @@
     "noExtension": "Расширение не найдено. Установите или перезагрузите его и обновите страницу."
   },
   "extension": {
+    "statusOkShort": "Расширение подключено",
     "connectAgain": "Подключить заново",
     "connecting": "Подключаю…",
     "justConnected": "Расширение подключено к вашему аккаунту",

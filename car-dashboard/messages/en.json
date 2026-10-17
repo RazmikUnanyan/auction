@@ -78,11 +78,13 @@
     "syncInstructionsImageHint": "Screenshot of the extension popup"
   },
   "carTable": {
-    "searchPlaceholder": "Search: VIN, make, model...",
+    "makeLabel": "Make",
+    "filters": "Filters",
+    "searchPlaceholder": "Search VIN, make, model",
     "statusTabAll": "All",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "All makes",
-    "analysisButton": "Analysis ({count})",
+    "analysisButton": "Analysis {count}",
     "deleteSelected": "Delete selected ({count})",
     "resetSelection": "Reset",
     "headers": {
@@ -510,6 +512,7 @@
     "noExtension": "Extension not detected. Install/reload it and refresh this page."
   },
   "extension": {
+    "statusOkShort": "Extension connected",
     "connectAgain": "Connect again",
     "connecting": "Connecting…",
     "justConnected": "Extension connected to your account",

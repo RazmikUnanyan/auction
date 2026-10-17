@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, CheckCircle2, Download, Loader2, Plug } from "lucide-react";
+import { AlertTriangle, Download, Loader2, Plug } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { checkPairing, pairExtension, pingExtension } from "@/lib/extension-bridge";
 import { EXTENSION_STORE_URL } from "@/lib/extension-store";
@@ -58,10 +58,9 @@ export default function ExtensionStatusBar({ email }: { email: string }) {
 
   if (state === "ok") {
     return (
-      <div className="ext-bar is-ok" role="status">
-        <CheckCircle2 size={15} />
-        <span>{t("statusOk")}</span>
-        <span className="ext-bar-spacer" />
+      <div className="ext-bar is-ok" role="status" title={t("statusOk")}>
+        <span className="ext-bar-dot" aria-hidden="true" />
+        <span>{t("statusOkShort")}</span>
         {faqLink}
       </div>
     );

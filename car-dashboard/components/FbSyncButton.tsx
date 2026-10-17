@@ -30,7 +30,9 @@ const MAX_WAIT_MS = 150000;
 // узнаёт короткими опросами (CAR_DASHBOARD_SYNC_FB_STATUS) — каждый из них
 // переживает перезапуск воркера, потому что не зависит от того, жив ли он
 // был секунду назад.
-export default function FbSyncButton() {
+// onMessage — если передан, итог синхронизации показывает родитель (шапка
+// дашборда, DashboardHeader), а не сама кнопка.
+export default function FbSyncButton({ onMessage }: { onMessage?: (message: string | null) => void } = {}) {
   const t = useTranslations("fbSync");
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -113,6 +115,10 @@ export default function FbSyncButton() {
     };
   }, [router, t]);
 
+  useEffect(() => {
+    onMessage?.(message);
+  }, [message, onMessage]);
+
   function sync() {
     setBusy(true);
     setMessage(null);
@@ -121,10 +127,9 @@ export default function FbSyncButton() {
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      {message && <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>{message}</span>}
+      {message && !onMessage && <span style={{ fontSize: 12.5, color: "var(--text-muted)" }}>{message}</span>}
       <button
-        className="btn btn-outline"
-        style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+        className="inv-sync"
         onClick={sync}
         disabled={!ready || busy}
         title={ready ? undefined : t("noExtension")}

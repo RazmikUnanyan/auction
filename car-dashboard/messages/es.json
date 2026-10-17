@@ -78,11 +78,13 @@
     "syncInstructionsImageHint": "Captura de pantalla de la ventana emergente de la extensión"
   },
   "carTable": {
-    "searchPlaceholder": "Buscar: VIN, marca, modelo...",
+    "makeLabel": "Marca",
+    "filters": "Filtros",
+    "searchPlaceholder": "Buscar VIN, marca, modelo",
     "statusTabAll": "Todos",
     "tabWithCount": "{label} ({count})",
     "makeFilterAll": "Todas las marcas",
-    "analysisButton": "Análisis ({count})",
+    "analysisButton": "Análisis {count}",
     "deleteSelected": "Eliminar seleccionados ({count})",
     "resetSelection": "Restablecer",
     "headers": {
@@ -510,6 +512,7 @@
     "noExtension": "Extensión no detectada. Instálala o recárgala y actualiza esta página."
   },
   "extension": {
+    "statusOkShort": "Extensión conectada",
     "connectAgain": "Conectar de nuevo",
     "connecting": "Conectando…",
     "justConnected": "Extensión conectada a tu cuenta",

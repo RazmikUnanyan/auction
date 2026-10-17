@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutGrid, List, RectangleHorizontal, Sparkles } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutGrid, List, RectangleHorizontal, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { parseLine, toNumber } from "@/lib/car-line";
@@ -77,6 +77,31 @@ export default function CarTable({
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   // По умолчанию — список; выбранный вид запоминается (см. ниже).
   const [layout, setLayout] = useState<CarsLayout>("list");
+  // Строка фильтров (марка, сортировка, "выбрать все") под тулбаром —
+  // сворачивается кнопкой "Filters". Открыта по умолчанию: раньше эти
+  // контролы были видны всегда.
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  // Тени у закреплённых колонок списка: справа от Max bid — когда таблица
+  // прокручена вправо, слева от действий — пока не докручена до конца.
+  const listRef = useRef<HTMLDivElement>(null);
+  const [scrollEdges, setScrollEdges] = useState({ scrolled: false, atEnd: true });
+
+  function updateScrollEdges() {
+    const el = listRef.current;
+    if (!el) return;
+    const scrolled = el.scrollLeft > 0;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+    setScrollEdges((prev) => (prev.scrolled === scrolled && prev.atEnd === atEnd ? prev : { scrolled, atEnd }));
+  }
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || layout !== "list") return;
+    updateScrollEdges();
+    const ro = new ResizeObserver(updateScrollEdges);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [layout, cars.length]);
 
   // Сохранённый вид читаем после монтирования — на сервере localStorage нет,
   // иначе разметка разошлась бы с серверной.
@@ -326,6 +351,17 @@ export default function CarTable({
     router.refresh();
   }
 
+  // Клик по заголовку колонки в списке: та же сортировка, что и в селекте —
+  // повторный клик по активной колонке меняет направление.
+  function sortByHeader(key: string) {
+    if (!SORT_KEYS.includes(key as SortKey)) return;
+    if (key === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortKey(key as SortKey);
+      setSortDir("desc");
+    }
+  }
+
   function sortLabel(key: SortKey): string {
     switch (key) {
       case "createdAt": return t("sortCreatedAt");
@@ -351,48 +387,46 @@ export default function CarTable({
 
   return (
     <div>
-      <div className="card car-filters">
-      <div className="tabs">
-        {STATUS_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            className={"tab-btn" + (statusFilter === tab.value ? " active" : "")}
-            onClick={() => setStatusFilter(tab.value)}
-          >
-            {t("tabWithCount", { label: tab.label, count: statusCounts[tab.value] ?? 0 })}
-          </button>
-        ))}
-      </div>
-
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-        <input
-          className="input"
-          style={{ maxWidth: 240 }}
-          placeholder={t("searchPlaceholder")}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select className="select" style={{ maxWidth: 160 }} value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
-          <option value="all">{t("makeFilterAll")}</option>
-          {makes.map((m) => <option key={m} value={m}>{m}</option>)}
-        </select>
-
-        <select className="select" style={{ maxWidth: 200 }} value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label={t("sortBy")}>
-          {SORT_KEYS.map((key) => (
-            <option key={key} value={key}>{sortLabel(key)}</option>
+      <div className="inv-toolbar">
+        <div className="seg" role="tablist">
+          {STATUS_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === tab.value}
+              className={"seg-btn" + (statusFilter === tab.value ? " is-active" : "")}
+              onClick={() => setStatusFilter(tab.value)}
+            >
+              {tab.label}
+              <span className="seg-count">{statusCounts[tab.value] ?? 0}</span>
+            </button>
           ))}
-        </select>
+        </div>
+
+        <div className="inv-spacer" />
+
+        <label className="inv-search">
+          <Search size={15} className="inv-search-icon" aria-hidden="true" />
+          <input
+            className="inv-input"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+
         <button
           type="button"
-          className="btn btn-outline btn-sm btn-icon"
-          onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-          title={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
-          aria-label={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
+          className={"inv-btn" + (filtersOpen ? " is-on" : "")}
+          onClick={() => setFiltersOpen((v) => !v)}
+          aria-expanded={filtersOpen}
         >
-          {sortDir === "asc" ? <ArrowUpNarrowWide size={14} /> : <ArrowDownWideNarrow size={14} />}
+          <SlidersHorizontal size={15} /> {t("filters")}
         </button>
 
-        <div className="car-layout-switch" role="group" aria-label={t("viewLabel")}>
+        <div className="seg seg--icons" role="group" aria-label={t("viewLabel")}>
           {([
             ["horizontal", RectangleHorizontal, t("viewHorizontal")],
             ["vertical", LayoutGrid, t("viewVertical")],
@@ -401,7 +435,7 @@ export default function CarTable({
             <button
               key={value}
               type="button"
-              className={"car-layout-btn" + (layout === value ? " is-active" : "")}
+              className={"seg-btn" + (layout === value ? " is-active" : "")}
               onClick={() => changeLayout(value)}
               aria-pressed={layout === value}
               title={label}
@@ -412,35 +446,69 @@ export default function CarTable({
           ))}
         </div>
 
-        <div style={{ flex: 1 }} />
-
-        <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-muted)", cursor: "pointer" }}>
-          <input type="checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
-          {t("selectAll")}
-        </label>
-        <button
-          className="btn btn-primary btn-sm"
-          onClick={openAnalysis}
-          disabled={selected.size < 1}
-        >
-          <Sparkles size={14} style={{ marginRight: 4, verticalAlign: -2 }} />
+        <button type="button" className="inv-analysis" onClick={openAnalysis} disabled={selected.size < 1}>
+          <Sparkles size={15} />
           {t("analysisButton", { count: selected.size })}
         </button>
         {selected.size > 0 && (
-          <button className="btn btn-outline btn-sm" onClick={deleteSelected} style={{ color: "var(--danger-text)" }}>
+          <button type="button" className="inv-btn inv-btn--danger" onClick={deleteSelected}>
             {t("deleteSelected", { count: selected.size })}
           </button>
         )}
         {selected.size > 0 && (
-          <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set())}>
+          <button type="button" className="inv-btn inv-btn--ghost" onClick={() => setSelected(new Set())}>
             {t("resetSelection")}
           </button>
         )}
       </div>
-      </div>
 
-      <div className={"car-cards car-cards--" + layout}>
-        {layout === "list" && filtered.length > 0 && <VehicleListHeader />}
+      {filtersOpen && (
+        <div className="inv-filters">
+          <label className="inv-field">
+            <span>{t("makeLabel")}</span>
+            <select className="inv-select" value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
+              <option value="all">{t("makeFilterAll")}</option>
+              {makes.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+
+          <div className="inv-field">
+            <label htmlFor="inv-sort">{t("sortBy")}</label>
+            <select id="inv-sort" className="inv-select" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+              {SORT_KEYS.map((key) => (
+                <option key={key} value={key}>{sortLabel(key)}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="inv-icon-btn"
+              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+              title={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
+              aria-label={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
+            >
+              {sortDir === "asc" ? <ArrowUpNarrowWide size={15} /> : <ArrowDownWideNarrow size={15} />}
+            </button>
+          </div>
+
+          <div className="inv-spacer" />
+
+          <label className="inv-check-label">
+            <input type="checkbox" className="inv-checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
+            {t("selectAll")}
+          </label>
+        </div>
+      )}
+
+      <div
+        ref={layout === "list" ? listRef : undefined}
+        onScroll={layout === "list" ? updateScrollEdges : undefined}
+        className={
+          "car-cards car-cards--" + layout +
+          (layout === "list" && scrollEdges.scrolled ? " is-scrolled" : "") +
+          (layout === "list" && !scrollEdges.atEnd ? " is-not-end" : "")
+        }
+      >
+        {layout === "list" && filtered.length > 0 && <VehicleListHeader sortKey={sortKey} sortDir={sortDir} onSort={sortByHeader} />}
         {filtered.map((car) =>
           pendingDeletes.has(car.id) ? (
             <div key={car.id} className="vc-removed">
@@ -473,7 +541,7 @@ export default function CarTable({
           )
         )}
         {filtered.length === 0 && (
-          <p style={{ color: "var(--text-muted)", fontSize: 14, padding: 16, textAlign: "center" }}>
+          <p className="inv-empty">
             {t("noResults")}
           </p>
         )}

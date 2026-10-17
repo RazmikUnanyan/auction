@@ -3,13 +3,19 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ARCHIVE_STATUS, CAR_LIST_SELECT, parseCarListItem } from "@/lib/car";
 import CarTable from "@/components/CarTable";
-import ExtensionStatusBar from "@/components/ExtensionStatusBar";
-import FbSyncButton from "@/components/FbSyncButton";
+import DashboardHeader from "@/components/DashboardHeader";
+import { JetBrains_Mono, Manrope } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { computeHeat, fbTotals, type Heat } from "@/lib/fb-heat";
 
 export const dynamic = "force-dynamic";
+
+// Шрифты страницы "My Cars" (редизайн таблицы инвентаря): Manrope — текст,
+// JetBrains Mono — VIN и Lane/Run. Подключаются как CSS-переменные на <main
+// className="inv">, остальные страницы их не используют.
+const manrope = Manrope({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700"], variable: "--font-manrope", display: "swap" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-jbmono", display: "swap" });
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -57,23 +63,8 @@ export default async function DashboardPage() {
   const analysisSettings = await prisma.analysisSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
   return (
-    <main className="page" style={{ maxWidth: 1500 }}>
-      <div className="page-header dash-header">
-        <div>
-          <div className="page-title">{t("title")}</div>
-          <div className="page-subtitle">{t("subtitleCount", { count: parsed.length })}</div>
-        </div>
-        {/* Справа от заголовка: статус расширения и под ним инструкция по
-            синхронизации с Facebook (page-header раскладывает по краям). */}
-        <div className="dash-header-side">
-          <ExtensionStatusBar email={user.email} />
-          {/* Кнопка просит расширение открыть в фоне страницу Listings на
-              Facebook и прочитать оттуда цену, Clicks, Saves и Messages по
-              каждому объявлению (см. FbSyncButton.tsx и
-              auction-to-marketplace/content-scripts/fb-selling.js). */}
-          <FbSyncButton />
-        </div>
-      </div>
+    <main className={`page inv ${manrope.variable} ${jetbrainsMono.variable}`} style={{ maxWidth: 1500 }}>
+      <DashboardHeader title={t("title")} count={parsed.length} email={user.email} />
 
       <div>
         <CarTable cars={parsed} inquiryCounts={inquiryCounts} heat={heat} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}

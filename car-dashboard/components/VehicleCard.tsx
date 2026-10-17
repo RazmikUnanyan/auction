@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowUpRight, Bookmark, Check, ChevronDown, Copy, ExternalLink, Flame, LineChart, MessageCircle, MoreVertical, MousePointerClick, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, Copy, ExternalLink, Eye, Flame, LineChart, MessageCircle, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
 import type { Heat } from "@/lib/fb-heat";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
@@ -401,28 +401,45 @@ function Metric({ label, className, children }: { label: string; className?: str
 }
 
 // Заголовки колонок для вида "список" — колонки те же, что у VehicleRow (CSS .vr).
-export function VehicleListHeader() {
+// Колонки, у которых есть ключ сортировки (тот же список, что в селекте
+// "Sort by" в CarTable), сортируют по клику; повторный клик — смена направления.
+export function VehicleListHeader({ sortKey, sortDir, onSort }: { sortKey: string; sortDir: "asc" | "desc"; onSort: (key: string) => void }) {
   const t = useTranslations("vehicleCard");
   const tTable = useTranslations("carTable");
+
+  function head(label: string, key: string | null, className = "") {
+    const active = key !== null && key === sortKey;
+    return (
+      <div className={"vr-cell" + (className ? " " + className : "")}>
+        {key ? (
+          <button type="button" className={"vr-sort" + (active ? " is-active" : "")} onClick={() => onSort(key)}>
+            {label}
+            {active && (sortDir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
+          </button>
+        ) : (
+          label
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className="vr vr-head" aria-hidden="true">
-      <span />
-      <span />
-      <span>{tTable("headers.car")}</span>
-      <span>{t("line")}</span>
-      <span className="vr-num">{t("price")}</span>
-      <span className="vr-num">{t("mmr")}</span>
-      <span className="vr-num vr-bid">{t("minBid")}</span>
-      <span className="vr-num vr-bid vr-max">{t("maxBid")}</span>
-      <span className="vr-num">{t("expectedProfit")}</span>
-      <span>{t("risk")}</span>
-      <span className="vr-num">{t("demand")}</span>
-      <span>{t("status")}</span>
-      <span />
+    <div className="vr vr-head">
+      <div className="vr-cell vr-check-cell vr-sticky" />
+      {head(tTable("headers.car"), "make", "vr-car-cell vr-sticky")}
+      {head(t("risk"), null)}
+      {head(t("price"), "price", "vr-num")}
+      {head(t("mmr"), "mmr", "vr-num")}
+      {head(t("minBid"), "minBid", "vr-num vr-bid vr-min vr-sticky")}
+      {head(t("maxBid"), "maxBid", "vr-num vr-bid vr-max vr-sticky")}
+      {head(t("expectedProfit"), "profit", "vr-num")}
+      {head(t("line"), "line")}
+      {head(t("demand"), "demand")}
+      {head(t("status"), null)}
+      <div className="vr-cell vr-actions vr-sticky" />
     </div>
   );
 }
-
 
 // Спрос: сообщения / сохранения / клики с иконками, огонь у горячих и тёплых
 // предложений (lib/fb-heat.ts) и отдельная кнопка графика (FbDemandModal).
@@ -432,24 +449,23 @@ function DemandValue({ value, heat, onOpen }: { value: number; heat: Heat | null
   const hint = heat
     ? t("heatHint", { messages: heat.messages, saves: heat.saves, clicks: heat.clicks, days: heat.days, perDay: heat.perDay })
     : undefined;
+  const stat = (n: number, title: string, icon: React.ReactNode) => (
+    <span className={"vc-stat" + (n === 0 ? " is-zero" : "")} title={title}>
+      {icon} {n}
+    </span>
+  );
   return (
     <span className="vc-demand">
       {heat && heat.level !== "cold" && (
-        <span className={"vc-heat is-" + heat.level} title={`${t(heat.level === "hot" ? "heatHot" : "heatWarm")}: ${hint}`} aria-label={t(heat.level === "hot" ? "heatHot" : "heatWarm")}>
-          <Flame size={16} fill="currentColor" />
+        <span className={"vc-heat is-" + heat.level} title={hint}>
+          <Flame size={13} /> {t(heat.level === "hot" ? "heatHot" : "heatWarm")}
         </span>
       )}
-      <span className="vc-stat" title={t("statMessages")}>
-        <MessageCircle size={14} /> {value}
-      </span>
+      {stat(value, t("statMessages"), <MessageCircle size={14} />)}
       {heat && (
         <>
-          <span className="vc-stat" title={t("statSaves")}>
-            <Bookmark size={14} /> {heat.saves}
-          </span>
-          <span className="vc-stat" title={t("statClicks")}>
-            <MousePointerClick size={14} /> {heat.clicks}
-          </span>
+          {stat(heat.saves, t("statSaves"), <Bookmark size={14} />)}
+          {stat(heat.clicks, t("statClicks"), <Eye size={14} />)}
         </>
       )}
       <button type="button" className="vc-demand-btn" onClick={onOpen} title={t("openStats")} aria-label={t("openStats")}>
@@ -479,11 +495,12 @@ type VehicleCardProps = {
   onSearchSimilar: () => void;
 };
 
-function StatusSelect({ status, disabled, onChange, className }: { status: string; disabled: boolean; onChange: (s: string) => void; className: string }) {
+function StatusSelect({ status, disabled, onChange, className, withDot = false }: { status: string; disabled: boolean; onChange: (s: string) => void; className: string; withDot?: boolean }) {
   const t = useTranslations("vehicleCard");
   const tStatus = useTranslations("statuses");
   return (
     <div className={className}>
+      {withDot && <span className={"vr-status-dot is-" + status} aria-hidden="true" />}
       <select className="vc-status" value={status} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-label={t("status")}>
         {STATUS_VALUES.map((v) => (
           <option key={v} value={v}>
@@ -496,9 +513,12 @@ function StatusSelect({ status, disabled, onChange, className }: { status: strin
   );
 }
 
-// Вид "список": одна компактная строка на машину. Удаление — отдельной кнопкой
-// (выпадающее меню обрезалось бы в прокручиваемом списке); у удаления и так
-// есть "Отменить".
+// Вид "список": одна строка таблицы на машину. Колонки (CSS .vr): выбор,
+// машина (фото, название, VIN, пробег), риск, цена, MMR, мин./макс. ставка,
+// прибыль, Lane/Run, спрос, статус, действия. Выбор, машина, ставки и действия
+// закреплены при горизонтальной прокрутке (.vr-sticky). Удаление — отдельной
+// кнопкой (выпадающее меню обрезалось бы в прокручиваемом списке); у удаления
+// и так есть "Отменить".
 function VehicleRow(props: VehicleCardProps) {
   const { car, price, demand, selected, busy } = props;
   const t = useTranslations("vehicleCard");
@@ -511,64 +531,73 @@ function VehicleRow(props: VehicleCardProps) {
 
   return (
     <div className={"vr" + (selected ? " is-selected" : "")}>
-      <input type="checkbox" className="vc-check" checked={selected} onChange={props.onToggleSelect} aria-label={t("select")} />
-      <CarThumb carId={car.id} className="vr-photo" />
-      <div className="vr-car">
-        <div className="vr-title-row">
-          <Link href={`/cars/${car.id}`} className="vr-title">
-            {car.year} {car.make} {car.model}
-          </Link>
-          {car.trim && <span className="vr-trim" title={car.trim}>{car.trim}</span>}
+      <div className="vr-cell vr-check-cell vr-sticky">
+        <input type="checkbox" className="vc-check" checked={selected} onChange={props.onToggleSelect} aria-label={t("select")} />
+      </div>
+      <div className="vr-cell vr-car-cell vr-sticky">
+        <CarThumb carId={car.id} className="vr-photo" />
+        <div className="vr-car">
+          <div className="vr-title-row">
+            <Link href={`/cars/${car.id}`} className="vr-title">
+              {car.year} {car.make} {car.model}
+            </Link>
+            {car.trim && <span className="vr-trim" title={car.trim}>{car.trim}</span>}
+          </div>
+          <div className="vr-meta">
+            {car.vin && <StockCell vin={car.vin} className="vr-vin" />}
+            {car.mileage && <span className="vr-meta-item">{Number(car.mileage).toLocaleString()} mi</span>}
+            {source && <span className="vr-meta-item">{AUCTION_NAMES[source]}</span>}
+          </div>
         </div>
-        <div className="vr-meta">
-          {car.vin && <StockCell vin={car.vin} className="vr-vin" />}
-          {car.mileage && <span>{Number(car.mileage).toLocaleString()} mi</span>}
-          {source && <span>{AUCTION_NAMES[source]}</span>}
-        </div>
       </div>
-      <LaneCell location={car.location} disabled={busy} onSave={(location) => props.onFieldSave({ location })} className="vr-lane" showLabel={false} />
-      <div className="vr-num">{formatMoney(price) ?? <Empty />}</div>
-      <div className="vr-num">
-        <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => props.onFieldSave({ mmr })} />
-      </div>
-      <div className="vr-num vr-bid">{formatMoney(car.aiMinBid) ?? <Empty />}</div>
-      <div className="vr-num vr-bid vr-max">{formatMoney(car.aiMaxBid) ?? <Empty />}</div>
-      <div className={"vr-num" + (profitText ? ((profit ?? 0) >= 0 ? " vr-profit" : " vr-loss") : "")}>
-        {profitText ? ((profit ?? 0) < 0 ? `−${formatMoney(Math.abs(profit ?? 0))}` : profitText) : <Empty />}
-      </div>
-      <div>
+      <div className="vr-cell">
         {car.aiRiskLevel ? (
           <button
             type="button"
-            className={"vc-risk is-" + car.aiRiskLevel}
+            className={"vr-risk is-" + car.aiRiskLevel}
             onClick={props.onOpenRisk}
             title={t("riskHint")}
           >
+            <span className="vr-risk-dot" aria-hidden="true" />
             {tRisk(car.aiRiskLevel as "low" | "medium" | "high")}
           </button>
         ) : (
           <Empty />
         )}
       </div>
-      <div className="vr-num">
+      <div className="vr-cell vr-num vr-price">{formatMoney(price) ?? <Empty />}</div>
+      <div className="vr-cell vr-num">
+        <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => props.onFieldSave({ mmr })} />
+      </div>
+      <div className="vr-cell vr-num vr-bid vr-min vr-sticky">{formatMoney(car.aiMinBid) ?? <Empty />}</div>
+      <div className="vr-cell vr-num vr-bid vr-max vr-sticky">{formatMoney(car.aiMaxBid) ?? <Empty />}</div>
+      <div className={"vr-cell vr-num" + (profitText ? ((profit ?? 0) >= 0 ? " vr-profit" : " vr-loss") : "")}>
+        {profitText ? ((profit ?? 0) < 0 ? `−${formatMoney(Math.abs(profit ?? 0))}` : profitText) : <Empty />}
+      </div>
+      <div className="vr-cell">
+        <LaneCell location={car.location} disabled={busy} onSave={(location) => props.onFieldSave({ location })} className="vr-lane" showLabel={false} />
+      </div>
+      <div className="vr-cell vr-demand-cell">
         <DemandValue value={demand} heat={props.heat} onOpen={props.onOpenDemand} />
       </div>
-      <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" />
-      <div className="vr-actions">
+      <div className="vr-cell">
+        <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" withDot />
+      </div>
+      <div className="vr-cell vr-actions vr-sticky">
         {fbHref ? (
-          <a className="vr-icon vr-icon--fb" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")} aria-label={t("openFbListing")}>
-            <ExternalLink size={17} />
+          <a className="vr-icon vr-icon--accent" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")} aria-label={t("openFbListing")}>
+            <ExternalLink size={15} />
           </a>
         ) : (
-          <button type="button" className="vr-icon vr-icon--primary" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
-            <Share2 size={17} />
+          <button type="button" className="vr-icon vr-icon--accent" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
+            <Share2 size={15} />
           </button>
         )}
         <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
-          <Search size={17} />
+          <Search size={15} />
         </button>
         <button type="button" className="vr-icon vr-icon--danger" onClick={props.onDelete} title={t("deleteVehicle")} aria-label={t("deleteVehicle")}>
-          <Trash2 size={17} />
+          <Trash2 size={15} />
         </button>
       </div>
     </div>
