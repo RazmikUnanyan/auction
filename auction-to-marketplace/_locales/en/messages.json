@@ -107,7 +107,7 @@
     "message": "Sync with Facebook"
   },
   "statusInboxOpened": {
-    "message": "Opening the Marketplace inbox — it will sync automatically once loaded. Go to the \"Selling\" tab."
+    "message": "Opening Marketplace Listings in a background tab — prices, clicks, saves and messages will sync automatically."
   },
   "statusInboxSyncing": {
     "message": "Syncing inbox..."

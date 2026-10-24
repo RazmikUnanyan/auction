@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs", "alarms"],
   "host_permissions": [
@@ -66,7 +66,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://www.facebook.com/marketplace/seller/listings*"],
+      "matches": ["https://www.facebook.com/marketplace/seller/listings*", "https://www.facebook.com/marketplace/you/selling*"],
       "js": ["content-scripts/fb-selling.js"],
       "run_at": "document_idle"
     },

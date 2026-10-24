@@ -107,7 +107,7 @@
     "message": "Sincronizar con Facebook"
   },
   "statusInboxOpened": {
-    "message": "Abriendo la bandeja de Marketplace: se sincronizará sola al cargar. Ve a la pestaña «Ventas»."
+    "message": "Abriendo Marketplace Listings en una pestaña en segundo plano: precios, clics, guardados y mensajes se sincronizarán solos."
   },
   "statusInboxSyncing": {
     "message": "Sincronizando bandeja..."

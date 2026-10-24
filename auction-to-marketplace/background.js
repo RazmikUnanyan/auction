@@ -9,11 +9,14 @@ chrome.runtime.onInstalled.addListener(() => {
 // таблицу и шлёт данные в дашборд, после чего вкладка закрывается (по
 // завершению синка или по таймауту). Если вкладка уже открыта — вместо новой
 // просим её синхронизироваться сейчас. Нужен вход в Facebook; без
-// dashboardUrl/apiKey в настройках ничего не делает.
+// dashboardUrl/apiKey в настройках ничего не делает. Старая страница "Ваши
+// объявления" (/marketplace/you/selling) — та же часть listings: у кого она
+// ещё осталась, fb-selling.js разбирает её карточки.
 const AUTO_SYNC_ALARM = 'fbAutoSync';
 const FB_LISTINGS_URL = 'https://www.facebook.com/marketplace/seller/listings/';
+const FB_LISTINGS_PATTERNS = ['https://www.facebook.com/marketplace/seller/listings*', 'https://www.facebook.com/marketplace/you/selling*'];
 const FB_SYNC_TARGETS = [
-  { kind: 'listings', url: FB_LISTINGS_URL, patterns: ['https://www.facebook.com/marketplace/seller/listings*'] }
+  { kind: 'listings', url: FB_LISTINGS_URL, patterns: FB_LISTINGS_PATTERNS }
 ];
 const TAB_SYNC_TIMEOUT_MS = 100000;
 

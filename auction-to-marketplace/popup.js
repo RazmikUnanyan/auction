@@ -79,21 +79,20 @@ document.getElementById('sendToDashboard').addEventListener('click', async () =>
   }
 });
 
-// Ручная синхронизация Marketplace: просим content scripts открытых вкладок
-// (инбокс — fb-inbox.js, Listings — fb-selling.js) отправить данные
-// прямо сейчас. Если ни одной такой вкладки нет — открываем обе, скрипты
-// синхронизируются сами после загрузки.
+// Ручная синхронизация Marketplace: на странице Listings есть всё — цена,
+// Clicks, Saves, Messages. Просим fb-selling.js открытой вкладки (новой
+// Listings или старой "Ваши объявления") отправить данные прямо сейчас; если
+// её нет — background.js открывает Listings фоновой вкладкой, она
+// синхронизируется сама и закрывается (как при синхронизации из дашборда).
 document.getElementById('syncInbox').addEventListener('click', async () => {
   const tabs = await chrome.tabs.query({
     url: [
-      'https://www.facebook.com/marketplace/inbox*',
-      'https://www.facebook.com/messages/*',
-      'https://www.facebook.com/marketplace/seller/listings*'
+      'https://www.facebook.com/marketplace/seller/listings*',
+      'https://www.facebook.com/marketplace/you/selling*'
     ]
   });
   if (!tabs.length) {
-    chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/inbox' });
-    chrome.tabs.create({ url: 'https://www.facebook.com/marketplace/seller/listings/', active: false });
+    chrome.runtime.sendMessage({ type: 'DASHBOARD_SYNC_FB' });
     setStatus(chrome.i18n.getMessage('statusInboxOpened'));
     return;
   }
