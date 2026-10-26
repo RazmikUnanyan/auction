@@ -12,6 +12,7 @@ import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
 import type { Heat } from "@/lib/fb-heat";
+import { useSessionScroll, useSessionState } from "@/lib/use-session-state";
 import EmptyCarsState from "@/components/EmptyCarsState";
 import AnalysisModal, { applyAnalysisResult } from "@/components/AnalysisModal";
 import AnalysisDetailsModal from "@/components/AnalysisDetailsModal";
@@ -38,10 +39,11 @@ function bidValue(value: number | null | undefined): number {
 const LAYOUT_STORAGE_KEY = "af.carsLayout";
 const LAYOUTS: CarsLayout[] = ["horizontal", "vertical", "list"];
 
-// Фильтры, поиск и сортировка запоминаются на вкладку браузера: после
-// перехода в карточку машины и "Назад" список открывается в том же виде.
-const FILTERS_STORAGE_KEY = "af.carsFilters";
-type SavedFilters = { search: string; statusFilter: string; makeFilter: string; sortKey: SortKey; sortDir: SortDir; filtersOpen: boolean };
+// Состояние списка (фильтры, поиск, сортировка, выделение, прокрутка)
+// запоминается на вкладку браузера: после перехода в карточку машины и
+// "Назад" список открывается в том же виде (см. lib/use-session-state.ts).
+const STATE_KEY = "af.cars.";
+const isString = (v: unknown) => (typeof v === "string" ? v : undefined);
 
 // Сколько держим карточку "удалено — Отменить", прежде чем реально архивировать машину.
 const UNDO_DELETE_MS = 6000;
@@ -68,25 +70,36 @@ export default function CarTable({
   const tAnalysis = useTranslations("analysis");
   const tCard = useTranslations("vehicleCard");
   const [cars, setCars] = useState(initialCars);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useSessionState<Set<string>>(STATE_KEY + "selected", new Set(), {
+    // Машины, которых больше нет в списке (удалены в другой вкладке), отбрасываем.
+    parse: (raw) => (Array.isArray(raw) ? new Set(raw.filter((id) => initialCars.some((c) => c.id === id))) : undefined),
+    serialize: (value) => Array.from(value),
+  });
   const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
   const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
   const [demandCarId, setDemandCarId] = useState<string | null>(null);
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [analysisDetailsCarId, setAnalysisDetailsCarId] = useState<string | null>(null);
   const [analysisSettings, setAnalysisSettings] = useState(initialAnalysisSettings);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [makeFilter, setMakeFilter] = useState<string>("all");
+  const [search, setSearch] = useSessionState(STATE_KEY + "search", "", { parse: isString });
+  const [statusFilter, setStatusFilter] = useSessionState(STATE_KEY + "status", "all", { parse: isString });
+  const [makeFilter, setMakeFilter] = useSessionState(STATE_KEY + "make", "all", { parse: isString });
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
-  const [sortKey, setSortKey] = useState<SortKey>("createdAt");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [sortKey, setSortKey] = useSessionState<SortKey>(STATE_KEY + "sortKey", "createdAt", {
+    parse: (raw) => (SORT_KEYS.includes(raw as SortKey) ? (raw as SortKey) : undefined),
+  });
+  const [sortDir, setSortDir] = useSessionState<SortDir>(STATE_KEY + "sortDir", "desc", {
+    parse: (raw) => (raw === "asc" || raw === "desc" ? raw : undefined),
+  });
   // По умолчанию — список; выбранный вид запоминается (см. ниже).
   const [layout, setLayout] = useState<CarsLayout>("list");
   // Строка фильтров (марка, сортировка, "выбрать все") под тулбаром —
   // сворачивается кнопкой "Filters". Открыта по умолчанию: раньше эти
   // контролы были видны всегда.
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useSessionState(STATE_KEY + "filtersOpen", true, {
+    parse: (raw) => (typeof raw === "boolean" ? raw : undefined),
+  });
+  useSessionScroll(STATE_KEY + "scroll");
   // Тени у закреплённых колонок списка: справа от Max bid — когда таблица
   // прокручена вправо, слева от действий — пока не докручена до конца.
   const listRef = useRef<HTMLDivElement>(null);
@@ -120,40 +133,6 @@ export default function CarTable({
       // хранилище недоступно (приватный режим и т.п.) — остаётся вид по умолчанию
     }
   }, []);
-
-  // Фильтры восстанавливаем так же после монтирования (sessionStorage на
-  // сервере нет); сохранять начинаем только после восстановления, чтобы
-  // значения по умолчанию не затёрли сохранённые.
-  const filtersRestored = useRef(false);
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(FILTERS_STORAGE_KEY);
-      const saved = raw ? (JSON.parse(raw) as Partial<SavedFilters>) : null;
-      if (saved) {
-        /* eslint-disable react-hooks/set-state-in-effect -- синхронизация с sessionStorage (внешний источник) */
-        if (typeof saved.search === "string") setSearch(saved.search);
-        if (typeof saved.statusFilter === "string") setStatusFilter(saved.statusFilter);
-        if (typeof saved.makeFilter === "string") setMakeFilter(saved.makeFilter);
-        if (saved.sortKey && SORT_KEYS.includes(saved.sortKey)) setSortKey(saved.sortKey);
-        if (saved.sortDir === "asc" || saved.sortDir === "desc") setSortDir(saved.sortDir);
-        if (typeof saved.filtersOpen === "boolean") setFiltersOpen(saved.filtersOpen);
-        /* eslint-enable react-hooks/set-state-in-effect */
-      }
-    } catch {
-      // хранилище недоступно или данные битые — остаются фильтры по умолчанию
-    }
-    filtersRestored.current = true;
-  }, []);
-
-  useEffect(() => {
-    if (!filtersRestored.current) return;
-    const saved: SavedFilters = { search, statusFilter, makeFilter, sortKey, sortDir, filtersOpen };
-    try {
-      sessionStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(saved));
-    } catch {
-      // не сохранилось — фильтры просто сбросятся при возврате
-    }
-  }, [search, statusFilter, makeFilter, sortKey, sortDir, filtersOpen]);
 
   function changeLayout(next: CarsLayout) {
     setLayout(next);

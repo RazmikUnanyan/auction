@@ -10,6 +10,7 @@ import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from 
 import { AUCTION_NAMES, auctionSource } from "@/lib/auction-source";
 import { buildAutoCheckTiles } from "@/lib/autocheck-strip";
 import CarThumb from "@/components/ui/CarThumb";
+import { useSessionState } from "@/lib/use-session-state";
 
 // Карточка лота на дашборде (см. CarTable), вариант 2f "Violet": тёмная
 // верхняя полоса (Lane/Run, номер, пробег, статус, меню), строка с фото,
@@ -298,7 +299,10 @@ function AutoCheckLogo() {
 // и первыми.
 function AutoCheckSection({ car, onOpenReport }: { car: CarWithParsed; onOpenReport: () => void }) {
   const t = useTranslations("vehicleCard");
-  const [open, setOpen] = useState(false);
+  // Раскрытый отчёт остаётся раскрытым после возврата на страницу.
+  const [open, setOpen] = useSessionState(`af.cars.autocheck.${car.id}`, false, {
+    parse: (raw) => (typeof raw === "boolean" ? raw : undefined),
+  });
   const { tiles, hasData } = buildAutoCheckTiles(car);
   const withValue = tiles.filter((tile) => tile.value !== null);
   const chips = withValue.slice(0, MAX_CHIPS);

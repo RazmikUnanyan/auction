@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useSessionScroll, useSessionState } from "@/lib/use-session-state";
 import { CalendarOff, PiggyBank, Search, SearchX, Sparkles, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import CarThumb from "@/components/ui/CarThumb";
@@ -120,13 +121,23 @@ function EditableAmount({
 const STATUS_FILTER_VALUES = ["all", "sold", "listed"] as const;
 type StatusFilter = (typeof STATUS_FILTER_VALUES)[number];
 
+// Фильтры, выбранный год/месяц и прокрутка переживают переход в карточку
+// машины и "Назад" (см. lib/use-session-state.ts).
+const STATE_KEY = "af.expenses.";
+const parseNumber = (raw: unknown) => (typeof raw === "number" && Number.isInteger(raw) ? raw : undefined);
+
 export default function ExpensesPage({ cars: initialCars, userSince }: { cars: CarWithParsed[]; userSince: string }) {
     const t = useTranslations("expenses");
     const tStatus = useTranslations("statuses");
     const locale = useLocale();
     const [cars, setCars] = useState(initialCars);
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-    const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useSessionState<StatusFilter>(STATE_KEY + "status", "all", {
+        parse: (raw) => (STATUS_FILTER_VALUES.includes(raw as StatusFilter) ? (raw as StatusFilter) : undefined),
+    });
+    const [search, setSearch] = useSessionState(STATE_KEY + "search", "", {
+        parse: (raw) => (typeof raw === "string" ? raw : undefined),
+    });
+    useSessionScroll(STATE_KEY + "scroll");
     const [savingId, setSavingId] = useState<string | null>(null);
     const [calcId, setCalcId] = useState<string | null>(null);
     const [calcErrors, setCalcErrors] = useState<Record<string, string>>({});
@@ -153,7 +164,7 @@ export default function ExpensesPage({ cars: initialCars, userSince }: { cars: C
         return Array.from(set).sort((a, b) => b - a);
     }, [filteredCars]);
 
-    const [year, setYear] = useState<number>(() => years[0] ?? new Date().getFullYear());
+    const [year, setYear] = useSessionState<number>(STATE_KEY + "year", years[0] ?? new Date().getFullYear(), { parse: parseNumber });
     const safeYear = years.includes(year) ? year : years[0];
 
     const monthFormatter = useMemo(() => new Intl.DateTimeFormat(locale, { month: "long" }), [locale]);
@@ -190,7 +201,7 @@ export default function ExpensesPage({ cars: initialCars, userSince }: { cars: C
         [monthGroups, visibleMonthIndexes]
     );
 
-    const [month, setMonth] = useState<number>(() => new Date().getMonth());
+    const [month, setMonth] = useSessionState<number>(STATE_KEY + "month", new Date().getMonth(), { parse: parseNumber });
     const activeMonth = monthGroups[month]?.length > 0 ? month : monthsWithData[0] ?? month;
 
     // Поиск ищет по всем годам и месяцам сразу (в пределах фильтра по
