@@ -16,7 +16,8 @@ export default async function Expenses() {
     // здесь — их можно отфильтровать отдельно от проданных на клиенте
     // (components/ExpensesPage.tsx). Сортировка по soldAt приемлема: у
     // listed-машин soldAt всегда null, ExpensesPage всё равно перегруппирует
-    // список по месяцам сам.
+    // список по месяцам сам. Машины в статусе testing (выложены на пробу)
+    // сюда намеренно не попадают — это не расходы.
     const cars = await prisma.car.findMany({
         where: { userId: user.id, status: { in: ["sold", "listed"] } },
         orderBy: { soldAt: "desc" },

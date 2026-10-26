@@ -61,7 +61,8 @@ export async function PATCH(
     } else if (body.status !== "sold" && current?.status === "sold") {
       data.soldAt = null;
     }
-    if (body.status === "listed" && current?.status !== "listed") {
+    const isPublished = (s: string | undefined) => s === "listed" || s === "testing";
+    if (isPublished(body.status) && !isPublished(current?.status)) {
       data.listedAt = new Date();
     } else if (body.status === "new" && current?.status !== "new") {
       // Возврат в "new" — машину публикуют заново с нуля, старая дата публикации неактуальна.

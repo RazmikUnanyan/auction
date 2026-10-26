@@ -2715,6 +2715,7 @@ a.vc-source:hover {
 }
 
 .vr-status-dot.is-listed { background: var(--accent); }
+.vr-status-dot.is-testing { background: oklch(0.75 0.14 75); }
 .vr-status-dot.is-sold { background: var(--profit-fg); }
 
 /* Действия: 32×32 — объявление (акцентная мягкая), поиск, удаление. */

@@ -38,6 +38,11 @@ function bidValue(value: number | null | undefined): number {
 const LAYOUT_STORAGE_KEY = "af.carsLayout";
 const LAYOUTS: CarsLayout[] = ["horizontal", "vertical", "list"];
 
+// Фильтры, поиск и сортировка запоминаются на вкладку браузера: после
+// перехода в карточку машины и "Назад" список открывается в том же виде.
+const FILTERS_STORAGE_KEY = "af.carsFilters";
+type SavedFilters = { search: string; statusFilter: string; makeFilter: string; sortKey: SortKey; sortDir: SortDir; filtersOpen: boolean };
+
 // Сколько держим карточку "удалено — Отменить", прежде чем реально архивировать машину.
 const UNDO_DELETE_MS = 6000;
 
@@ -72,6 +77,7 @@ export default function CarTable({
   const [analysisSettings, setAnalysisSettings] = useState(initialAnalysisSettings);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [makeFilter, setMakeFilter] = useState<string>("all");
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
@@ -115,6 +121,40 @@ export default function CarTable({
     }
   }, []);
 
+  // Фильтры восстанавливаем так же после монтирования (sessionStorage на
+  // сервере нет); сохранять начинаем только после восстановления, чтобы
+  // значения по умолчанию не затёрли сохранённые.
+  const filtersRestored = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(FILTERS_STORAGE_KEY);
+      const saved = raw ? (JSON.parse(raw) as Partial<SavedFilters>) : null;
+      if (saved) {
+        /* eslint-disable react-hooks/set-state-in-effect -- синхронизация с sessionStorage (внешний источник) */
+        if (typeof saved.search === "string") setSearch(saved.search);
+        if (typeof saved.statusFilter === "string") setStatusFilter(saved.statusFilter);
+        if (typeof saved.makeFilter === "string") setMakeFilter(saved.makeFilter);
+        if (saved.sortKey && SORT_KEYS.includes(saved.sortKey)) setSortKey(saved.sortKey);
+        if (saved.sortDir === "asc" || saved.sortDir === "desc") setSortDir(saved.sortDir);
+        if (typeof saved.filtersOpen === "boolean") setFiltersOpen(saved.filtersOpen);
+        /* eslint-enable react-hooks/set-state-in-effect */
+      }
+    } catch {
+      // хранилище недоступно или данные битые — остаются фильтры по умолчанию
+    }
+    filtersRestored.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!filtersRestored.current) return;
+    const saved: SavedFilters = { search, statusFilter, makeFilter, sortKey, sortDir, filtersOpen };
+    try {
+      sessionStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(saved));
+    } catch {
+      // не сохранилось — фильтры просто сбросятся при возврате
+    }
+  }, [search, statusFilter, makeFilter, sortKey, sortDir, filtersOpen]);
+
   function changeLayout(next: CarsLayout) {
     setLayout(next);
     try {
@@ -143,8 +183,6 @@ export default function CarTable({
     () => Array.from(new Set(cars.map((c) => c.make).filter(Boolean))) as string[],
     [cars]
   );
-  const [makeFilter, setMakeFilter] = useState<string>("all");
-
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     let list = cars.filter((car) => {

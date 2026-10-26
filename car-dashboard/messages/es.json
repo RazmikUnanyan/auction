@@ -53,6 +53,7 @@
   "statuses": {
     "new": "Nuevo",
     "listed": "Publicado",
+    "testing": "En prueba",
     "sold": "Vendido"
   },
   "riskLevels": {

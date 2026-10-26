@@ -109,7 +109,8 @@ model Car {
   aiComment        String?
   aiAnalyzedAt     DateTime?
 
-  // new -> собрано с аукциона; listed -> опубликовано в Marketplace; sold -> продано
+  // new -> собрано с аукциона; listed -> опубликовано в Marketplace;
+  // testing -> выложено на пробу (в расходы на /expenses не попадает); sold -> продано
   status String @default("new")
 
   // Расходы, итоговая цена продажи и дата продажи — забиваются на странице

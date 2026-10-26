@@ -22,7 +22,9 @@ import CarThumb from "@/components/ui/CarThumb";
 //  - "list"       — компактная строка как в таблице (без AutoCheck и заметок),
 //                   заголовки колонок — VehicleListHeader.
 
-export const STATUS_VALUES = ["new", "listed", "sold"] as const;
+// testing — объявление выложено на пробу (проверить спрос/цену): на Facebook
+// оно есть, но на /expenses такие машины не попадают (см. app/[locale]/expenses/page.tsx).
+export const STATUS_VALUES = ["new", "listed", "testing", "sold"] as const;
 
 export type CarsLayout = "horizontal" | "vertical" | "list";
 
@@ -204,13 +206,13 @@ function SourceLink({ sourceUrl, location }: { sourceUrl: string | null; locatio
   );
 }
 
-// Куда ведёт кнопка "Открыть в Facebook" у опубликованной (listed/sold)
+// Куда ведёт кнопка "Открыть в Facebook" у опубликованной (listed/testing/sold)
 // машины: на само объявление, если расширение поймало его ID (см.
 // /api/cars/[id]/fb-listing), иначе — на "Ваши объявления". У остальных
 // статусов null — вместо неё кнопка публикации. Чтобы опубликовать машину
 // заново, достаточно вернуть ей статус New.
 function fbListingHref(car: CarWithParsed): string | null {
-  if (car.status !== "listed" && car.status !== "sold") return null;
+  if (car.status !== "listed" && car.status !== "testing" && car.status !== "sold") return null;
   return car.fbListingId
     ? `https://www.facebook.com/marketplace/item/${car.fbListingId}/`
     : "https://www.facebook.com/marketplace/you/selling";

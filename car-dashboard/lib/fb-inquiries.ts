@@ -21,14 +21,14 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 // ("2015 Chevrolet Suburban LT · 120K miles" подходит). Если под заголовок
 // подходит несколько машин (две одинаковые Camry) — считаем тред неоднозначным
 // и не привязываем, чтобы не приписать спрос не той машине; сначала пробуем
-// сузить до статуса "listed" — неопубликованные машины покупатели видеть не могут.
+// сузить до опубликованных (listed/testing) — неопубликованные машины покупатели видеть не могут.
 export function matchCarByTitle(title: string, cars: MatchableCar[]): { carId: string | null; ambiguous: boolean } {
   const words = new Set(norm(title).split(" ").filter(Boolean));
   const hits = cars.filter((c) => {
     if (!c.year || !c.make || !c.model) return false;
     return norm(`${c.year} ${c.make} ${c.model}`).split(" ").filter(Boolean).every((w) => words.has(w));
   });
-  const listed = hits.filter((c) => c.status === "listed");
+  const listed = hits.filter((c) => c.status === "listed" || c.status === "testing");
   const pool = listed.length ? listed : hits;
   if (pool.length === 1) return { carId: pool[0].id, ambiguous: false };
   return { carId: null, ambiguous: pool.length > 1 };

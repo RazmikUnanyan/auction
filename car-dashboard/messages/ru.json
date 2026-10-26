@@ -53,6 +53,7 @@
   "statuses": {
     "new": "Новая",
     "listed": "Опубликована",
+    "testing": "Тестируется",
     "sold": "Продана"
   },
   "riskLevels": {
