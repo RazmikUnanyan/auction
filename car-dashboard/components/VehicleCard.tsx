@@ -23,9 +23,10 @@ import { useSessionState } from "@/lib/use-session-state";
 //  - "list"       — компактная строка как в таблице (без AutoCheck и заметок),
 //                   заголовки колонок — VehicleListHeader.
 
+// bought — машина куплена на аукционе, но ещё не выложена.
 // testing — объявление выложено на пробу (проверить спрос/цену): на Facebook
 // оно есть, но на /expenses такие машины не попадают (см. app/[locale]/expenses/page.tsx).
-export const STATUS_VALUES = ["new", "listed", "testing", "sold"] as const;
+export const STATUS_VALUES = ["new", "bought", "listed", "testing", "sold"] as const;
 
 export type CarsLayout = "horizontal" | "vertical" | "list";
 

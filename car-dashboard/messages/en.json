@@ -52,6 +52,7 @@
   },
   "statuses": {
     "new": "New",
+    "bought": "Bought",
     "listed": "Listed",
     "testing": "Testing",
     "sold": "Sold"
@@ -328,7 +329,9 @@
       "deletePhotoConfirm": "Delete this photo from the car? This can’t be undone.",
       "deleteWhileProcessing": "Wait until the background replacement finishes",
       "deleteSelected": "Delete selected ({count})",
-      "deleteSelectedConfirm": "Delete {count, plural, one {# selected photo} other {# selected photos}} from the car? This can’t be undone."
+      "deleteSelectedConfirm": "Delete {count, plural, one {# selected photo} other {# selected photos}} from the car? This can’t be undone.",
+      "selectAll": "Select all",
+      "deselectAll": "Deselect all"
     },
     "modalTitle": "Run analysis",
     "removeAnalysis": "Remove analysis"

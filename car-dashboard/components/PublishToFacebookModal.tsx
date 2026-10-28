@@ -385,6 +385,12 @@ export default function PublishToFacebookModal({
         setSelected((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
     }
 
+    // Уже выбранные остаются на своих местах (обложка не меняется), остальные
+    // добавляются за ними по порядку.
+    function selectAll() {
+        setSelected((prev) => [...prev, ...Array.from({ length: photoCount }, (_, i) => i).filter((i) => !prev.includes(i))]);
+    }
+
     function setField(key: EditableField, value: string) {
         setFields((prev) => (prev ? { ...prev, [key]: value } : prev));
     }
@@ -421,6 +427,7 @@ export default function PublishToFacebookModal({
 
     const hasPhotos = !!car && car.images.length > 0;
     const noPhotosSelected = hasPhotos && selected.length === 0;
+    const allSelected = hasPhotos && selected.length === photoCount;
     const subtitle = car
         ? [[car.year, car.make, car.model, car.trim].filter(Boolean).join(" "), car.vin ? `#${car.vin.slice(-6)}` : null]
               .filter(Boolean)
@@ -657,17 +664,27 @@ export default function PublishToFacebookModal({
                                     );
                                 })()}
 
-                                {selected.length > 0 && (
+                                {hasPhotos && (
                                     <div className="fbm-bulk">
                                         <button
                                             type="button"
-                                            className="fbm-bulk-del"
-                                            onClick={() => deletePhotos(selected)}
-                                            disabled={anyProcessing}
-                                            title={anyProcessing ? t("deleteWhileProcessing") : undefined}
+                                            className="fbm-bulk-all"
+                                            onClick={() => (allSelected ? setSelected([]) : selectAll())}
                                         >
-                                            <Trash2 size={14} /> {t("deleteSelected", { count: selected.length })}
+                                            {allSelected ? <X size={14} /> : <Check size={14} />}
+                                            {allSelected ? t("deselectAll") : t("selectAll")}
                                         </button>
+                                        {selected.length > 0 && (
+                                            <button
+                                                type="button"
+                                                className="fbm-bulk-del"
+                                                onClick={() => deletePhotos(selected)}
+                                                disabled={anyProcessing}
+                                                title={anyProcessing ? t("deleteWhileProcessing") : undefined}
+                                            >
+                                                <Trash2 size={14} /> {t("deleteSelected", { count: selected.length })}
+                                            </button>
+                                        )}
                                     </div>
                                 )}
 

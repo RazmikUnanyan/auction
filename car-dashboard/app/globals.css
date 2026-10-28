@@ -2714,6 +2714,7 @@ a.vc-source:hover {
   pointer-events: none;
 }
 
+.vr-status-dot.is-bought { background: oklch(0.6 0.13 250); }
 .vr-status-dot.is-listed { background: var(--accent); }
 .vr-status-dot.is-testing { background: oklch(0.75 0.14 75); }
 .vr-status-dot.is-sold { background: var(--profit-fg); }
@@ -3257,6 +3258,28 @@ a.vc-source:hover {
   flex: none;
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+}
+
+.fbm-bulk-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e4e2ea;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #18161d;
+  cursor: pointer;
+}
+
+.fbm-bulk-all:hover {
+  border-color: #6b2ee0;
+  color: #6b2ee0;
 }
 
 .fbm-bulk-del {

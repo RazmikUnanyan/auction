@@ -52,6 +52,7 @@
   },
   "statuses": {
     "new": "Nuevo",
+    "bought": "Comprado",
     "listed": "Publicado",
     "testing": "En prueba",
     "sold": "Vendido"
@@ -328,7 +329,9 @@
       "deletePhotoConfirm": "¿Eliminar esta foto del auto? No se puede deshacer.",
       "deleteWhileProcessing": "Espera a que termine el cambio de fondo",
       "deleteSelected": "Eliminar seleccionadas ({count})",
-      "deleteSelectedConfirm": "¿Eliminar {count, plural, one {# foto seleccionada} other {# fotos seleccionadas}} del auto? No se puede deshacer."
+      "deleteSelectedConfirm": "¿Eliminar {count, plural, one {# foto seleccionada} other {# fotos seleccionadas}} del auto? No se puede deshacer.",
+      "selectAll": "Seleccionar todas",
+      "deselectAll": "Quitar selección"
     },
     "modalTitle": "Ejecutar análisis",
     "removeAnalysis": "Eliminar análisis"
