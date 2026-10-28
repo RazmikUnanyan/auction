@@ -320,7 +320,13 @@
       "backgroundLimit": "Limit reached: a new background on up to {max} photos",
       "restoreOriginal": "Click to bring back the original photo",
       "alreadyReplaced": "The background on this photo was already replaced",
-      "photoSaveError": "Couldn’t save the photo with the new background. Try again."
+      "photoSaveError": "Couldn’t save the photo with the new background. Try again.",
+      "uploadPhotos": "Upload photos",
+      "uploading": "Uploading…",
+      "uploadError": "Couldn’t upload a photo. Try again.",
+      "deletePhoto": "Delete photo",
+      "deletePhotoConfirm": "Delete this photo from the car? This can’t be undone.",
+      "deleteWhileProcessing": "Wait until the background replacement finishes"
     },
     "modalTitle": "Run analysis",
     "removeAnalysis": "Remove analysis"

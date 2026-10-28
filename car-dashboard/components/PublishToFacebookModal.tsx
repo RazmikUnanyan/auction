@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertCircle, Check, ChevronLeft, ChevronRight, Loader2, Plus, RotateCw, Sparkles, X } from "lucide-react";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, ImagePlus, Loader2, Plus, RotateCw, Sparkles, Trash2, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { buildFbDescription } from "@/lib/description";
 import { isProcessedPhotoUrl } from "@/lib/photos";
@@ -69,6 +69,15 @@ function compressDataUrl(dataUrl: string): Promise<string> {
     });
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+    });
+}
+
 function ErrorNote({ children }: { children: React.ReactNode }) {
     return (
         <div className="fbm-error">
@@ -112,6 +121,9 @@ export default function PublishToFacebookModal({
     // могут закончиться одновременно — сохраняем по одной, всегда свежий список.
     const imagesRef = useRef<string[]>([]);
     const saveChain = useRef<Promise<void>>(Promise.resolve());
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [uploading, setUploading] = useState(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -202,11 +214,9 @@ export default function PublishToFacebookModal({
         setDescription(buildFbDescription(fields, car.aiTitleStatus, car.features));
     }
 
-    // Заменить фото по индексу в карточке машины: сразу в интерфейсе и в очередь
-    // сохранения (PATCH всего списка — того, что актуален в момент отправки).
-    function persistImage(i: number, url: string) {
-        const next = [...imagesRef.current];
-        next[i] = url;
+    // Новый список фото машины: сразу в интерфейсе и в очередь сохранения
+    // (PATCH всего списка — того, что актуален в момент отправки).
+    function saveImages(next: string[]) {
         imagesRef.current = next;
         setCar((c) => (c ? { ...c, images: next } : c));
         setPhotoSaveError(null);
@@ -220,6 +230,63 @@ export default function PublishToFacebookModal({
                 if (!resp.ok) throw new Error("HTTP " + resp.status);
             })
             .catch(() => setPhotoSaveError(t("photoSaveError")));
+    }
+
+    // Заменить фото по индексу в карточке машины.
+    function persistImage(i: number, url: string) {
+        const next = [...imagesRef.current];
+        next[i] = url;
+        saveImages(next);
+    }
+
+    // Фото с компьютера: пережимаем как обработанные, заливаем в Blob и
+    // добавляем в конец списка машины и в объявление. По одному — так порядок
+    // в объявлении совпадает с порядком выбора файлов.
+    async function uploadPhotos(files: File[]) {
+        if (!files.length) return;
+        setUploading(true);
+        setUploadError(null);
+        for (const file of files) {
+            try {
+                if (!file.type.startsWith("image/")) throw new Error("not an image");
+                const raw = await readFileAsDataUrl(file);
+                const dataUrl = await compressDataUrl(raw);
+                const resp = await fetch(`/api/cars/${carId}/photos`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dataUrl, kind: "upload" }),
+                });
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                const { url } = (await resp.json()) as { url: string };
+                const i = imagesRef.current.length;
+                saveImages([...imagesRef.current, url]);
+                setSelected((prev) => [...prev, i]);
+                setActive(i);
+            } catch {
+                setUploadError(t("uploadError"));
+            }
+        }
+        setUploading(false);
+    }
+
+    // Удалить фото из карточки машины. Индексы выбранных фото и замен фона
+    // за ним сдвигаются; пока идёт замена фона, удаление недоступно — её
+    // результат сохраняется по индексу.
+    function deletePhoto(i: number) {
+        if (anyProcessing) return;
+        if (!window.confirm(t("deletePhotoConfirm"))) return;
+        const shift = (x: number) => (x > i ? x - 1 : x);
+        saveImages(imagesRef.current.filter((_, j) => j !== i));
+        setSelected((prev) => prev.filter((x) => x !== i).map(shift));
+        setPhotoEdits((prev) => {
+            const next: Record<number, PhotoEditState> = {};
+            for (const [k, v] of Object.entries(prev)) {
+                const j = Number(k);
+                if (j !== i) next[shift(j)] = v;
+            }
+            return next;
+        });
+        setActive((a) => Math.max(0, Math.min(shift(a), imagesRef.current.length - 1)));
     }
 
     // Замена фона через ИИ (/api/cars/[id]/photo-edit). Готовое фото пережимаем,
@@ -284,6 +351,7 @@ export default function PublishToFacebookModal({
     }
     const markedCount = photoCount ? Array.from({ length: photoCount }, (_, i) => i).filter(isMarked).length : 0;
     const processedCount = selected.filter(hasNewBackground).length;
+    const anyProcessing = Object.values(photoEdits).some((e) => e.status === "loading");
 
     function toggleBackground(i: number) {
         const e = photoEdits[i];
@@ -443,7 +511,28 @@ export default function PublishToFacebookModal({
                     <>
                         <div className="fbm-body">
                             <div className="fbm-main">
-                                {!hasPhotos && <span className="fbm-sub">{t("noPhotos")}</span>}
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    hidden
+                                    onChange={(e) => {
+                                        const files = Array.from(e.target.files ?? []);
+                                        e.target.value = "";
+                                        uploadPhotos(files);
+                                    }}
+                                />
+
+                                {!hasPhotos && (
+                                    <>
+                                        <span className="fbm-sub">{t("noPhotos")}</span>
+                                        <button type="button" className="fbm-upload-btn" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                                            {uploading ? <Loader2 size={15} className="spin" /> : <ImagePlus size={15} />}
+                                            {uploading ? t("uploading") : t("uploadPhotos")}
+                                        </button>
+                                    </>
+                                )}
 
                                 {hasPhotos && (() => {
                                     const i = Math.min(active, car.images.length - 1);
@@ -487,6 +576,16 @@ export default function PublishToFacebookModal({
                                                         {on ? t("inListing") : t("addToListing")}
                                                     </button>
                                                     {backgroundButton(i)}
+                                                    <button
+                                                        type="button"
+                                                        className="fbm-del"
+                                                        onClick={() => deletePhoto(i)}
+                                                        disabled={anyProcessing}
+                                                        aria-label={t("deletePhoto")}
+                                                        title={anyProcessing ? t("deleteWhileProcessing") : t("deletePhoto")}
+                                                    >
+                                                        <Trash2 size={15} />
+                                                    </button>
                                                 </div>
                                             </div>
 
@@ -526,9 +625,29 @@ export default function PublishToFacebookModal({
                                                                     <Sparkles size={10} />
                                                                 </span>
                                                             )}
+                                                            <button
+                                                                type="button"
+                                                                className="fbm-thumb-del"
+                                                                onClick={() => deletePhoto(j)}
+                                                                disabled={anyProcessing}
+                                                                aria-label={t("deletePhoto")}
+                                                                title={anyProcessing ? t("deleteWhileProcessing") : t("deletePhoto")}
+                                                            >
+                                                                <X size={12} />
+                                                            </button>
                                                         </div>
                                                     );
                                                 })}
+                                                <button
+                                                    type="button"
+                                                    className="fbm-thumb-add"
+                                                    onClick={() => fileInputRef.current?.click()}
+                                                    disabled={uploading}
+                                                    title={t("uploadPhotos")}
+                                                >
+                                                    {uploading ? <Loader2 size={18} className="spin" /> : <ImagePlus size={18} />}
+                                                    <span>{uploading ? t("uploading") : t("uploadPhotos")}</span>
+                                                </button>
                                             </div>
                                         </div>
                                     );
@@ -577,12 +696,13 @@ export default function PublishToFacebookModal({
                             )}
                             {sendError && <span className="fbm-warn">{sendError}</span>}
                             {photoSaveError && <span className="fbm-warn">{photoSaveError}</span>}
+                            {uploadError && <span className="fbm-warn">{uploadError}</span>}
                             <div className="fbm-spacer" />
                             <button type="button" className="fbm-cancel" onClick={onClose}>
                                 {tCommon("cancel")}
                             </button>
                             {noPhotosSelected && <span className="fbm-warn">{t("selectPhotoWarning")}</span>}
-                            <button type="button" className="fbm-send" onClick={saveAndSend} disabled={sending || noPhotosSelected}>
+                            <button type="button" className="fbm-send" onClick={saveAndSend} disabled={sending || uploading || noPhotosSelected}>
                                 {sending && <Loader2 size={14} className="spin" />}
                                 {sending ? t("sending") : t("send")}
                             </button>

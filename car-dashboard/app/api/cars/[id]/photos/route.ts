@@ -3,9 +3,12 @@ import { put } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { getRequestUserId } from "@/lib/auth/request-user";
 
-// Загружает одно обработанное ИИ фото (data: URL из /api/cars/[id]/photo-edit,
-// уже пережатое в JPEG на клиенте) в Vercel Blob и возвращает публичную
-// ссылку. В car.images сохраняются только такие ссылки, а не сами base64 —
+// Загружает одно фото в Vercel Blob и возвращает публичную ссылку: обработанное
+// ИИ (data: URL из /api/cars/[id]/photo-edit) или добавленное пользователем
+// с компьютера (kind: "upload") — оба уже пережаты в JPEG на клиенте. Имя
+// файла разное: по processed-* окно публикации узнаёт фото с новым фоном
+// (lib/photos.ts), а загруженным фото фон ещё можно заменить.
+// В car.images сохраняются только такие ссылки, а не сами base64 —
 // иначе PATCH /api/cars/[id] и GET, который читает расширение, упирались в
 // лимит Vercel 4.5 МБ на тело запроса/ответа (413). Авторизация в Blob —
 // через BLOB_STORE_ID + VERCEL_OIDC_TOKEN (оба выставляет Vercel при
@@ -33,7 +36,8 @@ export async function POST(
         return NextResponse.json({ error: "not found" }, { status: 404 });
     }
 
-    const body = (await req.json().catch(() => ({}))) as { dataUrl?: string };
+    const body = (await req.json().catch(() => ({}))) as { dataUrl?: string; kind?: string };
+    const name = body.kind === "upload" ? "upload" : "processed";
     const match = body.dataUrl?.match(/^data:([^;]+);base64,(.+)$/);
     const ext = match ? ALLOWED_TYPES[match[1]] : undefined;
     if (!match || !ext) {
@@ -51,7 +55,7 @@ export async function POST(
         // ("OIDC is enabled for this project, but not for the development
         // environment"). На проде переменной нет — работает OIDC, как раньше.
         const token = process.env.BLOB_READ_WRITE_TOKEN;
-        const blob = await put(`cars/${id}/processed.${ext}`, buffer, {
+        const blob = await put(`cars/${id}/${name}.${ext}`, buffer, {
             access: "public",
             contentType: match[1],
             addRandomSuffix: true,

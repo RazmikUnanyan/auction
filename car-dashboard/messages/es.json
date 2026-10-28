@@ -320,7 +320,13 @@
       "backgroundLimit": "Límite alcanzado: fondo nuevo en hasta {max} fotos",
       "restoreOriginal": "Haz clic para volver a la foto original",
       "alreadyReplaced": "El fondo de esta foto ya fue reemplazado",
-      "photoSaveError": "No se pudo guardar la foto con el fondo nuevo. Inténtalo de nuevo."
+      "photoSaveError": "No se pudo guardar la foto con el fondo nuevo. Inténtalo de nuevo.",
+      "uploadPhotos": "Subir fotos",
+      "uploading": "Subiendo…",
+      "uploadError": "No se pudo subir una foto. Inténtalo de nuevo.",
+      "deletePhoto": "Eliminar foto",
+      "deletePhotoConfirm": "¿Eliminar esta foto del auto? No se puede deshacer.",
+      "deleteWhileProcessing": "Espera a que termine el cambio de fondo"
     },
     "modalTitle": "Ejecutar análisis",
     "removeAnalysis": "Eliminar análisis"
