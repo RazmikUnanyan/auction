@@ -326,7 +326,9 @@
       "uploadError": "Не удалось загрузить фото. Попробуйте ещё раз.",
       "deletePhoto": "Удалить фото",
       "deletePhotoConfirm": "Удалить это фото из карточки машины? Отменить будет нельзя.",
-      "deleteWhileProcessing": "Дождитесь окончания замены фона"
+      "deleteWhileProcessing": "Дождитесь окончания замены фона",
+      "deleteSelected": "Удалить выбранные ({count})",
+      "deleteSelectedConfirm": "Удалить {count, plural, one {# выбранное фото} few {# выбранных фото} many {# выбранных фото} other {# выбранных фото}} из карточки машины? Отменить будет нельзя."
     },
     "modalTitle": "Запуск анализа",
     "removeAnalysis": "Удалить анализ"

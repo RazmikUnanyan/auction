@@ -326,7 +326,9 @@
       "uploadError": "No se pudo subir una foto. Inténtalo de nuevo.",
       "deletePhoto": "Eliminar foto",
       "deletePhotoConfirm": "¿Eliminar esta foto del auto? No se puede deshacer.",
-      "deleteWhileProcessing": "Espera a que termine el cambio de fondo"
+      "deleteWhileProcessing": "Espera a que termine el cambio de fondo",
+      "deleteSelected": "Eliminar seleccionadas ({count})",
+      "deleteSelectedConfirm": "¿Eliminar {count, plural, one {# foto seleccionada} other {# fotos seleccionadas}} del auto? No se puede deshacer."
     },
     "modalTitle": "Ejecutar análisis",
     "removeAnalysis": "Eliminar análisis"

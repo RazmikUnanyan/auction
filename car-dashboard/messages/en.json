@@ -326,7 +326,9 @@
       "uploadError": "Couldn’t upload a photo. Try again.",
       "deletePhoto": "Delete photo",
       "deletePhotoConfirm": "Delete this photo from the car? This can’t be undone.",
-      "deleteWhileProcessing": "Wait until the background replacement finishes"
+      "deleteWhileProcessing": "Wait until the background replacement finishes",
+      "deleteSelected": "Delete selected ({count})",
+      "deleteSelectedConfirm": "Delete {count, plural, one {# selected photo} other {# selected photos}} from the car? This can’t be undone."
     },
     "modalTitle": "Run analysis",
     "removeAnalysis": "Remove analysis"

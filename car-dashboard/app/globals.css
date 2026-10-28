@@ -3252,6 +3252,39 @@ a.vc-source:hover {
   }
 }
 
+/* удалить все выбранные фото — строка под лентой миниатюр */
+.fbm-bulk {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.fbm-bulk-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e4e2ea;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #b42318;
+  cursor: pointer;
+}
+
+.fbm-bulk-del:hover:not(:disabled) {
+  border-color: #b42318;
+  background: #fef3f2;
+}
+
+.fbm-bulk-del:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* загрузить фото с компьютера: плитка в конце ленты и кнопка, когда фото нет */
 .fbm-thumb-add {
   flex: none;

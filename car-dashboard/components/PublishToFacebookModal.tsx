@@ -272,17 +272,21 @@ export default function PublishToFacebookModal({
     // Удалить фото из карточки машины. Индексы выбранных фото и замен фона
     // за ним сдвигаются; пока идёт замена фона, удаление недоступно — её
     // результат сохраняется по индексу.
-    function deletePhoto(i: number) {
-        if (anyProcessing) return;
-        if (!window.confirm(t("deletePhotoConfirm"))) return;
-        const shift = (x: number) => (x > i ? x - 1 : x);
-        saveImages(imagesRef.current.filter((_, j) => j !== i));
-        setSelected((prev) => prev.filter((x) => x !== i).map(shift));
+    function deletePhotos(indices: number[]) {
+        if (anyProcessing || !indices.length) return;
+        const message =
+            indices.length === 1 ? t("deletePhotoConfirm") : t("deleteSelectedConfirm", { count: indices.length });
+        if (!window.confirm(message)) return;
+        const removed = new Set(indices);
+        // Новый индекс фото: минус число удалённых перед ним.
+        const shift = (x: number) => x - indices.filter((d) => d < x).length;
+        saveImages(imagesRef.current.filter((_, j) => !removed.has(j)));
+        setSelected((prev) => prev.filter((x) => !removed.has(x)).map(shift));
         setPhotoEdits((prev) => {
             const next: Record<number, PhotoEditState> = {};
             for (const [k, v] of Object.entries(prev)) {
                 const j = Number(k);
-                if (j !== i) next[shift(j)] = v;
+                if (!removed.has(j)) next[shift(j)] = v;
             }
             return next;
         });
@@ -579,7 +583,7 @@ export default function PublishToFacebookModal({
                                                     <button
                                                         type="button"
                                                         className="fbm-del"
-                                                        onClick={() => deletePhoto(i)}
+                                                        onClick={() => deletePhotos([i])}
                                                         disabled={anyProcessing}
                                                         aria-label={t("deletePhoto")}
                                                         title={anyProcessing ? t("deleteWhileProcessing") : t("deletePhoto")}
@@ -628,7 +632,7 @@ export default function PublishToFacebookModal({
                                                             <button
                                                                 type="button"
                                                                 className="fbm-thumb-del"
-                                                                onClick={() => deletePhoto(j)}
+                                                                onClick={() => deletePhotos([j])}
                                                                 disabled={anyProcessing}
                                                                 aria-label={t("deletePhoto")}
                                                                 title={anyProcessing ? t("deleteWhileProcessing") : t("deletePhoto")}
@@ -652,6 +656,20 @@ export default function PublishToFacebookModal({
                                         </div>
                                     );
                                 })()}
+
+                                {selected.length > 0 && (
+                                    <div className="fbm-bulk">
+                                        <button
+                                            type="button"
+                                            className="fbm-bulk-del"
+                                            onClick={() => deletePhotos(selected)}
+                                            disabled={anyProcessing}
+                                            title={anyProcessing ? t("deleteWhileProcessing") : undefined}
+                                        >
+                                            <Trash2 size={14} /> {t("deleteSelected", { count: selected.length })}
+                                        </button>
+                                    </div>
+                                )}
 
                                 {hasPhotos && <span className="fbm-sub fbm-note">{t("backgroundNote", { max: maxBackgrounds })}</span>}
                             </div>
