@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sendLoginCodeEmail } from "@/lib/mail";
 import {
   generateOtp,
+  getStaticLoginCode,
   hashOtp,
   isValidEmail,
   normalizeEmail,
@@ -26,7 +27,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "tooSoon" }, { status: 429 });
   }
 
-  const code = generateOtp();
+  const staticCode = getStaticLoginCode(email);
+  const code = staticCode ?? generateOtp();
   await prisma.loginCode.create({
     data: {
       email,
@@ -34,6 +36,8 @@ export async function POST(req: NextRequest) {
       expiresAt: new Date(Date.now() + OTP_TTL_MS),
     },
   });
+
+  if (staticCode) return NextResponse.json({ ok: true });
 
   try {
     await sendLoginCodeEmail(email, code);

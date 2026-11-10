@@ -21,3 +21,13 @@ export function normalizeEmail(email: string) {
 export function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
+
+// Аккаунт с постоянным кодом входа (для команды / ревью в сторах): письмо не
+// отправляется, а код всегда один и тот же — STATIC_LOGIN_CODE. Лимиты попыток,
+// срок жизни и кулдаун работают как для обычного кода.
+export function getStaticLoginCode(email: string): string | null {
+  const staticEmail = process.env.STATIC_LOGIN_EMAIL;
+  const code = process.env.STATIC_LOGIN_CODE?.trim();
+  if (!staticEmail || !code || !/^\d{6}$/.test(code)) return null;
+  return normalizeEmail(staticEmail) === email ? code : null;
+}
