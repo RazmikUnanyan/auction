@@ -27,9 +27,9 @@ import { useSessionState } from "@/lib/use-session-state";
 // testing — объявление выложено на пробу (проверить спрос/цену): на Facebook
 // оно есть, но на /expenses такие машины не попадают (см. app/[locale]/expenses/page.tsx).
 export const STATUS_VALUES = ["new", "bought", "listed", "testing", "sold"] as const;
-// Статус testing (пробное объявление) пока виден только админам.
-export function visibleStatuses(isAdmin: boolean): readonly (typeof STATUS_VALUES)[number][] {
-  return isAdmin ? STATUS_VALUES : STATUS_VALUES.filter((v) => v !== "testing");
+// Статус testing (пробное объявление) виден только админам и роли FB (см. canUseFbFeatures).
+export function visibleStatuses(fbFeatures: boolean): readonly (typeof STATUS_VALUES)[number][] {
+  return fbFeatures ? STATUS_VALUES : STATUS_VALUES.filter((v) => v !== "testing");
 }
 
 export type CarsLayout = "horizontal" | "vertical" | "list";
@@ -491,7 +491,7 @@ type VehicleCardProps = {
   price: number;
   demand: number; // число диалогов; у машин без объявления — 0
   heat: Heat | null; // "горячее предложение" — только у опубликованных с данными FB
-  showDemand?: boolean; // колонка "Спрос" (синхронизация с Facebook) — пока только админам
+  showDemand?: boolean; // функции синхронизации с Facebook (колонка "Спрос", статус Testing) — админам и роли FB
   selected: boolean;
   busy: boolean;
   layout?: CarsLayout;
@@ -507,7 +507,7 @@ type VehicleCardProps = {
   onSearchSimilar: () => void;
 };
 
-function StatusSelect({ status, disabled, onChange, className, withDot = false, isAdmin = false }: { status: string; disabled: boolean; onChange: (s: string) => void; className: string; withDot?: boolean; isAdmin?: boolean }) {
+function StatusSelect({ status, disabled, onChange, className, withDot = false, fbFeatures = false }: { status: string; disabled: boolean; onChange: (s: string) => void; className: string; withDot?: boolean; fbFeatures?: boolean }) {
   const t = useTranslations("vehicleCard");
   const tStatus = useTranslations("statuses");
   return (
@@ -515,7 +515,7 @@ function StatusSelect({ status, disabled, onChange, className, withDot = false, 
       {withDot && <span className={"vr-status-dot is-" + status} aria-hidden="true" />}
       <select className="vc-status" value={status} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-label={t("status")}>
         {/* Уже стоящий статус оставляем в списке, даже если он скрыт, — иначе select покажет не то значение. */}
-        {STATUS_VALUES.filter((v) => visibleStatuses(isAdmin).includes(v) || v === status).map((v) => (
+        {STATUS_VALUES.filter((v) => visibleStatuses(fbFeatures).includes(v) || v === status).map((v) => (
           <option key={v} value={v}>
             {tStatus(v)}
           </option>
@@ -596,7 +596,7 @@ function VehicleRow(props: VehicleCardProps) {
         </div>
       )}
       <div className="vr-cell">
-        <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" withDot isAdmin={props.showDemand} />
+        <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" withDot fbFeatures={props.showDemand} />
       </div>
       <div className="vr-cell vr-actions vr-sticky">
         {fbHref ? (
@@ -663,7 +663,7 @@ function VehicleCardBlock({
             </div>
           )}
           <div className="vc-bar-spacer" />
-          <StatusSelect status={car.status} disabled={busy} onChange={onStatusChange} className="vc-bar-cell vc-status-cell" isAdmin={showDemand} />
+          <StatusSelect status={car.status} disabled={busy} onChange={onStatusChange} className="vc-bar-cell vc-status-cell" fbFeatures={showDemand} />
           <OverflowMenu onDelete={onDelete} />
         </div>
 

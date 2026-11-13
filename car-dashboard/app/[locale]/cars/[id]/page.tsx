@@ -9,7 +9,7 @@ import FbDemandCard from "@/components/FbDemandCard";
 import { fbTotals } from "@/lib/fb-heat";
 import PhotoGallery from "@/components/PhotoGallery";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { isAdminEmail } from "@/lib/auth/admin";
+import { canUseFbFeatures } from "@/lib/auth/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -43,8 +43,8 @@ export default async function CarDetailPage({
     const car = await prisma.car.findFirst({ where: { id, userId: user.id } });
     if (!car) notFound();
     const parsed = parseCar(car);
-    // Данные синхронизации с Facebook (спрос, цена с FB) пока только для админов.
-    const isAdmin = isAdminEmail(user.email);
+    // Данные синхронизации с Facebook (спрос, цена с FB) только для админов и роли FB.
+    const fbFeatures = canUseFbFeatures(user.email);
     const inquiries = await prisma.fbInquiry.findMany({
         where: { carId: id, userId: user.id },
         orderBy: [{ lastMessageAt: { sort: "desc", nulls: "last" } }, { firstSeenAt: "desc" }],
@@ -56,7 +56,7 @@ export default async function CarDetailPage({
         select: { clicks: true, saves: true, messages: true },
     });
     const fbMessages = Math.max(inquiries.length, fbTotals(fbSnaps).messages);
-    const latestFb = !isAdmin ? null : await prisma.fbPriceSnapshot.findFirst({
+    const latestFb = !fbFeatures ? null : await prisma.fbPriceSnapshot.findFirst({
         where: { carId: id, userId: user.id },
         orderBy: { observedAt: "desc" },
         select: { price: true },
@@ -127,7 +127,7 @@ export default async function CarDetailPage({
                 </table>
             </div>
 
-            {isAdmin && <FbDemandCard
+            {fbFeatures && <FbDemandCard
                 carId={parsed.id}
                 title={`${parsed.year ?? ""} ${parsed.make ?? ""} ${parsed.model ?? ""}`.trim()}
                 messages={fbMessages}

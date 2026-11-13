@@ -56,6 +56,7 @@ export default function CarTable({
   heat = {},
   fbPrices = {},
   isAdmin = false,
+  fbFeatures = false,
   analysisSettings: initialAnalysisSettings,
 }: {
   cars: CarWithParsed[];
@@ -63,6 +64,8 @@ export default function CarTable({
   heat?: Record<string, Heat>;
   fbPrices?: Record<string, number>;
   isAdmin?: boolean;
+  // функции синхронизации с Facebook (админы и роль FB, см. canUseFbFeatures)
+  fbFeatures?: boolean;
   analysisSettings: AnalysisSettings;
 }) {
   const t = useTranslations("carTable");
@@ -84,7 +87,7 @@ export default function CarTable({
   const [search, setSearch] = useSessionState(STATE_KEY + "search", "", { parse: isString });
   const [statusFilter, setStatusFilter] = useSessionState(STATE_KEY + "status", "all", {
     // Запомненный фильтр по скрытому для пользователя статусу (testing) сбрасываем.
-    parse: (raw) => (typeof raw === "string" && (raw === "all" || (visibleStatuses(isAdmin) as readonly string[]).includes(raw)) ? raw : undefined),
+    parse: (raw) => (typeof raw === "string" && (raw === "all" || (visibleStatuses(fbFeatures) as readonly string[]).includes(raw)) ? raw : undefined),
   });
   const [makeFilter, setMakeFilter] = useSessionState(STATE_KEY + "make", "all", { parse: isString });
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
@@ -150,13 +153,13 @@ export default function CarTable({
   const deleteTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const router = useRouter();
 
-  // Колонка/сортировка "Спрос" (данные синхронизации с Facebook) — только админам.
-  const sortKeys: readonly SortKey[] = isAdmin ? SORT_KEYS : SORT_KEYS.filter((k) => k !== "demand");
+  // Колонка/сортировка "Спрос" (данные синхронизации с Facebook) — только админам и роли FB.
+  const sortKeys: readonly SortKey[] = fbFeatures ? SORT_KEYS : SORT_KEYS.filter((k) => k !== "demand");
   const effectiveSortKey: SortKey = sortKeys.includes(sortKey) ? sortKey : "createdAt";
 
   const STATUS_TABS = [
     { value: "all", label: t("statusTabAll") },
-    ...visibleStatuses(isAdmin).map((v) => ({ value: v, label: tStatus(v) })),
+    ...visibleStatuses(fbFeatures).map((v) => ({ value: v, label: tStatus(v) })),
   ];
 
   const statusCounts = useMemo(() => {
@@ -530,10 +533,10 @@ export default function CarTable({
           "car-cards car-cards--" + layout +
           (layout === "list" && scrollEdges.scrolled ? " is-scrolled" : "") +
           (layout === "list" && !scrollEdges.atEnd ? " is-not-end" : "") +
-          (isAdmin ? "" : " car-cards--no-demand")
+          (fbFeatures ? "" : " car-cards--no-demand")
         }
       >
-        {layout === "list" && filtered.length > 0 && <VehicleListHeader sortKey={effectiveSortKey} sortDir={sortDir} onSort={sortByHeader} showDemand={isAdmin} />}
+        {layout === "list" && filtered.length > 0 && <VehicleListHeader sortKey={effectiveSortKey} sortDir={sortDir} onSort={sortByHeader} showDemand={fbFeatures} />}
         {filtered.map((car) =>
           pendingDeletes.has(car.id) ? (
             <div key={car.id} className="vc-removed">
@@ -549,7 +552,7 @@ export default function CarTable({
               price={displayPrice(car, fbPrices)}
               demand={inquiryCounts[car.id] ?? 0}
               heat={heat[car.id] ?? null}
-              showDemand={isAdmin}
+              showDemand={fbFeatures}
               selected={selected.has(car.id)}
               busy={statusUpdatingId === car.id}
               layout={layout}
@@ -608,7 +611,7 @@ export default function CarTable({
         ) : null;
       })()}
 
-      {isAdmin && demandCarId && (() => {
+      {fbFeatures && demandCarId && (() => {
         const car = cars.find((c) => c.id === demandCarId);
         return car ? (
           <FbDemandModal carId={car.id} title={`${car.year ?? ""} ${car.make ?? ""} ${car.model ?? ""}`.trim()} onClose={() => setDemandCarId(null)} />

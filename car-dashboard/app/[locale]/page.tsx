@@ -6,7 +6,7 @@ import CarTable from "@/components/CarTable";
 import DashboardHeader from "@/components/DashboardHeader";
 import { JetBrains_Mono, Manrope } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { isAdminEmail } from "@/lib/auth/admin";
+import { canUseFbFeatures, isAdminEmail } from "@/lib/auth/admin";
 import { computeHeat, fbTotals, type Heat } from "@/lib/fb-heat";
 
 export const dynamic = "force-dynamic";
@@ -23,14 +23,15 @@ export default async function DashboardPage() {
 
   const t = await getTranslations("dashboard");
   // Синхронизация с Facebook (цены, Clicks/Saves/Messages, спрос) пока только
-  // для админов — остальным эти данные не грузим и не показываем.
+  // для админов и роли FB (FB_FEATURES_EMAILS) — остальным не грузим и не показываем.
   const isAdmin = isAdminEmail(user.email);
+  const fbFeatures = canUseFbFeatures(user.email);
   const cars = await prisma.car.findMany({ where: { userId: user.id, status: { not: ARCHIVE_STATUS } }, orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
   const parsed = cars.map(parseCarListItem);
-  const inquiryGroups = isAdmin ? await prisma.fbInquiry.groupBy({ by: ["carId"], where: { userId: user.id }, _count: { _all: true } }) : [];
+  const inquiryGroups = fbFeatures ? await prisma.fbInquiry.groupBy({ by: ["carId"], where: { userId: user.id }, _count: { _all: true } }) : [];
   // Последняя цена, прочитанная расширением с Facebook, по каждой машине —
   // колонка "Price" показывает её вместо целевой (см. displayPrice в CarTable).
-  const latestFbPrices = isAdmin
+  const latestFbPrices = fbFeatures
     ? await prisma.fbPriceSnapshot.findMany({
         where: { userId: user.id },
         orderBy: { observedAt: "desc" },
@@ -42,7 +43,7 @@ export default async function DashboardPage() {
   // Clicks / Saves / Messages со страницы Listings — сумма за всё время по всем
   // снимкам (см. totalOverTime). Число диалогов — Messages за всё время или
   // число тредов из старой синхронизации инбокса, что больше.
-  const fbSnaps = isAdmin
+  const fbSnaps = fbFeatures
     ? await prisma.fbClickSnapshot.findMany({
         where: { userId: user.id },
         orderBy: { observedAt: "asc" },
@@ -71,10 +72,10 @@ export default async function DashboardPage() {
 
   return (
     <main className={`page inv ${manrope.variable} ${jetbrainsMono.variable}`} style={{ maxWidth: 1500 }}>
-      <DashboardHeader title={t("title")} count={parsed.length} email={user.email} showFbSync={isAdmin} />
+      <DashboardHeader title={t("title")} count={parsed.length} email={user.email} showFbSync={fbFeatures} />
 
       <div>
-        <CarTable cars={parsed} inquiryCounts={inquiryCounts} heat={heat} fbPrices={fbPrices} isAdmin={isAdmin}
+        <CarTable cars={parsed} inquiryCounts={inquiryCounts} heat={heat} fbPrices={fbPrices} isAdmin={isAdmin} fbFeatures={fbFeatures}
           analysisSettings={{ bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr, targetMarkupOverCost: analysisSettings.targetMarkupOverCost }}
         />
       </div>
