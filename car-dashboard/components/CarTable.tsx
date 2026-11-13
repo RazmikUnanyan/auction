@@ -7,7 +7,7 @@ import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutGrid, List, RectangleHori
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { parseLine, toNumber } from "@/lib/car-line";
-import VehicleCard, { STATUS_VALUES, VehicleListHeader, type CarsLayout } from "@/components/VehicleCard";
+import VehicleCard, { VehicleListHeader, visibleStatuses, type CarsLayout } from "@/components/VehicleCard";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
@@ -82,7 +82,10 @@ export default function CarTable({
   const [analysisDetailsCarId, setAnalysisDetailsCarId] = useState<string | null>(null);
   const [analysisSettings, setAnalysisSettings] = useState(initialAnalysisSettings);
   const [search, setSearch] = useSessionState(STATE_KEY + "search", "", { parse: isString });
-  const [statusFilter, setStatusFilter] = useSessionState(STATE_KEY + "status", "all", { parse: isString });
+  const [statusFilter, setStatusFilter] = useSessionState(STATE_KEY + "status", "all", {
+    // Запомненный фильтр по скрытому для пользователя статусу (testing) сбрасываем.
+    parse: (raw) => (typeof raw === "string" && (raw === "all" || (visibleStatuses(isAdmin) as readonly string[]).includes(raw)) ? raw : undefined),
+  });
   const [makeFilter, setMakeFilter] = useSessionState(STATE_KEY + "make", "all", { parse: isString });
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useSessionState<SortKey>(STATE_KEY + "sortKey", "createdAt", {
@@ -153,7 +156,7 @@ export default function CarTable({
 
   const STATUS_TABS = [
     { value: "all", label: t("statusTabAll") },
-    ...STATUS_VALUES.map((v) => ({ value: v, label: tStatus(v) })),
+    ...visibleStatuses(isAdmin).map((v) => ({ value: v, label: tStatus(v) })),
   ];
 
   const statusCounts = useMemo(() => {
