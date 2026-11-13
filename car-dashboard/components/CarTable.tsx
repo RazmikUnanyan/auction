@@ -147,6 +147,10 @@ export default function CarTable({
   const deleteTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const router = useRouter();
 
+  // Колонка/сортировка "Спрос" (данные синхронизации с Facebook) — только админам.
+  const sortKeys: readonly SortKey[] = isAdmin ? SORT_KEYS : SORT_KEYS.filter((k) => k !== "demand");
+  const effectiveSortKey: SortKey = sortKeys.includes(sortKey) ? sortKey : "createdAt";
+
   const STATUS_TABS = [
     { value: "all", label: t("statusTabAll") },
     ...STATUS_VALUES.map((v) => ({ value: v, label: tStatus(v) })),
@@ -177,17 +181,17 @@ export default function CarTable({
 
     list = [...list].sort((a, b) => {
       const numericKeys: SortKey[] = ["mileage", "price", "mmr", "minBid", "maxBid", "profit"];
-      if (numericKeys.includes(sortKey)) {
+      if (numericKeys.includes(effectiveSortKey)) {
         const value = (car: CarWithParsed) =>
-          sortKey === "price"
+          effectiveSortKey === "price"
             ? displayPrice(car, fbPrices)
-            : sortKey === "minBid"
+            : effectiveSortKey === "minBid"
               ? bidValue(car.aiMinBid)
-              : sortKey === "maxBid"
+              : effectiveSortKey === "maxBid"
                 ? bidValue(car.aiMaxBid)
-                : sortKey === "profit"
+                : effectiveSortKey === "profit"
                   ? bidValue(car.aiExpectedProfit)
-                  : toNumber(car[sortKey as "mileage" | "mmr"]);
+                  : toNumber(car[effectiveSortKey as "mileage" | "mmr"]);
         const av = value(a);
         const bv = value(b);
         // Пустые значения всегда уходят в конец списка, независимо от направления сортировки.
@@ -197,7 +201,7 @@ export default function CarTable({
         return sortDir === "asc" ? av - bv : bv - av;
       }
 
-      if (sortKey === "line") {
+      if (effectiveSortKey === "line") {
         const al = parseLine(a.location);
         const bl = parseLine(b.location);
         // Пустые (нет номера линии) — всегда в конец, независимо от направления сортировки.
@@ -209,13 +213,13 @@ export default function CarTable({
         return sortDir === "asc" ? cmp : -cmp;
       }
 
-      if (sortKey === "demand") {
+      if (effectiveSortKey === "demand") {
         // Сначала по темпу спроса (горячие выше), при равенстве — по числу диалогов.
         const cmp = (heat[a.id]?.perDay ?? 0) - (heat[b.id]?.perDay ?? 0) || (inquiryCounts[a.id] ?? 0) - (inquiryCounts[b.id] ?? 0);
         return sortDir === "asc" ? cmp : -cmp;
       }
 
-      if (sortKey === "make") {
+      if (effectiveSortKey === "make") {
         const cmp = (a.make || "").localeCompare(b.make || "");
         return sortDir === "asc" ? cmp : -cmp;
       }
@@ -226,7 +230,7 @@ export default function CarTable({
     });
 
     return list;
-  }, [cars, search, statusFilter, makeFilter, sortKey, sortDir, inquiryCounts, heat, fbPrices]);
+  }, [cars, search, statusFilter, makeFilter, effectiveSortKey, sortDir, inquiryCounts, heat, fbPrices]);
 
   function toggleSelect(id: string) {
     setSelected((prev) => {
@@ -371,7 +375,7 @@ export default function CarTable({
   // Клик по заголовку колонки в списке: та же сортировка, что и в селекте —
   // повторный клик по активной колонке меняет направление.
   function sortByHeader(key: string) {
-    if (!SORT_KEYS.includes(key as SortKey)) return;
+    if (!sortKeys.includes(key as SortKey)) return;
     if (key === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     else {
       setSortKey(key as SortKey);
@@ -491,8 +495,8 @@ export default function CarTable({
 
           <div className="inv-field">
             <label htmlFor="inv-sort">{t("sortBy")}</label>
-            <select id="inv-sort" className="inv-select" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
-              {SORT_KEYS.map((key) => (
+            <select id="inv-sort" className="inv-select" value={effectiveSortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+              {sortKeys.map((key) => (
                 <option key={key} value={key}>{sortLabel(key)}</option>
               ))}
             </select>
@@ -522,10 +526,11 @@ export default function CarTable({
         className={
           "car-cards car-cards--" + layout +
           (layout === "list" && scrollEdges.scrolled ? " is-scrolled" : "") +
-          (layout === "list" && !scrollEdges.atEnd ? " is-not-end" : "")
+          (layout === "list" && !scrollEdges.atEnd ? " is-not-end" : "") +
+          (isAdmin ? "" : " car-cards--no-demand")
         }
       >
-        {layout === "list" && filtered.length > 0 && <VehicleListHeader sortKey={sortKey} sortDir={sortDir} onSort={sortByHeader} />}
+        {layout === "list" && filtered.length > 0 && <VehicleListHeader sortKey={effectiveSortKey} sortDir={sortDir} onSort={sortByHeader} showDemand={isAdmin} />}
         {filtered.map((car) =>
           pendingDeletes.has(car.id) ? (
             <div key={car.id} className="vc-removed">
@@ -541,6 +546,7 @@ export default function CarTable({
               price={displayPrice(car, fbPrices)}
               demand={inquiryCounts[car.id] ?? 0}
               heat={heat[car.id] ?? null}
+              showDemand={isAdmin}
               selected={selected.has(car.id)}
               busy={statusUpdatingId === car.id}
               layout={layout}
@@ -599,7 +605,7 @@ export default function CarTable({
         ) : null;
       })()}
 
-      {demandCarId && (() => {
+      {isAdmin && demandCarId && (() => {
         const car = cars.find((c) => c.id === demandCarId);
         return car ? (
           <FbDemandModal carId={car.id} title={`${car.year ?? ""} ${car.make ?? ""} ${car.model ?? ""}`.trim()} onClose={() => setDemandCarId(null)} />

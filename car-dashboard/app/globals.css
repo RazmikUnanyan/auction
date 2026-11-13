@@ -2340,6 +2340,12 @@ a.vc-source:hover {
   font-size: 13.5px;
 }
 
+/* Без колонки "Спрос" (не админ): растягивается колонка статуса. */
+.car-cards--no-demand .vr {
+  grid-template-columns: 48px 320px 104px 100px 100px 104px 104px 120px 88px minmax(136px, 1fr) 136px;
+  min-width: 1360px;
+}
+
 .vr:last-child {
   border-bottom: 0;
 }

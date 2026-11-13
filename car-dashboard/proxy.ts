@@ -9,7 +9,9 @@ const intlMiddleware = createMiddleware(routing);
 // Публичные пути (без учёта локали): страница входа, условия использования и политика конфиденциальности
 // (ссылка на неё нужна Chrome Web Store и открывается без входа).
 const LOGIN_PATH = "/login";
-const LANDING_FILE = "/auction-flip.html";
+// Лендинг (public/auction-flip.html) временно скрыт: гостей с "/" сразу ведём
+// на вход. Чтобы вернуть — снова переписывать "/" на LANDING_FILE для гостей.
+// const LANDING_FILE = "/auction-flip.html";
 const PUBLIC_PATHS = [LOGIN_PATH, "/privacy", "/terms"];
 
 function stripLocale(pathname: string) {
@@ -41,13 +43,6 @@ async function route(req: NextRequest): Promise<NextResponse> {
     const pathWithoutLocale = stripLocale(req.nextUrl.pathname);
     const session = await verifySessionValue(req.cookies.get(SESSION_COOKIE)?.value);
     const isPublicPath = PUBLIC_PATHS.includes(pathWithoutLocale);
-
-    // Главная для гостей — лендинг (public/auction-flip.html); вошедшие видят дашборд.
-    if (!session && pathWithoutLocale === "/") {
-        const url = req.nextUrl.clone();
-        url.pathname = LANDING_FILE;
-        return NextResponse.rewrite(url);
-    }
 
     if (!session && !isPublicPath) {
         const url = req.nextUrl.clone();

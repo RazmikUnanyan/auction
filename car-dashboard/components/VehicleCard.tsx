@@ -410,7 +410,7 @@ function Metric({ label, className, children }: { label: string; className?: str
 // Заголовки колонок для вида "список" — колонки те же, что у VehicleRow (CSS .vr).
 // Колонки, у которых есть ключ сортировки (тот же список, что в селекте
 // "Sort by" в CarTable), сортируют по клику; повторный клик — смена направления.
-export function VehicleListHeader({ sortKey, sortDir, onSort }: { sortKey: string; sortDir: "asc" | "desc"; onSort: (key: string) => void }) {
+export function VehicleListHeader({ sortKey, sortDir, onSort, showDemand = false }: { sortKey: string; sortDir: "asc" | "desc"; onSort: (key: string) => void; showDemand?: boolean }) {
   const t = useTranslations("vehicleCard");
   const tTable = useTranslations("carTable");
 
@@ -441,7 +441,7 @@ export function VehicleListHeader({ sortKey, sortDir, onSort }: { sortKey: strin
       {head(t("maxBid"), "maxBid", "vr-num vr-bid vr-max vr-sticky")}
       {head(t("expectedProfit"), "profit", "vr-num")}
       {head(t("line"), "line")}
-      {head(t("demand"), "demand")}
+      {showDemand && head(t("demand"), "demand")}
       {head(t("status"), null)}
       <div className="vr-cell vr-actions vr-sticky" />
     </div>
@@ -487,6 +487,7 @@ type VehicleCardProps = {
   price: number;
   demand: number; // число диалогов; у машин без объявления — 0
   heat: Heat | null; // "горячее предложение" — только у опубликованных с данными FB
+  showDemand?: boolean; // колонка "Спрос" (синхронизация с Facebook) — пока только админам
   selected: boolean;
   busy: boolean;
   layout?: CarsLayout;
@@ -584,9 +585,11 @@ function VehicleRow(props: VehicleCardProps) {
       <div className="vr-cell">
         <LaneCell location={car.location} disabled={busy} onSave={(location) => props.onFieldSave({ location })} className="vr-lane" showLabel={false} />
       </div>
-      <div className="vr-cell vr-demand-cell">
-        <DemandValue value={demand} heat={props.heat} onOpen={props.onOpenDemand} />
-      </div>
+      {props.showDemand && (
+        <div className="vr-cell vr-demand-cell">
+          <DemandValue value={demand} heat={props.heat} onOpen={props.onOpenDemand} />
+        </div>
+      )}
       <div className="vr-cell">
         <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" withDot />
       </div>
@@ -621,6 +624,7 @@ function VehicleCardBlock({
   price,
   demand,
   heat,
+  showDemand = false,
   selected,
   busy,
   onToggleSelect,
@@ -704,7 +708,7 @@ function VehicleCardBlock({
               <Metric label={t("maxBid")} className="vc-metric--max">{formatMoney(car.aiMaxBid) ?? <Empty />}</Metric>
             </div>
           </div>
-          <div className="vc-group vc-group--3">
+          <div className={"vc-group " + (showDemand ? "vc-group--3" : "vc-group--2")}>
             <div className="vc-group-head vc-section-label">{t("outlook")}</div>
             <div className="vc-group-cells">
               <Metric
@@ -727,9 +731,11 @@ function VehicleCardBlock({
                   <Empty />
                 )}
               </Metric>
-              <Metric label={t("demand")}>
-                <DemandValue value={demand} heat={heat} onOpen={onOpenDemand} />
-              </Metric>
+              {showDemand && (
+                <Metric label={t("demand")}>
+                  <DemandValue value={demand} heat={heat} onOpen={onOpenDemand} />
+                </Metric>
+              )}
             </div>
           </div>
         </div>

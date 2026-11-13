@@ -22,26 +22,33 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const t = await getTranslations("dashboard");
+  // Синхронизация с Facebook (цены, Clicks/Saves/Messages, спрос) пока только
+  // для админов — остальным эти данные не грузим и не показываем.
+  const isAdmin = isAdminEmail(user.email);
   const cars = await prisma.car.findMany({ where: { userId: user.id, status: { not: ARCHIVE_STATUS } }, orderBy: { createdAt: "desc" }, select: CAR_LIST_SELECT });
   const parsed = cars.map(parseCarListItem);
-  const inquiryGroups = await prisma.fbInquiry.groupBy({ by: ["carId"], where: { userId: user.id }, _count: { _all: true } });
+  const inquiryGroups = isAdmin ? await prisma.fbInquiry.groupBy({ by: ["carId"], where: { userId: user.id }, _count: { _all: true } }) : [];
   // Последняя цена, прочитанная расширением с Facebook, по каждой машине —
   // колонка "Price" показывает её вместо целевой (см. displayPrice в CarTable).
-  const latestFbPrices = await prisma.fbPriceSnapshot.findMany({
-    where: { userId: user.id },
-    orderBy: { observedAt: "desc" },
-    distinct: ["carId"],
-    select: { carId: true, price: true },
-  });
+  const latestFbPrices = isAdmin
+    ? await prisma.fbPriceSnapshot.findMany({
+        where: { userId: user.id },
+        orderBy: { observedAt: "desc" },
+        distinct: ["carId"],
+        select: { carId: true, price: true },
+      })
+    : [];
   const fbPrices = Object.fromEntries(latestFbPrices.map((p) => [p.carId, p.price]));
   // Clicks / Saves / Messages со страницы Listings — сумма за всё время по всем
   // снимкам (см. totalOverTime). Число диалогов — Messages за всё время или
   // число тредов из старой синхронизации инбокса, что больше.
-  const fbSnaps = await prisma.fbClickSnapshot.findMany({
-    where: { userId: user.id },
-    orderBy: { observedAt: "asc" },
-    select: { carId: true, clicks: true, saves: true, messages: true, observedAt: true },
-  });
+  const fbSnaps = isAdmin
+    ? await prisma.fbClickSnapshot.findMany({
+        where: { userId: user.id },
+        orderBy: { observedAt: "asc" },
+        select: { carId: true, clicks: true, saves: true, messages: true, observedAt: true },
+      })
+    : [];
   const snapsByCar = new Map<string, typeof fbSnaps>();
   for (const s of fbSnaps) snapsByCar.set(s.carId, [...(snapsByCar.get(s.carId) ?? []), s]);
   const statsByCar = new Map([...snapsByCar].map(([carId, snaps]) => [carId, fbTotals(snaps)]));
@@ -64,10 +71,10 @@ export default async function DashboardPage() {
 
   return (
     <main className={`page inv ${manrope.variable} ${jetbrainsMono.variable}`} style={{ maxWidth: 1500 }}>
-      <DashboardHeader title={t("title")} count={parsed.length} email={user.email} />
+      <DashboardHeader title={t("title")} count={parsed.length} email={user.email} showFbSync={isAdmin} />
 
       <div>
-        <CarTable cars={parsed} inquiryCounts={inquiryCounts} heat={heat} fbPrices={fbPrices} isAdmin={isAdminEmail(user.email)}
+        <CarTable cars={parsed} inquiryCounts={inquiryCounts} heat={heat} fbPrices={fbPrices} isAdmin={isAdmin}
           analysisSettings={{ bidMarkupOverMmr: analysisSettings.bidMarkupOverMmr, targetMarkupOverCost: analysisSettings.targetMarkupOverCost }}
         />
       </div>

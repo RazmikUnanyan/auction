@@ -47,7 +47,7 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
         try {
             await fetch("/api/auth/logout", { method: "POST" });
         } finally {
-            // Полная навигация: "/" для гостя отдаёт статичный лендинг, а не страницу Next.
+            // Полная навигация: гостя с "/" proxy.ts уводит на вход.
             window.location.href = "/";
         }
     }

@@ -8,7 +8,7 @@ import FbSyncButton from "@/components/FbSyncButton";
 // последней синхронизации с Facebook, справа статус расширения и кнопка
 // синхронизации. Итог приходит из FbSyncButton (onMessage) — поэтому шапка
 // клиентская, а данные (заголовок, число машин, email) передаёт страница.
-export default function DashboardHeader({ title, count, email }: { title: string; count: number; email: string }) {
+export default function DashboardHeader({ title, count, email, showFbSync = false }: { title: string; count: number; email: string; showFbSync?: boolean }) {
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   return (
     <div className="inv-header">
@@ -23,8 +23,9 @@ export default function DashboardHeader({ title, count, email }: { title: string
         {/* Кнопка просит расширение открыть в фоне страницу Listings на
             Facebook и прочитать оттуда цену, Clicks, Saves и Messages по
             каждому объявлению (см. FbSyncButton.tsx и
-            auction-to-marketplace/content-scripts/fb-selling.js). */}
-        <FbSyncButton onMessage={setSyncMessage} />
+            auction-to-marketplace/content-scripts/fb-selling.js).
+            Пока только для админов. */}
+        {showFbSync && <FbSyncButton onMessage={setSyncMessage} />}
       </div>
     </div>
   );

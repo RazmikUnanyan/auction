@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
     typescript: {
         ignoreBuildErrors: true,
     },
+    // Лендинг временно скрыт (см. proxy.ts) — прямой адрес файла тоже ведёт на вход.
+    async redirects() {
+        return [{ source: "/auction-flip.html", destination: "/login", permanent: false }];
+    },
 };
 
 export default withNextIntl(nextConfig);
