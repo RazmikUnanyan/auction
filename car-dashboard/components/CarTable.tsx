@@ -414,47 +414,6 @@ export default function CarTable({
 
   return (
     <div>
-      {/* Марка и сортировка — над табами статусов и кнопками. */}
-      {filtersOpen && (
-        <div className="inv-filters">
-          <label className="inv-field">
-            <span>{t("makeLabel")}</span>
-            <select className="inv-select" value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
-              <option value="all">{t("makeFilterAll")}</option>
-              {makes.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </label>
-
-          <div className="inv-field">
-            <label htmlFor="inv-sort">{t("sortBy")}</label>
-            <select id="inv-sort" className="inv-select" value={effectiveSortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
-              {sortKeys.map((key) => (
-                <option key={key} value={key}>{sortLabel(key)}</option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="inv-icon-btn"
-              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-              title={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
-              aria-label={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
-            >
-              {sortDir === "asc" ? <ArrowUpNarrowWide size={15} /> : <ArrowDownWideNarrow size={15} />}
-            </button>
-          </div>
-
-          <div className="inv-spacer" />
-
-          {/* В виде "список" "Выбрать все" — чекбокс в шапке таблицы (VehicleListHeader). */}
-          {layout !== "list" && (
-            <label className="inv-check-label">
-              <input type="checkbox" className="inv-checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
-              {t("selectAll")}
-            </label>
-          )}
-        </div>
-      )}
-
       <div className="inv-toolbar">
         <div className="seg" role="tablist">
           {STATUS_TABS.map((tab) => (
@@ -530,6 +489,45 @@ export default function CarTable({
         )}
       </div>
 
+      {filtersOpen && (
+        <div className="inv-filters">
+          <label className="inv-field">
+            <span>{t("makeLabel")}</span>
+            <select className="inv-select" value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
+              <option value="all">{t("makeFilterAll")}</option>
+              {makes.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+
+          <div className="inv-field">
+            <label htmlFor="inv-sort">{t("sortBy")}</label>
+            <select id="inv-sort" className="inv-select" value={effectiveSortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
+              {sortKeys.map((key) => (
+                <option key={key} value={key}>{sortLabel(key)}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="inv-icon-btn"
+              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+              title={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
+              aria-label={sortDir === "asc" ? t("sortAsc") : t("sortDesc")}
+            >
+              {sortDir === "asc" ? <ArrowUpNarrowWide size={15} /> : <ArrowDownWideNarrow size={15} />}
+            </button>
+          </div>
+
+          <div className="inv-spacer" />
+
+          {/* В виде "список" "Выбрать все" — чекбокс в шапке таблицы (VehicleListHeader). */}
+          {layout !== "list" && (
+            <label className="inv-check-label">
+              <input type="checkbox" className="inv-checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
+              {t("selectAll")}
+            </label>
+          )}
+        </div>
+      )}
 
       <div
         ref={layout === "list" ? listRef : undefined}
