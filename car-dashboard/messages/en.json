@@ -254,6 +254,7 @@
       "markupHint": "Min bid = MMR, max bid = MMR + ${bidMarkup}. Target sale price = max bid + purchase fee + ${targetMarkup}. These values are saved in the database and shared by everyone who analyzes cars."
     },
     "mmrLabel": "MMR ${value}",
+    "mmrMissing": "MMR is required to calculate prices",
     "uploadReport": "Upload report",
     "replaceReport": "Replace report",
     "uploading": "Uploading…",
@@ -746,6 +747,8 @@
     "price": "Price",
     "mmr": "MMR",
     "mmrEdit": "Click to edit MMR",
+    "mmrRequired": "MMR is required to calculate prices",
+    "mmrRequiredHint": "MMR is required to calculate prices. Click to add it.",
     "minBid": "Min bid",
     "maxBid": "Max bid",
     "expectedProfit": "Expected profit",

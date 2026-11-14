@@ -1804,6 +1804,34 @@ a.vc-source:hover {
   color: var(--accent);
 }
 
+.vc-mmr-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  color: oklch(0.6 0.16 60);
+  cursor: pointer;
+}
+
+.vc-mmr-missing svg {
+  flex: none;
+}
+
+.vc-mmr-missing:hover:not(:disabled) {
+  color: oklch(0.52 0.17 50);
+}
+
+.vc-mmr-missing.is-static {
+  cursor: default;
+}
+
 .vc-mmr-input {
   width: 100%;
   max-width: 120px;
@@ -3791,4 +3819,16 @@ a.vc-source:hover {
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

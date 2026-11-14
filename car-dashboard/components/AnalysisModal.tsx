@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Bot, ExternalLink, FileText, Paperclip, X } from "lucide-react";
+import { Bot, CircleAlert, ExternalLink, FileText, Paperclip, X } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 
 // Поля ИИ-анализа, которые /api/analyze возвращает по каждой машине.
@@ -271,7 +271,13 @@ export default function AnalysisModal({
                                     <span style={{ minWidth: 160 }}>
                                         {car.year} {car.make} {car.model} {car.trim}
                                     </span>
-                                    <span style={{ color: "var(--text-muted)" }}>{car.mmr ? t("mmrLabel", { value: car.mmr }) : ""}</span>
+                                    {car.mmr ? (
+                                        <span style={{ color: "var(--text-muted)" }}>{t("mmrLabel", { value: car.mmr })}</span>
+                                    ) : (
+                                        <span className="vc-mmr-missing is-static">
+                                            <CircleAlert size={13} aria-hidden="true" /> {t("mmrMissing")}
+                                        </span>
+                                    )}
                                     {hasReport && (
                                         <a
                                             href={`/api/cars/${car.id}/report`}

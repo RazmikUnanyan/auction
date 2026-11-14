@@ -254,6 +254,7 @@
       "markupHint": "Puja mín. = MMR, puja máx. = MMR + ${bidMarkup}. Precio objetivo de venta = puja máx. + comisión de compra + ${targetMarkup}. Estos valores se guardan en la base de datos y son comunes para todos los que analizan coches."
     },
     "mmrLabel": "MMR ${value}",
+    "mmrMissing": "El MMR es obligatorio para calcular los precios",
     "uploadReport": "Subir informe",
     "replaceReport": "Reemplazar informe",
     "uploading": "Subiendo…",
@@ -746,6 +747,8 @@
     "price": "Precio",
     "mmr": "MMR",
     "mmrEdit": "Haz clic para editar el MMR",
+    "mmrRequired": "El MMR es obligatorio para calcular los precios",
+    "mmrRequiredHint": "El MMR es obligatorio para calcular los precios. Haz clic para añadirlo.",
     "minBid": "Puja mín.",
     "maxBid": "Puja máx.",
     "expectedProfit": "Ganancia esperada",

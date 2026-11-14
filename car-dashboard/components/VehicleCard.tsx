@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowDown, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, Copy, ExternalLink, Eye, Flame, LineChart, MessageCircle, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, CircleAlert, Copy, ExternalLink, Eye, Flame, LineChart, MessageCircle, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
 import type { Heat } from "@/lib/fb-heat";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
@@ -139,7 +139,9 @@ function LaneCell({
 }
 
 // MMR правится прямо в карточке: клик — поле ввода, пустое значение — очистить.
-function MmrValue({ value, disabled, onSave }: { value: string | null; disabled: boolean; onSave: (value: string | null) => void }) {
+// Без MMR не считаются ставки и прибыль — вместо "—" показываем
+// предупреждение (в списке колонка узкая: только значок, текст в подсказке).
+function MmrValue({ value, disabled, onSave, compact = false }: { value: string | null; disabled: boolean; onSave: (value: string | null) => void; compact?: boolean }) {
   const t = useTranslations("vehicleCard");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -175,18 +177,23 @@ function MmrValue({ value, disabled, onSave }: { value: string | null; disabled:
     );
   }
 
+  const startEditing = () => {
+    setDraft(Number.isNaN(current) ? "" : String(Math.round(current)));
+    setEditing(true);
+  };
+
+  if (Number.isNaN(current)) {
+    return (
+      <button type="button" className={"vc-mmr-missing" + (compact ? " is-compact" : "")} disabled={disabled} title={t("mmrRequiredHint")} onClick={startEditing}>
+        <CircleAlert size={14} aria-hidden="true" />
+        {compact ? <span className="sr-only">{t("mmrRequired")}</span> : <span>{t("mmrRequired")}</span>}
+      </button>
+    );
+  }
+
   return (
-    <button
-      type="button"
-      className="vc-mmr-value"
-      disabled={disabled}
-      title={t("mmrEdit")}
-      onClick={() => {
-        setDraft(Number.isNaN(current) ? "" : String(Math.round(current)));
-        setEditing(true);
-      }}
-    >
-      {formatMoney(current) ?? "—"}
+    <button type="button" className="vc-mmr-value" disabled={disabled} title={t("mmrEdit")} onClick={startEditing}>
+      {formatMoney(current)}
     </button>
   );
 }
@@ -580,7 +587,7 @@ function VehicleRow(props: VehicleCardProps) {
       </div>
       <div className="vr-cell vr-num vr-price">{formatMoney(price) ?? <Empty />}</div>
       <div className="vr-cell vr-num">
-        <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => props.onFieldSave({ mmr })} />
+        <MmrValue value={car.mmr} disabled={busy} onSave={(mmr) => props.onFieldSave({ mmr })} compact />
       </div>
       <div className="vr-cell vr-num vr-bid vr-min vr-sticky">{formatMoney(car.aiMinBid) ?? <Empty />}</div>
       <div className="vr-cell vr-num vr-bid vr-max vr-sticky">{formatMoney(car.aiMaxBid) ?? <Empty />}</div>

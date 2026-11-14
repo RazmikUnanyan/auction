@@ -155,12 +155,10 @@ export default function PublishToFacebookModal({
                 setFields(initialFields);
                 setDescription(data.description ?? "");
                 setActive(0);
-                // Первое фото сразу идёт в объявление обложкой и отправляется на
-                // замену фона — пользователь видит его уже с новым фоном. Если фон
-                // у него уже заменён (прошлое открытие окна) — повторно не запускаем.
+                // Первое фото сразу идёт в объявление обложкой. Фон автоматически
+                // не меняем — замену запускает сам пользователь.
                 if (data.images.length > 0) {
                     setSelected([0]);
-                    if (!isProcessedPhotoUrl(data.images[0])) processPhoto(0, data.images[0]);
                 } else {
                     setSelected([]);
                 }
@@ -601,6 +599,16 @@ export default function PublishToFacebookModal({
                                             </div>
 
                                             <div className="fbm-thumbs" ref={thumbsRef}>
+                                                <button
+                                                    type="button"
+                                                    className="fbm-thumb-add"
+                                                    onClick={() => fileInputRef.current?.click()}
+                                                    disabled={uploading}
+                                                    title={t("uploadPhotos")}
+                                                >
+                                                    {uploading ? <Loader2 size={18} className="spin" /> : <ImagePlus size={18} />}
+                                                    <span>{uploading ? t("uploading") : t("uploadPhotos")}</span>
+                                                </button>
                                                 {car.images.map((_, j) => {
                                                     const thumbOrder = selected.indexOf(j);
                                                     const thumbOn = thumbOrder >= 0;
@@ -649,16 +657,6 @@ export default function PublishToFacebookModal({
                                                         </div>
                                                     );
                                                 })}
-                                                <button
-                                                    type="button"
-                                                    className="fbm-thumb-add"
-                                                    onClick={() => fileInputRef.current?.click()}
-                                                    disabled={uploading}
-                                                    title={t("uploadPhotos")}
-                                                >
-                                                    {uploading ? <Loader2 size={18} className="spin" /> : <ImagePlus size={18} />}
-                                                    <span>{uploading ? t("uploading") : t("uploadPhotos")}</span>
-                                                </button>
                                             </div>
                                         </div>
                                     );
