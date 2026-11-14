@@ -491,14 +491,6 @@ export default function CarTable({
 
       {filtersOpen && (
         <div className="inv-filters">
-          <label className="inv-field">
-            <span>{t("makeLabel")}</span>
-            <select className="inv-select" value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
-              <option value="all">{t("makeFilterAll")}</option>
-              {makes.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </label>
-
           <div className="inv-field">
             <label htmlFor="inv-sort">{t("sortBy")}</label>
             <select id="inv-sort" className="inv-select" value={effectiveSortKey} onChange={(e) => setSortKey(e.target.value as SortKey)}>
@@ -517,12 +509,23 @@ export default function CarTable({
             </button>
           </div>
 
+          <label className="inv-field">
+            <span>{t("makeLabel")}</span>
+            <select className="inv-select" value={makeFilter} onChange={(e) => setMakeFilter(e.target.value)}>
+              <option value="all">{t("makeFilterAll")}</option>
+              {makes.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+
           <div className="inv-spacer" />
 
-          <label className="inv-check-label">
-            <input type="checkbox" className="inv-checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
-            {t("selectAll")}
-          </label>
+          {/* В виде "список" "Выбрать все" — чекбокс в шапке таблицы (VehicleListHeader). */}
+          {layout !== "list" && (
+            <label className="inv-check-label">
+              <input type="checkbox" className="inv-checkbox" checked={allFilteredSelected} onChange={toggleSelectAll} />
+              {t("selectAll")}
+            </label>
+          )}
         </div>
       )}
 
@@ -536,7 +539,8 @@ export default function CarTable({
           (fbFeatures ? "" : " car-cards--no-demand")
         }
       >
-        {layout === "list" && filtered.length > 0 && <VehicleListHeader sortKey={effectiveSortKey} sortDir={sortDir} onSort={sortByHeader} showDemand={fbFeatures} />}
+        {layout === "list" && filtered.length > 0 && <VehicleListHeader sortKey={effectiveSortKey} sortDir={sortDir} onSort={sortByHeader} showDemand={fbFeatures}
+          allSelected={allFilteredSelected} someSelected={filtered.some((c) => selected.has(c.id))} onToggleAll={toggleSelectAll} />}
         {filtered.map((car) =>
           pendingDeletes.has(car.id) ? (
             <div key={car.id} className="vc-removed">

@@ -421,7 +421,15 @@ function Metric({ label, className, children }: { label: string; className?: str
 // Заголовки колонок для вида "список" — колонки те же, что у VehicleRow (CSS .vr).
 // Колонки, у которых есть ключ сортировки (тот же список, что в селекте
 // "Sort by" в CarTable), сортируют по клику; повторный клик — смена направления.
-export function VehicleListHeader({ sortKey, sortDir, onSort, showDemand = false }: { sortKey: string; sortDir: "asc" | "desc"; onSort: (key: string) => void; showDemand?: boolean }) {
+export function VehicleListHeader({ sortKey, sortDir, onSort, showDemand = false, allSelected, someSelected, onToggleAll }: {
+  sortKey: string;
+  sortDir: "asc" | "desc";
+  onSort: (key: string) => void;
+  showDemand?: boolean;
+  allSelected: boolean;
+  someSelected: boolean;
+  onToggleAll: () => void;
+}) {
   const t = useTranslations("vehicleCard");
   const tTable = useTranslations("carTable");
 
@@ -443,7 +451,20 @@ export function VehicleListHeader({ sortKey, sortDir, onSort, showDemand = false
 
   return (
     <div className="vr vr-head">
-      <div className="vr-cell vr-check-cell vr-sticky" />
+      <div className="vr-cell vr-check-cell vr-sticky">
+        {/* "Выбрать все" по отфильтрованному списку; частичный выбор — indeterminate. */}
+        <input
+          type="checkbox"
+          className="vc-check"
+          checked={allSelected}
+          ref={(el) => {
+            if (el) el.indeterminate = someSelected && !allSelected;
+          }}
+          onChange={onToggleAll}
+          aria-label={tTable("selectAll")}
+          title={tTable("selectAll")}
+        />
+      </div>
       {head(tTable("headers.car"), "make", "vr-car-cell vr-sticky")}
       {head(t("risk"), null)}
       {head(t("price"), "price", "vr-num")}
