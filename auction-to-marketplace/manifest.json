@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab", "scripting", "tabs", "alarms"],
   "host_permissions": [
@@ -10,6 +10,8 @@
     "https://carmaxauctions.com/*",
     "https://*.adesa.com/*",
     "https://*.manheim.com/*",
+    "https://*.edgepipeline.com/*",
+    "https://*.autolookout.net/*",
     "https://www.facebook.com/*",
     "https://www.auction-flip.com/*",
     "https://auction-flip.com/*",
@@ -45,6 +47,11 @@
       "matches": ["https://*.manheim.com/*"],
       "exclude_matches": ["https://vehiclehistservice.manheim.com/*"],
       "js": ["content-scripts/manheim.js", "content-scripts/save-to-dashboard-button.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.edgepipeline.com/*"],
+      "js": ["content-scripts/edgepipeline.js", "content-scripts/save-to-dashboard-button.js"],
       "run_at": "document_idle"
     },
     {

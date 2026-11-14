@@ -420,6 +420,36 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // Фото с CDN без CORS (EDGE Pipeline → autolookout.net): со страницы
+  // Facebook fetch() их не скачает, а воркер с host_permissions — может.
+  // Отдаём как data: URL. Разрешаем только хосты из списка, не любые адреса.
+  if (msg && msg.type === 'FETCH_IMAGE_DATA_URL') {
+    (async () => {
+      try {
+        const u = new URL(String(msg.url || ''));
+        if (u.protocol !== 'https:' || !/(^|\.)autolookout\.net$/.test(u.hostname)) {
+          sendResponse({ ok: false, error: 'host-not-allowed' });
+          return;
+        }
+        const resp = await fetch(u.href, { credentials: 'omit' });
+        if (!resp.ok) {
+          sendResponse({ ok: false, error: `HTTP ${resp.status}` });
+          return;
+        }
+        const type = resp.headers.get('content-type') || 'image/jpeg';
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        sendResponse({ ok: true, dataUrl: `data:${type};base64,${btoa(binary)}` });
+      } catch (e) {
+        sendResponse({ ok: false, error: String(e) });
+      }
+    })();
+    return true;
+  }
+
   if (msg && msg.type === 'AUTOCHECK_DONE' && sender.tab) {
     closeAutoCheckTab(sender.tab.id);
   }

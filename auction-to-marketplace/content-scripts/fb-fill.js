@@ -291,8 +291,28 @@ function fillGaps(target, source) {
   return merged;
 }
 
+// Фото с CDN без CORS (EDGE Pipeline) качает воркер расширения, см.
+// FETCH_IMAGE_DATA_URL в background.js.
+function needsBackgroundFetch(url) {
+  try {
+    return /(^|\.)autolookout\.net$/.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function fetchViaBackground(url) {
+  return new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage({ type: 'FETCH_IMAGE_DATA_URL', url }, (response) => {
+      if (response && response.ok) resolve(response.dataUrl);
+      else reject(new Error((response && response.error) || 'background fetch failed'));
+    });
+  });
+}
+
 async function urlToFile(url, index) {
   try {
+    if (needsBackgroundFetch(url)) url = await fetchViaBackground(url);
     if (url.startsWith('data:')) {
       const resp = await fetch(url); // fetch() умеет читать data: URL напрямую
       const blob = await resp.blob();
