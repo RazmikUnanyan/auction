@@ -3832,3 +3832,7 @@ a.vc-source:hover {
   white-space: nowrap;
   border: 0;
 }
+
+/* "Add to Facebook" result line in the auction list toolbar (components/CarTable.tsx). */
+.inv-fb-notice { font-size: 13px; color: var(--text-muted); }
+.inv-fb-notice a { color: var(--primary); font-weight: 600; }

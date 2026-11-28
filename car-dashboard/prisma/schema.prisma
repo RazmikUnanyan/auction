@@ -133,7 +133,7 @@ model Car {
   // Ставит расширение сразу после публикации из дашборда (см. POST
   // /api/cars/[id]/fb-listing) или позже — синхронизация "Ваших объявлений",
   // если в момент публикации ID получить не удалось.
-  fbListingId   String?
+  fbListingId String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -223,17 +223,23 @@ model User {
   // кук _fbp/_fbc и utm_* (их ставит proxy.ts) и заголовков запроса — потом
   // переиспользуются для серверных событий, у которых нет браузерного
   // контекста (FirstLotAdded приходит от расширения).
-  fbp         String?
-  fbc         String?
-  signupIp    String?
-  signupUa    String?
-  utmSource   String?
-  utmCampaign String?
-  utmTerm     String?
-  utmContent  String?
+  fbp                 String?
+  fbc                 String?
+  signupIp            String?
+  signupUa            String?
+  utmSource           String?
+  utmCampaign         String?
+  utmTerm             String?
+  utmContent          String?
   // Когда отправлено событие FirstLotAdded — ставится атомарно
   // (updateMany где поле ещё null), чтобы событие ушло ровно один раз.
   firstLotEventSentAt DateTime?
+
+  // Модуль /facebook (изолированный, см. модели Fb* в конце файла) — только
+  // обратные связи, колонок в таблице User они не добавляют.
+  fbAccount FbAccount?
+  fbCars    FbCar[]
+  fbGroups  FbGroup[]
 }
 
 // Лёгкий лог активности для админ-аналитики (/admin, только для
@@ -292,4 +298,228 @@ model MarketComp {
   createdAt DateTime @default(now())
 
   @@index([make, model])
+}
+
+// ============================================================================
+// Модуль /facebook — изолированный: свои машины, группы, очередь задач для
+// Playwright-воркера (worker/). С аукционными моделями (Car и т.п.) связи нет:
+// "Add to Facebook" копирует данные и хранит sourceAuctionCarId как простой id.
+// Старые FbInquiry/FbPriceSnapshot/FbClickSnapshot выше к модулю не относятся.
+// ============================================================================
+
+// Аккаунт Facebook пользователя: зашифрованный Playwright storageState
+// (AES-256-GCM, ключ FB_SESSION_KEY), статус сессии и настройки по умолчанию.
+model FbAccount {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storageStateEnc   String?   @db.Text
+  status            String    @default("needs_login") // connected | needs_login | checkpoint
+  statusReason      String?
+  checkpointShotUrl String?
+  paused            Boolean   @default(false)
+  timezone          String    @default("America/Chicago")
+  defaultZip        String?
+  defaultCity       String?
+  defaultCondition  String?
+  defaultFrequency  String    @default("every_3_days")
+  lastVerifiedAt    DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model FbCar {
+  id                   String                @id @default(cuid())
+  userId               String
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vin                  String
+  year                 Int?
+  make                 String?
+  model                String?
+  trim                 String?
+  body                 String?
+  engine               String?
+  drivetrain           String?
+  fuel                 String?
+  transmission         String?
+  price                Int?
+  mileage              Int?
+  zip                  String?
+  city                 String?
+  condition            String?
+  exteriorColor        String?
+  interiorColor        String?
+  titleStatus          String?
+  notes                String?               @db.Text
+  status               String                @default("draft") // draft | publishing | listed | sold | paused
+  description          String?               @db.Text
+  descriptionAi        String?               @db.Text
+  descriptionInputHash String?
+  marketplaceUrl       String?
+  marketplaceListingId String?
+  listedAt             DateTime?
+  // id аукционной машины (Car.id), из которой скопировали. Без FK — после
+  // копирования записи независимы.
+  sourceAuctionCarId   String?
+  photos               FbCarPhoto[]
+  posts                FbPost[]
+  exclusions           FbCarGroupExclusion[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  @@unique([userId, vin])
+  @@index([userId, status])
+}
+
+model FbCarPhoto {
+  id      String @id @default(cuid())
+  carId   String
+  car     FbCar  @relation(fields: [carId], references: [id], onDelete: Cascade)
+  blobUrl String
+  width   Int
+  height  Int
+  order   Int // 0 = обложка
+
+  @@index([carId, order])
+}
+
+model FbGroup {
+  id                 String                @id @default(cuid())
+  userId             String
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fbId               String
+  name               String
+  url                String
+  memberCount        Int?
+  privacy            String?
+  canPost            Boolean?
+  status             String                @default("active") // active | left
+  enabled            Boolean               @default(false)
+  relevance          String? // high | medium | low
+  category           String? // car_sales | local_buy_sell | auto_enthusiasts | unrelated
+  location           String?
+  reason             String?
+  classifiedBy       String? // prefilter | ai
+  classifiedNameHash String?
+  frequency          String                @default("every_3_days") // daily | every_2_days | every_3_days | weekly | custom
+  daysOfWeek         Int[] // 0-6, для frequency = custom
+  windowStart        Int                   @default(540) // минуты от полуночи в таймзоне пользователя
+  windowEnd          Int                   @default(1200)
+  maxPerDay          Int                   @default(1)
+  lastPostedAt       DateTime?
+  posts              FbPost[]
+  exclusions         FbCarGroupExclusion[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  @@unique([userId, fbId])
+  @@index([userId, enabled, status])
+}
+
+// По умолчанию опубликованная машина уходит во все включённые группы;
+// запись здесь — исключение пары машина × группа.
+model FbCarGroupExclusion {
+  carId     String
+  groupId   String
+  car       FbCar    @relation(fields: [carId], references: [id], onDelete: Cascade)
+  group     FbGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([carId, groupId])
+}
+
+// Очередь задач воркера (FOR UPDATE SKIP LOCKED). payload — только id,
+// воркер перечитывает всё из БД.
+model FbJob {
+  id                String    @id @default(cuid())
+  userId            String
+  type              String // marketplace_publish | marketplace_update | group_post | sync_groups
+  status            String    @default("queued") // queued | running | succeeded | failed | rejected | cancelled
+  payload           Json
+  dedupeKey         String    @unique
+  requestedByUserId String?
+  requestedAt       DateTime?
+  plannedAt         DateTime  @default(now())
+  attempts          Int       @default(0)
+  nextAttemptAt     DateTime?
+  lockedAt          DateTime?
+  lockedBy          String?
+  progress          Json? // { step, percent, message, screenshotUrl }
+  result            Json?
+  error             String?   @db.Text // сырая ошибка, в UI не показывается
+  userMessage       String? // человекочитаемая ошибка + следующее действие
+  screenshotUrl     String?
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  posts             FbPost[]
+
+  @@index([status, plannedAt])
+  @@index([userId, status])
+}
+
+model FbPost {
+  id            String   @id @default(cuid())
+  userId        String
+  carId         String
+  groupId       String
+  jobId         String   @unique
+  car           FbCar    @relation(fields: [carId], references: [id], onDelete: Cascade)
+  group         FbGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  job           FbJob    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status        String // published | pending_moderation | failed
+  postUrl       String?
+  screenshotUrl String?
+  postedAt      DateTime @default(now())
+
+  @@index([carId])
+  @@index([groupId, postedAt])
+  @@index([userId, postedAt])
+}
+
+// Ответы NHTSA vPIC — VIN декодируется один раз навсегда.
+model FbVinCache {
+  vin       String   @id
+  decoded   Json
+  createdAt DateTime @default(now())
+}
+
+// "Вылеченные" ИИ локаторы — общие для всех (разметка Facebook одинаковая,
+// персональных данных нет). step — ключ из worker/selectors.ts.
+model FbSelectorOverride {
+  id        String   @id @default(cuid())
+  step      String   @unique
+  role      String
+  name      String
+  hits      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FbSelectorHealLog {
+  id        String   @id @default(cuid())
+  jobId     String?
+  step      String
+  role      String?
+  name      String?
+  success   Boolean
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model FbAiUsage {
+  id           String   @id @default(cuid())
+  userId       String? // null — глобальные вызовы воркера (selector_heal)
+  purpose      String // description | group_classify | selector_heal
+  inputTokens  Int
+  outputTokens Int
+  cached       Boolean
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }

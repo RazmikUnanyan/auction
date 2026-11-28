@@ -13,7 +13,8 @@
       "market": "Mercado",
       "addCar": "Añadir coche",
       "admin": "Admin",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "facebook": "Facebook"
     },
     "footerHint": "El análisis está disponible directamente desde la lista de coches — selecciona un coche (puede ser solo uno) y pulsa «Análisis».",
     "openMenu": "Abrir menú",
@@ -132,7 +133,12 @@
     "viewLabel": "Vista",
     "viewHorizontal": "Tarjetas anchas",
     "viewVertical": "Cuadrícula",
-    "viewList": "Lista"
+    "viewList": "Lista",
+    "fbAddSelected": "Agregar a Facebook ({count})",
+    "fbAdding": "Agregando a Facebook…",
+    "fbAddResult": "Facebook: {created} agregados, {existing} ya estaban, {skipped} omitidos (sin VIN).",
+    "fbAddFailed": "No se pudo agregar a Facebook. Inténtalo de nuevo.",
+    "fbOpenCars": "Abrir autos de Facebook"
   },
   "autocheck": {
     "badgeYes": "✓ Sí",
@@ -785,6 +791,283 @@
     "showReport": "Ver informe",
     "hideReport": "Ocultar informe",
     "onFacebook": "Abrir en Facebook",
-    "openFbListing": "Abrir el anuncio en Facebook Marketplace"
+    "openFbListing": "Abrir el anuncio en Facebook Marketplace",
+    "addToFacebook": "Agregar a Facebook"
+  },
+  "facebook": {
+    "title": "Facebook",
+    "subtitle": "Tu lista de autos para Facebook: anuncios en Marketplace y publicaciones en grupos.",
+    "nav": {
+      "label": "Secciones de Facebook",
+      "overview": "Resumen",
+      "cars": "Autos",
+      "groups": "Grupos",
+      "queue": "Cola",
+      "settings": "Ajustes",
+      "soon": "Próximamente",
+      "status": {
+        "connected": "Conectado",
+        "needs_attention": "Requiere atención",
+        "paused": "En pausa",
+        "not_connected": "Sin conectar"
+      },
+      "statusHint": {
+        "connected": "El bot puede actuar en tu sesión de Facebook.",
+        "needs_attention": "Facebook te necesita: inicia sesión de nuevo o resuelve una verificación.",
+        "paused": "Toda la actividad del bot está en pausa.",
+        "not_connected": "Conecta Facebook en Ajustes para publicar."
+      }
+    },
+    "overview": {
+      "onboardingTitle": "Primeros pasos",
+      "onboardingProgress": "{done} de {total} listos",
+      "soon": "Próximamente",
+      "soonHint": "Este paso llega en la próxima actualización.",
+      "summary": "Resumen",
+      "steps": {
+        "connect": {
+          "title": "Conecta Facebook",
+          "hint": "Inicia sesión tú mismo en un navegador remoto seguro. Nunca vemos tu contraseña.",
+          "action": "Conectar"
+        },
+        "sync": {
+          "title": "Sincroniza grupos",
+          "hint": "Lee los grupos a los que ya perteneces.",
+          "action": "Sincronizar"
+        },
+        "pick": {
+          "title": "Elige grupos",
+          "hint": "Elige dónde compartir tus autos y con qué frecuencia.",
+          "action": "Elegir grupos"
+        },
+        "addCar": {
+          "title": "Agrega un auto",
+          "hint": "Pega un VIN, agrega fotos y un precio.",
+          "action": "Agregar auto"
+        },
+        "publish": {
+          "title": "Publica",
+          "hint": "Publica el auto en Marketplace con un clic.",
+          "action": "Publicar"
+        }
+      },
+      "kpi": {
+        "account": "Cuenta",
+        "listings": "Anuncios activos",
+        "postsToday": "Publicaciones hoy",
+        "pending": "{count} en moderación"
+      },
+      "accountStatus": {
+        "connected": "Conectada",
+        "needs_login": "Requiere inicio de sesión",
+        "checkpoint": "Requiere verificación",
+        "paused": "En pausa",
+        "none": "Sin conectar"
+      },
+      "nextPosts": "Próximas publicaciones",
+      "nextPostsEmpty": "Nada programado aún. Aparecerán cuando haya autos publicados y grupos activados.",
+      "attention": "Requiere tu atención",
+      "attentionEmpty": "Todo bien: sin tareas fallidas en los últimos 7 días.",
+      "unknownFailure": "Algo salió mal. Abre la cola para ver detalles.",
+      "jobTypes": {
+        "marketplace_publish": "Publicar",
+        "marketplace_update": "Actualización",
+        "group_post": "Publicación en grupo",
+        "sync_groups": "Sincronización"
+      }
+    },
+    "fields": {
+      "vehicle": "Vehículo",
+      "listing": "Anuncio",
+      "year": "Año",
+      "make": "Marca",
+      "model": "Modelo",
+      "trim": "Versión",
+      "body": "Carrocería",
+      "engine": "Motor",
+      "drivetrain": "Tracción",
+      "fuel": "Combustible",
+      "transmission": "Transmisión",
+      "price": "Precio, USD",
+      "mileage": "Millaje",
+      "zip": "Código postal",
+      "city": "Ciudad",
+      "condition": "Estado",
+      "titleStatus": "Título",
+      "exteriorColor": "Color exterior",
+      "interiorColor": "Color interior",
+      "notes": "Notas para la descripción",
+      "notesPlaceholder": "Llantas nuevas, un dueño, rayón leve en la defensa trasera…",
+      "conditions": {
+        "excellent": "Excelente",
+        "very_good": "Muy bueno",
+        "good": "Bueno",
+        "fair": "Regular",
+        "poor": "Malo"
+      },
+      "titleStatuses": {
+        "clean": "Limpio",
+        "rebuilt": "Reconstruido",
+        "salvage": "Salvage",
+        "other": "Otro"
+      }
+    },
+    "photos": {
+      "title": "Fotos ({count}/{max})",
+      "hint": "Arrastra, pega o elige. Arrastra para ordenar: la primera es la portada.",
+      "add": "Agregar fotos",
+      "limit": "Un auto puede tener hasta {max} fotos.",
+      "limitPartial": "Solo se agregaron {count} fotos: el límite es {max}.",
+      "uploadFailed": "Error al subir. Inténtalo de nuevo.",
+      "unsupported": "No se puede leer este archivo. Usa JPEG, PNG o WebP.",
+      "reorderFailed": "No se pudo guardar el nuevo orden.",
+      "deleteFailed": "No se pudo eliminar la foto.",
+      "alt": "Foto {n}",
+      "cover": "Portada",
+      "makeCover": "Hacer portada",
+      "delete": "Eliminar foto",
+      "dismiss": "Descartar"
+    },
+    "description": {
+      "title": "Descripción",
+      "undo": "Volver a la anterior",
+      "stop": "Detener",
+      "generate": "Generar",
+      "regenerate": "Regenerar",
+      "generateCachedHint": "Si los datos no cambiaron, se reutiliza el texto guardado sin usar IA.",
+      "placeholder": "Haz clic en Generar para un borrador con IA, o escribe el tuyo.",
+      "counter": "{count} caracteres · objetivo {min}–{max}",
+      "writing": "Escribiendo…",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "saveFailed": "No se pudo guardar la descripción.",
+      "failed": "La IA no respondió. Inténtalo en un minuto.",
+      "cachedNotice": "Los datos no cambiaron: se reutilizó el texto guardado. Usa Regenerar para otra versión."
+    },
+    "addCar": {
+      "title": "Agregar auto",
+      "detailsTitle": "Auto nuevo · {vin}",
+      "close": "Cerrar",
+      "vinHint": "Pega el VIN de 17 caracteres. Completaremos el resto.",
+      "vinLength": "{count}/17 caracteres",
+      "vinChars": "Solo letras y dígitos; un VIN nunca tiene I, O ni Q.",
+      "vinValid": "VIN válido",
+      "vinCheckDigit": "El dígito de control no coincide. Revisa el VIN o continúa si no es de EE. UU.",
+      "decoding": "Decodificando…",
+      "continue": "Continuar",
+      "alreadyExists": "Este auto ya está en tu lista: abriéndolo.",
+      "notDecoded": "NHTSA no reconoce este VIN. Completa los datos a mano.",
+      "failed": "No se pudo guardar el auto. Inténtalo de nuevo.",
+      "saved": "Auto guardado. Agrega el siguiente.",
+      "descriptionLater": "La descripción se escribe o genera en la página del auto.",
+      "discard": "Descartar",
+      "saveAnother": "Guardar y agregar otro",
+      "saving": "Guardando…",
+      "saveOpen": "Guardar y abrir"
+    },
+    "carStatus": {
+      "draft": "Borrador",
+      "publishing": "Publicando",
+      "listed": "Publicado",
+      "sold": "Vendido",
+      "paused": "En pausa"
+    },
+    "cars": {
+      "search": "Buscar VIN, marca, modelo",
+      "statusFilter": "Filtrar por estado",
+      "all": "Todos",
+      "status": {
+        "draft": "Borrador",
+        "publishing": "Publicando",
+        "listed": "Publicados",
+        "sold": "Vendidos",
+        "paused": "En pausa"
+      },
+      "sort": "Ordenar",
+      "sortBy": {
+        "updated": "Actualizados recientemente",
+        "price": "Precio: mayor a menor",
+        "year": "Año: más nuevos",
+        "mileage": "Millaje: mayor a menor"
+      },
+      "add": "Agregar auto",
+      "emptyTitle": "Aún no hay autos",
+      "emptyText": "Agrega uno por VIN o envía autos desde la lista de subastas con “Agregar a Facebook”.",
+      "col": {
+        "photo": "Foto",
+        "car": "Auto",
+        "price": "Precio",
+        "mileage": "Millaje",
+        "status": "Estado",
+        "marketplace": "Marketplace",
+        "groups": "Grupos",
+        "lastPost": "Última publicación",
+        "actions": "Acciones"
+      },
+      "view": "Ver",
+      "groupsHint": "Publicadas (+ en moderación)",
+      "publishSoon": "La publicación en Marketplace llega en la próxima actualización.",
+      "publish": "Publicar",
+      "pauseHint": "Detiene las publicaciones en grupos. El anuncio sigue en Marketplace.",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "markSold": "Marcar vendido",
+      "noMatches": "Ningún auto coincide con los filtros.",
+      "actionFailed": "No se pudo actualizar el auto. Inténtalo de nuevo.",
+      "statusChanged": {
+        "draft": "Movido a borradores.",
+        "publishing": "Publicando…",
+        "listed": "Publicaciones en grupos reanudadas.",
+        "sold": "Marcado como vendido. Se detuvieron las publicaciones.",
+        "paused": "En pausa. No habrá más publicaciones en grupos."
+      }
+    },
+    "detail": {
+      "back": "Todos los autos",
+      "openFacebook": "Abrir en Facebook",
+      "publishSoon": "La publicación en Marketplace llega en la próxima actualización.",
+      "publish": "Publicar",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "markSold": "Marcar vendido",
+      "unsell": "No vendido",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar este auto y sus fotos de la app? El anuncio en Marketplace no se toca.",
+      "saved": "Guardado",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "unsaved": "Cambios sin guardar",
+      "revert": "Revertir",
+      "saving": "Guardando…",
+      "save": "Guardar cambios",
+      "saveBeforeGenerate": "Guarda primero los datos: la descripción usa los datos guardados.",
+      "marketplace": "Anuncio en Marketplace",
+      "notPublished": "Aún no publicado.",
+      "postHistory": "Publicaciones en grupos",
+      "postHistoryEmpty": "Aún no hay publicaciones. Aparecerán cuando el auto esté publicado y haya grupos activados.",
+      "col": {
+        "group": "Grupo",
+        "status": "Estado",
+        "time": "Hora",
+        "link": "Enlace",
+        "screenshot": "Captura"
+      },
+      "postStatus": {
+        "published": "Publicado",
+        "pending_moderation": "En moderación",
+        "failed": "Falló"
+      },
+      "open": "Abrir",
+      "view": "Ver",
+      "groups": "Grupos para este auto",
+      "groupsHint": "Un auto publicado se comparte en todos los grupos activados. Desmarca un grupo para excluirlo.",
+      "groupsEmpty": "Aún no hay grupos activados.",
+      "statusChanged": {
+        "draft": "Movido a borradores.",
+        "publishing": "Publicando…",
+        "listed": "Reactivado: publicaciones reanudadas.",
+        "sold": "Marcado como vendido. Se detuvieron las publicaciones.",
+        "paused": "En pausa. No habrá más publicaciones en grupos."
+      }
+    }
   }
 }

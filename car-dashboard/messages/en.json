@@ -13,7 +13,8 @@
       "market": "Market",
       "addCar": "Add Car",
       "admin": "Admin",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "facebook": "Facebook"
     },
     "footerHint": "Analysis is available right from the car list — select a car (even just one) and click \"Analysis\".",
     "openMenu": "Open menu",
@@ -132,7 +133,12 @@
     "viewLabel": "View",
     "viewHorizontal": "Wide cards",
     "viewVertical": "Grid",
-    "viewList": "List"
+    "viewList": "List",
+    "fbAddSelected": "Add to Facebook ({count})",
+    "fbAdding": "Adding to Facebook…",
+    "fbAddResult": "Facebook: {created} added, {existing} already there, {skipped} skipped (no VIN).",
+    "fbAddFailed": "Couldn't add to Facebook. Try again.",
+    "fbOpenCars": "Open Facebook cars"
   },
   "autocheck": {
     "badgeYes": "✓ Yes",
@@ -785,6 +791,283 @@
     "showReport": "Show report",
     "hideReport": "Hide report",
     "onFacebook": "Open on Facebook",
-    "openFbListing": "Open the listing on Facebook Marketplace"
+    "openFbListing": "Open the listing on Facebook Marketplace",
+    "addToFacebook": "Add to Facebook"
+  },
+  "facebook": {
+    "title": "Facebook",
+    "subtitle": "Your car list for Facebook: Marketplace listings and group posts.",
+    "nav": {
+      "label": "Facebook sections",
+      "overview": "Overview",
+      "cars": "Cars",
+      "groups": "Groups",
+      "queue": "Queue",
+      "settings": "Settings",
+      "soon": "Coming soon",
+      "status": {
+        "connected": "Connected",
+        "needs_attention": "Needs attention",
+        "paused": "Paused",
+        "not_connected": "Not connected"
+      },
+      "statusHint": {
+        "connected": "The bot can act in your Facebook session.",
+        "needs_attention": "Facebook needs you: log in again or resolve a check.",
+        "paused": "All bot activity is paused.",
+        "not_connected": "Connect Facebook in Settings to publish and post."
+      }
+    },
+    "overview": {
+      "onboardingTitle": "Get started",
+      "onboardingProgress": "{done} of {total} done",
+      "soon": "Coming soon",
+      "soonHint": "This step arrives in the next update.",
+      "summary": "Summary",
+      "steps": {
+        "connect": {
+          "title": "Connect Facebook",
+          "hint": "Log in yourself in a secure remote browser. We never see your password.",
+          "action": "Connect"
+        },
+        "sync": {
+          "title": "Sync groups",
+          "hint": "Read the groups you already belong to.",
+          "action": "Sync groups"
+        },
+        "pick": {
+          "title": "Pick groups",
+          "hint": "Choose where your cars get shared and how often.",
+          "action": "Pick groups"
+        },
+        "addCar": {
+          "title": "Add a car",
+          "hint": "Paste a VIN, add photos and a price.",
+          "action": "Add a car"
+        },
+        "publish": {
+          "title": "Publish",
+          "hint": "Post the car to Marketplace in one click.",
+          "action": "Publish"
+        }
+      },
+      "kpi": {
+        "account": "Account",
+        "listings": "Active listings",
+        "postsToday": "Group posts today",
+        "pending": "{count} pending moderation"
+      },
+      "accountStatus": {
+        "connected": "Connected",
+        "needs_login": "Needs login",
+        "checkpoint": "Verification needed",
+        "paused": "Paused",
+        "none": "Not connected"
+      },
+      "nextPosts": "Next scheduled posts",
+      "nextPostsEmpty": "Nothing scheduled yet. Posts appear here once cars are listed and groups are enabled.",
+      "attention": "Needs your attention",
+      "attentionEmpty": "All good — no failed jobs in the last 7 days.",
+      "unknownFailure": "Something went wrong. Open the queue for details.",
+      "jobTypes": {
+        "marketplace_publish": "Publish",
+        "marketplace_update": "Listing update",
+        "group_post": "Group post",
+        "sync_groups": "Group sync"
+      }
+    },
+    "fields": {
+      "vehicle": "Vehicle",
+      "listing": "Listing",
+      "year": "Year",
+      "make": "Make",
+      "model": "Model",
+      "trim": "Trim",
+      "body": "Body",
+      "engine": "Engine",
+      "drivetrain": "Drivetrain",
+      "fuel": "Fuel",
+      "transmission": "Transmission",
+      "price": "Price, USD",
+      "mileage": "Mileage",
+      "zip": "ZIP",
+      "city": "City",
+      "condition": "Condition",
+      "titleStatus": "Title",
+      "exteriorColor": "Exterior color",
+      "interiorColor": "Interior color",
+      "notes": "Notes for the description",
+      "notesPlaceholder": "New tires, one owner, minor scratch on the rear bumper…",
+      "conditions": {
+        "excellent": "Excellent",
+        "very_good": "Very good",
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor"
+      },
+      "titleStatuses": {
+        "clean": "Clean",
+        "rebuilt": "Rebuilt",
+        "salvage": "Salvage",
+        "other": "Other"
+      }
+    },
+    "photos": {
+      "title": "Photos ({count}/{max})",
+      "hint": "Drop, paste or pick. Drag to reorder — the first photo is the cover.",
+      "add": "Add photos",
+      "limit": "A car can have up to {max} photos.",
+      "limitPartial": "Only {count} photos added: the limit is {max}.",
+      "uploadFailed": "Upload failed. Try again.",
+      "unsupported": "This file can't be read. Use JPEG, PNG or WebP.",
+      "reorderFailed": "Couldn't save the new order.",
+      "deleteFailed": "Couldn't delete the photo.",
+      "alt": "Photo {n}",
+      "cover": "Cover",
+      "makeCover": "Make cover",
+      "delete": "Delete photo",
+      "dismiss": "Dismiss"
+    },
+    "description": {
+      "title": "Description",
+      "undo": "Undo to previous",
+      "stop": "Stop",
+      "generate": "Generate",
+      "regenerate": "Regenerate",
+      "generateCachedHint": "Unchanged car data reuses the saved text — no AI call.",
+      "placeholder": "Click Generate for an AI draft, or write your own.",
+      "counter": "{count} characters · target {min}–{max}",
+      "writing": "Writing…",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveFailed": "Couldn't save the description.",
+      "failed": "The AI didn't respond. Try again in a minute.",
+      "cachedNotice": "Car data hasn't changed, so the saved text was reused. Use Regenerate for a new version."
+    },
+    "addCar": {
+      "title": "Add car",
+      "detailsTitle": "New car · {vin}",
+      "close": "Close",
+      "vinHint": "Paste the 17-character VIN. We'll fill in the rest.",
+      "vinLength": "{count}/17 characters",
+      "vinChars": "Only letters and digits; a VIN never has I, O or Q.",
+      "vinValid": "Valid VIN",
+      "vinCheckDigit": "Check digit doesn't match. Double-check the VIN, or continue if it's a non-US car.",
+      "decoding": "Decoding…",
+      "continue": "Continue",
+      "alreadyExists": "This car is already in your list — opening it.",
+      "notDecoded": "NHTSA doesn't know this VIN. Fill in the details manually.",
+      "failed": "Couldn't save the car. Try again.",
+      "saved": "Car saved. Add the next one.",
+      "descriptionLater": "You'll write or generate the description on the car's page.",
+      "discard": "Discard",
+      "saveAnother": "Save & add another",
+      "saving": "Saving…",
+      "saveOpen": "Save & open"
+    },
+    "carStatus": {
+      "draft": "Draft",
+      "publishing": "Publishing",
+      "listed": "Listed",
+      "sold": "Sold",
+      "paused": "Paused"
+    },
+    "cars": {
+      "search": "Search VIN, make, model",
+      "statusFilter": "Filter by status",
+      "all": "All",
+      "status": {
+        "draft": "Draft",
+        "publishing": "Publishing",
+        "listed": "Listed",
+        "sold": "Sold",
+        "paused": "Paused"
+      },
+      "sort": "Sort",
+      "sortBy": {
+        "updated": "Recently updated",
+        "price": "Price: high to low",
+        "year": "Year: newest",
+        "mileage": "Mileage: high to low"
+      },
+      "add": "Add car",
+      "emptyTitle": "No cars yet",
+      "emptyText": "Add one by VIN, or send cars from the auction list with “Add to Facebook”.",
+      "col": {
+        "photo": "Photo",
+        "car": "Car",
+        "price": "Price",
+        "mileage": "Mileage",
+        "status": "Status",
+        "marketplace": "Marketplace",
+        "groups": "Group posts",
+        "lastPost": "Last post",
+        "actions": "Actions"
+      },
+      "view": "View",
+      "groupsHint": "Published (+ pending moderation)",
+      "publishSoon": "Publishing to Marketplace arrives in the next update.",
+      "publish": "Publish",
+      "pauseHint": "Stop group posts for this car. The listing stays on Marketplace.",
+      "pause": "Pause",
+      "resume": "Resume",
+      "markSold": "Mark sold",
+      "noMatches": "No cars match the filters.",
+      "actionFailed": "Couldn't update the car. Try again.",
+      "statusChanged": {
+        "draft": "Moved back to drafts.",
+        "publishing": "Publishing…",
+        "listed": "Group posts resumed.",
+        "sold": "Marked as sold. Group posts stopped.",
+        "paused": "Paused. No more group posts for this car."
+      }
+    },
+    "detail": {
+      "back": "All cars",
+      "openFacebook": "Open on Facebook",
+      "publishSoon": "Publishing to Marketplace arrives in the next update.",
+      "publish": "Publish",
+      "pause": "Pause",
+      "resume": "Resume",
+      "markSold": "Mark sold",
+      "unsell": "Not sold",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this car and its photos from the app? A live Marketplace listing is not touched.",
+      "saved": "Saved",
+      "saveFailed": "Couldn't save. Try again.",
+      "unsaved": "Unsaved changes",
+      "revert": "Revert",
+      "saving": "Saving…",
+      "save": "Save changes",
+      "saveBeforeGenerate": "Save the car details first — the description uses the saved data.",
+      "marketplace": "Marketplace listing",
+      "notPublished": "Not published yet.",
+      "postHistory": "Group posts",
+      "postHistoryEmpty": "No group posts yet. They appear here once the car is listed and groups are enabled.",
+      "col": {
+        "group": "Group",
+        "status": "Status",
+        "time": "Time",
+        "link": "Link",
+        "screenshot": "Screenshot"
+      },
+      "postStatus": {
+        "published": "Published",
+        "pending_moderation": "Pending moderation",
+        "failed": "Failed"
+      },
+      "open": "Open",
+      "view": "View",
+      "groups": "Groups for this car",
+      "groupsHint": "A listed car is shared to every enabled group. Uncheck a group to exclude this car from it.",
+      "groupsEmpty": "No enabled groups yet.",
+      "statusChanged": {
+        "draft": "Moved back to drafts.",
+        "publishing": "Publishing…",
+        "listed": "Back on: group posts resumed.",
+        "sold": "Marked as sold. Group posts stopped.",
+        "paused": "Paused. No more group posts for this car."
+      }
+    }
   }
 }
