@@ -1121,7 +1121,19 @@
       },
       "save": "Guardar",
       "saving": "Guardando…",
-      "prefsSaved": "Valores guardados."
+      "prefsSaved": "Valores guardados.",
+      "connectedTitle": "Tu cuenta de Facebook está conectada",
+      "lastChecked": "Sesión verificada por última vez: {when}",
+      "factSession": "La sesión se guarda cifrada. Tu contraseña no se guarda en ningún lado.",
+      "factWhitelist": "El bot solo publica tus autos, actualiza tus anuncios y publica en los grupos que elijas.",
+      "factActive": "El bot está activo. Usa “Pausar todo” abajo para detenerlo cuando quieras.",
+      "factPaused": "El bot está en pausa. No se publicará nada hasta que lo reanudes.",
+      "nextTitle": "Qué sigue",
+      "nextAddCar": "Agrega un auto y genera su descripción",
+      "nextAddCarAction": "Abrir autos",
+      "nextGroups": "Sincroniza tus grupos y elige dónde publicar",
+      "nextPublish": "Publicar en Marketplace",
+      "soon": "Próximamente"
     }
   }
 }

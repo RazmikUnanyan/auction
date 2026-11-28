@@ -190,3 +190,17 @@
 .fbm-progress--inline { position: static; width: 100%; max-width: 480px; height: 6px; background: var(--neutral-bg); }
 .fbm-prefs { margin-top: 12px; }
 .fbm-card-head > div { min-width: 0; }
+
+/* Settings: connected account summary */
+.fbm-connected { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--neutral-bg); }
+.fbm-connected-head { display: flex; align-items: center; gap: 10px; }
+.fbm-connected-title { font-weight: 600; font-size: 15px; }
+.fbm-ok { color: #16a34a; flex-shrink: 0; }
+.fbm-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.fbm-facts li { display: flex; align-items: center; gap: 8px; }
+.fbm-next-title { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.fbm-next-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.fbm-next-list li > * { vertical-align: middle; }
+.fbm-next-list li { display: list-item; }
+.fbm-next-list li span:first-child { margin-right: 10px; }
+.fbm-soon { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted, #64748b); }

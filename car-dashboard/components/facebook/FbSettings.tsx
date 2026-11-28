@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleAlert, Loader2, LogIn, PauseCircle, PlayCircle, ShieldCheck, Unplug } from "lucide-react";
+import { CheckCircle2, CircleAlert, Hand, KeyRound, Loader2, LogIn, PauseCircle, PlayCircle, ShieldCheck, Unplug } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
 import { FB_CONDITIONS } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
@@ -20,6 +21,7 @@ const WORKER_HINT_AFTER_MS = 15_000;
 
 export default function FbSettings({ initialAccount, initialJob }: { initialAccount: AccountDto; initialJob: JobDto | null }) {
     const t = useTranslations("facebook.settings");
+    const format = useFormatter();
     const toast = useFbToast();
     const router = useRouter();
     const [account, setAccount] = useState(initialAccount);
@@ -152,6 +154,44 @@ export default function FbSettings({ initialAccount, initialJob }: { initialAcco
                     </div>
                 )}
                 {statusKey === "needs_login" && <p className="fbm-banner fbm-banner--warn">{t("needsLoginBanner")}</p>}
+
+                {statusKey === "connected" && !jobActive && (
+                    <div className="fbm-connected">
+                        <div className="fbm-connected-head">
+                            <CheckCircle2 size={22} className="fbm-ok" />
+                            <div>
+                                <div className="fbm-connected-title">{t("connectedTitle")}</div>
+                                {account.lastVerifiedAt && (
+                                    <div className="fbm-muted fbm-small">
+                                        {t("lastChecked", { when: format.dateTime(new Date(account.lastVerifiedAt), { dateStyle: "medium", timeStyle: "short", timeZone: account.timezone }) })}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                        <ul className="fbm-facts">
+                            <li><KeyRound size={14} /> {t("factSession")}</li>
+                            <li><Hand size={14} /> {t("factWhitelist")}</li>
+                            <li>{account.paused ? <PauseCircle size={14} /> : <PlayCircle size={14} />} {account.paused ? t("factPaused") : t("factActive")}</li>
+                        </ul>
+                        <div className="fbm-next">
+                            <div className="fbm-next-title">{t("nextTitle")}</div>
+                            <ol className="fbm-next-list">
+                                <li>
+                                    <span>{t("nextAddCar")}</span>
+                                    <Link href="/facebook/cars" className="btn btn-sm btn-primary">{t("nextAddCarAction")}</Link>
+                                </li>
+                                <li>
+                                    <span>{t("nextGroups")}</span>
+                                    <span className="fbm-soon">{t("soon")}</span>
+                                </li>
+                                <li>
+                                    <span>{t("nextPublish")}</span>
+                                    <span className="fbm-soon">{t("soon")}</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                )}
 
                 <p className="fbm-muted fbm-small fbm-privacy"><ShieldCheck size={14} /> {t("privacy")}</p>
 

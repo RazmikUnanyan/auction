@@ -1121,7 +1121,19 @@
       },
       "save": "Save",
       "saving": "Saving…",
-      "prefsSaved": "Defaults saved."
+      "prefsSaved": "Defaults saved.",
+      "connectedTitle": "Your Facebook account is connected",
+      "lastChecked": "Session last checked {when}",
+      "factSession": "The session is stored encrypted. Your password isn't stored anywhere.",
+      "factWhitelist": "The bot only publishes your cars, updates your listings and posts to groups you pick.",
+      "factActive": "The bot is active. Use “Pause all” below to stop it at any time.",
+      "factPaused": "The bot is paused. Nothing will be published until you resume.",
+      "nextTitle": "What's next",
+      "nextAddCar": "Add a car and generate its description",
+      "nextAddCarAction": "Open Cars",
+      "nextGroups": "Sync your groups and pick where to post",
+      "nextPublish": "Publish to Marketplace",
+      "soon": "Coming soon"
     }
   }
 }
