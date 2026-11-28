@@ -12,6 +12,9 @@ export type GuardContext = {
     ownListingIds: readonly string[];
     // FbGroup.fbId of groups that are enabled and active.
     enabledGroupFbIds: readonly string[];
+    // marketplace_publish only, set right after the bot clicked Publish:
+    // Facebook may redirect to the new listing, whose id isn't known yet.
+    allowNewListing?: boolean;
 };
 
 export type UrlClass = "allowed" | "login" | "checkpoint" | "forbidden";
@@ -46,6 +49,7 @@ export function classifyUrl(raw: string, ctx: GuardContext): UrlClass {
             return path === "/" ? "allowed" : "forbidden";
         case "marketplace_publish": {
             if (path === "/marketplace/create/vehicle" || path === "/marketplace/you/selling") return "allowed";
+            if (ctx.allowNewListing && /^\/marketplace\/item\/\d+$/.test(path)) return "allowed";
             return isOwnItem(path, ctx) ? "allowed" : "forbidden";
         }
         case "marketplace_update":

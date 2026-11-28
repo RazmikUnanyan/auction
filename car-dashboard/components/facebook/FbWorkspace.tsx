@@ -15,6 +15,8 @@ import CarDetail from "@/components/facebook/CarDetail";
 import GroupsManager from "@/components/facebook/GroupsManager";
 import FbSettings from "@/components/facebook/FbSettings";
 import BotBrowser from "@/components/facebook/BotBrowser";
+import PublishSheet from "@/components/facebook/PublishSheet";
+import type { FbCarDto } from "@/lib/facebook/cars";
 
 type Defaults = { zip: string; city: string; condition: string };
 type StepKey = "connect" | "sync" | "pick" | "addCar" | "publish";
@@ -53,6 +55,16 @@ export default function FbWorkspace({
     const [carData, setCarData] = useState<CarDetailData | null>(null);
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
     const [busy, setBusy] = useState(false);
+    const [publishCar, setPublishCar] = useState<FbCarDto | null>(null);
+
+    // Reloads one car (after publish progress) into the list, the drawer and the sheet.
+    const reloadCar = useCallback(async (id: string) => {
+        const d = await fbApi<CarDetailData>(`/cars/${id}/detail`).catch(() => null);
+        if (!d) return;
+        setCars((list) => list.map((c) => (c.id === id ? { ...c, ...d.car } : c)));
+        setCarData((cur) => (cur && cur.car.id === id ? d : cur));
+        setPublishCar((cur) => (cur && cur.id === id ? d.car : cur));
+    }, []);
 
     const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
     const anyActive = activeJobs.length > 0;
@@ -159,7 +171,11 @@ export default function FbWorkspace({
         { key: "sync", done: groupsSnapshot.length > 0, action: () => document.getElementById("fbw-groups")?.scrollIntoView({ behavior: "smooth" }) },
         { key: "pick", done: groupsSnapshot.some((g) => g.enabled && isCarGroup(g.category)), action: () => document.getElementById("fbw-groups")?.scrollIntoView({ behavior: "smooth" }) },
         { key: "addCar", done: cars.length > 0, action: () => setAdding(true) },
-        { key: "publish", done: cars.some((c) => c.marketplaceUrl) },
+        {
+            key: "publish",
+            done: cars.some((c) => c.marketplaceUrl),
+            action: cars.some((c) => !c.marketplaceUrl && c.status !== "sold") ? () => setPublishCar(cars.find((c) => !c.marketplaceUrl && c.status !== "sold") ?? null) : undefined,
+        },
     ];
     const doneCount = steps.filter((s) => s.done).length;
     const nextStep = steps.find((s) => !s.done);
@@ -226,7 +242,7 @@ export default function FbWorkspace({
                         <div className="fbw-section-head">
                             <h2 id="fbw-cars-title" className="fbm-h2">{t("carsTitle")} <span className="fbm-count">{cars.length}</span></h2>
                         </div>
-                        <CarsTable cars={cars} setCars={setCars} defaults={defaults} adding={adding} setAdding={setAdding} onOpenCar={(id) => setCarId(id)} />
+                        <CarsTable cars={cars} setCars={setCars} defaults={defaults} adding={adding} setAdding={setAdding} onOpenCar={(id) => setCarId(id)} onPublish={(car) => setPublishCar(car)} />
                     </section>
 
                     <section className="fbw-section" id="fbw-groups">
@@ -295,6 +311,7 @@ export default function FbWorkspace({
                                     groups={carData.groups}
                                     onClose={closeCar}
                                     onChanged={(car) => setCars((list) => list.map((c) => (c.id === car.id ? { ...c, ...car } : c)))}
+                                    onPublish={(car) => setPublishCar(car)}
                                     onDeleted={(id) => {
                                         setCars((list) => list.filter((c) => c.id !== id));
                                         closeCar();
@@ -306,6 +323,21 @@ export default function FbWorkspace({
                         </div>
                     </aside>
                 </div>
+            )}
+
+            {publishCar && (
+                <PublishSheet
+                    car={publishCar}
+                    connected={connected}
+                    paused={account.paused}
+                    onClose={() => setPublishCar(null)}
+                    onEdit={() => {
+                        const id = publishCar.id;
+                        setPublishCar(null);
+                        setCarId(id);
+                    }}
+                    onPublished={(id) => void reloadCar(id)}
+                />
             )}
 
             {settingsOpen && (

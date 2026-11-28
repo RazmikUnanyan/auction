@@ -994,7 +994,8 @@
         "listed": "Publicaciones en grupos reanudadas.",
         "sold": "Marcado como vendido. Se detuvieron las publicaciones.",
         "paused": "En pausa. No habrá más publicaciones en grupos."
-      }
+      },
+      "publishing": "Publicando…"
     },
     "detail": {
       "back": "Todos los autos",
@@ -1041,7 +1042,8 @@
         "listed": "Reactivado: publicaciones reanudadas.",
         "sold": "Marcado como vendido. Se detuvieron las publicaciones.",
         "paused": "En pausa. No habrá más publicaciones en grupos."
-      }
+      },
+      "publishing": "Publicando…"
     },
     "banner": {
       "checkpoint": "Facebook pidió verificar tu cuenta. El bot detuvo todas las tareas hasta que lo resuelvas.",
@@ -1276,6 +1278,58 @@
       "expand": "Ampliar",
       "collapse": "Volver al panel",
       "screenLabel": "Pantalla del navegador del bot"
+    },
+    "publish": {
+      "title": "Publicar en Marketplace",
+      "close": "Cerrar",
+      "missing": "Completa antes de publicar: {fields}.",
+      "edit": "Editar auto",
+      "connectFirst": "Primero conecta Facebook.",
+      "pausedFirst": "El bot está en pausa. Reanúdalo para publicar.",
+      "photos": "{count, plural, =0 {Fotos} one {# foto, en este orden} other {# fotos, en este orden}}",
+      "cover": "Portada",
+      "noPhotos": "Agrega al menos una foto.",
+      "fieldsTitle": "Lo que el bot completará",
+      "required": "obligatorio",
+      "fillIn": "Completar",
+      "skipped": "se deja vacío",
+      "noDescription": "Primero genera o escribe una descripción.",
+      "hint": "El bot completa el formulario de Facebook exactamente así y hace clic en Publicar. Si algo falla antes, no se publica nada. Un reintento primero revisa Tus anuncios, así el auto nunca se publica dos veces.",
+      "confirm": "Confirmar publicación",
+      "waiting": "Esperando al bot…",
+      "canClose": "Puedes cerrar esta ventana: el bot sigue y Actividad muestra el resultado.",
+      "done": "Publicado en Marketplace",
+      "failed": "No se pudo publicar. Inténtalo de nuevo.",
+      "open": "Abrir anuncio",
+      "screenshot": "Captura",
+      "review": "Revisar y reintentar",
+      "steps": {
+        "queued": "En cola",
+        "open": "Abriendo formulario",
+        "photos": "Subiendo fotos",
+        "fields": "Completando campos",
+        "publish": "Publicando",
+        "link": "Obteniendo enlace",
+        "done": "Listo"
+      },
+      "field": {
+        "photos": "Fotos",
+        "vehicleType": "Tipo de vehículo",
+        "location": "Ubicación",
+        "year": "Año",
+        "make": "Marca",
+        "model": "Modelo",
+        "mileage": "Millaje",
+        "price": "Precio, $",
+        "bodyStyle": "Carrocería",
+        "exteriorColor": "Color exterior",
+        "interiorColor": "Color interior",
+        "vehicleCondition": "Estado",
+        "fuelType": "Combustible",
+        "transmission": "Transmisión",
+        "cleanTitle": "Título limpio",
+        "description": "Descripción"
+      }
     }
   }
 }

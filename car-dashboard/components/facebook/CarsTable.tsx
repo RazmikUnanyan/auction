@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { CarFront, ExternalLink, Pause, Play, Plus, Search, Send, Tag } from "lucide-react";
+import { CarFront, ExternalLink, Loader2, Pause, Play, Plus, Search, Send, Tag } from "lucide-react";
 import type { FbCarDto, FbCarListItem } from "@/lib/facebook/cars";
 import { FB_CAR_STATUSES, type FbCarStatus } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
@@ -20,6 +20,7 @@ export default function CarsTable({
     adding,
     setAdding,
     onOpenCar,
+    onPublish,
 }: {
     cars: FbCarListItem[];
     setCars: (update: (list: FbCarListItem[]) => FbCarListItem[]) => void;
@@ -27,6 +28,7 @@ export default function CarsTable({
     adding: boolean;
     setAdding: (v: boolean) => void;
     onOpenCar: (id: string) => void;
+    onPublish: (car: FbCarListItem) => void;
 }) {
     const t = useTranslations("facebook.cars");
     const format = useFormatter();
@@ -158,9 +160,9 @@ export default function CarsTable({
                                     </td>
                                     <td className="fbm-small">{c.lastPostAt ? format.relativeTime(new Date(c.lastPostAt)) : <span className="fbm-muted">—</span>}</td>
                                     <td className="fbm-row-actions">
-                                        {(c.status === "draft" || c.status === "paused") && !c.marketplaceUrl && (
-                                            <button type="button" className="btn btn-sm btn-outline" disabled title={t("publishSoon")}>
-                                                <Send size={13} /> {t("publish")}
+                                        {(c.status === "draft" || c.status === "paused" || c.status === "publishing") && !c.marketplaceUrl && (
+                                            <button type="button" className={"btn btn-sm " + (c.status === "publishing" ? "btn-ghost" : "btn-primary")} onClick={() => onPublish(c)}>
+                                                {c.status === "publishing" ? <Loader2 size={13} className="fbm-spin" /> : <Send size={13} />} {c.status === "publishing" ? t("publishing") : t("publish")}
                                             </button>
                                         )}
                                         {c.status === "listed" && (

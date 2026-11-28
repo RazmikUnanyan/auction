@@ -25,7 +25,7 @@ export type CarPostRow = {
 };
 export type CarGroupRow = { id: string; name: string; excluded: boolean };
 
-type DrawerProps = { onClose?: () => void; onChanged?: (car: FbCarDto) => void; onDeleted?: (id: string) => void };
+type DrawerProps = { onClose?: () => void; onChanged?: (car: FbCarDto) => void; onDeleted?: (id: string) => void; onPublish?: (car: FbCarDto) => void };
 
 export default function CarDetail({
     initialCar,
@@ -34,6 +34,7 @@ export default function CarDetail({
     onClose,
     onChanged,
     onDeleted,
+    onPublish,
 }: { initialCar: FbCarDto; posts: CarPostRow[]; groups: CarGroupRow[] } & DrawerProps) {
     const t = useTranslations("facebook.detail");
     const format = useFormatter();
@@ -118,7 +119,7 @@ export default function CarDetail({
                         <a className="btn btn-sm btn-outline" href={car.marketplaceUrl} target="_blank" rel="noreferrer"><ExternalLink size={14} /> {t("openFacebook")}</a>
                     )}
                     {!car.marketplaceUrl && car.status !== "sold" && (
-                        <button type="button" className="btn btn-sm btn-primary" disabled title={t("publishSoon")}><Send size={14} /> {t("publish")}</button>
+                        <button type="button" className="btn btn-sm btn-primary" onClick={() => onPublish?.({ ...car, photos })} disabled={!onPublish}><Send size={14} /> {car.status === "publishing" ? t("publishing") : t("publish")}</button>
                     )}
                     {car.status === "listed" && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setStatus("paused")}><Pause size={14} /> {t("pause")}</button>}
                     {car.status === "paused" && car.marketplaceUrl && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setStatus("listed")}><Play size={14} /> {t("resume")}</button>}

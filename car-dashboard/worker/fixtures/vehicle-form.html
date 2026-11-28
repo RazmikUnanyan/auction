@@ -1,0 +1,58 @@
+<!--
+  Sanitized structure of facebook.com/marketplace/create/vehicle (no personal
+  data, no Facebook scripts). Mirrors what the extension documents in
+  content-scripts/fb-fill.js: simple fields are <label><span>Label</span>…
+  <input|textarea></label> without aria attributes; dropdowns are
+  <label role="combobox">. Refresh this file when Facebook changes the form:
+  the failing test in worker/__tests__/selectors.test.ts shows what broke.
+-->
+<!doctype html>
+<html><body>
+<div role="main">
+  <h1>Vehicle for sale</h1>
+  <div aria-label="Add photos"><input type="file" accept="image/*,image/heif,image/heic" multiple style="display:none"></div>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Car/Truck|Motorcycle|Powersport|RV/Camper|Trailer|Boat|Commercial/Industrial|Other"><div><span>Vehicle type</span></div><div><span></span></div></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="2015|2014|2013|2012|2011"><div><span>Year</span></div></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Ford|Honda|Toyota|Tesla"><div><span>Make</span></div></label>
+  <label><div><div><span>Model</span></div></div><input type="text" dir="ltr" value=""></label>
+  <label><div><span>Mileage</span></div><input type="text" inputmode="numeric" value=""></label>
+  <label><div><span>Price</span></div><input type="text" inputmode="numeric" value=""></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Houston, Texas|Katy, Texas"><div><span>Location</span></div><input type="text" value=""></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Coupe|Truck|Sedan|Hatchback|SUV|Convertible|Wagon|Minivan|Small Car|Other"><div><span>Body style</span></div></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Black|Blue|Brown|Gray|Green|Red|Silver|White"><div><span>Exterior color</span></div></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Black|Gray|Tan"><div><span>Interior color</span></div></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Excellent|Very good|Good|Fair|Poor"><div><span>Vehicle condition</span></div></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Diesel|Electric|Gasoline|Flex|Hybrid|Plug-in hybrid|Other"><div><span>Fuel type</span></div></label>
+  <label role="combobox" tabindex="0" aria-expanded="false" data-options="Manual transmission|Automatic transmission"><div><span>Transmission</span></div></label>
+  <div><div role="checkbox" aria-checked="false" tabindex="0" aria-labelledby="ct-label" style="width:16px;height:16px;display:inline-block"></div><span id="ct-label">This vehicle has a clean title</span></div>
+  <label><div><span>Description</span></div><textarea dir="ltr"></textarea></label>
+  <div role="button" tabindex="0" aria-label="Next"><span>Next</span></div>
+</div>
+<div id="listbox-host"></div>
+<script>
+  // Minimal stand-in for Facebook's dropdown behaviour: a click opens a listbox.
+  document.querySelectorAll('[role="combobox"]').forEach(function (combo) {
+    combo.addEventListener('click', function () {
+      var host = document.getElementById('listbox-host');
+      host.innerHTML = '';
+      var list = document.createElement('div');
+      list.setAttribute('role', 'listbox');
+      combo.dataset.options.split('|').forEach(function (o) {
+        var opt = document.createElement('div');
+        opt.setAttribute('role', 'option');
+        opt.textContent = o;
+        opt.addEventListener('click', function () {
+          combo.dataset.value = o;
+          host.innerHTML = '';
+        });
+        list.appendChild(opt);
+      });
+      host.appendChild(list);
+    });
+  });
+  document.querySelector('[role="checkbox"]').addEventListener('click', function (e) {
+    var el = e.currentTarget;
+    el.setAttribute('aria-checked', el.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+  });
+</script>
+</body></html>

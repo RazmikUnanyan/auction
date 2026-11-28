@@ -994,7 +994,8 @@
         "listed": "Group posts resumed.",
         "sold": "Marked as sold. Group posts stopped.",
         "paused": "Paused. No more group posts for this car."
-      }
+      },
+      "publishing": "Publishing…"
     },
     "detail": {
       "back": "All cars",
@@ -1041,7 +1042,8 @@
         "listed": "Back on: group posts resumed.",
         "sold": "Marked as sold. Group posts stopped.",
         "paused": "Paused. No more group posts for this car."
-      }
+      },
+      "publishing": "Publishing…"
     },
     "banner": {
       "checkpoint": "Facebook asked to verify your account. The bot stopped all jobs until you resolve it.",
@@ -1276,6 +1278,58 @@
       "expand": "Enlarge",
       "collapse": "Back to panel",
       "screenLabel": "Screen of the bot browser"
+    },
+    "publish": {
+      "title": "Publish to Marketplace",
+      "close": "Close",
+      "missing": "Fill in before publishing: {fields}.",
+      "edit": "Edit car",
+      "connectFirst": "Connect Facebook first.",
+      "pausedFirst": "The bot is paused. Resume it to publish.",
+      "photos": "{count, plural, =0 {Photos} one {# photo, in this order} other {# photos, in this order}}",
+      "cover": "Cover",
+      "noPhotos": "Add at least one photo.",
+      "fieldsTitle": "What the bot will fill in",
+      "required": "required",
+      "fillIn": "Fill in",
+      "skipped": "left empty",
+      "noDescription": "Generate or write a description first.",
+      "hint": "The bot fills the Facebook form exactly like this and clicks Publish. If anything goes wrong before that, nothing is published. A retry first checks Your listings, so the car is never published twice.",
+      "confirm": "Confirm publish",
+      "waiting": "Waiting for the bot…",
+      "canClose": "You can close this window — the bot keeps going, and Activity shows the result.",
+      "done": "Published on Marketplace",
+      "failed": "Couldn't publish. Try again.",
+      "open": "Open listing",
+      "screenshot": "Screenshot",
+      "review": "Review and retry",
+      "steps": {
+        "queued": "Queued",
+        "open": "Opening form",
+        "photos": "Uploading photos",
+        "fields": "Filling fields",
+        "publish": "Publishing",
+        "link": "Getting link",
+        "done": "Done"
+      },
+      "field": {
+        "photos": "Photos",
+        "vehicleType": "Vehicle type",
+        "location": "Location",
+        "year": "Year",
+        "make": "Make",
+        "model": "Model",
+        "mileage": "Mileage",
+        "price": "Price, $",
+        "bodyStyle": "Body style",
+        "exteriorColor": "Exterior color",
+        "interiorColor": "Interior color",
+        "vehicleCondition": "Condition",
+        "fuelType": "Fuel type",
+        "transmission": "Transmission",
+        "cleanTitle": "Clean title",
+        "description": "Description"
+      }
     }
   }
 }

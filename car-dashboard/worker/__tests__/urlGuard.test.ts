@@ -13,6 +13,10 @@ describe("URL guard", () => {
         expect(classifyUrl("https://www.facebook.com/marketplace/item/222", c)).toBe("forbidden");
         expect(classifyUrl("https://www.facebook.com/marketplace/create/item", c)).toBe("forbidden");
         expect(classifyUrl("https://www.facebook.com/groups/555", c)).toBe("forbidden");
+        // Only after the bot clicked Publish may Facebook show the new listing.
+        expect(classifyUrl("https://www.facebook.com/marketplace/item/999", { ...c, allowNewListing: true })).toBe("allowed");
+        expect(classifyUrl("https://www.facebook.com/marketplace/category/vehicles", { ...c, allowNewListing: true })).toBe("forbidden");
+        expect(classifyUrl("https://www.facebook.com/marketplace/item/999", { ...ctx("marketplace_update"), allowNewListing: true })).toBe("forbidden");
     });
 
     it("group_post: only enabled groups (and their subpaths)", () => {
