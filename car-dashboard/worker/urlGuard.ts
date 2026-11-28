@@ -97,7 +97,14 @@ export async function installUrlGuard(page: Page, ctx: GuardContext) {
     };
 }
 
+// The worker may open a URL only if it is allowed for the job. Opening the
+// login page is allowed only for connect_account, where the user logs in themselves.
+export function mayNavigate(url: string, ctx: GuardContext): boolean {
+    const cls = classifyUrl(url, ctx);
+    return cls === "allowed" || (cls === "login" && ctx.jobType === "connect_account");
+}
+
 export async function guardedGoto(page: Page, url: string, ctx: GuardContext) {
-    if (classifyUrl(url, ctx) !== "allowed") throw new GuardViolationError(url);
+    if (!mayNavigate(url, ctx)) throw new GuardViolationError(url);
     return page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
 }

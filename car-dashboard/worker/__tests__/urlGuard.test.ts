@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyUrl, type GuardContext } from "../urlGuard";
+import { classifyUrl, mayNavigate, type GuardContext } from "../urlGuard";
 
 const ctx = (jobType: GuardContext["jobType"]): GuardContext => ({ jobType, ownListingIds: ["111"], enabledGroupFbIds: ["555", "cars.houston"] });
 
@@ -63,5 +63,14 @@ describe("URL guard", () => {
         expect(classifyUrl("https://www.facebook.com/login", c)).toBe("login");
         expect(classifyUrl("https://www.facebook.com/", c)).toBe("allowed");
         expect(classifyUrl("https://www.facebook.com/marketplace/create/vehicle", c)).toBe("forbidden");
+    });
+
+    it("only connect_account may open the login page itself", () => {
+        expect(mayNavigate("https://www.facebook.com/login", ctx("connect_account"))).toBe(true);
+        expect(mayNavigate("https://www.facebook.com/", ctx("connect_account"))).toBe(true);
+        expect(mayNavigate("https://www.facebook.com/marketplace/create/vehicle", ctx("connect_account"))).toBe(false);
+        expect(mayNavigate("https://www.facebook.com/checkpoint/123", ctx("connect_account"))).toBe(false);
+        expect(mayNavigate("https://www.facebook.com/login", ctx("marketplace_publish"))).toBe(false);
+        expect(mayNavigate("https://www.facebook.com/login", ctx("group_post"))).toBe(false);
     });
 });
