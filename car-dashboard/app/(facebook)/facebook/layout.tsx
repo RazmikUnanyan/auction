@@ -2,19 +2,20 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getFbUser } from "@/lib/facebook/auth";
+import { getFbLocale } from "@/lib/facebook/locale";
 import { getModuleStatus } from "@/lib/facebook/overview";
 import FbNav from "@/components/facebook/FbNav";
 import { FbToastProvider } from "@/components/facebook/FbToast";
-import "@/components/facebook/facebook.css";
 
 export const dynamic = "force-dynamic";
 
-// Isolated Facebook module. Only users with the FB role see it (see
-// lib/facebook/auth.ts); others get a 404, like any unknown page.
+// Only users with the FB role see the module (see lib/facebook/auth.ts);
+// everyone else gets a 404, like any unknown page. Guests are sent to /login
+// by proxy.ts before this runs.
 export default async function FacebookLayout({ children }: { children: ReactNode }) {
     const user = await getFbUser();
     if (!user) notFound();
-    const t = await getTranslations("facebook");
+    const t = await getTranslations({ locale: await getFbLocale(), namespace: "facebook" });
     const { status, alert } = await getModuleStatus(user.id);
 
     return (
@@ -25,6 +26,7 @@ export default async function FacebookLayout({ children }: { children: ReactNode
                         <h1 className="page-title">{t("title")}</h1>
                         <p className="page-subtitle">{t("subtitle")}</p>
                     </div>
+                    <span className="fbm-muted fbm-small">{user.email}</span>
                 </div>
                 <FbNav status={status} alert={alert} />
                 {children}

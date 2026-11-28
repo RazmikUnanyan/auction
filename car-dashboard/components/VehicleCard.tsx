@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowDown, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, CircleAlert, Copy, ExternalLink, Eye, Flame, LineChart, Megaphone, MessageCircle, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, CircleAlert, Copy, ExternalLink, Eye, Flame, LineChart, MessageCircle, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
 import type { Heat } from "@/lib/fb-heat";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
@@ -231,7 +231,7 @@ function fbListingHref(car: CarWithParsed): string | null {
     : "https://www.facebook.com/marketplace/you/selling";
 }
 
-function OverflowMenu({ onDelete, onAddToFacebook }: { onDelete: () => void; onAddToFacebook?: () => void }) {
+function OverflowMenu({ onDelete }: { onDelete: () => void }) {
   const t = useTranslations("vehicleCard");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -267,19 +267,6 @@ function OverflowMenu({ onDelete, onAddToFacebook }: { onDelete: () => void; onA
       </button>
       {open && (
         <div className="vc-menu" role="menu">
-          {onAddToFacebook && (
-            <button
-              type="button"
-              role="menuitem"
-              className="vc-menu-item"
-              onClick={() => {
-                setOpen(false);
-                onAddToFacebook();
-              }}
-            >
-              <Megaphone size={14} /> {t("addToFacebook")}
-            </button>
-          )}
           <button
             type="button"
             role="menuitem"
@@ -546,8 +533,6 @@ type VehicleCardProps = {
   onOpenDemand: () => void;
   onOpenAutoCheck: () => void;
   onSearchSimilar: () => void;
-  // Модуль /facebook: копирует машину в свой список (только для роли FB).
-  onAddToFacebook?: () => void;
 };
 
 function StatusSelect({ status, disabled, onChange, className, withDot = false, fbFeatures = false }: { status: string; disabled: boolean; onChange: (s: string) => void; className: string; withDot?: boolean; fbFeatures?: boolean }) {
@@ -651,11 +636,6 @@ function VehicleRow(props: VehicleCardProps) {
             <Share2 size={15} />
           </button>
         )}
-        {props.onAddToFacebook && (
-          <button type="button" className="vr-icon" onClick={props.onAddToFacebook} title={t("addToFacebook")} aria-label={t("addToFacebook")}>
-            <Megaphone size={15} />
-          </button>
-        )}
         <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
           <Search size={15} />
         </button>
@@ -690,7 +670,6 @@ function VehicleCardBlock({
   onOpenDemand,
   onOpenAutoCheck,
   onSearchSimilar,
-  onAddToFacebook,
   layout = "horizontal",
 }: VehicleCardProps) {
   const t = useTranslations("vehicleCard");
@@ -713,7 +692,7 @@ function VehicleCardBlock({
           )}
           <div className="vc-bar-spacer" />
           <StatusSelect status={car.status} disabled={busy} onChange={onStatusChange} className="vc-bar-cell vc-status-cell" fbFeatures={showDemand} />
-          <OverflowMenu onDelete={onDelete} onAddToFacebook={onAddToFacebook} />
+          <OverflowMenu onDelete={onDelete} />
         </div>
 
         <div className="vc-hero">

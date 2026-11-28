@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CheckCircle2, Circle } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
+import { getFbLocale } from "@/lib/facebook/locale";
 import { getFbUser } from "@/lib/facebook/auth";
 import { getOverview } from "@/lib/facebook/overview";
 
@@ -16,8 +17,9 @@ const STEPS = [
 export default async function FacebookOverviewPage() {
     const user = await getFbUser();
     if (!user) notFound();
-    const t = await getTranslations("facebook.overview");
-    const format = await getFormatter();
+    const locale = await getFbLocale();
+    const t = await getTranslations({ locale, namespace: "facebook.overview" });
+    const format = await getFormatter({ locale });
     const data = await getOverview(user.id);
     const doneCount = STEPS.filter((s) => data.steps[s.key]).length;
     const nextStep = STEPS.find((s) => !data.steps[s.key]);

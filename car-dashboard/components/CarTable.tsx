@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutGrid, List, RectangleHorizontal, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
@@ -79,9 +79,6 @@ export default function CarTable({
     serialize: (value) => Array.from(value),
   });
   const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
-  // "Add to Facebook" (модуль /facebook): копирует машины в отдельный список.
-  const [fbAddBusy, setFbAddBusy] = useState(false);
-  const [fbAddNotice, setFbAddNotice] = useState<string | null>(null);
   const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
   const [demandCarId, setDemandCarId] = useState<string | null>(null);
   const [analysisOpen, setAnalysisOpen] = useState(false);
@@ -371,39 +368,6 @@ export default function CarTable({
     }
   }
 
-  async function addToFacebook(ids: string[]) {
-    if (ids.length === 0 || fbAddBusy) return;
-    setFbAddBusy(true);
-    setFbAddNotice(null);
-    try {
-      const resp = await fetch("/api/facebook/from-auction", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids }),
-      });
-      const data = (await resp.json().catch(() => ({}))) as {
-        error?: string;
-        results?: { status: "created" | "existing" | "skipped"; fbCarId?: string }[];
-      };
-      if (!resp.ok || !data.results) {
-        setFbAddNotice(data.error ?? t("fbAddFailed"));
-        return;
-      }
-      // Одна машина — сразу открываем её в модуле (новую или уже существующую).
-      const only = data.results.length === 1 ? data.results[0] : null;
-      if (only?.fbCarId) {
-        router.push(`/facebook/cars/${only.fbCarId}`);
-        return;
-      }
-      const count = (st: string) => data.results!.filter((r) => r.status === st).length;
-      setFbAddNotice(t("fbAddResult", { created: count("created"), existing: count("existing"), skipped: count("skipped") }));
-    } catch {
-      setFbAddNotice(t("fbAddFailed"));
-    } finally {
-      setFbAddBusy(false);
-    }
-  }
-
   async function deleteSelected() {
     if (selected.size === 0) return;
     if (!confirm(t("deleteConfirmMany", { count: selected.size }))) return;
@@ -513,17 +477,6 @@ export default function CarTable({
           <Sparkles size={15} />
           {t("analysisButton", { count: selected.size })}
         </button>
-        {fbFeatures && selected.size > 0 && (
-          <button type="button" className="inv-btn inv-btn--ghost" onClick={() => addToFacebook(Array.from(selected))} disabled={fbAddBusy}>
-            {fbAddBusy ? t("fbAdding") : t("fbAddSelected", { count: selected.size })}
-          </button>
-        )}
-        {fbAddNotice && (
-          <span className="inv-fb-notice" role="status">
-            {fbAddNotice}{" "}
-            <Link href="/facebook/cars">{t("fbOpenCars")}</Link>
-          </span>
-        )}
         {selected.size > 0 && (
           <button type="button" className="inv-btn inv-btn--danger" onClick={deleteSelected}>
             {t("deleteSelected", { count: selected.size })}
@@ -617,7 +570,6 @@ export default function CarTable({
               onOpenDemand={() => setDemandCarId(car.id)}
               onOpenAutoCheck={() => setAutoCheckCarId(car.id)}
               onSearchSimilar={() => searchOnFacebookMarketplace(car)}
-              onAddToFacebook={fbFeatures ? () => addToFacebook([car.id]) : undefined}
             />
           )
         )}

@@ -13,8 +13,7 @@
       "market": "Mercado",
       "addCar": "Añadir coche",
       "admin": "Admin",
-      "faq": "FAQ",
-      "facebook": "Facebook"
+      "faq": "FAQ"
     },
     "footerHint": "El análisis está disponible directamente desde la lista de coches — selecciona un coche (puede ser solo uno) y pulsa «Análisis».",
     "openMenu": "Abrir menú",
@@ -133,12 +132,7 @@
     "viewLabel": "Vista",
     "viewHorizontal": "Tarjetas anchas",
     "viewVertical": "Cuadrícula",
-    "viewList": "Lista",
-    "fbAddSelected": "Agregar a Facebook ({count})",
-    "fbAdding": "Agregando a Facebook…",
-    "fbAddResult": "Facebook: {created} agregados, {existing} ya estaban, {skipped} omitidos (sin VIN).",
-    "fbAddFailed": "No se pudo agregar a Facebook. Inténtalo de nuevo.",
-    "fbOpenCars": "Abrir autos de Facebook"
+    "viewList": "Lista"
   },
   "autocheck": {
     "badgeYes": "✓ Sí",
@@ -791,8 +785,7 @@
     "showReport": "Ver informe",
     "hideReport": "Ocultar informe",
     "onFacebook": "Abrir en Facebook",
-    "openFbListing": "Abrir el anuncio en Facebook Marketplace",
-    "addToFacebook": "Agregar a Facebook"
+    "openFbListing": "Abrir el anuncio en Facebook Marketplace"
   },
   "facebook": {
     "title": "Facebook",

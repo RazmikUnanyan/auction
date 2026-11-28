@@ -13,8 +13,7 @@
       "market": "Рынок",
       "addCar": "Добавить машину",
       "admin": "Админ",
-      "faq": "FAQ",
-      "facebook": "Facebook"
+      "faq": "FAQ"
     },
     "footerHint": "Анализ доступен прямо из списка машин — выбери машину (можно и одну) и нажми «Анализ».",
     "openMenu": "Открыть меню",
@@ -133,12 +132,7 @@
     "viewLabel": "Вид",
     "viewHorizontal": "Широкие карточки",
     "viewVertical": "Сетка",
-    "viewList": "Список",
-    "fbAddSelected": "В Facebook ({count})",
-    "fbAdding": "Добавляем в Facebook…",
-    "fbAddResult": "Facebook: добавлено {created}, уже были {existing}, пропущено {skipped} (нет VIN).",
-    "fbAddFailed": "Не удалось добавить в Facebook. Попробуйте ещё раз.",
-    "fbOpenCars": "Открыть машины Facebook"
+    "viewList": "Список"
   },
   "autocheck": {
     "badgeYes": "✓ Есть",
@@ -791,8 +785,7 @@
     "showReport": "Показать отчёт",
     "hideReport": "Скрыть отчёт",
     "onFacebook": "Открыть в Facebook",
-    "openFbListing": "Открыть объявление в Facebook Marketplace",
-    "addToFacebook": "Добавить в Facebook"
+    "openFbListing": "Открыть объявление в Facebook Marketplace"
   },
   "facebook": {
     "title": "Facebook",

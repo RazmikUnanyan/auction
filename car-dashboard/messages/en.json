@@ -13,8 +13,7 @@
       "market": "Market",
       "addCar": "Add Car",
       "admin": "Admin",
-      "faq": "FAQ",
-      "facebook": "Facebook"
+      "faq": "FAQ"
     },
     "footerHint": "Analysis is available right from the car list — select a car (even just one) and click \"Analysis\".",
     "openMenu": "Open menu",
@@ -133,12 +132,7 @@
     "viewLabel": "View",
     "viewHorizontal": "Wide cards",
     "viewVertical": "Grid",
-    "viewList": "List",
-    "fbAddSelected": "Add to Facebook ({count})",
-    "fbAdding": "Adding to Facebook…",
-    "fbAddResult": "Facebook: {created} added, {existing} already there, {skipped} skipped (no VIN).",
-    "fbAddFailed": "Couldn't add to Facebook. Try again.",
-    "fbOpenCars": "Open Facebook cars"
+    "viewList": "List"
   },
   "autocheck": {
     "badgeYes": "✓ Yes",
@@ -791,8 +785,7 @@
     "showReport": "Show report",
     "hideReport": "Hide report",
     "onFacebook": "Open on Facebook",
-    "openFbListing": "Open the listing on Facebook Marketplace",
-    "addToFacebook": "Add to Facebook"
+    "openFbListing": "Open the listing on Facebook Marketplace"
   },
   "facebook": {
     "title": "Facebook",

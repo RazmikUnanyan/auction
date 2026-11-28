@@ -68,10 +68,6 @@ export const descriptionRequestSchema = z.object({
     regenerate: z.boolean().default(false),
 });
 
-export const fromAuctionSchema = z.object({
-    ids: z.array(z.string().min(1)).min(1).max(50),
-});
-
 export const uploadClientPayloadSchema = z.object({ carId: z.string().min(1) });
 
 export type CarFieldsInput = z.infer<typeof carFieldsSchema>;

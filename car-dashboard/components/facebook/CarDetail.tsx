@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ArrowLeft, ExternalLink, Pause, Play, Send, Tag, Trash2 } from "lucide-react";
-import { Link, useRouter } from "@/i18n/navigation";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { FbCarDto, FbPhotoDto } from "@/lib/facebook/cars";
 import type { FbCarStatus } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
