@@ -234,3 +234,12 @@
 .fbm.inv .btn-primary:hover:not(:disabled) { background: oklch(0.5 0.15 265); }
 .fbm.inv .fbv-switch[aria-checked="true"] { background: var(--inv-accent); }
 .fbm.inv .fbm-bot-screen { background: #1c1c1a; }
+
+/* No shadows or panel backgrounds: content sits on the page background, like My Cars. */
+.fbm.inv .fbv-panel,
+.fbm.inv .fbv-card,
+.fbm.inv .fbv-foot,
+.fbm.inv .fbv-table thead tr,
+.fbm.inv .fbv-banner--info { background: transparent; box-shadow: none; }
+.fbm.inv .fbv-row:hover { background: rgba(0, 0, 0, 0.025); }
+.fbm.inv .seg-btn.is-active { box-shadow: none; }
