@@ -863,6 +863,7 @@
       "attentionEmpty": "Todo bien: sin tareas fallidas en los últimos 7 días.",
       "unknownFailure": "Algo salió mal. Abre la cola para ver detalles.",
       "jobTypes": {
+        "connect_account": "Conectar cuenta",
         "marketplace_publish": "Publicar",
         "marketplace_update": "Actualización",
         "group_post": "Publicación en grupo",

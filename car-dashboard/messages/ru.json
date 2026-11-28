@@ -863,6 +863,7 @@
       "attentionEmpty": "Всё хорошо — за 7 дней ошибок не было.",
       "unknownFailure": "Что-то пошло не так. Подробности — в очереди.",
       "jobTypes": {
+        "connect_account": "Подключение аккаунта",
         "marketplace_publish": "Публикация",
         "marketplace_update": "Обновление объявления",
         "group_post": "Пост в группу",

@@ -863,6 +863,7 @@
       "attentionEmpty": "All good — no failed jobs in the last 7 days.",
       "unknownFailure": "Something went wrong. Open the queue for details.",
       "jobTypes": {
+        "connect_account": "Connect account",
         "marketplace_publish": "Publish",
         "marketplace_update": "Listing update",
         "group_post": "Group post",
