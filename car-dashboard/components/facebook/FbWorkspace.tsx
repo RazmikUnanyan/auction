@@ -24,7 +24,6 @@ import GroupPostingSettings from "@/components/facebook/GroupPostingSettings";
 
 type Defaults = { zip: string; city: string; condition: string };
 type Tab = "cars" | "groups";
-type StepKey = "connect" | "sync" | "pick" | "addCar" | "publish";
 
 function isActive(j: JobDto) {
     return j.status === "queued" || j.status === "running";
@@ -38,6 +37,7 @@ export default function FbWorkspace({
     defaults,
     openCarId,
     openSettings,
+    initialTab,
 }: {
     initialAccount: AccountDto;
     initialCars: FbCarListItem[];
@@ -46,6 +46,7 @@ export default function FbWorkspace({
     defaults: Defaults;
     openCarId: string | null;
     openSettings: boolean;
+    initialTab: Tab;
 }) {
     const t = useTranslations("facebook.workspace");
     const tJob = useTranslations("facebook.overview.jobTypes");
@@ -57,7 +58,18 @@ export default function FbWorkspace({
     const [cars, setCars] = useState(initialCars);
     const [groupsSnapshot, setGroupsSnapshot] = useState(initialGroups);
     const [jobs, setJobs] = useState(initialJobs);
-    const [tab, setTab] = useState<Tab>("cars");
+    const [tab, setTab] = useState<Tab>(initialTab);
+    const [settingsSaving, setSettingsSaving] = useState(false);
+
+    // The tab lives in ?tab= so a reload or a shared link keeps it. History API
+    // only: no server round trip.
+    const selectTab = useCallback((next: Tab) => {
+        setTab(next);
+        const url = new URL(window.location.href);
+        if (next === "cars") url.searchParams.delete("tab");
+        else url.searchParams.set("tab", next);
+        window.history.replaceState(window.history.state, "", url);
+    }, []);
     const [adding, setAdding] = useState(false);
     const [carId, setCarId] = useState<string | null>(openCarId);
     const [carData, setCarData] = useState<CarDetailData | null>(null);
@@ -183,16 +195,14 @@ export default function FbWorkspace({
 
     const carGroups = groupsSnapshot.filter((g) => g.status === "active" && isCarGroup(g.category));
     const groupsOn = carGroups.filter((g) => g.enabled).length;
-    const firstUnpublished = cars.find((c) => !c.marketplaceUrl && c.status !== "sold") ?? null;
-    const steps: { key: StepKey; done: boolean; action?: () => void }[] = [
-        { key: "connect", done: connected, action: connect },
-        { key: "sync", done: groupsSnapshot.length > 0, action: () => setTab("groups") },
-        { key: "pick", done: groupsOn > 0, action: () => setTab("groups") },
-        { key: "addCar", done: cars.length > 0, action: () => { setTab("cars"); setAdding(true); } },
-        { key: "publish", done: cars.some((c) => c.marketplaceUrl), action: firstUnpublished ? () => setPublishCar(firstUnpublished) : undefined },
-    ];
-    const doneCount = steps.filter((s) => s.done).length;
-    const nextStep = steps.find((s) => !s.done);
+    // One next step instead of a stepper, only while setup is incomplete.
+    const onboarding: { key: "connect" | "sync" | "pick"; action: () => void } | null = !connected
+        ? { key: "connect", action: connect }
+        : groupsSnapshot.length === 0
+          ? { key: "sync", action: () => selectTab("groups") }
+          : groupsOn === 0
+            ? { key: "pick", action: () => selectTab("groups") }
+            : null;
 
     return (
         <div className="fbv">
@@ -218,28 +228,20 @@ export default function FbWorkspace({
 
             <div className="fbv-layout">
                 <div className="fbv-work">
-                    {nextStep && (
-                        <div className="fbv-setup">
-                            <svg className="fbv-setup-ring" viewBox="0 0 36 36" role="img" aria-label={t("stepsLabel", { done: doneCount, total: steps.length })}>
-                                <circle cx="18" cy="18" r="15" fill="none" stroke="#EEF0F3" strokeWidth="4" />
-                                <circle cx="18" cy="18" r="15" fill="none" stroke="#5B3FD6" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(doneCount / steps.length) * 94.2} 94.2`} transform="rotate(-90 18 18)" />
-                            </svg>
-                            <div className="fbv-setup-text">
-                                <strong>{t("stepsDone", { done: doneCount, total: steps.length })}</strong> {t(`stepNext.${nextStep.key}`)}
-                            </div>
-                            {nextStep.action && (
-                                <button type="button" className="btn btn-sm btn-primary" onClick={nextStep.action} disabled={busy || (nextStep.key === "connect" && Boolean(connectJob))}>
-                                    {t(`stepAction.${nextStep.key}`)}
-                                </button>
-                            )}
+                    {onboarding && (
+                        <div className="fbv-banner fbv-banner--info" role="status">
+                            <span className="fbv-banner-text">{t(`onboarding.${onboarding.key}`)}</span>
+                            <button type="button" className="btn btn-sm btn-primary" onClick={onboarding.action} disabled={busy || (onboarding.key === "connect" && Boolean(connectJob))}>
+                                {t(`onboardingAction.${onboarding.key}`)}
+                            </button>
                         </div>
                     )}
 
                     <div className="fbv-tabs" role="tablist" aria-label={t("sections")}>
-                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className="fbv-tab" onClick={() => setTab("cars")}>
+                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className="fbv-tab" onClick={() => selectTab("cars")}>
                             {t("tabCars")} <span className="fbv-tab-count">{cars.length}</span>
                         </button>
-                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className="fbv-tab" onClick={() => setTab("groups")}>
+                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className="fbv-tab" onClick={() => selectTab("groups")}>
                             {t("tabGroups")} <span className="fbv-tab-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
                         </button>
                     </div>
@@ -281,13 +283,13 @@ export default function FbWorkspace({
                         )}
                     </BotBrowser>
 
-                    <section className="fbv-card" aria-labelledby="fbv-activity-title">
+                    <section className="fbv-card fbv-activity-card" aria-labelledby="fbv-activity-title">
                         <strong id="fbv-activity-title">{t("activity")}</strong>
                         {jobs.length === 0 ? (
                             <p className="fbv-muted-cell" style={{ margin: 0 }}>{t("activityEmpty")}</p>
                         ) : (
                             <ul className="fbv-activity">
-                                {jobs.slice(0, 8).map((j) => {
+                                {jobs.slice(0, 5).map((j) => {
                                     const when = new Date(j.finishedAt ?? j.startedAt ?? j.createdAt);
                                     const failed = j.status === "failed" || j.status === "rejected";
                                     const text = isActive(j) ? `${tJob(j.type)} · ${j.progress?.message ?? t("waitingBot")}` : j.userMessage ? `${tJob(j.type)} · ${j.userMessage}` : `${tJob(j.type)} · ${t(`jobStatus.${j.status}`)}`;
@@ -347,7 +349,7 @@ export default function FbWorkspace({
                     onEditGroups={() => {
                         setPublishCar(null);
                         closeCar();
-                        setTab("groups");
+                        selectTab("groups");
                     }}
                     onPublished={(id) => void reloadCar(id)}
                 />
@@ -363,14 +365,24 @@ export default function FbWorkspace({
                         </div>
                         <div className="fbv-drawer-body">
                             <GroupPostingSettings
+                                formId="fbv-settings-form"
                                 groups={groupsSnapshot}
                                 frequency={account.defaultFrequency}
-                                onSaved={(groups, frequency) => {
+                                maxPostsPerDay={account.maxPostsPerDay}
+                                onBusyChange={setSettingsSaving}
+                                onSaved={(groups, patch) => {
                                     setGroupsSnapshot(groups);
-                                    setAccount((a) => ({ ...a, defaultFrequency: frequency }));
+                                    setAccount((a) => ({ ...a, ...patch }));
+                                    closeSettings();
                                 }}
                             />
                             <FbSettings initialAccount={account} initialJob={connectJob} compact />
+                        </div>
+                        <div className="fbv-drawer-foot">
+                            <button type="button" className="btn btn-outline" onClick={closeSettings}>{t("cancel")}</button>
+                            <button type="submit" form="fbv-settings-form" className="btn btn-primary" disabled={settingsSaving}>
+                                {settingsSaving && <Loader2 size={15} className="fbm-spin" />} {t("save")}
+                            </button>
                         </div>
                     </div>
                 </div>

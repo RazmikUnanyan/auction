@@ -997,7 +997,8 @@
       },
       "publishing": "Publishing…",
       "panelLabel": "Cars",
-      "addPrice": "Add price"
+      "addPrice": "Add price",
+      "openCar": "Open {car}"
     },
     "detail": {
       "back": "All cars",
@@ -1221,7 +1222,7 @@
       "change": "Change",
       "showAll": "Show all {count} groups",
       "showFewer": "Show fewer",
-      "frequencyNote": "{on} of {total} groups on · each car is shared to a group at most {frequency}.",
+      "frequencyNote": "Each car is shared to a group at most {frequency}.",
       "freqNote": {
         "daily": "once a day",
         "every_2_days": "once every 2 days",
@@ -1287,7 +1288,7 @@
         "queued": "Waiting",
         "running": "Running"
       },
-      "subtitleConnected": "Signed in to your Facebook account · nothing is posted until you click Publish",
+      "subtitleConnected": "Signed in as your Facebook account · nothing is posted until you click Publish",
       "sections": "Sections",
       "tabCars": "Cars",
       "tabGroups": "Groups",
@@ -1300,7 +1301,18 @@
         "pick": "Next: turn on the groups where your cars should be posted.",
         "addCar": "Next: add your first car by VIN.",
         "publish": "Next: publish a car to Marketplace."
-      }
+      },
+      "onboarding": {
+        "connect": "Connect your Facebook account to start. You log in yourself, in the bot browser.",
+        "sync": "Sync the car groups you already belong to.",
+        "pick": "Turn on the groups where your cars should be posted."
+      },
+      "onboardingAction": {
+        "connect": "Connect Facebook",
+        "sync": "Open groups",
+        "pick": "Pick groups"
+      },
+      "save": "Save"
     },
     "bot": {
       "title": "Bot",
@@ -1322,7 +1334,8 @@
       "next": "Next",
       "page": "Page",
       "nothingRunning": "Nothing running",
-      "nothingNext": "No posts scheduled"
+      "nothingNext": "No posts scheduled",
+      "viewLive": "View live"
     },
     "publish": {
       "title": "Publish car",
@@ -1401,10 +1414,12 @@
       "from": "From",
       "to": "To",
       "invalidHours": "The end must be after the start.",
-      "hint": "Applies to all your groups, in your timezone. Each group gets at most one post per day.",
+      "hint": "Applies to all your groups, in your timezone. Each group gets at most one post per day; the daily maximum counts all groups together.",
       "save": "Save",
       "saved": "Group posting settings saved.",
-      "failed": "Couldn't save. Try again."
+      "failed": "Couldn't save. Try again.",
+      "maxPerDay": "Max group posts per day",
+      "maxInvalid": "Enter a number from 1 to 100."
     }
   }
 }

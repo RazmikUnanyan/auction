@@ -15,6 +15,7 @@ const patchSchema = z
         defaultCity: z.string().trim().max(80).transform((v) => v || null).nullable().optional(),
         defaultCondition: z.enum(FB_CONDITIONS).nullable().optional(),
         defaultFrequency: z.enum(FREQUENCIES).optional(),
+        maxPostsPerDay: z.number().int().min(1).max(100).optional(),
     })
     .strict();
 

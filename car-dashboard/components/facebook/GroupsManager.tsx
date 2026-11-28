@@ -110,7 +110,6 @@ export default function GroupsManager({
     const hidden = groups.filter((g) => g.status === "active" && g.category !== null && !isCarGroup(g.category)).length;
     const unrated = groups.filter((g) => g.status === "active" && g.category === null).length;
     const recommended = carGroups.filter((g) => g.relevance === "high" && !g.enabled);
-    const onCount = carGroups.filter((g) => g.enabled).length;
 
     const ordered = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -178,7 +177,7 @@ export default function GroupsManager({
                         </div>
                     )}
                     <div className="fbv-table-wrap">
-                        <table className="fbv-table">
+                        <table className="fbv-table fbv-table--groups">
                             <colgroup>
                                 <col style={{ width: 76 }} />
                                 <col />
@@ -216,14 +215,14 @@ export default function GroupsManager({
                                                 {[g.category ? t(`cat.${g.category}`) : null, g.location, g.memberCount !== null ? t("members", { count: g.memberCount }) : null].filter(Boolean).join(" · ")}
                                             </div>
                                         </td>
-                                        <td>
+                                        <td className="fbv-td-match">
                                             {g.relevance ? (
                                                 <span className="fbv-match" title={g.reason ?? undefined}><span className={`fbv-dot fbv-dot--${g.relevance}`} aria-hidden />{t(`rel.${g.relevance}`)}</span>
                                             ) : (
                                                 <span className="fbv-muted-cell">—</span>
                                             )}
                                         </td>
-                                        <td className="fbv-muted-cell">
+                                        <td className="fbv-muted-cell fbv-td-last">
                                             {g.lastPostedAt ? format.relativeTime(new Date(g.lastPostedAt), now) : t("never")}
                                             {g.lastResult === "pending_moderation" && <div className="fbv-faint">{t("result.pending_moderation")}</div>}
                                             {g.lastResult === "failed" && <div className="fbv-faint fbm-danger">{t("result.failed")}</div>}
@@ -241,7 +240,7 @@ export default function GroupsManager({
 
             <div className="fbv-foot">
                 <span>
-                    {t("frequencyNote", { frequency: t(`freqNote.${frequency}`), on: onCount, total: carGroups.length })}{" "}
+                    {t("frequencyNote", { frequency: t(`freqNote.${frequency}`) })}{" "}
                     <button type="button" className="fbv-linkbtn" onClick={onOpenSettings}>{t("change")}</button>
                 </span>
                 {carGroups.length > COLLAPSED && !query && (

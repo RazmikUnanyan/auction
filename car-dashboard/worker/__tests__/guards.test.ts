@@ -15,7 +15,7 @@ const job = (over: Partial<GuardJob> = {}): GuardJob => ({
 });
 
 const data = (over: Partial<GuardData> = {}): GuardData => ({
-    account: { userId: USER, status: "connected", paused: false, timezone: "America/Chicago" },
+    account: { userId: USER, status: "connected", paused: false, timezone: "America/Chicago", maxPostsPerDay: 20 },
     car: { id: "car1", userId: USER, status: "listed", marketplaceUrl: "https://www.facebook.com/marketplace/item/123", marketplaceListingId: "123" },
     group: {
         id: "g1", userId: USER, enabled: true, status: "active", frequency: "every_3_days", daysOfWeek: [],
@@ -23,6 +23,7 @@ const data = (over: Partial<GuardData> = {}): GuardData => ({
     },
     excluded: false,
     groupPostsToday: 0,
+    accountPostsToday: 0,
     ...over,
 });
 
@@ -55,6 +56,9 @@ describe("assertJobAllowed — group_post", () => {
     it("rejects an excluded pair and the daily limit", () => {
         expect(reason(assertJobAllowed(job(), data({ excluded: true }), NOW))).toMatch(/excluded/);
         expect(reason(assertJobAllowed(job(), data({ groupPostsToday: 1 }), NOW))).toMatch(/daily post limit/);
+        // The account-wide cap across all groups.
+        expect(reason(assertJobAllowed(job(), data({ accountPostsToday: 20 }), NOW))).toMatch(/daily limit of group posts/);
+        expect(assertJobAllowed(job(), data({ accountPostsToday: 19 }), NOW).ok).toBe(true);
     });
 
     it("respects the time window in the account timezone", () => {

@@ -997,7 +997,8 @@
       },
       "publishing": "Publicando…",
       "panelLabel": "Autos",
-      "addPrice": "Agregar precio"
+      "addPrice": "Agregar precio",
+      "openCar": "Abrir {car}"
     },
     "detail": {
       "back": "Todos los autos",
@@ -1221,7 +1222,7 @@
       "change": "Cambiar",
       "showAll": "Ver los {count} grupos",
       "showFewer": "Ver menos",
-      "frequencyNote": "{on} de {total} grupos activos · cada auto se comparte en un grupo como máximo {frequency}.",
+      "frequencyNote": "Cada auto se comparte en un grupo como máximo {frequency}.",
       "freqNote": {
         "daily": "una vez al día",
         "every_2_days": "una vez cada 2 días",
@@ -1287,7 +1288,7 @@
         "queued": "En espera",
         "running": "En curso"
       },
-      "subtitleConnected": "Sesión iniciada en tu cuenta de Facebook · no se publica nada hasta que hagas clic en Publicar",
+      "subtitleConnected": "Sesión iniciada con tu cuenta de Facebook · no se publica nada hasta que hagas clic en Publicar",
       "sections": "Secciones",
       "tabCars": "Autos",
       "tabGroups": "Grupos",
@@ -1300,7 +1301,18 @@
         "pick": "Siguiente: activa los grupos donde publicar tus autos.",
         "addCar": "Siguiente: agrega tu primer auto por VIN.",
         "publish": "Siguiente: publica un auto en Marketplace."
-      }
+      },
+      "onboarding": {
+        "connect": "Conecta tu cuenta de Facebook para empezar. Inicias sesión tú mismo en el navegador del bot.",
+        "sync": "Sincroniza los grupos de autos a los que ya perteneces.",
+        "pick": "Activa los grupos donde deben publicarse tus autos."
+      },
+      "onboardingAction": {
+        "connect": "Conectar Facebook",
+        "sync": "Abrir grupos",
+        "pick": "Elegir grupos"
+      },
+      "save": "Guardar"
     },
     "bot": {
       "title": "Bot",
@@ -1322,7 +1334,8 @@
       "next": "Después",
       "page": "Página",
       "nothingRunning": "Nada en curso",
-      "nothingNext": "Sin publicaciones programadas"
+      "nothingNext": "Sin publicaciones programadas",
+      "viewLive": "Ver en vivo"
     },
     "publish": {
       "title": "Publicar auto",
@@ -1401,10 +1414,12 @@
       "from": "Desde",
       "to": "Hasta",
       "invalidHours": "El fin debe ser posterior al inicio.",
-      "hint": "Se aplica a todos tus grupos, en tu zona horaria. Cada grupo recibe como máximo una publicación al día.",
+      "hint": "Se aplica a todos tus grupos, en tu zona horaria. Cada grupo recibe como máximo una publicación al día; el máximo diario cuenta todos los grupos juntos.",
       "save": "Guardar",
       "saved": "Ajustes de publicación guardados.",
-      "failed": "No se pudo guardar. Inténtalo de nuevo."
+      "failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "maxPerDay": "Máx. publicaciones en grupos por día",
+      "maxInvalid": "Ingresa un número del 1 al 100."
     }
   }
 }

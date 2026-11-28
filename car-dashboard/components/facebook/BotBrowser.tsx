@@ -198,7 +198,7 @@ export default function BotBrowser({
     );
 
     return (
-        <section className="fbv-card" aria-labelledby="fbm-bot-title">
+        <section className="fbv-card fbv-botcard" aria-labelledby="fbm-bot-title">
             <div className="fbv-card-head">
                 <div className="fbv-card-title">
                     <span className={`fbv-dot fbv-dot--${dot}`} aria-hidden />
@@ -206,8 +206,11 @@ export default function BotBrowser({
                     <span>{label}</span>
                 </div>
                 <div className="fbv-inline">
+                    <button type="button" className="btn btn-sm btn-outline fbv-only-compact" onClick={() => setExpanded(true)}>
+                        <Expand size={14} /> {t("viewLive")}
+                    </button>
                     {frame && (
-                        <button type="button" className="btn btn-sm btn-ghost btn-icon-sm" onClick={() => setExpanded(true)} aria-label={t("expand")} title={t("expand")}>
+                        <button type="button" className="btn btn-sm btn-ghost btn-icon-sm fbv-hide-compact" onClick={() => setExpanded(true)} aria-label={t("expand")} title={t("expand")}>
                             <Expand size={15} />
                         </button>
                     )}

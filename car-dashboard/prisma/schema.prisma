@@ -323,6 +323,8 @@ model FbAccount {
   defaultCity       String?
   defaultCondition  String?
   defaultFrequency  String    @default("every_3_days")
+  // Cap on group posts per day across all groups (account timezone).
+  maxPostsPerDay    Int       @default(20)
   lastVerifiedAt    DateTime?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt

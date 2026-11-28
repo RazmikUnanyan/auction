@@ -64,7 +64,7 @@ export default function CarsTable({
                 </div>
             ) : (
                 <div className="fbv-table-wrap">
-                    <table className="fbv-table">
+                    <table className="fbv-table fbv-table--cars">
                         <colgroup>
                             <col />
                             <col style={{ width: 120 }} />
@@ -81,7 +81,20 @@ export default function CarsTable({
                         </thead>
                         <tbody>
                             {visible.map((c) => (
-                                <tr key={c.id} className="fbv-row" onClick={() => onOpenCar(c.id)}>
+                                <tr
+                                    key={c.id}
+                                    className="fbv-row"
+                                    tabIndex={0}
+                                    aria-label={t("openCar", { car: carTitle(c, true) })}
+                                    onClick={() => onOpenCar(c.id)}
+                                    onKeyDown={(e) => {
+                                        if (e.target !== e.currentTarget) return;
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            onOpenCar(c.id);
+                                        }
+                                    }}
+                                >
                                     <td>
                                         <div className="fbv-car">
                                             {c.photos[0] ? (
@@ -91,25 +104,22 @@ export default function CarsTable({
                                                 <div className="fbv-thumb" aria-hidden><CarFront size={16} /></div>
                                             )}
                                             <div className="fbv-car-text">
-                                                {/* A real button so the row is reachable with the keyboard. */}
-                                                <button type="button" className="fbv-car-title" onClick={(e) => { e.stopPropagation(); onOpenCar(c.id); }}>
-                                                    {carTitle(c, true)}
-                                                </button>
+                                                <div className="fbv-car-title">{carTitle(c, true)}</div>
                                                 <div className="fbv-vin">{c.vin}</div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="num">
+                                    <td className="num fbv-td-price">
                                         {c.price !== null ? (
                                             <strong>{format.number(c.price, { style: "currency", currency: "USD", maximumFractionDigits: 0 })}</strong>
                                         ) : (
-                                            <span className="fbv-addprice">{t("addPrice")}</span>
+                                            <button type="button" className="fbv-linkbtn" tabIndex={-1} onClick={(e) => { e.stopPropagation(); onOpenCar(c.id); }}>{t("addPrice")}</button>
                                         )}
                                     </td>
-                                    <td>
+                                    <td className="fbv-td-status">
                                         <span className="fbv-status"><span className={`fbv-dot fbv-dot--${c.status}`} aria-hidden />{tStatus(c.status)}</span>
                                     </td>
-                                    <td className="num fbv-muted-cell" title={t("groupsHint")}>
+                                    <td className="num fbv-muted-cell fbv-td-posts" title={t("groupsHint")}>
                                         {c.postsPublished + c.postsPending === 0 ? "—" : c.postsPending ? `${c.postsPublished} / ${c.postsPublished + c.postsPending}` : c.postsPublished}
                                     </td>
                                 </tr>

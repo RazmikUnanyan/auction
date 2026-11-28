@@ -2,5 +2,5 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 
 export default async function Page() {
-    redirect({ href: "/facebook", locale: await getLocale() });
+    redirect({ href: { pathname: "/facebook", query: { tab: "groups" } }, locale: await getLocale() });
 }

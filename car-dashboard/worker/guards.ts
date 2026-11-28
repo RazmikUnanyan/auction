@@ -15,7 +15,7 @@ export type GuardJob = {
     requestedAt: Date | null;
 };
 
-export type GuardAccount = { userId: string; status: string; paused: boolean; timezone: string };
+export type GuardAccount = { userId: string; status: string; paused: boolean; timezone: string; maxPostsPerDay: number };
 export type GuardCar = { id: string; userId: string; status: string; marketplaceUrl: string | null; marketplaceListingId: string | null };
 export type GuardGroup = {
     id: string;
@@ -38,6 +38,8 @@ export type GuardData = {
     excluded: boolean;
     // Posts already made today (account timezone) to this group, any car.
     groupPostsToday: number;
+    // Group posts already made today (account timezone) across all groups.
+    accountPostsToday: number;
 };
 
 export type GuardResult = { ok: true; type: JobType } | { ok: false; reason: string };
@@ -123,6 +125,7 @@ export function assertJobAllowed(job: GuardJob, data: GuardData, now: Date = new
             if (!isCarGroup(group.category)) return reject("Only car-themed groups can receive posts.");
             if (data.excluded) return reject("This car is excluded from this group.");
             if (data.groupPostsToday >= group.maxPerDay) return reject("The daily post limit for this group is reached.");
+            if (data.accountPostsToday >= account.maxPostsPerDay) return reject("The daily limit of group posts is reached.");
 
             const today = zonedParts(now, account.timezone);
             if (today.minutes < group.windowStart || today.minutes >= group.windowEnd) return reject("Outside the group's posting time window.");
@@ -150,7 +153,7 @@ export async function loadGuardData(db: PrismaClient, job: GuardJob, now: Date =
     const groupId = typeof payload.groupId === "string" ? payload.groupId : null;
 
     const [account, car, group] = await Promise.all([
-        db.fbAccount.findUnique({ where: { userId: job.userId }, select: { userId: true, status: true, paused: true, timezone: true } }),
+        db.fbAccount.findUnique({ where: { userId: job.userId }, select: { userId: true, status: true, paused: true, timezone: true, maxPostsPerDay: true } }),
         carId ? db.fbCar.findFirst({ where: { id: carId, userId: job.userId }, select: { id: true, userId: true, status: true, marketplaceUrl: true, marketplaceListingId: true } }) : null,
         groupId
             ? db.fbGroup.findFirst({
@@ -162,13 +165,16 @@ export async function loadGuardData(db: PrismaClient, job: GuardJob, now: Date =
 
     let excluded = false;
     let groupPostsToday = 0;
+    let accountPostsToday = 0;
     if (car && group) {
         excluded = (await db.fbCarGroupExclusion.count({ where: { carId: car.id, groupId: group.id } })) > 0;
         const since = new Date(now.getTime() - 26 * 3_600_000);
         const tz = account?.timezone ?? "UTC";
         const todayYmd = zonedParts(now, tz).ymd;
-        const recent = await db.fbPost.findMany({ where: { groupId: group.id, userId: job.userId, status: { not: "failed" }, postedAt: { gte: since } }, select: { postedAt: true } });
-        groupPostsToday = recent.filter((p) => zonedParts(p.postedAt, tz).ymd === todayYmd).length;
+        const recent = await db.fbPost.findMany({ where: { userId: job.userId, status: { not: "failed" }, postedAt: { gte: since } }, select: { postedAt: true, groupId: true } });
+        const today = recent.filter((p) => zonedParts(p.postedAt, tz).ymd === todayYmd);
+        groupPostsToday = today.filter((p) => p.groupId === group.id).length;
+        accountPostsToday = today.length;
     }
-    return { account, car, group, excluded, groupPostsToday };
+    return { account, car, group, excluded, groupPostsToday, accountPostsToday };
 }

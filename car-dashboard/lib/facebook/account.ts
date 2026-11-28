@@ -17,6 +17,7 @@ export type AccountDto = {
     defaultCity: string | null;
     defaultCondition: string | null;
     defaultFrequency: string;
+    maxPostsPerDay: number;
     lastVerifiedAt: string | null;
 };
 
@@ -48,6 +49,7 @@ export function toAccountDto(a: Awaited<ReturnType<typeof getOrCreateAccount>>):
         defaultCity: a.defaultCity,
         defaultCondition: a.defaultCondition,
         defaultFrequency: a.defaultFrequency,
+        maxPostsPerDay: a.maxPostsPerDay,
         lastVerifiedAt: a.lastVerifiedAt?.toISOString() ?? null,
     };
 }
