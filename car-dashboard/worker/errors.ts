@@ -33,3 +33,10 @@ export class GuardViolationError extends JobError {
 }
 
 export class NotAvailableError extends JobError {}
+
+// The user cancelled the job while it ran; its status is already "cancelled".
+export class CancelledError extends JobError {
+    constructor() {
+        super("Cancelled by you.");
+    }
+}

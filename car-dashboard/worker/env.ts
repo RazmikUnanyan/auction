@@ -22,8 +22,12 @@ export const env = {
     databaseUrl: required("DATABASE_URL (or PRISMA_DATABASE_URL)", process.env.DATABASE_URL || process.env.PRISMA_DATABASE_URL),
     sessionKeyHex: process.env.FB_SESSION_KEY ?? "",
     blobToken: process.env.BLOB_READ_WRITE_TOKEN || undefined,
-    // Locally the browser is visible: you watch the bot and log in yourself.
     headless: process.env.WORKER_HEADLESS === "true",
+    // The bot's browser is shown inside the app (live view panel), so its own
+    // window is kept off-screen. WORKER_SHOW_WINDOW=true shows it on the desktop.
+    showWindow: process.env.WORKER_SHOW_WINDOW === "true",
+    livePort: num("WORKER_LIVE_PORT", 3101),
+    workerSecret: process.env.WORKER_SECRET ?? "",
     pollMs: num("WORKER_POLL_MS", 3000),
     // Stable across restarts, so a restarted worker can release its own stuck jobs.
     workerId: process.env.WORKER_ID || `worker-${hostname()}`,

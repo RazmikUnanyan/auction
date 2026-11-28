@@ -18,7 +18,7 @@ const COMMON_TIMEZONES = [
 // A queued job not picked up within this time means the worker is probably not running.
 const WORKER_HINT_AFTER_MS = 15_000;
 
-export default function FbSettings({ initialAccount, initialJob }: { initialAccount: AccountDto; initialJob: JobDto | null }) {
+export default function FbSettings({ initialAccount, initialJob, compact = false }: { initialAccount: AccountDto; initialJob: JobDto | null; compact?: boolean }) {
     const t = useTranslations("facebook.settings");
     const format = useFormatter();
     const toast = useFbToast();
@@ -172,7 +172,7 @@ export default function FbSettings({ initialAccount, initialJob }: { initialAcco
                             <li><Hand size={14} /> {t("factWhitelist")}</li>
                             <li>{account.paused ? <PauseCircle size={14} /> : <PlayCircle size={14} />} {account.paused ? t("factPaused") : t("factActive")}</li>
                         </ul>
-                        <div className="fbm-next">
+                        {!compact && <div className="fbm-next">
                             <div className="fbm-next-title">{t("nextTitle")}</div>
                             <ol className="fbm-next-list">
                                 <li>
@@ -188,7 +188,7 @@ export default function FbSettings({ initialAccount, initialJob }: { initialAcco
                                     <span className="fbm-soon">{t("soon")}</span>
                                 </li>
                             </ol>
-                        </div>
+                        </div>}
                     </div>
                 )}
 

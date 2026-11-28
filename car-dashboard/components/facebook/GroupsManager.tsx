@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Car, ChevronDown, ChevronRight, ExternalLink, Loader2, RefreshCw, Search, Sparkles, Users } from "lucide-react";
 import type { FbGroupDto } from "@/lib/facebook/groups";
@@ -35,11 +35,13 @@ export default function GroupsManager({
     initialJob,
     connected,
     paused,
+    onGroupsChange,
 }: {
     initialGroups: FbGroupDto[];
     initialJob: JobDto | null;
     connected: boolean;
     paused: boolean;
+    onGroupsChange?: (groups: FbGroupDto[]) => void;
 }) {
     const t = useTranslations("facebook.groups");
     const format = useFormatter();
@@ -55,6 +57,9 @@ export default function GroupsManager({
     const [saving, setSaving] = useState(false);
     const [classifying, setClassifying] = useState(false);
     const [startedJob, setStartedJob] = useState<JobDto | null>(initialJob);
+    useEffect(() => {
+        onGroupsChange?.(groups);
+    }, [groups, onGroupsChange]);
 
     const classify = useCallback(async () => {
         setClassifying(true);

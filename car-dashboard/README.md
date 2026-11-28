@@ -145,16 +145,20 @@ npm run lint
    The worker uses `PRISMA_DATABASE_URL` when `DATABASE_URL` is not set.
 2. **Browser for the worker** (one time): `npx playwright install chromium`.
 3. **Two terminals.** Run `npm run dev` for the app and `npm run worker` for the bot.
-4. **Connect Facebook.** Open `http://localhost:3000/facebook/settings` and click
-   **Connect Facebook**. A Chromium window opens. Log in there yourself and pass
-   2FA if Facebook asks. The worker sees the logged-in cookie, saves the session
-   encrypted with AES-256-GCM, and closes the window. The status chip changes to
-   *Connected*.
+4. **Connect Facebook.** Open `http://localhost:3000/facebook` (sidebar →
+   **Facebook**) and click **Connect Facebook**. The bot's browser appears in the
+   **Bot browser** panel on the right and opens large: log in there yourself
+   (clicks and typing go to the bot browser) and pass 2FA if Facebook asks. The
+   worker sees the logged-in cookie, saves the session encrypted with
+   AES-256-GCM, and closes the page. The status changes to *Connected*.
+   The Chromium window itself stays off-screen; set `WORKER_SHOW_WINDOW=true`
+   to see it on the desktop instead.
 5. **Checkpoint.** If Facebook shows a checkpoint, 2FA, captcha or
    "suspicious activity" screen during a job, the account changes to
-   *Verification needed* and all its jobs wait. Click
-   **Open session to resolve**: the same window opens with your session, you
-   finish the check, and the bot resumes. The bot never tries to bypass it.
+   *Verification needed* and all its jobs wait. Click **Resolve now**: your
+   session opens in the Bot browser panel, you finish the check, and the bot
+   resumes. The bot never tries to bypass it. While the bot works on its own,
+   the panel is view-only.
 6. **Stop the worker** with Ctrl+C. A job that was running is marked failed with
    "Retry it".
 

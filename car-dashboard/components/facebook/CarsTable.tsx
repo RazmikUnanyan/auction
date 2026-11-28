@@ -1,6 +1,5 @@
 "use client";
 
-import { Link, useRouter } from "@/i18n/navigation";
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { CarFront, ExternalLink, Pause, Play, Plus, Search, Send, Tag } from "lucide-react";
@@ -14,16 +13,27 @@ import { useFbToast } from "@/components/facebook/FbToast";
 type SortKey = "updated" | "price" | "year" | "mileage";
 type Defaults = { zip: string; city: string; condition: string };
 
-export default function CarsTable({ initialCars, defaults, openAdd }: { initialCars: FbCarListItem[]; defaults: Defaults; openAdd: boolean }) {
+export default function CarsTable({
+    cars,
+    setCars,
+    defaults,
+    adding,
+    setAdding,
+    onOpenCar,
+}: {
+    cars: FbCarListItem[];
+    setCars: (update: (list: FbCarListItem[]) => FbCarListItem[]) => void;
+    defaults: Defaults;
+    adding: boolean;
+    setAdding: (v: boolean) => void;
+    onOpenCar: (id: string) => void;
+}) {
     const t = useTranslations("facebook.cars");
     const format = useFormatter();
     const toast = useFbToast();
-    const router = useRouter();
-    const [cars, setCars] = useState(initialCars);
     const [query, setQuery] = useState("");
     const [status, setStatus] = useState<FbCarStatus | "all">("all");
     const [sort, setSort] = useState<SortKey>("updated");
-    const [adding, setAdding] = useState(openAdd);
     const [busyId, setBusyId] = useState<string | null>(null);
 
     const visible = useMemo(() => {
@@ -119,7 +129,7 @@ export default function CarsTable({ initialCars, defaults, openAdd }: { initialC
                             {visible.map((c) => (
                                 <tr key={c.id} className={busyId === c.id ? "is-busy" : undefined} onClick={(e) => {
                                     if ((e.target as HTMLElement).closest("a,button")) return;
-                                    router.push(`/facebook/cars/${c.id}`);
+                                    onOpenCar(c.id);
                                 }}>
                                     <td className="fbm-thumb-cell">
                                         {c.photos[0] ? (
@@ -130,7 +140,7 @@ export default function CarsTable({ initialCars, defaults, openAdd }: { initialC
                                         )}
                                     </td>
                                     <td>
-                                        <Link href={`/facebook/cars/${c.id}`} className="fbm-car-link">{carTitle(c)}</Link>
+                                        <button type="button" className="fbm-car-link fbm-linkbtn" onClick={() => onOpenCar(c.id)}>{carTitle(c)}</button>
                                         {c.trim && <div className="fbm-muted fbm-small">{c.trim}</div>}
                                     </td>
                                     <td className="fbm-mono fbm-small">{c.vin}</td>
@@ -179,7 +189,7 @@ export default function CarsTable({ initialCars, defaults, openAdd }: { initialC
                 </div>
             )}
 
-            {adding && <AddCarDrawer defaults={defaults} onClose={() => setAdding(false)} onCreated={onCreated} />}
+            {adding && <AddCarDrawer defaults={defaults} onClose={() => setAdding(false)} onCreated={onCreated} onOpenCar={(id) => { setAdding(false); onOpenCar(id); }} onRemoved={(id) => setCars((list) => list.filter((c) => c.id !== id))} />}
         </div>
     );
 }

@@ -791,27 +791,6 @@
   "facebook": {
     "title": "Facebook",
     "subtitle": "Your car list for Facebook: Marketplace listings and group posts.",
-    "nav": {
-      "label": "Facebook sections",
-      "overview": "Overview",
-      "cars": "Cars",
-      "groups": "Groups",
-      "queue": "Queue",
-      "settings": "Settings",
-      "soon": "Coming soon",
-      "status": {
-        "connected": "Connected",
-        "needs_attention": "Needs attention",
-        "paused": "Paused",
-        "not_connected": "Not connected"
-      },
-      "statusHint": {
-        "connected": "The bot can act in your Facebook session.",
-        "needs_attention": "Facebook needs you: log in again or resolve a check.",
-        "paused": "All bot activity is paused.",
-        "not_connected": "Connect Facebook in Settings to publish and post."
-      }
-    },
     "overview": {
       "onboardingTitle": "Get started",
       "onboardingProgress": "{done} of {total} done",
@@ -1225,6 +1204,78 @@
       "ratingText": "{count, plural, one {# group needs a rating} other {# groups need a rating}} to see which ones are about cars.",
       "noCarTitle": "No car groups found",
       "noCarText": "{count, plural, one {Your # group isn't about cars.} other {None of your # groups are about cars.}} Join car sale groups on Facebook, then click Sync again."
+    },
+    "workspace": {
+      "title": "Facebook",
+      "subtitle": "Your cars, groups and the bot — all in one place.",
+      "status": {
+        "connected": "Connected",
+        "paused": "Paused",
+        "checkpoint": "Verification needed",
+        "needs_login": "Logged out",
+        "not_connected": "Not connected"
+      },
+      "pause": "Pause bot",
+      "resume": "Resume bot",
+      "pauseHint": "Stops every bot action. Nothing is deleted.",
+      "pausedToast": "All bot activity is paused.",
+      "resumedToast": "The bot is back to work.",
+      "settings": "Settings",
+      "close": "Close",
+      "connect": "Connect Facebook",
+      "reconnect": "Connect again",
+      "resolve": "Resolve now",
+      "checkpointBanner": "Facebook asked to confirm it's you. The bot stopped until you finish the check in the bot browser.",
+      "needsLoginBanner": "Facebook logged you out. Connect again to keep publishing.",
+      "connectedToast": "Facebook connected.",
+      "jobFailed": "Something went wrong. Try again.",
+      "carNotFound": "This car was not found.",
+      "stepsLabel": "Setup: {done} of {total} done",
+      "steps": {
+        "connect": "Connect Facebook",
+        "sync": "Sync groups",
+        "pick": "Pick groups",
+        "addCar": "Add a car",
+        "publish": "Publish"
+      },
+      "stepAction": {
+        "connect": "Connect",
+        "sync": "Go to groups",
+        "pick": "Go to groups",
+        "addCar": "Add car",
+        "publish": "Publish"
+      },
+      "soon": "Coming soon",
+      "carsTitle": "Cars",
+      "carDrawer": "Car",
+      "waitingBot": "Waiting for the bot…",
+      "loginHere": "Log in to Facebook in the bot browser above.",
+      "cancel": "Cancel",
+      "activity": "Activity",
+      "activityEmpty": "Nothing yet. Bot actions show up here.",
+      "screenshot": "Screenshot",
+      "jobStatus": {
+        "succeeded": "Done",
+        "failed": "Failed",
+        "rejected": "Not allowed",
+        "cancelled": "Cancelled",
+        "queued": "Waiting",
+        "running": "Running"
+      }
+    },
+    "bot": {
+      "title": "Bot browser",
+      "offline": "Bot is not running",
+      "offlineHint": "Start the bot on this computer:",
+      "idle": "Idle",
+      "idleHint": "The bot's screen shows up here while it works.",
+      "working": "Working — view only",
+      "yourTurn": "Your turn — click and type here",
+      "clickToType": "Click to type",
+      "interactiveHint": "Clicks, scrolling and typing go to the bot browser. Your password is sent to Facebook only and never stored.",
+      "expand": "Enlarge",
+      "collapse": "Back to panel",
+      "screenLabel": "Screen of the bot browser"
     }
   }
 }

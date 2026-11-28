@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CircleAlert, CircleCheck, Loader2, X } from "lucide-react";
-import { useRouter } from "@/i18n/navigation";
 import { checkVin } from "@/lib/facebook/vin";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import type { FbCarDto, FbPhotoDto } from "@/lib/facebook/cars";
@@ -22,10 +21,21 @@ import { useFbToast } from "@/components/facebook/FbToast";
 type Defaults = { zip: string; city: string; condition: string };
 type VinResponse = { vin: string; decoded: DecodedVin | null; existingCarId: string | null; warning?: string };
 
-export default function AddCarDrawer({ defaults, onClose, onCreated }: { defaults: Defaults; onClose: () => void; onCreated: (car: FbCarDto) => void }) {
+export default function AddCarDrawer({
+    defaults,
+    onClose,
+    onCreated,
+    onOpenCar,
+    onRemoved,
+}: {
+    defaults: Defaults;
+    onClose: () => void;
+    onCreated: (car: FbCarDto) => void;
+    onOpenCar: (id: string) => void;
+    onRemoved: (id: string) => void;
+}) {
     const t = useTranslations("facebook.addCar");
     const toast = useFbToast();
-    const router = useRouter();
     const [vinInput, setVinInput] = useState("");
     const [decoding, setDecoding] = useState(false);
     const [car, setCar] = useState<FbCarDto | null>(null);
@@ -57,13 +67,13 @@ export default function AddCarDrawer({ defaults, onClose, onCreated }: { default
             const res = await fbApi<VinResponse>(`/vin/${vin}`);
             if (res.existingCarId) {
                 toast.show(t("alreadyExists"), "info");
-                router.push(`/facebook/cars/${res.existingCarId}`);
+                onOpenCar(res.existingCarId);
                 return;
             }
             const form = formFromDecoded(res.decoded, defaults);
             const created = await fbApi<{ car: FbCarDto; existed: boolean }>("/cars", { body: { vin, ...toPayload(form) } });
             if (created.existed) {
-                router.push(`/facebook/cars/${created.car.id}`);
+                onOpenCar(created.car.id);
                 return;
             }
             setCar(created.car);
@@ -95,7 +105,7 @@ export default function AddCarDrawer({ defaults, onClose, onCreated }: { default
             const res = await fbApi<{ car: FbCarDto }>(`/cars/${car.id}`, { method: "PATCH", body: toPayload(values) });
             onCreated({ ...res.car, photos });
             if (next === "open") {
-                router.push(`/facebook/cars/${car.id}`);
+                onOpenCar(car.id);
             } else {
                 toast.show(t("saved"));
                 setCar(null);
@@ -115,7 +125,7 @@ export default function AddCarDrawer({ defaults, onClose, onCreated }: { default
     async function discard() {
         if (car) {
             await fbApi(`/cars/${car.id}`, { method: "DELETE" }).catch(() => undefined);
-            router.refresh();
+            onRemoved(car.id);
         }
         onClose();
     }

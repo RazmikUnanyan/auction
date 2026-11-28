@@ -7,6 +7,7 @@ import { CheckpointError, NeedsLoginError } from "./errors";
 import { detectSessionState } from "./session";
 import { guardedGoto, installUrlGuard, type GuardContext } from "./urlGuard";
 import { takeScreenshot } from "./screenshots";
+import { attachLive, detachLive } from "./liveView";
 
 // Opens a guarded page in the account's saved session. Every handler except
 // connect_account starts here, so the session/checkpoint checks are uniform.
@@ -36,6 +37,8 @@ export async function openGuardedSession(userId: string, jobId: string, ctx: Gua
     const context = await accountContext(userId, state);
     const page = await context.newPage();
     const guard = await installUrlGuard(page, ctx);
+    // View only: the user watches, the bot works.
+    await attachLive(userId, page, { interactive: false, label: ctx.jobType });
 
     const shot = (label: string) => takeScreenshot(page, userId, jobId, label);
     const assertSession = async () => {
@@ -62,6 +65,7 @@ export async function openGuardedSession(userId: string, jobId: string, ctx: Gua
             await assertSession();
         },
         async close() {
+            await detachLive(userId);
             await page.close().catch(() => undefined);
         },
     };

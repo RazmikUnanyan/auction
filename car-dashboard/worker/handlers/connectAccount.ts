@@ -2,11 +2,12 @@ import type { BrowserContext, Page } from "playwright";
 import { db } from "../db";
 import { env } from "../env";
 import { decryptJson, encryptJson, parseKey, SessionKeyError } from "../crypto";
-import { JobError } from "../errors";
+import { CancelledError, JobError } from "../errors";
 import { closeAccountContext, newContext, type StorageState } from "../browser";
 import { detectSessionState } from "../session";
 import { guardedGoto, type GuardContext } from "../urlGuard";
 import { URLS } from "../selectors";
+import { attachLive, detachLive } from "../liveView";
 import type { Handler } from "./types";
 
 // "Connect Facebook", local version of the noVNC session: opens a visible
@@ -31,9 +32,6 @@ export const connectAccount: Handler = async ({ job, progress }) => {
     } catch (e) {
         throw new JobError("The worker is missing FB_SESSION_KEY. Add it to .env and restart the worker.", e instanceof SessionKeyError ? e.message : String(e));
     }
-    if (env.headless) {
-        throw new JobError("Connecting needs a visible browser window. Start the worker without WORKER_HEADLESS=true.");
-    }
 
     const account = await db.fbAccount.findUnique({ where: { userId: job.userId } });
     let existing: StorageState | undefined;
@@ -55,9 +53,9 @@ export const connectAccount: Handler = async ({ job, progress }) => {
 
     try {
         const page = await context.newPage();
+        await attachLive(job.userId, page, { interactive: true, label: "connect_account" });
         await guardedGoto(page, existing ? URLS.home : URLS.login, CTX);
-        await page.bringToFront().catch(() => undefined);
-        await progress({ step: "waiting_login", percent: 30, message: "A Chromium window opened on the worker's computer. Log in to Facebook there." });
+        await progress({ step: "waiting_login", percent: 30, message: "Log in to Facebook in the bot browser panel." });
 
         const deadline = Date.now() + env.loginTimeoutMs;
         let loggedInChecks = 0;
@@ -68,12 +66,15 @@ export const connectAccount: Handler = async ({ job, progress }) => {
             if (closedByUser || !current) {
                 throw new JobError("The login window was closed before you finished. Click “Connect Facebook” to try again.", "Login window closed");
             }
+            await attachLive(job.userId, current, { interactive: true, label: "connect_account" });
+            const fresh = await db.fbJob.findUnique({ where: { id: job.id }, select: { status: true } });
+            if (fresh?.status === "cancelled") throw new CancelledError();
             const state = await detectSessionState(current, context);
             if (state === "checkpoint") {
                 loggedInChecks = 0;
                 if (lastStep !== "checkpoint") {
                     lastStep = "checkpoint";
-                    await progress({ step: "checkpoint", percent: 50, message: "Facebook asks you to confirm it's you. Finish it in the Chromium window." });
+                    await progress({ step: "checkpoint", percent: 50, message: "Facebook asks you to confirm it's you. Finish it in the bot browser panel." });
                 }
                 continue;
             }
@@ -92,11 +93,12 @@ export const connectAccount: Handler = async ({ job, progress }) => {
             loggedInChecks = 0;
             if (lastStep !== "waiting_login") {
                 lastStep = "waiting_login";
-                await progress({ step: "waiting_login", percent: 30, message: "Log in to Facebook in the Chromium window." });
+                await progress({ step: "waiting_login", percent: 30, message: "Log in to Facebook in the bot browser panel." });
             }
         }
         throw new JobError("Login wasn't finished within 10 minutes. Click “Connect Facebook” to try again.", "Login timeout");
     } finally {
+        await detachLive(job.userId);
         await context.close().catch(() => undefined);
     }
 };

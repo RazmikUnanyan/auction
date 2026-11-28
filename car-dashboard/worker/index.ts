@@ -6,7 +6,8 @@ import { assertJobAllowed, loadGuardData } from "./guards";
 import { claimNextJob, finishJob, recoverStaleJobs, releaseOwnJobsOnStart, requeueJob, setProgress } from "./queue";
 import { HANDLERS } from "./handlers";
 import { closeAccountContext, closeBrowser, releaseAccountContext } from "./browser";
-import { CheckpointError, GuardViolationError, JobError, NeedsLoginError, TransientError } from "./errors";
+import { startLiveServer } from "./liveView";
+import { CancelledError, CheckpointError, GuardViolationError, JobError, NeedsLoginError, TransientError } from "./errors";
 
 // Worker entry point: `npm run worker`. Polls FbJob, runs one job at a time,
 // guards every job before the browser opens, classifies errors, and only
@@ -48,6 +49,10 @@ async function runJob(job: FbJob) {
         });
         log(`job ${job.id} succeeded: ${res.message}`);
     } catch (e) {
+        if (e instanceof CancelledError) {
+            log(`job ${job.id} cancelled by the user`);
+            return;
+        }
         const raw = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
         if (e instanceof CheckpointError) {
             // Stop everything for this account until the user resolves it. Never bypass.
@@ -72,7 +77,8 @@ async function runJob(job: FbJob) {
 }
 
 async function main() {
-    log(`started as ${env.workerId}, browser ${env.headless ? "headless" : "visible"}, polling every ${env.pollMs} ms`);
+    log(`started as ${env.workerId}, browser ${env.headless ? "headless" : env.showWindow ? "visible window" : "shown in the app (live view)"}, polling every ${env.pollMs} ms`);
+    startLiveServer();
     await releaseOwnJobsOnStart();
     let lastRecovery = 0;
 

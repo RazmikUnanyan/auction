@@ -25,7 +25,16 @@ export type CarPostRow = {
 };
 export type CarGroupRow = { id: string; name: string; excluded: boolean };
 
-export default function CarDetail({ initialCar, posts, groups: initialGroups }: { initialCar: FbCarDto; posts: CarPostRow[]; groups: CarGroupRow[] }) {
+type DrawerProps = { onClose?: () => void; onChanged?: (car: FbCarDto) => void; onDeleted?: (id: string) => void };
+
+export default function CarDetail({
+    initialCar,
+    posts,
+    groups: initialGroups,
+    onClose,
+    onChanged,
+    onDeleted,
+}: { initialCar: FbCarDto; posts: CarPostRow[]; groups: CarGroupRow[] } & DrawerProps) {
     const t = useTranslations("facebook.detail");
     const format = useFormatter();
     const toast = useFbToast();
@@ -45,6 +54,7 @@ export default function CarDetail({ initialCar, posts, groups: initialGroups }: 
         try {
             const res = await fbApi<{ car: FbCarDto }>(`/cars/${car.id}`, { method: "PATCH", body: toPayload(snapshot) });
             setCar((c) => ({ ...res.car, photos: c.photos }));
+            onChanged?.({ ...res.car, photos });
             toast.show(t("saved"));
         } catch (e) {
             setSaved(formFromCar(car));
@@ -59,6 +69,7 @@ export default function CarDetail({ initialCar, posts, groups: initialGroups }: 
         setCar((c) => ({ ...c, status: next }));
         try {
             await fbApi(`/cars/${car.id}`, { method: "PATCH", body: { status: next } });
+            onChanged?.({ ...car, status: next, photos });
             toast.show(t(`statusChanged.${next}`));
         } catch (e) {
             setCar((c) => ({ ...c, status: prev }));
@@ -70,7 +81,8 @@ export default function CarDetail({ initialCar, posts, groups: initialGroups }: 
         if (!window.confirm(t("deleteConfirm"))) return;
         try {
             await fbApi(`/cars/${car.id}`, { method: "DELETE" });
-            router.push("/facebook/cars");
+            if (onDeleted) onDeleted(car.id);
+            else router.push("/facebook");
             router.refresh();
         } catch (e) {
             toast.show(e instanceof FbApiError ? e.message : t("saveFailed"), "error");
@@ -91,7 +103,11 @@ export default function CarDetail({ initialCar, posts, groups: initialGroups }: 
     return (
         <div className="fbm-stack">
             <div className="fbm-detail-head">
-                <Link href="/facebook/cars" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> {t("back")}</Link>
+                {onClose ? (
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}><ArrowLeft size={14} /> {t("back")}</button>
+                ) : (
+                    <Link href="/facebook" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> {t("back")}</Link>
+                )}
                 <div className="fbm-detail-title">
                     <h2 className="fbm-h1">{carTitle(car, true)}</h2>
                     <CarStatusBadge status={car.status} />

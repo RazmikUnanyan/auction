@@ -12,7 +12,16 @@ const contexts = new Map<string, { context: BrowserContext; timer: NodeJS.Timeou
 
 async function getBrowser(): Promise<Browser> {
     if (browser?.isConnected()) return browser;
-    browser = await chromium.launch({ headless: env.headless });
+    // A normal (headed) Chromium. Unless WORKER_SHOW_WINDOW=true its window sits
+    // off-screen: you see it in the app's live view panel instead. The flags only
+    // keep an off-screen window rendering; nothing about the browser is disguised.
+    const offscreen = !env.headless && !env.showWindow;
+    browser = await chromium.launch({
+        headless: env.headless,
+        args: offscreen
+            ? ["--window-position=-32000,-32000", "--window-size=1296,988", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling"]
+            : [],
+    });
     browser.on("disconnected", () => {
         browser = null;
         contexts.clear();

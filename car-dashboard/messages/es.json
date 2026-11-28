@@ -791,27 +791,6 @@
   "facebook": {
     "title": "Facebook",
     "subtitle": "Tu lista de autos para Facebook: anuncios en Marketplace y publicaciones en grupos.",
-    "nav": {
-      "label": "Secciones de Facebook",
-      "overview": "Resumen",
-      "cars": "Autos",
-      "groups": "Grupos",
-      "queue": "Cola",
-      "settings": "Ajustes",
-      "soon": "Próximamente",
-      "status": {
-        "connected": "Conectado",
-        "needs_attention": "Requiere atención",
-        "paused": "En pausa",
-        "not_connected": "Sin conectar"
-      },
-      "statusHint": {
-        "connected": "El bot puede actuar en tu sesión de Facebook.",
-        "needs_attention": "Facebook te necesita: inicia sesión de nuevo o resuelve una verificación.",
-        "paused": "Toda la actividad del bot está en pausa.",
-        "not_connected": "Conecta Facebook en Ajustes para publicar."
-      }
-    },
     "overview": {
       "onboardingTitle": "Primeros pasos",
       "onboardingProgress": "{done} de {total} listos",
@@ -1225,6 +1204,78 @@
       "ratingText": "{count, plural, one {# grupo necesita clasificación} other {# grupos necesitan clasificación}} para saber cuáles son sobre autos.",
       "noCarTitle": "No se encontraron grupos de autos",
       "noCarText": "{count, plural, one {Tu # grupo no es sobre autos.} other {Ninguno de tus # grupos es sobre autos.}} Únete a grupos de venta de autos en Facebook y luego sincroniza de nuevo."
+    },
+    "workspace": {
+      "title": "Facebook",
+      "subtitle": "Tus autos, grupos y el bot, todo en un lugar.",
+      "status": {
+        "connected": "Conectado",
+        "paused": "En pausa",
+        "checkpoint": "Requiere verificación",
+        "needs_login": "Sesión cerrada",
+        "not_connected": "Sin conectar"
+      },
+      "pause": "Pausar bot",
+      "resume": "Reanudar bot",
+      "pauseHint": "Detiene todas las acciones del bot. No se borra nada.",
+      "pausedToast": "Toda la actividad del bot está en pausa.",
+      "resumedToast": "El bot volvió a trabajar.",
+      "settings": "Ajustes",
+      "close": "Cerrar",
+      "connect": "Conectar Facebook",
+      "reconnect": "Conectar de nuevo",
+      "resolve": "Resolver ahora",
+      "checkpointBanner": "Facebook pidió confirmar tu identidad. El bot se detuvo hasta que completes la verificación en el navegador del bot.",
+      "needsLoginBanner": "Facebook cerró tu sesión. Conéctate de nuevo para seguir publicando.",
+      "connectedToast": "Facebook conectado.",
+      "jobFailed": "Algo salió mal. Inténtalo de nuevo.",
+      "carNotFound": "No se encontró este auto.",
+      "stepsLabel": "Configuración: {done} de {total}",
+      "steps": {
+        "connect": "Conectar Facebook",
+        "sync": "Sincronizar grupos",
+        "pick": "Elegir grupos",
+        "addCar": "Agregar un auto",
+        "publish": "Publicar"
+      },
+      "stepAction": {
+        "connect": "Conectar",
+        "sync": "Ir a grupos",
+        "pick": "Ir a grupos",
+        "addCar": "Agregar",
+        "publish": "Publicar"
+      },
+      "soon": "Próximamente",
+      "carsTitle": "Autos",
+      "carDrawer": "Auto",
+      "waitingBot": "Esperando al bot…",
+      "loginHere": "Inicia sesión en Facebook en el navegador del bot.",
+      "cancel": "Cancelar",
+      "activity": "Actividad",
+      "activityEmpty": "Nada aún. Aquí aparecen las acciones del bot.",
+      "screenshot": "Captura",
+      "jobStatus": {
+        "succeeded": "Listo",
+        "failed": "Falló",
+        "rejected": "No permitido",
+        "cancelled": "Cancelado",
+        "queued": "En espera",
+        "running": "En curso"
+      }
+    },
+    "bot": {
+      "title": "Navegador del bot",
+      "offline": "El bot no está en marcha",
+      "offlineHint": "Inicia el bot en esta computadora:",
+      "idle": "Inactivo",
+      "idleHint": "La pantalla del bot aparece aquí mientras trabaja.",
+      "working": "Trabajando: solo vista",
+      "yourTurn": "Tu turno: haz clic y escribe aquí",
+      "clickToType": "Haz clic para escribir",
+      "interactiveHint": "Los clics, el desplazamiento y lo que escribas van al navegador del bot. Tu contraseña solo va a Facebook y nunca se guarda.",
+      "expand": "Ampliar",
+      "collapse": "Volver al panel",
+      "screenLabel": "Pantalla del navegador del bot"
     }
   }
 }
