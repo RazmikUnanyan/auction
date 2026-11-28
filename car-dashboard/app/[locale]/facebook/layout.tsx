@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getFbUser } from "@/lib/facebook/auth";
@@ -7,6 +7,7 @@ import { getFbLocale } from "@/lib/facebook/locale";
 import { getModuleStatus } from "@/lib/facebook/overview";
 import FbNav from "@/components/facebook/FbNav";
 import { FbToastProvider } from "@/components/facebook/FbToast";
+import "@/components/facebook/facebook.css";
 
 export const dynamic = "force-dynamic";
 

@@ -1,10 +1,9 @@
 "use client";
 
+import { Link, useRouter } from "@/i18n/navigation";
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { CarFront, ExternalLink, Pause, Play, Plus, Search, Send, Tag } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { FbCarDto, FbCarListItem } from "@/lib/facebook/cars";
 import { FB_CAR_STATUSES, type FbCarStatus } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";

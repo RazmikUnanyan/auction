@@ -13,7 +13,8 @@
       "market": "Market",
       "addCar": "Add Car",
       "admin": "Admin",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "facebook": "Facebook"
     },
     "footerHint": "Analysis is available right from the car list — select a car (even just one) and click \"Analysis\".",
     "openMenu": "Open menu",
@@ -1133,7 +1134,90 @@
       "nextAddCarAction": "Open Cars",
       "nextGroups": "Sync your groups and pick where to post",
       "nextPublish": "Publish to Marketplace",
-      "soon": "Coming soon"
+      "soon": "Coming soon",
+      "nextGroupsAction": "Open Groups"
+    },
+    "groups": {
+      "title": "Your Facebook groups",
+      "intro": "The bot reads the groups you already belong to — it never joins or leaves groups. Turn on the groups where your cars should be shared, set how often, and click Save.",
+      "sync": "Sync groups",
+      "resync": "Sync again",
+      "synced": "Groups synced.",
+      "syncFailed": "Couldn't sync groups. Try again.",
+      "syncReadOnly": "Read-only: the bot only scrolls your groups list.",
+      "waiting": "Waiting for the bot…",
+      "connectFirst": "Connect Facebook first.",
+      "openSettings": "Open Settings",
+      "pausedHint": "The bot is paused. Resume it in Settings.",
+      "classifyRest": "Rate {count} more",
+      "classifying": "Rating groups… free keyword check first, then AI for the rest.",
+      "classified": "{count, plural, one {# group rated} other {# groups rated}}.",
+      "emptyTitle": "No groups yet",
+      "emptyText": "Join groups on Facebook, then click Sync groups.",
+      "search": "Search groups or cities",
+      "relevance": "Relevance",
+      "rel": {
+        "all": "All",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low",
+        "unrated": "Not rated"
+      },
+      "category": "Category",
+      "allCategories": "All categories",
+      "cat": {
+        "car_sales": "Car sales",
+        "local_buy_sell": "Local buy & sell",
+        "auto_enthusiasts": "Car enthusiasts",
+        "unrelated": "Unrelated"
+      },
+      "location": "Location",
+      "allLocations": "All locations",
+      "showLeft": "Show {count} left",
+      "enabledOf": "of {total} groups get your cars",
+      "selectRecommended": "Select recommended",
+      "recommendedSelected": "{count, plural, one {# high-relevance group selected} other {# high-relevance groups selected}}. Click Save to apply.",
+      "noRecommended": "No new high-relevance groups to select.",
+      "enableShown": "Enable shown",
+      "disableShown": "Disable shown",
+      "setFrequency": "Set frequency…",
+      "col": {
+        "post": "Post",
+        "name": "Group",
+        "category": "Category",
+        "relevance": "Relevance",
+        "frequency": "Frequency",
+        "lastPost": "Last post",
+        "lastResult": "Result",
+        "settings": "Group settings"
+      },
+      "enableGroup": "Post to {name}",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "left": "You left this group",
+      "leftHint": "You're no longer a member of this group.",
+      "freq": {
+        "daily": "Daily",
+        "every_2_days": "Every 2 days",
+        "every_3_days": "Every 3 days",
+        "weekly": "Weekly",
+        "custom": "Custom days"
+      },
+      "result": {
+        "published": "Published",
+        "pending_moderation": "Pending approval",
+        "failed": "Failed"
+      },
+      "window": "Posting hours",
+      "windowTooShort": "At least 30 minutes.",
+      "maxPerDay": "Max posts per day",
+      "days": "Days",
+      "settingsHint": "Times are in your timezone from Settings. The bot posts only the Marketplace link of each listed car, with a few minutes between posts.",
+      "noMatches": "No groups match the filters.",
+      "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+      "discard": "Discard",
+      "save": "Save",
+      "saved": "Group settings saved.",
+      "actionFailed": "Something went wrong. Try again."
     }
   }
 }

@@ -1,6 +1,7 @@
 import type { JobType } from "@/lib/facebook/jobs";
 import { NotAvailableError } from "../errors";
 import { connectAccount } from "./connectAccount";
+import { syncGroups } from "./syncGroups";
 import type { Handler } from "./types";
 
 const notYet: Handler = async () => {
@@ -11,7 +12,7 @@ const notYet: Handler = async () => {
 // connect_account; the others land in phases 3-5.
 export const HANDLERS: Record<JobType, Handler> = {
     connect_account: connectAccount,
-    sync_groups: notYet,
+    sync_groups: syncGroups,
     marketplace_publish: notYet,
     marketplace_update: notYet,
     group_post: notYet,

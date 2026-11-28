@@ -1,15 +1,14 @@
 "use client";
 
+import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import type { FbModuleStatus } from "@/lib/facebook/constants";
 
 const TABS = [
     { href: "/facebook", key: "overview", ready: true },
     { href: "/facebook/cars", key: "cars", ready: true },
-    { href: "/facebook/groups", key: "groups", ready: false },
+    { href: "/facebook/groups", key: "groups", ready: true },
     { href: "/facebook/queue", key: "queue", ready: false },
     { href: "/facebook/settings", key: "settings", ready: true },
 ] as const;

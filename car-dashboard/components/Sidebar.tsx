@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { BarChart3, CircleHelp, LayoutDashboard, LogOut, Menu, PlusCircle, ShieldCheck, Wallet, X } from "lucide-react";
+import { BarChart3, CircleHelp, LayoutDashboard, LogOut, Megaphone, Menu, PlusCircle, ShieldCheck, Wallet, X } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
-export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
+export default function Sidebar({ isAdmin = false, showFacebook = false }: { isAdmin?: boolean; showFacebook?: boolean }) {
     const pathname = usePathname();
     const t = useTranslations("sidebar");
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -15,6 +15,7 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
     const NAV_ITEMS = [
         { href: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
         { href: "/expenses", label: t("nav.expenses"), icon: Wallet },
+        ...(showFacebook ? [{ href: "/facebook", label: t("nav.facebook"), icon: Megaphone }] : []),
         // { href: "/market", label: t("nav.market"), icon: BarChart3 },
         // { href: "/cars/new", label: t("nav.addCar"), icon: PlusCircle },
         { href: "/faq", label: t("nav.faq"), icon: CircleHelp },

@@ -57,13 +57,6 @@ async function route(req: NextRequest): Promise<NextResponse> {
         return NextResponse.redirect(url);
     }
 
-    // Модуль /facebook — изолированный, со своим root layout вне [locale]
-    // (app/(facebook)): next-intl его не трогает, иначе переписал бы путь в /en/facebook.
-    const { pathname } = req.nextUrl;
-    if (pathname === "/facebook" || pathname.startsWith("/facebook/")) {
-        return NextResponse.next();
-    }
-
     return intlMiddleware(req);
 }
 

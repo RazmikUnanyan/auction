@@ -13,7 +13,8 @@
       "market": "Mercado",
       "addCar": "Añadir coche",
       "admin": "Admin",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "facebook": "Facebook"
     },
     "footerHint": "El análisis está disponible directamente desde la lista de coches — selecciona un coche (puede ser solo uno) y pulsa «Análisis».",
     "openMenu": "Abrir menú",
@@ -1133,7 +1134,90 @@
       "nextAddCarAction": "Abrir autos",
       "nextGroups": "Sincroniza tus grupos y elige dónde publicar",
       "nextPublish": "Publicar en Marketplace",
-      "soon": "Próximamente"
+      "soon": "Próximamente",
+      "nextGroupsAction": "Abrir grupos"
+    },
+    "groups": {
+      "title": "Tus grupos de Facebook",
+      "intro": "El bot lee los grupos a los que ya perteneces: nunca se une ni sale de grupos. Activa los grupos donde compartir tus autos, define la frecuencia y haz clic en Guardar.",
+      "sync": "Sincronizar grupos",
+      "resync": "Sincronizar de nuevo",
+      "synced": "Grupos sincronizados.",
+      "syncFailed": "No se pudieron sincronizar los grupos. Inténtalo de nuevo.",
+      "syncReadOnly": "Solo lectura: el bot solo recorre tu lista de grupos.",
+      "waiting": "Esperando al bot…",
+      "connectFirst": "Primero conecta Facebook.",
+      "openSettings": "Abrir ajustes",
+      "pausedHint": "El bot está en pausa. Reanúdalo en Ajustes.",
+      "classifyRest": "Clasificar {count} más",
+      "classifying": "Clasificando grupos… primero palabras clave gratis, luego IA para el resto.",
+      "classified": "{count, plural, one {# grupo clasificado} other {# grupos clasificados}}.",
+      "emptyTitle": "Aún no hay grupos",
+      "emptyText": "Únete a grupos en Facebook y luego haz clic en Sincronizar grupos.",
+      "search": "Buscar grupos o ciudades",
+      "relevance": "Relevancia",
+      "rel": {
+        "all": "Todos",
+        "high": "Alta",
+        "medium": "Media",
+        "low": "Baja",
+        "unrated": "Sin clasificar"
+      },
+      "category": "Categoría",
+      "allCategories": "Todas las categorías",
+      "cat": {
+        "car_sales": "Venta de autos",
+        "local_buy_sell": "Compra y venta local",
+        "auto_enthusiasts": "Aficionados",
+        "unrelated": "No relacionado"
+      },
+      "location": "Ubicación",
+      "allLocations": "Todas las ubicaciones",
+      "showLeft": "Mostrar {count} abandonados",
+      "enabledOf": "de {total} grupos recibirán tus autos",
+      "selectRecommended": "Seleccionar recomendados",
+      "recommendedSelected": "{count, plural, one {# grupo relevante seleccionado} other {# grupos relevantes seleccionados}}. Haz clic en Guardar para aplicar.",
+      "noRecommended": "No hay nuevos grupos de alta relevancia.",
+      "enableShown": "Activar visibles",
+      "disableShown": "Desactivar visibles",
+      "setFrequency": "Definir frecuencia…",
+      "col": {
+        "post": "Publicar",
+        "name": "Grupo",
+        "category": "Categoría",
+        "relevance": "Relevancia",
+        "frequency": "Frecuencia",
+        "lastPost": "Última publicación",
+        "lastResult": "Resultado",
+        "settings": "Ajustes del grupo"
+      },
+      "enableGroup": "Publicar en {name}",
+      "members": "{count, plural, one {# miembro} other {# miembros}}",
+      "left": "Saliste de este grupo",
+      "leftHint": "Ya no eres miembro de este grupo.",
+      "freq": {
+        "daily": "Diario",
+        "every_2_days": "Cada 2 días",
+        "every_3_days": "Cada 3 días",
+        "weekly": "Semanal",
+        "custom": "Días elegidos"
+      },
+      "result": {
+        "published": "Publicado",
+        "pending_moderation": "Pendiente",
+        "failed": "Falló"
+      },
+      "window": "Horario de publicación",
+      "windowTooShort": "Al menos 30 minutos.",
+      "maxPerDay": "Máx. publicaciones por día",
+      "days": "Días",
+      "settingsHint": "Las horas usan tu zona horaria de Ajustes. El bot publica solo el enlace de Marketplace de cada auto, con unos minutos entre publicaciones.",
+      "noMatches": "Ningún grupo coincide con los filtros.",
+      "unsaved": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}",
+      "discard": "Descartar",
+      "save": "Guardar",
+      "saved": "Ajustes de grupos guardados.",
+      "actionFailed": "Algo salió mal. Inténtalo de nuevo."
     }
   }
 }

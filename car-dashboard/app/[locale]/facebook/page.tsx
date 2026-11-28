@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CheckCircle2, Circle } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getFbLocale } from "@/lib/facebook/locale";
 import { getFbUser } from "@/lib/facebook/auth";
 import { getOverview } from "@/lib/facebook/overview";
 
 const STEPS = [
     { key: "connect", href: "/facebook/settings", ready: true },
-    { key: "sync", href: "/facebook/groups", ready: false },
-    { key: "pick", href: "/facebook/groups", ready: false },
+    { key: "sync", href: "/facebook/groups", ready: true },
+    { key: "pick", href: "/facebook/groups", ready: true },
     { key: "addCar", href: "/facebook/cars?add=1", ready: true },
     { key: "publish", href: "/facebook/cars", ready: false },
 ] as const;

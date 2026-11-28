@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CircleAlert, CircleCheck, Loader2, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { checkVin } from "@/lib/facebook/vin";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import type { FbCarDto, FbPhotoDto } from "@/lib/facebook/cars";

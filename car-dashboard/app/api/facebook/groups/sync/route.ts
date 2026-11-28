@@ -1,0 +1,17 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { FB_UNAUTHORIZED, fbError, getFbUser } from "@/lib/facebook/auth";
+import { activeJob, createUserJob, toJobDto } from "@/lib/facebook/account";
+
+// "Sync groups": queues a read-only sync_groups job (or returns the active one).
+export async function POST() {
+    const user = await getFbUser();
+    if (!user) return FB_UNAUTHORIZED();
+    const account = await prisma.fbAccount.findUnique({ where: { userId: user.id }, select: { status: true, paused: true } });
+    if (account?.status !== "connected") return fbError(409, "Connect Facebook in Settings first.");
+    if (account.paused) return fbError(409, "The bot is paused. Resume it in Settings first.");
+    const existing = await activeJob(user.id, "sync_groups");
+    if (existing) return NextResponse.json({ job: toJobDto(existing) });
+    const job = await createUserJob(user.id, "sync_groups", {});
+    return NextResponse.json({ job: toJobDto(job) }, { status: 201 });
+}

@@ -11,7 +11,7 @@ import ExtensionPairing from "@/components/ExtensionPairing";
 import MetaPixel from "@/components/MetaPixel";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { touchUserActivity } from "@/lib/auth/activity";
-import { isAdminEmail } from "@/lib/auth/admin";
+import { canUseFbFeatures, isAdminEmail } from "@/lib/auth/admin";
 
 // Шрифты карточки лота на дашборде (components/VehicleCard.tsx): Plex Sans —
 // текст, Plex Mono — цифры и служебные подписи. Подключаются как CSS-переменные
@@ -71,6 +71,7 @@ export default async function LocaleLayout({
   const user = await getCurrentUser();
   if (user) await touchUserActivity(user.id);
   const isAdmin = isAdminEmail(user?.email);
+  const showFacebook = canUseFbFeatures(user?.email);
 
   return (
       <html lang={locale} className={`${plexSans.variable} ${plexMono.variable}`}>
@@ -78,7 +79,7 @@ export default async function LocaleLayout({
       <MetaPixel />
       <NextIntlClientProvider messages={messages}>
         <div className="app-shell">
-          <Sidebar isAdmin={isAdmin} />
+          <Sidebar isAdmin={isAdmin} showFacebook={showFacebook} />
           {user && <ExtensionPairing email={user.email} />}
           <div className="app-content">{children}</div>
         </div>

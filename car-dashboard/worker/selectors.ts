@@ -5,7 +5,16 @@
 export const URLS = {
     login: "https://www.facebook.com/login",
     home: "https://www.facebook.com/",
+    groupsJoins: "https://www.facebook.com/groups/joins/?nav_source=tab",
 } as const;
+
+// /groups/{slug} paths that are Facebook sections, not groups.
+export const GROUP_RESERVED_SLUGS = new Set([
+    "joins", "feed", "discover", "create", "notifications", "search", "your_groups", "explore", "browse", "category", "suggested", "invites", "pending", "manage", "insights",
+]);
+
+// Link texts on the "Your groups" page that are buttons, not group names.
+export const GROUP_LINK_NOISE = /^(view group|ver grupo|перейти в группу|открыть группу|see all|ver todo|все)$/i;
 
 // Session state: the c_user cookie is set only for a logged-in session.
 export const LOGGED_IN_COOKIE = "c_user";

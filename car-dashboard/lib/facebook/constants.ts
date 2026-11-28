@@ -34,3 +34,11 @@ export function fbPhotoPathPrefix(carId: string): string {
 }
 
 export type FbModuleStatus = "connected" | "needs_attention" | "paused" | "not_connected";
+
+// Groups (client-safe: no server imports here).
+export const GROUP_RELEVANCE = ["high", "medium", "low"] as const;
+export const GROUP_CATEGORIES = ["car_sales", "local_buy_sell", "auto_enthusiasts", "unrelated"] as const;
+export const GROUP_FREQUENCIES = ["daily", "every_2_days", "every_3_days", "weekly", "custom"] as const;
+export type GroupRelevance = (typeof GROUP_RELEVANCE)[number];
+export type GroupCategory = (typeof GROUP_CATEGORIES)[number];
+export type GroupFrequency = (typeof GROUP_FREQUENCIES)[number];

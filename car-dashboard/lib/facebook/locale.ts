@@ -1,11 +1,10 @@
-import { cookies } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 
-// The /facebook module lives outside app/[locale] (its own root layout, no
-// locale prefix in the URL). The language comes from the NEXT_LOCALE cookie
-// that the main app's language switcher sets; English by default.
+// The /facebook module lives under app/[locale] like the rest of the app; the
+// locale comes from the URL (/facebook, /ru/facebook, /es/facebook).
 export async function getFbLocale(): Promise<Locale> {
-    const value = (await cookies()).get("NEXT_LOCALE")?.value;
+    const value = await getLocale();
     return hasLocale(routing.locales, value) ? value : routing.defaultLocale;
 }

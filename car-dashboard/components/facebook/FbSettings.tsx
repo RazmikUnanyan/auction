@@ -1,9 +1,8 @@
 "use client";
 
+import { Link, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, Hand, KeyRound, Loader2, LogIn, PauseCircle, PlayCircle, ShieldCheck, Unplug } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
 import { FB_CONDITIONS } from "@/lib/facebook/constants";
@@ -182,7 +181,7 @@ export default function FbSettings({ initialAccount, initialJob }: { initialAcco
                                 </li>
                                 <li>
                                     <span>{t("nextGroups")}</span>
-                                    <span className="fbm-soon">{t("soon")}</span>
+                                    <Link href="/facebook/groups" className="btn btn-sm btn-outline">{t("nextGroupsAction")}</Link>
                                 </li>
                                 <li>
                                     <span>{t("nextPublish")}</span>
