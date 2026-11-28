@@ -206,10 +206,10 @@ export default function FbWorkspace({
 
     return (
         <div className="fbv">
-            <header className="fbv-head">
+            <header className="page-header fbv-page-header">
                 <div>
-                    <h1 className="fbv-title">{t("title")}</h1>
-                    <p className="fbv-sub">{connected ? t("subtitleConnected") : t("subtitle")}</p>
+                    <h1 className="page-title">{t("title")}</h1>
+                    <p className="page-subtitle">{connected ? t("subtitleConnected") : t("subtitle")}</p>
                 </div>
                 <button type="button" className="btn btn-outline btn-icon-only" onClick={() => setSettingsOpen(true)} aria-label={t("settings")} title={t("settings")}>
                     <Settings size={17} />
