@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useNow, useTranslations } from "next-intl";
 import { CircleAlert, Loader2, LogIn, Settings, X } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
 import type { FbCarDto, FbCarListItem } from "@/lib/facebook/cars";
@@ -50,6 +50,8 @@ export default function FbWorkspace({
     const t = useTranslations("facebook.workspace");
     const tJob = useTranslations("facebook.overview.jobTypes");
     const format = useFormatter();
+    // Explicit "now" for relative times (next-intl warns without one); ticks every minute.
+    const now = useNow({ updateInterval: 60_000 });
     const toast = useFbToast();
     const [account, setAccount] = useState(initialAccount);
     const [cars, setCars] = useState(initialCars);
@@ -295,7 +297,7 @@ export default function FbWorkspace({
                                                 {text}
                                                 {j.screenshotUrl && <> · <a className="fbm-link" href={j.screenshotUrl} target="_blank" rel="noreferrer">{t("screenshot")}</a></>}
                                             </span>
-                                            <time dateTime={when.toISOString()}>{format.relativeTime(when)}</time>
+                                            <time dateTime={when.toISOString()}>{format.relativeTime(when, now)}</time>
                                         </li>
                                     );
                                 })}

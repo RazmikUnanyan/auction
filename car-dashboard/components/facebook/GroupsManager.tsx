@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useNow, useTranslations } from "next-intl";
 import { ExternalLink, Loader2, RefreshCw, Search, Sparkles, Users } from "lucide-react";
 import type { FbGroupDto } from "@/lib/facebook/groups";
 import type { JobDto } from "@/lib/facebook/account";
@@ -36,6 +36,8 @@ export default function GroupsManager({
 }) {
     const t = useTranslations("facebook.groups");
     const format = useFormatter();
+    // Explicit "now" for relative times (next-intl warns without one); ticks every minute.
+    const now = useNow({ updateInterval: 60_000 });
     const toast = useFbToast();
     const [groups, setGroups] = useState(initialGroups);
     const [startedJob, setStartedJob] = useState<JobDto | null>(initialJob);
@@ -222,7 +224,7 @@ export default function GroupsManager({
                                             )}
                                         </td>
                                         <td className="fbv-muted-cell">
-                                            {g.lastPostedAt ? format.relativeTime(new Date(g.lastPostedAt)) : t("never")}
+                                            {g.lastPostedAt ? format.relativeTime(new Date(g.lastPostedAt), now) : t("never")}
                                             {g.lastResult === "pending_moderation" && <div className="fbv-faint">{t("result.pending_moderation")}</div>}
                                             {g.lastResult === "failed" && <div className="fbv-faint fbm-danger">{t("result.failed")}</div>}
                                         </td>

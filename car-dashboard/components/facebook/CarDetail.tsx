@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useNow, useTranslations } from "next-intl";
 import { ExternalLink, Pause, Play, Send, Tag, Trash2, X } from "lucide-react";
 import type { FbCarDto, FbPhotoDto } from "@/lib/facebook/cars";
 import type { FbCarStatus } from "@/lib/facebook/constants";
@@ -39,6 +39,8 @@ export default function CarDetail({
     const t = useTranslations("facebook.detail");
     const tStatus = useTranslations("facebook.carStatus");
     const format = useFormatter();
+    // Explicit "now" for relative times (next-intl warns without one); ticks every minute.
+    const now = useNow({ updateInterval: 60_000 });
     const toast = useFbToast();
     const router = useRouter();
     const [car, setCar] = useState(initialCar);
@@ -193,7 +195,7 @@ export default function CarDetail({
                                         {p.postUrl && <> · <a href={p.postUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("open")}</a></>}
                                         {p.screenshotUrl && <> · <a href={p.screenshotUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("col.screenshot")}</a></>}
                                     </span>
-                                    <time dateTime={p.postedAt}>{format.relativeTime(new Date(p.postedAt))}</time>
+                                    <time dateTime={p.postedAt}>{format.relativeTime(new Date(p.postedAt), now)}</time>
                                 </li>
                             ))}
                         </ul>
