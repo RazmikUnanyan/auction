@@ -23,3 +23,12 @@ export async function compressPhoto(file: Blob): Promise<{ blob: Blob; width: nu
         bitmap.close();
     }
 }
+
+export function blobToDataUrl(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error ?? new Error("Could not read the photo"));
+        reader.readAsDataURL(blob);
+    });
+}

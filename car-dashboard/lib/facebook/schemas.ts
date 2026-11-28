@@ -55,7 +55,7 @@ export const updateCarSchema = carFieldsSchema
     .strict();
 
 export const registerPhotoSchema = z.object({
-    url: z.string().url(),
+    dataUrl: z.string().startsWith("data:image/jpeg;base64,").max(6_000_000),
     width: z.number().int().min(0).max(20_000),
     height: z.number().int().min(0).max(20_000),
 });

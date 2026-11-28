@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { upload } from "@vercel/blob/client";
 import { ImagePlus, Star, Trash2 } from "lucide-react";
-import { compressPhoto } from "@/lib/facebook/client/compress";
+import { blobToDataUrl, compressPhoto } from "@/lib/facebook/client/compress";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
-import { FB_MAX_PHOTOS, fbPhotoPathPrefix } from "@/lib/facebook/constants";
+import { FB_MAX_PHOTOS } from "@/lib/facebook/constants";
 import type { FbPhotoDto } from "@/lib/facebook/cars";
 import { useFbToast } from "@/components/facebook/FbToast";
 
@@ -57,14 +56,8 @@ export default function PhotoManager({ carId, photos, onChange, capturePaste = t
                     return;
                 }
                 const { blob, width, height } = compressed;
-                const result = await upload(`${fbPhotoPathPrefix(carId)}${crypto.randomUUID()}.jpg`, blob, {
-                    access: "public",
-                    contentType: "image/jpeg",
-                    handleUploadUrl: "/api/facebook/upload",
-                    clientPayload: JSON.stringify({ carId }),
-                    onUploadProgress: ({ percentage }) => setP({ progress: Math.min(99, Math.round(percentage)) }),
-                });
-                const { photo } = await fbApi<{ photo: FbPhotoDto }>(`/cars/${carId}/photos`, { body: { url: result.url, width, height } });
+                const dataUrl = await blobToDataUrl(blob);
+                const { photo } = await fbApi<{ photo: FbPhotoDto }>(`/cars/${carId}/photos`, { body: { dataUrl, width, height } });
                 photosRef.current = [...photosRef.current, photo];
                 onChange(photosRef.current);
                 dropPending(key);
