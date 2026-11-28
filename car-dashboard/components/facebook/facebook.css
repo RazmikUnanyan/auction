@@ -258,3 +258,4 @@
 .fbm-savebar { position: sticky; bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--text, #0f172a); color: #fff; box-shadow: var(--shadow-md); font-size: 13.5px; animation: fbm-slide-up 0.16s ease-out; }
 .fbm-savebar .btn-ghost { color: #fff; }
 @keyframes fbm-slide-up { from { transform: translateY(8px); opacity: 0; } }
+.fbm-carnote { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }

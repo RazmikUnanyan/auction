@@ -1,3 +1,4 @@
+import { isCarGroup } from "@/lib/facebook/constants";
 import type { PrismaClient } from "@prisma/client";
 import { PAYLOAD_SCHEMAS, USER_TRIGGERED, isJobType, type JobType } from "@/lib/facebook/jobs";
 
@@ -27,6 +28,7 @@ export type GuardGroup = {
     windowEnd: number;
     maxPerDay: number;
     lastPostedAt: Date | null;
+    category: string | null;
 };
 
 export type GuardData = {
@@ -118,6 +120,7 @@ export function assertJobAllowed(job: GuardJob, data: GuardData, now: Date = new
             if (!group || group.id !== groupId || group.userId !== job.userId) return reject("Group not found.");
             if (group.status !== "active") return reject("You are no longer a member of this group.");
             if (!group.enabled) return reject("The group is disabled.");
+            if (!isCarGroup(group.category)) return reject("Only car-themed groups can receive posts.");
             if (data.excluded) return reject("This car is excluded from this group.");
             if (data.groupPostsToday >= group.maxPerDay) return reject("The daily post limit for this group is reached.");
 
@@ -152,7 +155,7 @@ export async function loadGuardData(db: PrismaClient, job: GuardJob, now: Date =
         groupId
             ? db.fbGroup.findFirst({
                   where: { id: groupId, userId: job.userId },
-                  select: { id: true, userId: true, enabled: true, status: true, frequency: true, daysOfWeek: true, windowStart: true, windowEnd: true, maxPerDay: true, lastPostedAt: true },
+                  select: { id: true, userId: true, enabled: true, status: true, frequency: true, daysOfWeek: true, windowStart: true, windowEnd: true, maxPerDay: true, lastPostedAt: true, category: true },
               })
             : null,
     ]);

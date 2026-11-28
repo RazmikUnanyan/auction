@@ -42,3 +42,9 @@ export const GROUP_FREQUENCIES = ["daily", "every_2_days", "every_3_days", "week
 export type GroupRelevance = (typeof GROUP_RELEVANCE)[number];
 export type GroupCategory = (typeof GROUP_CATEGORIES)[number];
 export type GroupFrequency = (typeof GROUP_FREQUENCIES)[number];
+
+// Only car-themed groups are shown and can receive posts.
+export const CAR_GROUP_CATEGORIES: readonly GroupCategory[] = ["car_sales", "auto_enthusiasts"];
+export function isCarGroup(category: string | null | undefined): boolean {
+    return (CAR_GROUP_CATEGORIES as readonly string[]).includes(category ?? "");
+}

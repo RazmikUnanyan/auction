@@ -19,7 +19,7 @@ const data = (over: Partial<GuardData> = {}): GuardData => ({
     car: { id: "car1", userId: USER, status: "listed", marketplaceUrl: "https://www.facebook.com/marketplace/item/123", marketplaceListingId: "123" },
     group: {
         id: "g1", userId: USER, enabled: true, status: "active", frequency: "every_3_days", daysOfWeek: [],
-        windowStart: 540, windowEnd: 1200, maxPerDay: 1, lastPostedAt: null,
+        windowStart: 540, windowEnd: 1200, maxPerDay: 1, lastPostedAt: null, category: "car_sales",
     },
     excluded: false,
     groupPostsToday: 0,
@@ -38,6 +38,10 @@ describe("assertJobAllowed — group_post", () => {
         expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, status: "left" } }), NOW))).toMatch(/no longer a member/);
         expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, userId: "user-b" } }), NOW))).toMatch(/Group not found/);
         expect(reason(assertJobAllowed(job(), data({ group: null }), NOW))).toMatch(/Group not found/);
+        for (const category of ["local_buy_sell", "unrelated", null]) {
+            expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, category } }), NOW))).toMatch(/car-themed/);
+        }
+        expect(assertJobAllowed(job(), data({ group: { ...data().group!, category: "auto_enthusiasts" } }), NOW).ok).toBe(true);
     });
 
     it("rejects a sold, paused, unlisted or foreign car", () => {

@@ -1139,7 +1139,7 @@
     },
     "groups": {
       "title": "Tus grupos de Facebook",
-      "intro": "El bot lee los grupos a los que ya perteneces: nunca se une ni sale de grupos. Activa los grupos donde compartir tus autos, define la frecuencia y haz clic en Guardar.",
+      "intro": "Aquí solo se muestran grupos sobre autos a los que ya perteneces: venta de autos y aficionados. El bot nunca se une ni sale de grupos. Activa los grupos donde compartir tus autos, define la frecuencia y haz clic en Guardar.",
       "sync": "Sincronizar grupos",
       "resync": "Sincronizar de nuevo",
       "synced": "Grupos sincronizados.",
@@ -1217,7 +1217,14 @@
       "discard": "Descartar",
       "save": "Guardar",
       "saved": "Ajustes de grupos guardados.",
-      "actionFailed": "Algo salió mal. Inténtalo de nuevo."
+      "actionFailed": "Algo salió mal. Inténtalo de nuevo.",
+      "carOnlyNote": "Solo se muestran grupos sobre autos",
+      "hiddenNonCar": "{count, plural, one {# grupo no relacionado con autos oculto} other {# grupos no relacionados con autos ocultos}}",
+      "notRatedYet": "{count, plural, one {# sin clasificar} other {# sin clasificar}}",
+      "ratingTitle": "Clasificando tus grupos",
+      "ratingText": "{count, plural, one {# grupo necesita clasificación} other {# grupos necesitan clasificación}} para saber cuáles son sobre autos.",
+      "noCarTitle": "No se encontraron grupos de autos",
+      "noCarText": "{count, plural, one {Tu # grupo no es sobre autos.} other {Ninguno de tus # grupos es sobre autos.}} Únete a grupos de venta de autos en Facebook y luego sincroniza de nuevo."
     }
   }
 }

@@ -1139,7 +1139,7 @@
     },
     "groups": {
       "title": "Your Facebook groups",
-      "intro": "The bot reads the groups you already belong to — it never joins or leaves groups. Turn on the groups where your cars should be shared, set how often, and click Save.",
+      "intro": "Only car-themed groups you already belong to are shown here — car sales and car enthusiasts. The bot never joins or leaves groups. Turn on the groups where your cars should be shared, set how often, and click Save.",
       "sync": "Sync groups",
       "resync": "Sync again",
       "synced": "Groups synced.",
@@ -1217,7 +1217,14 @@
       "discard": "Discard",
       "save": "Save",
       "saved": "Group settings saved.",
-      "actionFailed": "Something went wrong. Try again."
+      "actionFailed": "Something went wrong. Try again.",
+      "carOnlyNote": "Only car-themed groups are shown",
+      "hiddenNonCar": "{count, plural, one {# group not about cars hidden} other {# groups not about cars hidden}}",
+      "notRatedYet": "{count, plural, one {# not rated yet} other {# not rated yet}}",
+      "ratingTitle": "Rating your groups",
+      "ratingText": "{count, plural, one {# group needs a rating} other {# groups need a rating}} to see which ones are about cars.",
+      "noCarTitle": "No car groups found",
+      "noCarText": "{count, plural, one {Your # group isn't about cars.} other {None of your # groups are about cars.}} Join car sale groups on Facebook, then click Sync again."
     }
   }
 }

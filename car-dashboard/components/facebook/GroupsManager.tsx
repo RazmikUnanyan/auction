@@ -2,10 +2,10 @@
 
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ChevronDown, ChevronRight, ExternalLink, Loader2, RefreshCw, Search, Sparkles, Users } from "lucide-react";
+import { Car, ChevronDown, ChevronRight, ExternalLink, Loader2, RefreshCw, Search, Sparkles, Users } from "lucide-react";
 import type { FbGroupDto } from "@/lib/facebook/groups";
 import type { JobDto } from "@/lib/facebook/account";
-import { GROUP_CATEGORIES, GROUP_FREQUENCIES, type GroupFrequency } from "@/lib/facebook/constants";
+import { CAR_GROUP_CATEGORIES, GROUP_FREQUENCIES, isCarGroup, type GroupFrequency } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import { useFbToast } from "@/components/facebook/FbToast";
 import { useJobPolling } from "@/components/facebook/useJobPolling";
@@ -13,7 +13,7 @@ import { Link } from "@/i18n/navigation";
 
 type Settings = Pick<FbGroupDto, "enabled" | "frequency" | "daysOfWeek" | "windowStart" | "windowEnd" | "maxPerDay">;
 type Draft = Record<string, Partial<Settings>>;
-type RelFilter = "all" | "high" | "medium" | "low" | "unrated";
+type RelFilter = "all" | "high" | "medium" | "low";
 
 const DAYS = [1, 2, 3, 4, 5, 6, 0] as const; // Mon first
 const SETTING_KEYS = ["enabled", "frequency", "daysOfWeek", "windowStart", "windowEnd", "maxPerDay"] as const;
@@ -109,30 +109,33 @@ export default function GroupsManager({
         });
     }
 
-    const active = useMemo(() => groups.filter((g) => g.status === "active"), [groups]);
-    const leftCount = groups.length - active.length;
+    // Only car-themed groups are shown; the rest are counted in a note.
+    const carGroups = useMemo(() => groups.filter((g) => isCarGroup(g.category)), [groups]);
+    const active = useMemo(() => carGroups.filter((g) => g.status === "active"), [carGroups]);
+    const leftCount = carGroups.length - active.length;
+    const hiddenCount = useMemo(() => groups.filter((g) => g.status === "active" && g.category !== null && !isCarGroup(g.category)).length, [groups]);
+    const unrated = useMemo(() => groups.filter((g) => g.status === "active" && g.category === null).length, [groups]);
     const locations = useMemo(() => [...new Set(active.map((g) => g.location).filter((l): l is string => Boolean(l)))].sort(), [active]);
     const relCounts = useMemo(() => {
-        const m: Record<RelFilter, number> = { all: active.length, high: 0, medium: 0, low: 0, unrated: 0 };
-        for (const g of active) m[g.relevance ?? "unrated"]++;
+        const m: Record<RelFilter, number> = { all: active.length, high: 0, medium: 0, low: 0 };
+        for (const g of active) if (g.relevance) m[g.relevance]++;
         return m;
     }, [active]);
 
     const visible = useMemo(() => {
         const q = query.trim().toLowerCase();
-        return groups.filter(
+        return carGroups.filter(
             (g) =>
                 (showLeft || g.status === "active") &&
-                (rel === "all" || (g.relevance ?? "unrated") === rel) &&
+                (rel === "all" || g.relevance === rel) &&
                 (category === "all" || g.category === category) &&
                 (location === "all" || g.location === location) &&
                 (!q || g.name.toLowerCase().includes(q) || (g.location ?? "").toLowerCase().includes(q))
         );
-    }, [groups, query, rel, category, location, showLeft]);
+    }, [carGroups, query, rel, category, location, showLeft]);
 
     const dirtyCount = Object.keys(draft).length;
     const enabledCount = active.filter((g) => value(g).enabled).length;
-    const unrated = relCounts.unrated;
 
     function selectRecommended() {
         let n = 0;
@@ -204,12 +207,26 @@ export default function GroupsManager({
                 {classifying && <p className="fbm-muted fbm-small fbm-groups-job"><Sparkles size={14} /> {t("classifying")}</p>}
             </section>
 
-            {groups.length === 0 ? (
+            {(hiddenCount > 0 || unrated > 0) && carGroups.length > 0 && (
+                <p className="fbm-muted fbm-small fbm-carnote">
+                    <Car size={14} /> {t("carOnlyNote")}
+                    {hiddenCount > 0 && <> · {t("hiddenNonCar", { count: hiddenCount })}</>}
+                    {unrated > 0 && <> · {t("notRatedYet", { count: unrated })}</>}
+                </p>
+            )}
+
+            {carGroups.length === 0 ? (
                 <div className="card empty-state">
                     <Users size={32} className="empty-state-icon" />
-                    <div className="empty-state-title">{t("emptyTitle")}</div>
-                    <div className="empty-state-subtitle">{t("emptyText")}</div>
-                    {syncButton}
+                    <div className="empty-state-title">{groups.length === 0 ? t("emptyTitle") : unrated > 0 ? t("ratingTitle") : t("noCarTitle")}</div>
+                    <div className="empty-state-subtitle">
+                        {groups.length === 0 ? t("emptyText") : unrated > 0 ? t("ratingText", { count: unrated }) : t("noCarText", { count: hiddenCount })}
+                    </div>
+                    {groups.length > 0 && unrated > 0 ? (
+                        <button type="button" className="btn btn-primary" onClick={classify} disabled={classifying || syncing}>
+                            {classifying ? <Loader2 size={16} className="fbm-spin" /> : <Sparkles size={16} />} {t("classifyRest", { count: unrated })}
+                        </button>
+                    ) : syncButton}
                 </div>
             ) : (
                 <>
@@ -219,7 +236,7 @@ export default function GroupsManager({
                             <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} />
                         </div>
                         <div className="fbm-segment" role="tablist" aria-label={t("relevance")}>
-                            {(["all", "high", "medium", "low", "unrated"] as const).map((r) => (
+                            {(["all", "high", "medium", "low"] as const).map((r) => (
                                 <button key={r} type="button" role="tab" aria-selected={rel === r} className={"fbm-segment-item" + (rel === r ? " is-active" : "")} onClick={() => setRel(r)}>
                                     {r !== "all" && <span className={`fbm-dot fbm-dot--${r}`} aria-hidden />}
                                     {t(`rel.${r}`)}
@@ -229,7 +246,7 @@ export default function GroupsManager({
                         </div>
                         <select className="input fbm-sort" value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("category")}>
                             <option value="all">{t("allCategories")}</option>
-                            {GROUP_CATEGORIES.map((c) => <option key={c} value={c}>{t(`cat.${c}`)}</option>)}
+                            {CAR_GROUP_CATEGORIES.map((c) => <option key={c} value={c}>{t(`cat.${c}`)}</option>)}
                         </select>
                         {locations.length > 0 && (
                             <select className="input fbm-sort" value={location} onChange={(e) => setLocation(e.target.value)} aria-label={t("location")}>
