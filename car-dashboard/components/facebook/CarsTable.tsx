@@ -46,12 +46,13 @@ export default function CarsTable({
     return (
         <section className="fbv-panel" aria-label={t("panelLabel")}>
             <div className="fbv-toolbar">
-                <label className="fbv-search">
-                    <Search size={16} aria-hidden />
-                    <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} />
-                </label>
-                <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
-                    <Plus size={16} /> {t("add")}
+                <div className="inv-search fbv-inv-search">
+                    <Search size={15} className="inv-search-icon" aria-hidden />
+                    <input className="inv-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} />
+                </div>
+                <div className="inv-spacer" />
+                <button type="button" className="inv-analysis" onClick={() => setAdding(true)}>
+                    <Plus size={15} /> {t("add")}
                 </button>
             </div>
 
@@ -60,7 +61,7 @@ export default function CarsTable({
                     <CarFront size={28} aria-hidden />
                     <strong>{t("emptyTitle")}</strong>
                     <span>{t("emptyText")}</span>
-                    <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}><Plus size={16} /> {t("add")}</button>
+                    <button type="button" className="inv-analysis" onClick={() => setAdding(true)}><Plus size={15} /> {t("add")}</button>
                 </div>
             ) : (
                 <div className="fbv-table-wrap">

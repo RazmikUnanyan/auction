@@ -135,11 +135,11 @@ export default function GroupsManager({
                     )}
                 </div>
                 {recommended.length > 0 && (
-                    <button type="button" className="btn btn-primary" onClick={() => save(recommended.map((g) => ({ id: g.id, enabled: true })), t("recommendedOn", { count: recommended.length }))}>
+                    <button type="button" className="inv-analysis" onClick={() => save(recommended.map((g) => ({ id: g.id, enabled: true })), t("recommendedOn", { count: recommended.length }))}>
                         <Sparkles size={16} /> {t("turnOnRecommended", { count: recommended.length })}
                     </button>
                 )}
-                <button type="button" className="btn btn-outline" onClick={sync} disabled={syncing || !connected || paused} title={!connected ? t("connectFirst") : paused ? t("pausedHint") : undefined}>
+                <button type="button" className="inv-btn" onClick={sync} disabled={syncing || !connected || paused} title={!connected ? t("connectFirst") : paused ? t("pausedHint") : undefined}>
                     {syncing ? <Loader2 size={16} className="fbm-spin" /> : <RefreshCw size={16} />} {groups.length ? t("resync") : t("sync")}
                 </button>
             </div>
@@ -170,10 +170,10 @@ export default function GroupsManager({
                 <>
                     {(expanded || query) && carGroups.length > COLLAPSED && (
                         <div className="fbv-toolbar fbv-toolbar--tight">
-                            <label className="fbv-search">
-                                <Search size={16} aria-hidden />
-                                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} />
-                            </label>
+                            <div className="inv-search fbv-inv-search">
+                                <Search size={15} className="inv-search-icon" aria-hidden />
+                                <input className="inv-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} />
+                            </div>
                         </div>
                     )}
                     <div className="fbv-table-wrap">

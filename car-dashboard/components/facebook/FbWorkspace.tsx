@@ -206,14 +206,18 @@ export default function FbWorkspace({
 
     return (
         <div className="fbv">
-            <header className="page-header fbv-page-header">
-                <div>
-                    <h1 className="page-title">{t("title")}</h1>
-                    <p className="page-subtitle">{connected ? t("subtitleConnected") : t("subtitle")}</p>
+            <header className="inv-header fbv-inv-header">
+                <div className="inv-header-main">
+                    <h1 className="inv-title">
+                        {t("title")} <span className="inv-count">{cars.length}</span>
+                    </h1>
+                    <div className="inv-sync-msg">{connected ? t("subtitleConnected") : t("subtitle")}</div>
                 </div>
-                <button type="button" className="btn btn-outline btn-icon-only" onClick={() => setSettingsOpen(true)} aria-label={t("settings")} title={t("settings")}>
-                    <Settings size={17} />
-                </button>
+                <div className="inv-header-side">
+                    <button type="button" className="inv-btn" onClick={() => setSettingsOpen(true)}>
+                        <Settings size={15} /> {t("settings")}
+                    </button>
+                </div>
             </header>
 
             {problem && (
@@ -237,12 +241,12 @@ export default function FbWorkspace({
                         </div>
                     )}
 
-                    <div className="fbv-tabs" role="tablist" aria-label={t("sections")}>
-                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className="fbv-tab" onClick={() => selectTab("cars")}>
-                            {t("tabCars")} <span className="fbv-tab-count">{cars.length}</span>
+                    <div className="seg fbv-seg" role="tablist" aria-label={t("sections")}>
+                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className={"seg-btn" + (tab === "cars" ? " is-active" : "")} onClick={() => selectTab("cars")}>
+                            {t("tabCars")} <span className="seg-count">{cars.length}</span>
                         </button>
-                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className="fbv-tab" onClick={() => selectTab("groups")}>
-                            {t("tabGroups")} <span className="fbv-tab-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
+                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className={"seg-btn" + (tab === "groups" ? " is-active" : "")} onClick={() => selectTab("groups")}>
+                            {t("tabGroups")} <span className="seg-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
                         </button>
                     </div>
 

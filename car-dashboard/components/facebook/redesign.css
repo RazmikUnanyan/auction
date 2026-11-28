@@ -197,3 +197,40 @@
 }
 
 .fbv-page-header { margin-bottom: 0; }
+
+/* ---- Same look as the My Cars page: .inv palette, Manrope, warm background ---- */
+.fbm.inv {
+  --primary: var(--inv-accent);
+  --primary-hover: oklch(0.5 0.15 265);
+  --primary-soft: var(--inv-accent-soft);
+  --border: var(--inv-border);
+  --border-strong: var(--inv-input-border);
+  --text: var(--inv-text);
+  --text-muted: var(--inv-muted);
+  --surface-muted: #fafaf8;
+  --neutral-bg: #ecebe7;
+  --neutral-text: var(--inv-text-2);
+  --radius: 12px;
+  --shadow-sm: none;
+}
+.fbm.inv .fbv,
+.fbv-overlay,
+.fbm-drawer-overlay,
+.fbm-bot-modal { font-family: var(--inv-sans, var(--font-manrope), system-ui, sans-serif); color: var(--inv-text, #1c1c1a); }
+.fbm.inv .fbv-vin,
+.fbm.inv .fbm-mono { font-family: var(--inv-mono); }
+.fbv-inv-header { margin-bottom: 0; }
+.fbv-seg { align-self: flex-start; }
+.fbv-inv-search { flex: 1 1 240px; width: auto; max-width: 360px; }
+.fbm.inv .fbv-toolbar { padding: 12px 14px; }
+.fbm.inv .fbv-table thead tr { background: #fafaf8; }
+.fbm.inv .fbv-table th { font-weight: 500; color: var(--inv-muted); }
+.fbm.inv .fbv-table td { border-bottom-color: var(--inv-divider); }
+.fbm.inv .fbv-row:hover { background: #fafaf8; }
+.fbm.inv .fbv-panel,
+.fbm.inv .fbv-card { border-color: var(--inv-border); }
+.fbm.inv .fbv-foot { background: #fafaf8; }
+.fbm.inv .btn-primary { background: var(--inv-accent); }
+.fbm.inv .btn-primary:hover:not(:disabled) { background: oklch(0.5 0.15 265); }
+.fbm.inv .fbv-switch[aria-checked="true"] { background: var(--inv-accent); }
+.fbm.inv .fbm-bot-screen { background: #1c1c1a; }
