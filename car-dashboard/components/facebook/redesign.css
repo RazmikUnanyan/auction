@@ -235,11 +235,9 @@
 .fbx.inv .fbv-switch[aria-checked="true"] { background: var(--inv-accent); }
 .fbx.inv .fbx-bot-screen { background: #1c1c1a; }
 
-/* No shadows or panel backgrounds: content sits on the page background, like My Cars. */
+/* Blocks are white cards without shadows (like the My Cars table); the main
+   container itself has no background. */
 .fbx.inv .fbv-panel,
-.fbx.inv .fbv-card,
-.fbx.inv .fbv-foot,
-.fbx.inv .fbv-table thead tr,
-.fbx.inv .fbv-banner--info { background: transparent; box-shadow: none; }
-.fbx.inv .fbv-row:hover { background: rgba(0, 0, 0, 0.025); }
+.fbx.inv .fbv-card { background: #fff; box-shadow: none; }
+.fbx.inv .fbv-row:hover { background: #fafaf8; }
 .fbx.inv .seg-btn.is-active { box-shadow: none; }
