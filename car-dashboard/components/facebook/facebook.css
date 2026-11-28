@@ -177,3 +177,16 @@
 .fbm-skel-table { padding: 8px 12px; }
 .fbm-skel-row { display: flex; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .fbm-skel-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+/* ---------- Settings / jobs ---------- */
+.fbm-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fbm-banner--danger { background: var(--danger-bg); color: var(--danger-text); }
+.fbm-banner code { font-family: var(--font-plex-mono, ui-monospace, monospace); background: rgba(255, 255, 255, 0.6); padding: 1px 5px; border-radius: 4px; }
+.fbm-top-banner { margin-bottom: 16px; justify-content: space-between; }
+.fbm-privacy { display: flex; align-items: center; gap: 6px; margin: 8px 0 14px; }
+.fbm-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.fbm-job { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.fbm-job-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.fbm-progress--inline { position: static; width: 100%; max-width: 480px; height: 6px; background: var(--neutral-bg); }
+.fbm-prefs { margin-top: 12px; }
+.fbm-card-head > div { min-width: 0; }

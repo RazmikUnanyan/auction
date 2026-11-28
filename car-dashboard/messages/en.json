@@ -1061,6 +1061,66 @@
         "sold": "Marked as sold. Group posts stopped.",
         "paused": "Paused. No more group posts for this car."
       }
+    },
+    "banner": {
+      "checkpoint": "Facebook asked to verify your account. The bot stopped all jobs until you resolve it.",
+      "checkpointAction": "Open session to resolve",
+      "needsLogin": "Facebook logged you out. Connect again to keep publishing.",
+      "needsLoginAction": "Connect Facebook"
+    },
+    "settings": {
+      "accountTitle": "Facebook account",
+      "status": {
+        "connected": "Connected",
+        "checkpoint": "Verification needed",
+        "needs_login": "Logged out",
+        "not_connected": "Not connected"
+      },
+      "connect": "Connect Facebook",
+      "reconnect": "Reconnect",
+      "resolve": "Open session to resolve",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "Disconnect Facebook? The saved session is wiped and queued jobs are cancelled.",
+      "disconnected": "Facebook disconnected. The saved session was wiped.",
+      "connected": "Facebook connected.",
+      "connectFailed": "Couldn't connect Facebook. Try again.",
+      "actionFailed": "Something went wrong. Try again.",
+      "privacy": "You log in yourself in a browser window on the worker's computer. We never see or store your password — only the encrypted session.",
+      "checkpointBanner": "Facebook asked to confirm it's you. Click “Open session to resolve”, finish the check in the window, and the bot resumes.",
+      "needsLoginBanner": "Facebook logged you out. Connect again to keep publishing.",
+      "screenshot": "Screenshot",
+      "waiting": "Waiting for the bot…",
+      "workerDown": "The bot hasn't picked this up yet. Is the worker running? Start it with <code>npm run worker</code>.",
+      "cancel": "Cancel",
+      "lastAttempt": "Last attempt",
+      "pauseTitle": "Pause all",
+      "pauseHint": "Stops every bot action: publishing and group posts. Nothing is deleted.",
+      "pauseAll": "Pause all",
+      "resumeAll": "Resume",
+      "pausedToast": "All bot activity is paused.",
+      "resumedToast": "The bot is back to work.",
+      "prefsTitle": "Defaults",
+      "timezone": "Timezone",
+      "defaultZip": "Default ZIP",
+      "defaultCity": "Default city",
+      "defaultCondition": "Default condition",
+      "defaultFrequency": "Default group frequency",
+      "conditions": {
+        "excellent": "Excellent",
+        "very_good": "Very good",
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor"
+      },
+      "frequencies": {
+        "daily": "Daily",
+        "every_2_days": "Every 2 days",
+        "every_3_days": "Every 3 days",
+        "weekly": "Weekly"
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "prefsSaved": "Defaults saved."
     }
   }
 }

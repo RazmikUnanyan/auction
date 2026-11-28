@@ -76,24 +76,23 @@ to Marketplace and sharing listings to the groups you pick. It works even if the
 auction part of the app is never used.
 
 - **Code:** `app/[locale]/(facebook)/facebook/`, `app/api/facebook/`, `lib/facebook/`,
-  `components/facebook/`, and later `worker/`.
+  `components/facebook/`, `worker/`.
 - **Data:** Prisma models prefixed `Fb` and added by the migration
   `20261128120000_add_facebook_module`. The older `FbInquiry`, `FbPriceSnapshot`
   and `FbClickSnapshot` models belong to the auction flow, not to this module.
+- **Isolation:** the module has its own root layout (`app/(facebook)/layout.tsx`):
+  no app sidebar, extension pairing or Meta Pixel, and nothing in the auction
+  pages links to it. You open it directly at `/facebook`. `proxy.ts` skips
+  next-intl for `/facebook`, and the language comes from the `NEXT_LOCALE` cookie.
 - **Access:** only users with the FB role (`FB_FEATURES_EMAILS`, or the admin)
   can see the module. For everyone else it returns 404.
-- **Auction list hook:** the single change to the auction flow is
-  "Add to Facebook", a row action plus a bulk button for selected cars.
-  It copies the VIN, data and photos into an `FbCar`. Nothing stays linked
-  except `sourceAuctionCarId`. If the VIN is already in your list, it opens
-  that car instead of creating a copy.
 
 ### Status
 
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Schema, overview, cars (VIN decode + cache, photos, AI description), Add to Facebook | done |
-| 2 | Worker (Railway), job claiming, guards, Connect Facebook via noVNC | — |
+| 2 | Local worker, job claiming, guards + URL guard (tested), Connect Facebook, checkpoint handling | done (local; Railway/noVNC later) |
 | 3 | Sync groups, classification, groups page | — |
 | 4 | Publish to Marketplace | — |
 | 5 | Scheduler, group posts, queue, history | — |
@@ -130,3 +129,50 @@ npm run typecheck   # tsc --noEmit (next build ignores type errors, see next.con
 npm test            # vitest: lib/**/*.test.ts, worker/**/*.test.ts
 npm run lint
 ```
+
+### Run locally (all steps)
+
+1. **Environment.** Put these in `car-dashboard/.env.local`, which is gitignored
+   and read by both Next.js and the worker:
+   ```bash
+   vercel env pull .env.local --environment=production   # GEMINI_API_KEY, BLOB_READ_WRITE_TOKEN, ...
+   ```
+   Then add:
+   ```
+   FB_FEATURES_EMAILS=you@example.com    # your login email: opens /facebook
+   FB_SESSION_KEY=<64 hex chars>         # node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+   The worker uses `PRISMA_DATABASE_URL` when `DATABASE_URL` is not set.
+2. **Browser for the worker** (one time): `npx playwright install chromium`.
+3. **Two terminals.** Run `npm run dev` for the app and `npm run worker` for the bot.
+4. **Connect Facebook.** Open `http://localhost:3000/facebook/settings` and click
+   **Connect Facebook**. A Chromium window opens. Log in there yourself and pass
+   2FA if Facebook asks. The worker sees the logged-in cookie, saves the session
+   encrypted with AES-256-GCM, and closes the window. The status chip changes to
+   *Connected*.
+5. **Checkpoint.** If Facebook shows a checkpoint, 2FA, captcha or
+   "suspicious activity" screen during a job, the account changes to
+   *Verification needed* and all its jobs wait. Click
+   **Open session to resolve**: the same window opens with your session, you
+   finish the check, and the bot resumes. The bot never tries to bypass it.
+6. **Stop the worker** with Ctrl+C. A job that was running is marked failed with
+   "Retry it".
+
+Without `npm run worker`, a queued job stays queued, and after 15 s the UI shows
+"Is the worker running?".
+
+### Bot safety (worker/)
+
+- **Allowed jobs:** the whitelist lives in `lib/facebook/jobs.ts`.
+  `connect_account` is the local replacement for the noVNC login session: the
+  worker only opens the login page and reads cookies.
+- **Checks before the browser opens:** `worker/guards.ts`
+  (`assertJobAllowed`) checks ownership, car and group state, frequency,
+  daily limit, exclusions, the user trigger, account status and pause. A
+  failed check sets the job to `rejected` with a readable reason.
+- **URL guard:** `worker/urlGuard.ts` blocks main-frame navigations outside
+  the per-job allowlist at the network level.
+- **Retries:** only timeouts and network errors are retried (2 retries,
+  backoff). Checkpoints and guard violations are never retried.
+- **Tests:** `npm test` covers `worker/__tests__/guards.test.ts`,
+  `urlGuard.test.ts` and `crypto.test.ts`.

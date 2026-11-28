@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getFbUser } from "@/lib/facebook/auth";
@@ -16,7 +17,8 @@ export default async function FacebookLayout({ children }: { children: ReactNode
     const user = await getFbUser();
     if (!user) notFound();
     const t = await getTranslations({ locale: await getFbLocale(), namespace: "facebook" });
-    const { status, alert } = await getModuleStatus(user.id);
+    const { status, alert, accountStatus } = await getModuleStatus(user.id);
+    const banner = accountStatus === "checkpoint" ? "checkpoint" : status === "needs_attention" && accountStatus === "needs_login" ? "needsLogin" : null;
 
     return (
         <FbToastProvider>
@@ -29,6 +31,12 @@ export default async function FacebookLayout({ children }: { children: ReactNode
                     <span className="fbm-muted fbm-small">{user.email}</span>
                 </div>
                 <FbNav status={status} alert={alert} />
+                {banner && (
+                    <div className="fbm-banner fbm-banner--danger fbm-top-banner" role="alert">
+                        <span>{t(`banner.${banner}`)}</span>
+                        <Link href="/facebook/settings" className="btn btn-sm btn-primary">{t(`banner.${banner}Action`)}</Link>
+                    </div>
+                )}
                 {children}
             </main>
         </FbToastProvider>

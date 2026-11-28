@@ -11,7 +11,7 @@ const TABS = [
     { href: "/facebook/cars", key: "cars", ready: true },
     { href: "/facebook/groups", key: "groups", ready: false },
     { href: "/facebook/queue", key: "queue", ready: false },
-    { href: "/facebook/settings", key: "settings", ready: false },
+    { href: "/facebook/settings", key: "settings", ready: true },
 ] as const;
 
 export default function FbNav({ status, alert }: { status: FbModuleStatus; alert: boolean }) {

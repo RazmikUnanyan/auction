@@ -4,15 +4,21 @@ import type { FbModuleStatus } from "@/lib/facebook/constants";
 // Data for the module nav chip and the /facebook overview. One round of
 // cheap counts, all scoped by userId.
 
-export async function getModuleStatus(userId: string): Promise<{ status: FbModuleStatus; alert: boolean }> {
+export type ModuleStatus = { status: FbModuleStatus; alert: boolean; accountStatus: string | null };
+
+export async function getModuleStatus(userId: string): Promise<ModuleStatus> {
     const [account, failed] = await Promise.all([
-        prisma.fbAccount.findUnique({ where: { userId }, select: { status: true, paused: true } }),
+        prisma.fbAccount.findUnique({ where: { userId }, select: { status: true, paused: true, storageStateEnc: true, lastVerifiedAt: true } }),
         prisma.fbJob.count({ where: { userId, status: "failed", finishedAt: { gte: new Date(Date.now() - 7 * 86_400_000) } } }),
     ]);
-    if (!account || account.status === "needs_login") return { status: account ? "needs_attention" : "not_connected", alert: failed > 0 };
-    if (account.status === "checkpoint") return { status: "needs_attention", alert: true };
-    if (account.paused) return { status: "paused", alert: failed > 0 };
-    return { status: "connected", alert: failed > 0 };
+    const accountStatus = account?.status ?? null;
+    // An account row is created lazily (defaults); "needs_login" only needs
+    // attention if Facebook was connected before and the session expired.
+    const everConnected = Boolean(account?.storageStateEnc || account?.lastVerifiedAt);
+    if (!account || (account.status === "needs_login" && !everConnected)) return { status: "not_connected", alert: failed > 0, accountStatus };
+    if (account.status === "needs_login" || account.status === "checkpoint") return { status: "needs_attention", alert: true, accountStatus };
+    if (account.paused) return { status: "paused", alert: failed > 0, accountStatus };
+    return { status: "connected", alert: failed > 0, accountStatus };
 }
 
 export type OverviewData = {

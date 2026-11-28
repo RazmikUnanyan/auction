@@ -1061,6 +1061,66 @@
         "sold": "Marcado como vendido. Se detuvieron las publicaciones.",
         "paused": "En pausa. No habrá más publicaciones en grupos."
       }
+    },
+    "banner": {
+      "checkpoint": "Facebook pidió verificar tu cuenta. El bot detuvo todas las tareas hasta que lo resuelvas.",
+      "checkpointAction": "Abrir sesión para resolver",
+      "needsLogin": "Facebook cerró tu sesión. Conéctate de nuevo para seguir publicando.",
+      "needsLoginAction": "Conectar Facebook"
+    },
+    "settings": {
+      "accountTitle": "Cuenta de Facebook",
+      "status": {
+        "connected": "Conectada",
+        "checkpoint": "Requiere verificación",
+        "needs_login": "Sesión cerrada",
+        "not_connected": "Sin conectar"
+      },
+      "connect": "Conectar Facebook",
+      "reconnect": "Reconectar",
+      "resolve": "Abrir sesión para resolver",
+      "disconnect": "Desconectar",
+      "disconnectConfirm": "¿Desconectar Facebook? Se borra la sesión guardada y se cancelan las tareas en cola.",
+      "disconnected": "Facebook desconectado. La sesión guardada se borró.",
+      "connected": "Facebook conectado.",
+      "connectFailed": "No se pudo conectar Facebook. Inténtalo de nuevo.",
+      "actionFailed": "Algo salió mal. Inténtalo de nuevo.",
+      "privacy": "Inicias sesión tú mismo en una ventana del navegador en la computadora del bot. Nunca vemos ni guardamos tu contraseña, solo la sesión cifrada.",
+      "checkpointBanner": "Facebook pidió confirmar tu identidad. Haz clic en “Abrir sesión para resolver”, completa la verificación en la ventana y el bot continuará.",
+      "needsLoginBanner": "Facebook cerró tu sesión. Conéctate de nuevo para seguir publicando.",
+      "screenshot": "Captura",
+      "waiting": "Esperando al bot…",
+      "workerDown": "El bot aún no lo tomó. ¿Está en marcha el worker? Inícialo con <code>npm run worker</code>.",
+      "cancel": "Cancelar",
+      "lastAttempt": "Último intento",
+      "pauseTitle": "Pausar todo",
+      "pauseHint": "Detiene todas las acciones del bot: publicaciones y grupos. No se borra nada.",
+      "pauseAll": "Pausar todo",
+      "resumeAll": "Reanudar",
+      "pausedToast": "Toda la actividad del bot está en pausa.",
+      "resumedToast": "El bot volvió a trabajar.",
+      "prefsTitle": "Valores predeterminados",
+      "timezone": "Zona horaria",
+      "defaultZip": "Código postal predeterminado",
+      "defaultCity": "Ciudad predeterminada",
+      "defaultCondition": "Estado predeterminado",
+      "defaultFrequency": "Frecuencia de grupos predeterminada",
+      "conditions": {
+        "excellent": "Excelente",
+        "very_good": "Muy bueno",
+        "good": "Bueno",
+        "fair": "Regular",
+        "poor": "Malo"
+      },
+      "frequencies": {
+        "daily": "Diario",
+        "every_2_days": "Cada 2 días",
+        "every_3_days": "Cada 3 días",
+        "weekly": "Semanal"
+      },
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "prefsSaved": "Valores guardados."
     }
   }
 }

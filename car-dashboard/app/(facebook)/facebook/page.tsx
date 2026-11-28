@@ -7,7 +7,7 @@ import { getFbUser } from "@/lib/facebook/auth";
 import { getOverview } from "@/lib/facebook/overview";
 
 const STEPS = [
-    { key: "connect", href: "/facebook/settings", ready: false },
+    { key: "connect", href: "/facebook/settings", ready: true },
     { key: "sync", href: "/facebook/groups", ready: false },
     { key: "pick", href: "/facebook/groups", ready: false },
     { key: "addCar", href: "/facebook/cars?add=1", ready: true },
