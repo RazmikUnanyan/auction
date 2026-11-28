@@ -1,13 +1,13 @@
 "use client";
 
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowLeft, ExternalLink, Pause, Play, Send, Tag, Trash2 } from "lucide-react";
+import { ExternalLink, Pause, Play, Send, Tag, Trash2, X } from "lucide-react";
 import type { FbCarDto, FbPhotoDto } from "@/lib/facebook/cars";
 import type { FbCarStatus } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
-import CarStatusBadge, { carTitle } from "@/components/facebook/CarStatusBadge";
+import { carTitle } from "@/components/facebook/CarStatusBadge";
 import CarFields from "@/components/facebook/CarFields";
 import PhotoManager from "@/components/facebook/PhotoManager";
 import DescriptionEditor from "@/components/facebook/DescriptionEditor";
@@ -37,6 +37,7 @@ export default function CarDetail({
     onPublish,
 }: { initialCar: FbCarDto; posts: CarPostRow[]; groups: CarGroupRow[] } & DrawerProps) {
     const t = useTranslations("facebook.detail");
+    const tStatus = useTranslations("facebook.carStatus");
     const format = useFormatter();
     const toast = useFbToast();
     const router = useRouter();
@@ -101,111 +102,114 @@ export default function CarDetail({
         }
     }
 
+    const canPublish = !car.marketplaceUrl && car.status !== "sold";
     return (
-        <div className="fbm-stack">
-            <div className="fbm-detail-head">
-                {onClose ? (
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}><ArrowLeft size={14} /> {t("back")}</button>
-                ) : (
-                    <Link href="/facebook" className="btn btn-ghost btn-sm"><ArrowLeft size={14} /> {t("back")}</Link>
-                )}
-                <div className="fbm-detail-title">
-                    <h2 className="fbm-h1">{carTitle(car, true)}</h2>
-                    <CarStatusBadge status={car.status} />
-                    <span className="fbm-mono fbm-muted">{car.vin}</span>
-                </div>
-                <div className="fbm-detail-actions">
-                    {car.marketplaceUrl && (
-                        <a className="btn btn-sm btn-outline" href={car.marketplaceUrl} target="_blank" rel="noreferrer"><ExternalLink size={14} /> {t("openFacebook")}</a>
-                    )}
-                    {!car.marketplaceUrl && car.status !== "sold" && (
-                        <button type="button" className="btn btn-sm btn-primary" onClick={() => onPublish?.({ ...car, photos })} disabled={!onPublish}><Send size={14} /> {car.status === "publishing" ? t("publishing") : t("publish")}</button>
-                    )}
-                    {car.status === "listed" && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setStatus("paused")}><Pause size={14} /> {t("pause")}</button>}
-                    {car.status === "paused" && car.marketplaceUrl && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setStatus("listed")}><Play size={14} /> {t("resume")}</button>}
-                    {car.status !== "sold" && car.status !== "publishing" && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setStatus("sold")}><Tag size={14} /> {t("markSold")}</button>}
-                    {car.status === "sold" && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setStatus(car.marketplaceUrl ? "listed" : "draft")}>{t("unsell")}</button>}
-                    <button type="button" className="btn btn-sm btn-ghost fbm-danger" onClick={remove} disabled={car.status === "publishing"}><Trash2 size={14} /> {t("delete")}</button>
-                </div>
+        <>
+            <div className="fbv-drawer-head">
+                <h2 id="fbv-car-title">{t("drawerTitle")}</h2>
+                <button type="button" className="btn btn-ghost btn-sm btn-icon-only" onClick={onClose} aria-label={t("close")}><X size={18} /></button>
             </div>
-
-            <section className="card fbm-card">
+            <div className="fbv-drawer-body">
                 <PhotoManager carId={car.id} photos={photos} onChange={setPhotos} />
-            </section>
 
-            <div className="fbm-detail-grid">
-                <section className="card fbm-card">
-                    <CarFields values={values} onChange={setValues} disabled={saving} />
-                    <div className="fbm-save-bar">
-                        {dirty && <span className="fbm-muted">{t("unsaved")}</span>}
-                        <button type="button" className="btn btn-ghost btn-sm" disabled={!dirty || saving} onClick={() => setValues(saved)}>{t("revert")}</button>
-                        <button type="button" className="btn btn-primary btn-sm" disabled={!dirty || saving} onClick={saveFields}>{saving ? t("saving") : t("save")}</button>
+                <div>
+                    <div className="fbv-car-head">
+                        <div className="fbv-car-text">
+                            <div className="fbv-car-name">{carTitle(car, true)}</div>
+                            <div className="fbv-vin">{car.vin}</div>
+                        </div>
+                        <span className="fbv-status"><span className={`fbv-dot fbv-dot--${car.status}`} aria-hidden />{tStatus(car.status)}</span>
                     </div>
+                    <div className="fbm-detail-actions fbv-car-actions">
+                        {car.status === "listed" && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus("paused")}><Pause size={14} /> {t("pause")}</button>}
+                        {car.status === "paused" && car.marketplaceUrl && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus("listed")}><Play size={14} /> {t("resume")}</button>}
+                        {car.status !== "sold" && car.status !== "publishing" && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus("sold")}><Tag size={14} /> {t("markSold")}</button>}
+                        {car.status === "sold" && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus(car.marketplaceUrl ? "listed" : "draft")}>{t("unsell")}</button>}
+                        <button type="button" className="btn btn-sm btn-ghost fbm-danger" onClick={remove} disabled={car.status === "publishing"}><Trash2 size={14} /> {t("delete")}</button>
+                    </div>
+                </div>
+
+                <section>
+                    <CarFields values={values} onChange={setValues} disabled={saving} />
+                    {dirty && (
+                        <div className="fbm-save-bar">
+                            <span className="fbm-muted">{t("unsaved")}</span>
+                            <button type="button" className="btn btn-ghost btn-sm" disabled={saving} onClick={() => setValues(saved)}>{t("revert")}</button>
+                            <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={saveFields}>{saving ? t("saving") : t("save")}</button>
+                        </div>
+                    )}
                 </section>
 
-                <div className="fbm-stack">
-                    <section className="card fbm-card">
-                        <DescriptionEditor carId={car.id} initial={car.description ?? ""} hasAiText={Boolean(car.descriptionAi)} />
-                        {dirty && <p className="fbm-muted fbm-small">{t("saveBeforeGenerate")}</p>}
-                    </section>
+                <section>
+                    <DescriptionEditor carId={car.id} initial={car.description ?? ""} hasAiText={Boolean(car.descriptionAi)} />
+                    {dirty && <p className="fbm-muted fbm-small">{t("saveBeforeGenerate")}</p>}
+                </section>
 
-                    <section className="card fbm-card">
-                        <h3 className="fbm-h3">{t("marketplace")}</h3>
-                        {car.marketplaceUrl ? (
-                            <p>
-                                <CarStatusBadge status={car.status} />{" "}
-                                <a href={car.marketplaceUrl} target="_blank" rel="noreferrer" className="fbm-link">{car.marketplaceUrl}</a>
-                                {car.listedAt && <span className="fbm-muted"> · {format.dateTime(new Date(car.listedAt), { dateStyle: "medium" })}</span>}
-                            </p>
-                        ) : (
-                            <p className="fbm-muted">{t("notPublished")}</p>
-                        )}
-                    </section>
+                <div className="fbv-note">
+                    {t("marketplace")}:{" "}
+                    {car.marketplaceUrl ? (
+                        <>
+                            <a href={car.marketplaceUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("view")} <ExternalLink size={12} /></a>
+                            {car.listedAt && <> · {format.dateTime(new Date(car.listedAt), { dateStyle: "medium" })}</>}
+                        </>
+                    ) : (
+                        t("notPublished")
+                    )}
+                    {" · "}
+                    {t("postsCount", { count: posts.length })}
                 </div>
+
+                <section>
+                    <div className="fbv-section-title">{t("groups")}</div>
+                    <p className="fbm-muted fbm-small fbv-gap-b">{t("groupsHint")}</p>
+                    {groups.length === 0 ? (
+                        <p className="fbm-muted fbm-small">{t("groupsEmpty")}</p>
+                    ) : (
+                        <ul className="fbm-toggle-list">
+                            {groups.map((g) => (
+                                <li key={g.id}>
+                                    <label className="fbm-toggle">
+                                        <input type="checkbox" checked={!g.excluded} onChange={() => toggleGroup(g)} />
+                                        <span>{g.name}</span>
+                                    </label>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+
+                <section>
+                    <div className="fbv-section-title">{t("postHistory")}</div>
+                    {posts.length === 0 ? (
+                        <p className="fbm-muted fbm-small">{t("postHistoryEmpty")}</p>
+                    ) : (
+                        <ul className="fbv-activity">
+                            {posts.map((p) => (
+                                <li key={p.id}>
+                                    <span>
+                                        <a href={p.groupUrl} target="_blank" rel="noreferrer" className="fbm-link">{p.groupName}</a>
+                                        {" · "}
+                                        <span className={p.status === "failed" ? "fbm-danger" : undefined}>{t(`postStatus.${p.status}`)}</span>
+                                        {p.postUrl && <> · <a href={p.postUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("open")}</a></>}
+                                        {p.screenshotUrl && <> · <a href={p.screenshotUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("col.screenshot")}</a></>}
+                                    </span>
+                                    <time dateTime={p.postedAt}>{format.relativeTime(new Date(p.postedAt))}</time>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
             </div>
-
-            <section className="card fbm-card">
-                <h3 className="fbm-h3">{t("postHistory")}</h3>
-                {posts.length === 0 ? (
-                    <p className="fbm-muted fbm-empty-line">{t("postHistoryEmpty")}</p>
-                ) : (
-                    <div className="table-wrap">
-                        <table className="fbm-table">
-                            <thead><tr><th>{t("col.group")}</th><th>{t("col.status")}</th><th>{t("col.time")}</th><th>{t("col.link")}</th><th>{t("col.screenshot")}</th></tr></thead>
-                            <tbody>
-                                {posts.map((p) => (
-                                    <tr key={p.id}>
-                                        <td><a href={p.groupUrl} target="_blank" rel="noreferrer" className="fbm-link">{p.groupName}</a></td>
-                                        <td><span className={`fbm-status fbm-post--${p.status}`}>{t(`postStatus.${p.status}`)}</span></td>
-                                        <td className="fbm-small">{format.dateTime(new Date(p.postedAt), { dateStyle: "medium", timeStyle: "short" })}</td>
-                                        <td>{p.postUrl ? <a href={p.postUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("open")} <ExternalLink size={12} /></a> : "—"}</td>
-                                        <td>{p.screenshotUrl ? <a href={p.screenshotUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("view")}</a> : "—"}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </section>
-
-            <section className="card fbm-card">
-                <h3 className="fbm-h3">{t("groups")}</h3>
-                <p className="fbm-muted fbm-small">{t("groupsHint")}</p>
-                {groups.length === 0 ? (
-                    <p className="fbm-muted fbm-empty-line">{t("groupsEmpty")}</p>
-                ) : (
-                    <ul className="fbm-toggle-list">
-                        {groups.map((g) => (
-                            <li key={g.id}>
-                                <label className="fbm-toggle">
-                                    <input type="checkbox" checked={!g.excluded} onChange={() => toggleGroup(g)} />
-                                    <span>{g.name}</span>
-                                </label>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
-        </div>
+            <div className="fbv-drawer-foot">
+                <button type="button" className="btn btn-outline" onClick={onClose}>{t("close")}</button>
+                {car.marketplaceUrl ? (
+                    <a className="btn btn-primary" href={car.marketplaceUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} /> {t("openFacebook")}</a>
+                ) : canPublish ? (
+                    <button type="button" className="btn btn-primary" onClick={() => onPublish?.({ ...car, photos })} disabled={!onPublish}>
+                        <Send size={15} /> {car.status === "publishing" ? t("publishing") : t("publishCta")}
+                    </button>
+                ) : null}
+            </div>
+        </>
     );
 }

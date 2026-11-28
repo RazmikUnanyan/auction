@@ -257,12 +257,14 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
                             {FB_CONDITIONS.map((c) => <option key={c} value={c}>{t(`conditions.${c}`)}</option>)}
                         </select>
                     </label>
+                    {!compact && (
                     <label className="fbm-field">
                         <span className="field-label">{t("defaultFrequency")}</span>
                         <select className="input" value={prefs.defaultFrequency} onChange={(e) => setPrefs({ ...prefs, defaultFrequency: e.target.value })}>
                             {FREQUENCIES.map((f) => <option key={f} value={f}>{t(`frequencies.${f}`)}</option>)}
                         </select>
                     </label>
+                    )}
                 </div>
                 <div className="fbm-save-bar">
                     <button type="button" className="btn btn-primary btn-sm" onClick={savePrefs} disabled={busy === "prefs"}>{busy === "prefs" ? t("saving") : t("save")}</button>

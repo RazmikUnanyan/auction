@@ -947,7 +947,7 @@
       "paused": "Paused"
     },
     "cars": {
-      "search": "Search VIN, make, model",
+      "search": "Search by VIN, make or model",
       "statusFilter": "Filter by status",
       "all": "All",
       "status": {
@@ -995,7 +995,9 @@
         "sold": "Marked as sold. Group posts stopped.",
         "paused": "Paused. No more group posts for this car."
       },
-      "publishing": "Publishing…"
+      "publishing": "Publishing…",
+      "panelLabel": "Cars",
+      "addPrice": "Add price"
     },
     "detail": {
       "back": "All cars",
@@ -1043,7 +1045,11 @@
         "sold": "Marked as sold. Group posts stopped.",
         "paused": "Paused. No more group posts for this car."
       },
-      "publishing": "Publishing…"
+      "publishing": "Publishing…",
+      "drawerTitle": "Car",
+      "close": "Close",
+      "publishCta": "Publish…",
+      "postsCount": "{count, plural, =0 {Group posts: 0} one {Group posts: #} other {Group posts: #}}"
     },
     "banner": {
       "checkpoint": "Facebook asked to verify your account. The bot stopped all jobs until you resolve it.",
@@ -1170,7 +1176,8 @@
         "frequency": "Frequency",
         "lastPost": "Last post",
         "lastResult": "Result",
-        "settings": "Group settings"
+        "settings": "Group settings",
+        "match": "Match"
       },
       "enableGroup": "Post to {name}",
       "members": "{count, plural, one {# member} other {# members}}",
@@ -1205,11 +1212,27 @@
       "ratingTitle": "Rating your groups",
       "ratingText": "{count, plural, one {# group needs a rating} other {# groups need a rating}} to see which ones are about cars.",
       "noCarTitle": "No car groups found",
-      "noCarText": "{count, plural, one {Your # group isn't about cars.} other {None of your # groups are about cars.}} Join car sale groups on Facebook, then click Sync again."
+      "noCarText": "{count, plural, one {Your # group isn't about cars.} other {None of your # groups are about cars.}} Join car sale groups on Facebook, then click Sync again.",
+      "panelLabel": "Groups",
+      "introShort": "Car groups you already belong to. The bot never joins or leaves groups — it only shares your listing link in the ones you turn on.",
+      "turnOnRecommended": "Turn on {count} recommended",
+      "recommendedOn": "{count, plural, one {# group turned on.} other {# groups turned on.}}",
+      "never": "Never",
+      "change": "Change",
+      "showAll": "Show all {count} groups",
+      "showFewer": "Show fewer",
+      "frequencyNote": "{on} of {total} groups on · each car is shared to a group at most {frequency}.",
+      "freqNote": {
+        "daily": "once a day",
+        "every_2_days": "once every 2 days",
+        "every_3_days": "once every 3 days",
+        "weekly": "once a week",
+        "custom": "on the days you chose"
+      }
     },
     "workspace": {
       "title": "Facebook",
-      "subtitle": "Your cars, groups and the bot — all in one place.",
+      "subtitle": "Connect Facebook to publish cars and share them to groups.",
       "status": {
         "connected": "Connected",
         "paused": "Paused",
@@ -1242,8 +1265,8 @@
       },
       "stepAction": {
         "connect": "Connect",
-        "sync": "Go to groups",
-        "pick": "Go to groups",
+        "sync": "Open groups",
+        "pick": "Pick groups",
         "addCar": "Add car",
         "publish": "Publish"
       },
@@ -1253,7 +1276,7 @@
       "waitingBot": "Waiting for the bot…",
       "loginHere": "Log in to Facebook in the bot browser above.",
       "cancel": "Cancel",
-      "activity": "Activity",
+      "activity": "Recent activity",
       "activityEmpty": "Nothing yet. Bot actions show up here.",
       "screenshot": "Screenshot",
       "jobStatus": {
@@ -1263,24 +1286,46 @@
         "cancelled": "Cancelled",
         "queued": "Waiting",
         "running": "Running"
+      },
+      "subtitleConnected": "Signed in to your Facebook account · nothing is posted until you click Publish",
+      "sections": "Sections",
+      "tabCars": "Cars",
+      "tabGroups": "Groups",
+      "groupsOn": "{on} / {total} on",
+      "botColumn": "Bot",
+      "stepsDone": "{done} of {total} done.",
+      "stepNext": {
+        "connect": "Next: connect your Facebook account — you log in yourself, in the bot browser.",
+        "sync": "Next: sync the groups you already belong to.",
+        "pick": "Next: turn on the groups where your cars should be posted.",
+        "addCar": "Next: add your first car by VIN.",
+        "publish": "Next: publish a car to Marketplace."
       }
     },
     "bot": {
-      "title": "Bot browser",
+      "title": "Bot",
       "offline": "Bot is not running",
       "offlineHint": "Start the bot on this computer:",
       "idle": "Idle",
-      "idleHint": "The bot's screen shows up here while it works.",
+      "idleHint": "Live view appears here while the bot works",
       "working": "Working — view only",
       "yourTurn": "Your turn — click and type here",
       "clickToType": "Click to type",
       "interactiveHint": "Clicks, scrolling and typing go to the bot browser. Your password is sent to Facebook only and never stored.",
       "expand": "Enlarge",
       "collapse": "Back to panel",
-      "screenLabel": "Screen of the bot browser"
+      "screenLabel": "Screen of the bot browser",
+      "paused": "Paused",
+      "pause": "Pause",
+      "resume": "Resume",
+      "now": "Now",
+      "next": "Next",
+      "page": "Page",
+      "nothingRunning": "Nothing running",
+      "nothingNext": "No posts scheduled"
     },
     "publish": {
-      "title": "Publish to Marketplace",
+      "title": "Publish car",
       "close": "Close",
       "missing": "Fill in before publishing: {fields}.",
       "edit": "Edit car",
@@ -1295,7 +1340,7 @@
       "skipped": "left empty",
       "noDescription": "Generate or write a description first.",
       "hint": "The bot fills the Facebook form exactly like this and clicks Publish. If anything goes wrong before that, nothing is published. A retry first checks Your listings, so the car is never published twice.",
-      "confirm": "Confirm publish",
+      "confirm": "Start publishing",
       "waiting": "Waiting for the bot…",
       "canClose": "You can close this window — the bot keeps going, and Activity shows the result.",
       "done": "Published on Marketplace",
@@ -1329,7 +1374,37 @@
         "transmission": "Transmission",
         "cleanTitle": "Clean title",
         "description": "Description"
-      }
+      },
+      "noPrice": "No price yet",
+      "planTitle": "What the bot will do",
+      "planListing": "Create a Marketplace listing",
+      "planListingSub": "Title, price, photos and description from this car.",
+      "showFields": "Check all {count} fields",
+      "planGroups": "Share the link to {count, plural, one {# group} other {# groups}}",
+      "planGroupsSub": "Spread over the day, one group at a time.",
+      "planNoGroups": "No groups turned on yet",
+      "planNoGroupsSub": "The listing goes live; turn on groups to share it.",
+      "editGroups": "Edit groups",
+      "watchNote": "You can watch every step in the bot's live view and pause at any time.",
+      "cancel": "Cancel"
+    },
+    "groupPosting": {
+      "title": "Group posting",
+      "frequency": "Share each car to a group at most",
+      "freq": {
+        "daily": "Once a day",
+        "every_2_days": "Once every 2 days",
+        "every_3_days": "Once every 3 days",
+        "weekly": "Once a week"
+      },
+      "hours": "Post only between",
+      "from": "From",
+      "to": "To",
+      "invalidHours": "The end must be after the start.",
+      "hint": "Applies to all your groups, in your timezone. Each group gets at most one post per day.",
+      "save": "Save",
+      "saved": "Group posting settings saved.",
+      "failed": "Couldn't save. Try again."
     }
   }
 }

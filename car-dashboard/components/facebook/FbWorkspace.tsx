@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { CheckCircle2, Circle, CircleAlert, Loader2, LogIn, PauseCircle, PlayCircle, Settings, X } from "lucide-react";
+import { CircleAlert, Loader2, LogIn, Settings, X } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
-import type { FbCarListItem } from "@/lib/facebook/cars";
+import type { FbCarDto, FbCarListItem } from "@/lib/facebook/cars";
 import type { FbGroupDto } from "@/lib/facebook/groups";
 import type { CarDetailData } from "@/lib/facebook/carDetail";
 import { isCarGroup } from "@/lib/facebook/constants";
@@ -16,9 +16,14 @@ import GroupsManager from "@/components/facebook/GroupsManager";
 import FbSettings from "@/components/facebook/FbSettings";
 import BotBrowser from "@/components/facebook/BotBrowser";
 import PublishSheet from "@/components/facebook/PublishSheet";
-import type { FbCarDto } from "@/lib/facebook/cars";
+import GroupPostingSettings from "@/components/facebook/GroupPostingSettings";
+
+// The whole Facebook module on one page (redesign v2): Cars | Groups tabs on
+// the left, the bot (live view, now/next, recent activity) on the right, and
+// every detail in a 440 px drawer.
 
 type Defaults = { zip: string; city: string; condition: string };
+type Tab = "cars" | "groups";
 type StepKey = "connect" | "sync" | "pick" | "addCar" | "publish";
 
 function isActive(j: JobDto) {
@@ -50,12 +55,24 @@ export default function FbWorkspace({
     const [cars, setCars] = useState(initialCars);
     const [groupsSnapshot, setGroupsSnapshot] = useState(initialGroups);
     const [jobs, setJobs] = useState(initialJobs);
+    const [tab, setTab] = useState<Tab>("cars");
     const [adding, setAdding] = useState(false);
     const [carId, setCarId] = useState<string | null>(openCarId);
     const [carData, setCarData] = useState<CarDetailData | null>(null);
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
     const [busy, setBusy] = useState(false);
     const [publishCar, setPublishCar] = useState<FbCarDto | null>(null);
+
+    const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
+    const anyActive = activeJobs.length > 0;
+    const connectJob = activeJobs.find((j) => j.type === "connect_account") ?? null;
+    const runningJob = activeJobs.find((j) => j.status === "running") ?? null;
+    const nextJob = activeJobs.find((j) => j.status === "queued" && j.id !== runningJob?.id) ?? null;
+
+    const refreshAccount = useCallback(async () => {
+        const res = await fbApi<{ account: AccountDto }>("/account").catch(() => null);
+        if (res) setAccount(res.account);
+    }, []);
 
     // Reloads one car (after publish progress) into the list, the drawer and the sheet.
     const reloadCar = useCallback(async (id: string) => {
@@ -66,15 +83,6 @@ export default function FbWorkspace({
         setPublishCar((cur) => (cur && cur.id === id ? d.car : cur));
     }, []);
 
-    const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
-    const anyActive = activeJobs.length > 0;
-    const connectJob = activeJobs.find((j) => j.type === "connect_account") ?? null;
-
-    const refreshAccount = useCallback(async () => {
-        const res = await fbApi<{ account: AccountDto }>("/account").catch(() => null);
-        if (res) setAccount(res.account);
-    }, []);
-
     // Activity feed: every 3 s while the bot works, every 20 s otherwise.
     useEffect(() => {
         let stopped = false;
@@ -83,8 +91,7 @@ export default function FbWorkspace({
             if (!res || stopped) return;
             setJobs((prev) => {
                 const wasActive = new Set(prev.filter(isActive).map((j) => j.id));
-                const finished = res.jobs.filter((j) => wasActive.has(j.id) && !isActive(j));
-                for (const j of finished) {
+                for (const j of res.jobs.filter((x) => wasActive.has(x.id) && !isActive(x))) {
                     if (j.type === "connect_account") void refreshAccount();
                     if (j.type === "connect_account" && j.status === "succeeded") toast.show(t("connectedToast"));
                     if (j.status === "failed" || j.status === "rejected") toast.show(j.userMessage ?? t("jobFailed"), "error");
@@ -119,16 +126,22 @@ export default function FbWorkspace({
         setCarId(null);
         setCarData(null);
     }, []);
+    const closeSettings = useCallback(() => {
+        setSettingsOpen(false);
+        void refreshAccount();
+    }, [refreshAccount]);
+
+    // Escape closes the top-most drawer (the publish sheet handles its own).
     useEffect(() => {
-        if (!carId && !settingsOpen) return;
+        if ((!carId && !settingsOpen) || publishCar) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.key !== "Escape") return;
-            if (settingsOpen) setSettingsOpen(false);
+            if (settingsOpen) closeSettings();
             else closeCar();
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [carId, settingsOpen, closeCar]);
+    }, [carId, settingsOpen, publishCar, closeCar, closeSettings]);
 
     async function connect() {
         setBusy(true);
@@ -164,135 +177,128 @@ export default function FbWorkspace({
     }
 
     const connected = account.status === "connected";
-    const statusKey = connected ? (account.paused ? "paused" : "connected") : account.status === "checkpoint" ? "checkpoint" : account.everConnected ? "needs_login" : "not_connected";
+    const problem = account.status === "checkpoint" ? "checkpoint" : !connected && account.everConnected ? "needs_login" : null;
 
+    const carGroups = groupsSnapshot.filter((g) => g.status === "active" && isCarGroup(g.category));
+    const groupsOn = carGroups.filter((g) => g.enabled).length;
+    const firstUnpublished = cars.find((c) => !c.marketplaceUrl && c.status !== "sold") ?? null;
     const steps: { key: StepKey; done: boolean; action?: () => void }[] = [
         { key: "connect", done: connected, action: connect },
-        { key: "sync", done: groupsSnapshot.length > 0, action: () => document.getElementById("fbw-groups")?.scrollIntoView({ behavior: "smooth" }) },
-        { key: "pick", done: groupsSnapshot.some((g) => g.enabled && isCarGroup(g.category)), action: () => document.getElementById("fbw-groups")?.scrollIntoView({ behavior: "smooth" }) },
-        { key: "addCar", done: cars.length > 0, action: () => setAdding(true) },
-        {
-            key: "publish",
-            done: cars.some((c) => c.marketplaceUrl),
-            action: cars.some((c) => !c.marketplaceUrl && c.status !== "sold") ? () => setPublishCar(cars.find((c) => !c.marketplaceUrl && c.status !== "sold") ?? null) : undefined,
-        },
+        { key: "sync", done: groupsSnapshot.length > 0, action: () => setTab("groups") },
+        { key: "pick", done: groupsOn > 0, action: () => setTab("groups") },
+        { key: "addCar", done: cars.length > 0, action: () => { setTab("cars"); setAdding(true); } },
+        { key: "publish", done: cars.some((c) => c.marketplaceUrl), action: firstUnpublished ? () => setPublishCar(firstUnpublished) : undefined },
     ];
     const doneCount = steps.filter((s) => s.done).length;
     const nextStep = steps.find((s) => !s.done);
-    const runningJob = activeJobs.find((j) => j.status === "running") ?? activeJobs[0] ?? null;
 
     return (
-        <div className="fbw">
-            <header className="fbw-head">
+        <div className="fbv">
+            <header className="fbv-head">
                 <div>
-                    <h1 className="page-title">{t("title")}</h1>
-                    <p className="page-subtitle">{t("subtitle")}</p>
+                    <h1 className="fbv-title">{t("title")}</h1>
+                    <p className="fbv-sub">{connected ? t("subtitleConnected") : t("subtitle")}</p>
                 </div>
-                <div className="fbw-head-actions">
-                    <span className={`fbm-chip fbm-chip--${statusKey === "connected" ? "connected" : statusKey === "paused" ? "paused" : statusKey === "not_connected" ? "not_connected" : "needs_attention"}`}>
-                        {t(`status.${statusKey}`)}
-                    </span>
-                    {connected && (
-                        <button type="button" className={"btn btn-sm " + (account.paused ? "btn-primary" : "btn-outline")} onClick={togglePause} title={t("pauseHint")}>
-                            {account.paused ? <><PlayCircle size={15} /> {t("resume")}</> : <><PauseCircle size={15} /> {t("pause")}</>}
-                        </button>
-                    )}
-                    <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSettingsOpen(true)}>
-                        <Settings size={15} /> {t("settings")}
-                    </button>
-                </div>
+                <button type="button" className="btn btn-outline btn-icon-only" onClick={() => setSettingsOpen(true)} aria-label={t("settings")} title={t("settings")}>
+                    <Settings size={17} />
+                </button>
             </header>
 
-            {(statusKey === "checkpoint" || statusKey === "needs_login") && (
-                <div className="fbm-banner fbm-banner--danger" role="alert">
-                    <CircleAlert size={16} />
-                    <span>{t(statusKey === "checkpoint" ? "checkpointBanner" : "needsLoginBanner")}</span>
-                    <div className="fbm-spacer" />
+            {problem && (
+                <div className="fbv-banner fbv-banner--danger" role="alert">
+                    <CircleAlert size={16} aria-hidden />
+                    <span style={{ flex: 1, minWidth: 200 }}>{t(problem === "checkpoint" ? "checkpointBanner" : "needsLoginBanner")}</span>
                     <button type="button" className="btn btn-sm btn-primary" onClick={connect} disabled={busy || Boolean(connectJob)}>
-                        <LogIn size={14} /> {t(statusKey === "checkpoint" ? "resolve" : "reconnect")}
+                        <LogIn size={14} /> {t(problem === "checkpoint" ? "resolve" : "reconnect")}
                     </button>
                 </div>
             )}
 
-            {doneCount < steps.length && (
-                <ol className="fbw-steps" aria-label={t("stepsLabel", { done: doneCount, total: steps.length })}>
-                    {steps.map((s, i) => {
-                        const isNext = s === nextStep;
-                        return (
-                            <li key={s.key} className={"fbw-step" + (s.done ? " is-done" : "") + (isNext ? " is-next" : "")}>
-                                {s.done ? <CheckCircle2 size={18} className="fbw-step-icon" /> : <Circle size={18} className="fbw-step-icon" />}
-                                <div className="fbw-step-body">
-                                    <span className="fbw-step-title">{i + 1}. {t(`steps.${s.key}`)}</span>
-                                    {isNext && s.action && (
-                                        <button type="button" className="btn btn-sm btn-primary fbw-step-btn" onClick={s.action} disabled={busy || (s.key === "connect" && Boolean(connectJob))}>
-                                            {t(`stepAction.${s.key}`)}
-                                        </button>
-                                    )}
-                                    {isNext && !s.action && <span className="fbm-muted fbm-xs">{t("soon")}</span>}
-                                </div>
-                            </li>
-                        );
-                    })}
-                </ol>
-            )}
-
-            <div className="fbw-grid">
-                <div className="fbw-main">
-                    <section className="fbw-section" aria-labelledby="fbw-cars-title">
-                        <div className="fbw-section-head">
-                            <h2 id="fbw-cars-title" className="fbm-h2">{t("carsTitle")} <span className="fbm-count">{cars.length}</span></h2>
+            <div className="fbv-layout">
+                <div className="fbv-work">
+                    {nextStep && (
+                        <div className="fbv-setup">
+                            <svg className="fbv-setup-ring" viewBox="0 0 36 36" role="img" aria-label={t("stepsLabel", { done: doneCount, total: steps.length })}>
+                                <circle cx="18" cy="18" r="15" fill="none" stroke="#EEF0F3" strokeWidth="4" />
+                                <circle cx="18" cy="18" r="15" fill="none" stroke="#5B3FD6" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(doneCount / steps.length) * 94.2} 94.2`} transform="rotate(-90 18 18)" />
+                            </svg>
+                            <div className="fbv-setup-text">
+                                <strong>{t("stepsDone", { done: doneCount, total: steps.length })}</strong> {t(`stepNext.${nextStep.key}`)}
+                            </div>
+                            {nextStep.action && (
+                                <button type="button" className="btn btn-sm btn-primary" onClick={nextStep.action} disabled={busy || (nextStep.key === "connect" && Boolean(connectJob))}>
+                                    {t(`stepAction.${nextStep.key}`)}
+                                </button>
+                            )}
                         </div>
-                        <CarsTable cars={cars} setCars={setCars} defaults={defaults} adding={adding} setAdding={setAdding} onOpenCar={(id) => setCarId(id)} onPublish={(car) => setPublishCar(car)} />
-                    </section>
+                    )}
 
-                    <section className="fbw-section" id="fbw-groups">
+                    <div className="fbv-tabs" role="tablist" aria-label={t("sections")}>
+                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className="fbv-tab" onClick={() => setTab("cars")}>
+                            {t("tabCars")} <span className="fbv-tab-count">{cars.length}</span>
+                        </button>
+                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className="fbv-tab" onClick={() => setTab("groups")}>
+                            {t("tabGroups")} <span className="fbv-tab-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
+                        </button>
+                    </div>
+
+                    <div role="tabpanel" id="fbv-panel-cars" aria-labelledby="fbv-tab-cars" hidden={tab !== "cars"}>
+                        <CarsTable cars={cars} setCars={setCars} defaults={defaults} adding={adding} setAdding={setAdding} onOpenCar={(id) => setCarId(id)} />
+                    </div>
+                    <div role="tabpanel" id="fbv-panel-groups" aria-labelledby="fbv-tab-groups" hidden={tab !== "groups"}>
                         <GroupsManager
                             initialGroups={initialGroups}
                             initialJob={initialJobs.find((j) => j.type === "sync_groups" && isActive(j)) ?? null}
                             connected={connected}
                             paused={account.paused}
+                            frequency={account.defaultFrequency}
                             onGroupsChange={setGroupsSnapshot}
+                            onOpenSettings={() => setSettingsOpen(true)}
                         />
-                    </section>
+                    </div>
                 </div>
 
-                <aside className="fbw-rail">
-                    <BotBrowser statusText={runningJob?.progress?.message ?? null} />
-                    {!connected && !connectJob && (
-                        <button type="button" className="btn btn-primary fbw-connect" onClick={connect} disabled={busy}>
-                            {busy ? <Loader2 size={16} className="fbm-spin" /> : <LogIn size={16} />} {account.everConnected ? t("reconnect") : t("connect")}
-                        </button>
-                    )}
-                    {connectJob && (
-                        <div className="fbw-connecting">
-                            <Loader2 size={15} className="fbm-spin" />
-                            <span className="fbm-small">{connectJob.status === "queued" ? t("waitingBot") : t("loginHere")}</span>
-                            <div className="fbm-spacer" />
-                            <button type="button" className="btn btn-sm btn-ghost" onClick={() => cancelJob(connectJob)}>{t("cancel")}</button>
-                        </div>
-                    )}
+                <aside className="fbv-bot" aria-label={t("botColumn")}>
+                    <BotBrowser
+                        statusText={runningJob?.progress?.message ?? null}
+                        nextText={nextJob ? tJob(nextJob.type) : null}
+                        paused={connected ? account.paused : null}
+                        onTogglePause={togglePause}
+                    >
+                        {!connected && !connectJob && (
+                            <button type="button" className="btn btn-primary" onClick={connect} disabled={busy}>
+                                {busy ? <Loader2 size={16} className="fbm-spin" /> : <LogIn size={16} />} {account.everConnected ? t("reconnect") : t("connect")}
+                            </button>
+                        )}
+                        {connectJob && (
+                            <div className="fbv-note fbv-inline">
+                                <Loader2 size={15} className="fbm-spin" aria-hidden />
+                                <span style={{ flex: 1 }}>{connectJob.status === "queued" ? t("waitingBot") : t("loginHere")}</span>
+                                <button type="button" className="btn btn-sm btn-ghost" onClick={() => cancelJob(connectJob)}>{t("cancel")}</button>
+                            </div>
+                        )}
+                    </BotBrowser>
 
-                    <section className="card fbw-activity" aria-labelledby="fbw-activity-title">
-                        <h2 id="fbw-activity-title" className="fbm-h3">{t("activity")}</h2>
+                    <section className="fbv-card" aria-labelledby="fbv-activity-title">
+                        <strong id="fbv-activity-title">{t("activity")}</strong>
                         {jobs.length === 0 ? (
-                            <p className="fbm-muted fbm-small">{t("activityEmpty")}</p>
+                            <p className="fbv-muted-cell" style={{ margin: 0 }}>{t("activityEmpty")}</p>
                         ) : (
-                            <ul className="fbw-feed">
-                                {jobs.slice(0, 10).map((j) => (
-                                    <li key={j.id} className={`fbw-feed-item is-${j.status}`}>
-                                        <span className={`fbw-feed-dot fbw-feed-dot--${j.status}`} aria-hidden />
-                                        <div className="fbw-feed-body">
-                                            <div className="fbw-feed-row">
-                                                <strong>{tJob(j.type)}</strong>
-                                                <span className="fbm-muted fbm-xs">{format.relativeTime(new Date(j.finishedAt ?? j.startedAt ?? j.createdAt))}</span>
-                                            </div>
-                                            <div className="fbm-muted fbm-xs fbw-feed-msg">
-                                                {isActive(j) ? (j.progress?.message ?? t("waitingBot")) : (j.userMessage ?? t(`jobStatus.${j.status}`))}
-                                            </div>
-                                            {j.screenshotUrl && <a className="fbm-link fbm-xs" href={j.screenshotUrl} target="_blank" rel="noreferrer">{t("screenshot")}</a>}
-                                        </div>
-                                    </li>
-                                ))}
+                            <ul className="fbv-activity">
+                                {jobs.slice(0, 8).map((j) => {
+                                    const when = new Date(j.finishedAt ?? j.startedAt ?? j.createdAt);
+                                    const failed = j.status === "failed" || j.status === "rejected";
+                                    const text = isActive(j) ? `${tJob(j.type)} · ${j.progress?.message ?? t("waitingBot")}` : j.userMessage ? `${tJob(j.type)} · ${j.userMessage}` : `${tJob(j.type)} · ${t(`jobStatus.${j.status}`)}`;
+                                    return (
+                                        <li key={j.id}>
+                                            <span className={failed ? "is-error" : isActive(j) ? "is-running" : undefined}>
+                                                {text}
+                                                {j.screenshotUrl && <> · <a className="fbm-link" href={j.screenshotUrl} target="_blank" rel="noreferrer">{t("screenshot")}</a></>}
+                                            </span>
+                                            <time dateTime={when.toISOString()}>{format.relativeTime(when)}</time>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         )}
                     </section>
@@ -300,28 +306,27 @@ export default function FbWorkspace({
             </div>
 
             {carId && (
-                <div className="fbm-drawer-overlay" onMouseDown={(e) => e.target === e.currentTarget && closeCar()}>
-                    <aside className="fbm-drawer fbw-car-drawer" role="dialog" aria-modal="true" aria-label={t("carDrawer")}>
-                        <div className="fbm-drawer-body">
-                            {carData && carData.car.id === carId ? (
-                                <CarDetail
-                                    key={carId}
-                                    initialCar={carData.car}
-                                    posts={carData.posts}
-                                    groups={carData.groups}
-                                    onClose={closeCar}
-                                    onChanged={(car) => setCars((list) => list.map((c) => (c.id === car.id ? { ...c, ...car } : c)))}
-                                    onPublish={(car) => setPublishCar(car)}
-                                    onDeleted={(id) => {
-                                        setCars((list) => list.filter((c) => c.id !== id));
-                                        closeCar();
-                                    }}
-                                />
-                            ) : (
-                                <div className="fbw-loading"><Loader2 size={20} className="fbm-spin" /></div>
-                            )}
-                        </div>
-                    </aside>
+                <div className="fbv-overlay">
+                    <button type="button" className="fbv-overlay-bg" aria-label={t("close")} onClick={closeCar} />
+                    <div className="fbv-drawer fbv-drawer--wide" role="dialog" aria-modal="true" aria-labelledby="fbv-car-title">
+                        {carData && carData.car.id === carId ? (
+                            <CarDetail
+                                key={carId}
+                                initialCar={carData.car}
+                                posts={carData.posts}
+                                groups={carData.groups}
+                                onClose={closeCar}
+                                onChanged={(car) => setCars((list) => list.map((c) => (c.id === car.id ? { ...c, ...car } : c)))}
+                                onPublish={(car) => setPublishCar(car)}
+                                onDeleted={(id) => {
+                                    setCars((list) => list.filter((c) => c.id !== id));
+                                    closeCar();
+                                }}
+                            />
+                        ) : (
+                            <div className="fbw-loading"><Loader2 size={20} className="fbm-spin" /></div>
+                        )}
+                    </div>
                 </div>
             )}
 
@@ -330,27 +335,42 @@ export default function FbWorkspace({
                     car={publishCar}
                     connected={connected}
                     paused={account.paused}
+                    groupsOn={groupsOn}
                     onClose={() => setPublishCar(null)}
                     onEdit={() => {
                         const id = publishCar.id;
                         setPublishCar(null);
                         setCarId(id);
                     }}
+                    onEditGroups={() => {
+                        setPublishCar(null);
+                        closeCar();
+                        setTab("groups");
+                    }}
                     onPublished={(id) => void reloadCar(id)}
                 />
             )}
 
             {settingsOpen && (
-                <div className="fbm-drawer-overlay" onMouseDown={(e) => e.target === e.currentTarget && setSettingsOpen(false)}>
-                    <aside className="fbm-drawer fbw-settings-drawer" role="dialog" aria-modal="true" aria-labelledby="fbw-settings-title">
-                        <header className="fbm-drawer-head">
-                            <h2 id="fbw-settings-title" className="fbm-h2">{t("settings")}</h2>
-                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setSettingsOpen(false); void refreshAccount(); }} aria-label={t("close")}><X size={16} /></button>
-                        </header>
-                        <div className="fbm-drawer-body">
+                <div className="fbv-overlay">
+                    <button type="button" className="fbv-overlay-bg" aria-label={t("close")} onClick={closeSettings} />
+                    <div className="fbv-drawer" role="dialog" aria-modal="true" aria-labelledby="fbv-settings-title">
+                        <div className="fbv-drawer-head">
+                            <h2 id="fbv-settings-title">{t("settings")}</h2>
+                            <button type="button" className="btn btn-ghost btn-sm btn-icon-only" onClick={closeSettings} aria-label={t("close")}><X size={18} /></button>
+                        </div>
+                        <div className="fbv-drawer-body">
+                            <GroupPostingSettings
+                                groups={groupsSnapshot}
+                                frequency={account.defaultFrequency}
+                                onSaved={(groups, frequency) => {
+                                    setGroupsSnapshot(groups);
+                                    setAccount((a) => ({ ...a, defaultFrequency: frequency }));
+                                }}
+                            />
                             <FbSettings initialAccount={account} initialJob={connectJob} compact />
                         </div>
-                    </aside>
+                    </div>
                 </div>
             )}
         </div>

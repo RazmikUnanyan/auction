@@ -947,7 +947,7 @@
       "paused": "En pausa"
     },
     "cars": {
-      "search": "Buscar VIN, marca, modelo",
+      "search": "Buscar por VIN, marca o modelo",
       "statusFilter": "Filtrar por estado",
       "all": "Todos",
       "status": {
@@ -995,7 +995,9 @@
         "sold": "Marcado como vendido. Se detuvieron las publicaciones.",
         "paused": "En pausa. No habrá más publicaciones en grupos."
       },
-      "publishing": "Publicando…"
+      "publishing": "Publicando…",
+      "panelLabel": "Autos",
+      "addPrice": "Agregar precio"
     },
     "detail": {
       "back": "Todos los autos",
@@ -1043,7 +1045,11 @@
         "sold": "Marcado como vendido. Se detuvieron las publicaciones.",
         "paused": "En pausa. No habrá más publicaciones en grupos."
       },
-      "publishing": "Publicando…"
+      "publishing": "Publicando…",
+      "drawerTitle": "Auto",
+      "close": "Cerrar",
+      "publishCta": "Publicar…",
+      "postsCount": "{count, plural, =0 {Publicaciones en grupos: 0} one {Publicaciones en grupos: #} other {Publicaciones en grupos: #}}"
     },
     "banner": {
       "checkpoint": "Facebook pidió verificar tu cuenta. El bot detuvo todas las tareas hasta que lo resuelvas.",
@@ -1170,7 +1176,8 @@
         "frequency": "Frecuencia",
         "lastPost": "Última publicación",
         "lastResult": "Resultado",
-        "settings": "Ajustes del grupo"
+        "settings": "Ajustes del grupo",
+        "match": "Afinidad"
       },
       "enableGroup": "Publicar en {name}",
       "members": "{count, plural, one {# miembro} other {# miembros}}",
@@ -1205,11 +1212,27 @@
       "ratingTitle": "Clasificando tus grupos",
       "ratingText": "{count, plural, one {# grupo necesita clasificación} other {# grupos necesitan clasificación}} para saber cuáles son sobre autos.",
       "noCarTitle": "No se encontraron grupos de autos",
-      "noCarText": "{count, plural, one {Tu # grupo no es sobre autos.} other {Ninguno de tus # grupos es sobre autos.}} Únete a grupos de venta de autos en Facebook y luego sincroniza de nuevo."
+      "noCarText": "{count, plural, one {Tu # grupo no es sobre autos.} other {Ninguno de tus # grupos es sobre autos.}} Únete a grupos de venta de autos en Facebook y luego sincroniza de nuevo.",
+      "panelLabel": "Grupos",
+      "introShort": "Grupos de autos a los que ya perteneces. El bot nunca se une ni sale de grupos: solo comparte el enlace de tu anuncio en los que actives.",
+      "turnOnRecommended": "Activar {count} recomendados",
+      "recommendedOn": "{count, plural, one {# grupo activado.} other {# grupos activados.}}",
+      "never": "Nunca",
+      "change": "Cambiar",
+      "showAll": "Ver los {count} grupos",
+      "showFewer": "Ver menos",
+      "frequencyNote": "{on} de {total} grupos activos · cada auto se comparte en un grupo como máximo {frequency}.",
+      "freqNote": {
+        "daily": "una vez al día",
+        "every_2_days": "una vez cada 2 días",
+        "every_3_days": "una vez cada 3 días",
+        "weekly": "una vez por semana",
+        "custom": "en los días elegidos"
+      }
     },
     "workspace": {
       "title": "Facebook",
-      "subtitle": "Tus autos, grupos y el bot, todo en un lugar.",
+      "subtitle": "Conecta Facebook para publicar autos y compartirlos en grupos.",
       "status": {
         "connected": "Conectado",
         "paused": "En pausa",
@@ -1242,9 +1265,9 @@
       },
       "stepAction": {
         "connect": "Conectar",
-        "sync": "Ir a grupos",
-        "pick": "Ir a grupos",
-        "addCar": "Agregar",
+        "sync": "Abrir grupos",
+        "pick": "Elegir grupos",
+        "addCar": "Agregar auto",
         "publish": "Publicar"
       },
       "soon": "Próximamente",
@@ -1253,7 +1276,7 @@
       "waitingBot": "Esperando al bot…",
       "loginHere": "Inicia sesión en Facebook en el navegador del bot.",
       "cancel": "Cancelar",
-      "activity": "Actividad",
+      "activity": "Actividad reciente",
       "activityEmpty": "Nada aún. Aquí aparecen las acciones del bot.",
       "screenshot": "Captura",
       "jobStatus": {
@@ -1263,24 +1286,46 @@
         "cancelled": "Cancelado",
         "queued": "En espera",
         "running": "En curso"
+      },
+      "subtitleConnected": "Sesión iniciada en tu cuenta de Facebook · no se publica nada hasta que hagas clic en Publicar",
+      "sections": "Secciones",
+      "tabCars": "Autos",
+      "tabGroups": "Grupos",
+      "groupsOn": "{on} / {total} activos",
+      "botColumn": "Bot",
+      "stepsDone": "{done} de {total} listos.",
+      "stepNext": {
+        "connect": "Siguiente: conecta tu cuenta de Facebook; inicias sesión tú mismo en el navegador del bot.",
+        "sync": "Siguiente: sincroniza los grupos a los que ya perteneces.",
+        "pick": "Siguiente: activa los grupos donde publicar tus autos.",
+        "addCar": "Siguiente: agrega tu primer auto por VIN.",
+        "publish": "Siguiente: publica un auto en Marketplace."
       }
     },
     "bot": {
-      "title": "Navegador del bot",
+      "title": "Bot",
       "offline": "El bot no está en marcha",
       "offlineHint": "Inicia el bot en esta computadora:",
       "idle": "Inactivo",
-      "idleHint": "La pantalla del bot aparece aquí mientras trabaja.",
+      "idleHint": "La vista en vivo aparece aquí mientras el bot trabaja",
       "working": "Trabajando: solo vista",
       "yourTurn": "Tu turno: haz clic y escribe aquí",
       "clickToType": "Haz clic para escribir",
       "interactiveHint": "Los clics, el desplazamiento y lo que escribas van al navegador del bot. Tu contraseña solo va a Facebook y nunca se guarda.",
       "expand": "Ampliar",
       "collapse": "Volver al panel",
-      "screenLabel": "Pantalla del navegador del bot"
+      "screenLabel": "Pantalla del navegador del bot",
+      "paused": "En pausa",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "now": "Ahora",
+      "next": "Después",
+      "page": "Página",
+      "nothingRunning": "Nada en curso",
+      "nothingNext": "Sin publicaciones programadas"
     },
     "publish": {
-      "title": "Publicar en Marketplace",
+      "title": "Publicar auto",
       "close": "Cerrar",
       "missing": "Completa antes de publicar: {fields}.",
       "edit": "Editar auto",
@@ -1295,7 +1340,7 @@
       "skipped": "se deja vacío",
       "noDescription": "Primero genera o escribe una descripción.",
       "hint": "El bot completa el formulario de Facebook exactamente así y hace clic en Publicar. Si algo falla antes, no se publica nada. Un reintento primero revisa Tus anuncios, así el auto nunca se publica dos veces.",
-      "confirm": "Confirmar publicación",
+      "confirm": "Empezar a publicar",
       "waiting": "Esperando al bot…",
       "canClose": "Puedes cerrar esta ventana: el bot sigue y Actividad muestra el resultado.",
       "done": "Publicado en Marketplace",
@@ -1329,7 +1374,37 @@
         "transmission": "Transmisión",
         "cleanTitle": "Título limpio",
         "description": "Descripción"
-      }
+      },
+      "noPrice": "Sin precio",
+      "planTitle": "Lo que hará el bot",
+      "planListing": "Crear un anuncio en Marketplace",
+      "planListingSub": "Título, precio, fotos y descripción de este auto.",
+      "showFields": "Revisar los {count} campos",
+      "planGroups": "Compartir el enlace en {count, plural, one {# grupo} other {# grupos}}",
+      "planGroupsSub": "Repartido durante el día, un grupo a la vez.",
+      "planNoGroups": "Aún no hay grupos activos",
+      "planNoGroupsSub": "El anuncio se publica; activa grupos para compartirlo.",
+      "editGroups": "Editar grupos",
+      "watchNote": "Puedes ver cada paso en la vista en vivo del bot y pausar cuando quieras.",
+      "cancel": "Cancelar"
+    },
+    "groupPosting": {
+      "title": "Publicación en grupos",
+      "frequency": "Compartir cada auto en un grupo como máximo",
+      "freq": {
+        "daily": "Una vez al día",
+        "every_2_days": "Una vez cada 2 días",
+        "every_3_days": "Una vez cada 3 días",
+        "weekly": "Una vez por semana"
+      },
+      "hours": "Publicar solo entre",
+      "from": "Desde",
+      "to": "Hasta",
+      "invalidHours": "El fin debe ser posterior al inicio.",
+      "hint": "Se aplica a todos tus grupos, en tu zona horaria. Cada grupo recibe como máximo una publicación al día.",
+      "save": "Guardar",
+      "saved": "Ajustes de publicación guardados.",
+      "failed": "No se pudo guardar. Inténtalo de nuevo."
     }
   }
 }

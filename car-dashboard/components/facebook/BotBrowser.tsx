@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type WheelEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Expand, Keyboard, MonitorOff, MousePointerClick, Shrink } from "lucide-react";
+import { Expand, Keyboard, MonitorOff, MousePointerClick, PauseCircle, PlayCircle, Shrink } from "lucide-react";
 
 // The bot's browser, streamed from the worker into the app. Clicks and typing
 // are forwarded only while the worker marks the page interactive (logging in or
@@ -25,7 +25,20 @@ async function sendInput(body: unknown): Promise<string | null> {
     }
 }
 
-export default function BotBrowser({ statusText }: { statusText: string | null }) {
+export default function BotBrowser({
+    statusText,
+    nextText,
+    paused,
+    onTogglePause,
+    children,
+}: {
+    statusText: string | null;
+    nextText: string | null;
+    // null: no Pause button (Facebook not connected)
+    paused: boolean | null;
+    onTogglePause: () => void;
+    children?: React.ReactNode;
+}) {
     const t = useTranslations("facebook.bot");
     const [conn, setConn] = useState<Conn>("connecting");
     const [state, setState] = useState<LiveState>({ active: false, interactive: false, label: null, url: null });
@@ -149,8 +162,8 @@ export default function BotBrowser({ statusText }: { statusText: string | null }
         if (text) void sendInput({ type: "text", text }).then(report);
     }
 
-    const dot = conn === "offline" ? "off" : state.active ? (interactive ? "you" : "busy") : "idle";
-    const label = conn === "offline" ? t("offline") : !state.active ? t("idle") : interactive ? t("yourTurn") : t("working");
+    const dot = conn === "offline" ? "off" : state.active ? (interactive ? "you" : "busy") : paused ? "paused" : "idle";
+    const label = conn === "offline" ? t("offline") : !state.active ? (paused ? t("paused") : t("idle")) : interactive ? t("yourTurn") : t("working");
 
     const screen = (
         <div
@@ -185,38 +198,47 @@ export default function BotBrowser({ statusText }: { statusText: string | null }
     );
 
     return (
-        <section className="card fbm-bot" aria-labelledby="fbm-bot-title">
-            <div className="fbm-bot-head">
-                <span className={`fbm-bot-dot fbm-bot-dot--${dot}`} aria-hidden />
-                <div className="fbm-bot-title">
-                    <h2 id="fbm-bot-title" className="fbm-h3">{t("title")}</h2>
-                    <span className="fbm-muted fbm-xs">{label}</span>
+        <section className="fbv-card" aria-labelledby="fbm-bot-title">
+            <div className="fbv-card-head">
+                <div className="fbv-card-title">
+                    <span className={`fbv-dot fbv-dot--${dot}`} aria-hidden />
+                    <strong id="fbm-bot-title">{t("title")}</strong>
+                    <span>{label}</span>
                 </div>
-                <div className="fbm-spacer" />
-                {frame && (
-                    <button type="button" className="btn btn-sm btn-ghost" onClick={() => setExpanded(true)} aria-label={t("expand")} title={t("expand")}>
-                        <Expand size={15} />
-                    </button>
-                )}
+                <div className="fbv-inline">
+                    {frame && (
+                        <button type="button" className="btn btn-sm btn-ghost btn-icon-sm" onClick={() => setExpanded(true)} aria-label={t("expand")} title={t("expand")}>
+                            <Expand size={15} />
+                        </button>
+                    )}
+                    {paused !== null && (
+                        <button type="button" className="btn btn-sm btn-outline" onClick={onTogglePause}>
+                            {paused ? <><PlayCircle size={14} /> {t("resume")}</> : <><PauseCircle size={14} /> {t("pause")}</>}
+                        </button>
+                    )}
+                </div>
             </div>
             {!expanded && screen}
-            {state.active && statusText && <p className="fbm-bot-status fbm-small">{statusText}</p>}
             {interactive && (
                 <p className="fbm-bot-hint fbm-xs"><Keyboard size={13} /> {t("interactiveHint")}</p>
             )}
             {inputError && <p className="fbm-error fbm-xs">{inputError}</p>}
-            {state.url && <p className="fbm-muted fbm-xs fbm-bot-url" title={state.url}>{state.url.replace(/^https:\/\//, "")}</p>}
+            {children}
+            <dl className="fbv-kv">
+                <div><dt>{t("now")}</dt><dd>{state.active && statusText ? statusText : t("nothingRunning")}</dd></div>
+                <div><dt>{t("next")}</dt><dd>{nextText ?? t("nothingNext")}</dd></div>
+                {state.url && <div><dt>{t("page")}</dt><dd className="fbm-mono" title={state.url}>{state.url.replace(/^https:\/\/(www\.)?/, "")}</dd></div>}
+            </dl>
 
             {expanded && (
                 <div className="fbm-bot-modal" role="dialog" aria-modal="true" aria-label={t("title")} onMouseDown={(e) => e.target === e.currentTarget && setExpanded(false)}>
                     <div className="fbm-bot-modal-inner">
-                        <div className="fbm-bot-head">
-                            <span className={`fbm-bot-dot fbm-bot-dot--${dot}`} aria-hidden />
-                            <div className="fbm-bot-title">
-                                <span className="fbm-h3">{t("title")}</span>
-                                <span className="fbm-muted fbm-xs">{statusText ?? label}</span>
+                        <div className="fbv-card-head">
+                            <div className="fbv-card-title">
+                                <span className={`fbv-dot fbv-dot--${dot}`} aria-hidden />
+                                <strong>{t("title")}</strong>
+                                <span>{statusText ?? label}</span>
                             </div>
-                            <div className="fbm-spacer" />
                             <button type="button" className="btn btn-sm btn-outline" onClick={() => setExpanded(false)}><Shrink size={15} /> {t("collapse")}</button>
                         </div>
                         {screen}
