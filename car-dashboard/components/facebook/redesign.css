@@ -241,3 +241,4 @@
 .fbx.inv .fbv-card { background: #fff; box-shadow: none; }
 .fbx.inv .fbv-row:hover { background: #fafaf8; }
 .fbx.inv .seg-btn.is-active { box-shadow: none; }
+.fbv-posting { margin-top: 16px; }

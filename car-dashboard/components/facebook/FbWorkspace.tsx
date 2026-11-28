@@ -59,7 +59,7 @@ export default function FbWorkspace({
     const [groupsSnapshot, setGroupsSnapshot] = useState(initialGroups);
     const [jobs, setJobs] = useState(initialJobs);
     const [tab, setTab] = useState<Tab>(initialTab);
-    const [settingsSaving, setSettingsSaving] = useState(false);
+    const [postingSaving, setPostingSaving] = useState(false);
 
     // The tab lives in ?tab= so a reload or a shared link keeps it. History API
     // only: no server round trip.
@@ -261,8 +261,27 @@ export default function FbWorkspace({
                             paused={account.paused}
                             frequency={account.defaultFrequency}
                             onGroupsChange={setGroupsSnapshot}
-                            onOpenSettings={() => setSettingsOpen(true)}
+                            onOpenSettings={() => document.getElementById("fbv-posting")?.scrollIntoView({ behavior: "smooth", block: "center" })}
                         />
+                        <section className="fbv-card fbv-posting" id="fbv-posting">
+                            <GroupPostingSettings
+                                key={`${account.defaultFrequency}-${account.maxPostsPerDay}`}
+                                formId="fbv-posting-form"
+                                groups={groupsSnapshot}
+                                frequency={account.defaultFrequency}
+                                maxPostsPerDay={account.maxPostsPerDay}
+                                onBusyChange={setPostingSaving}
+                                onSaved={(groups, patch) => {
+                                    setGroupsSnapshot(groups);
+                                    setAccount((a) => ({ ...a, ...patch }));
+                                }}
+                            />
+                            <div>
+                                <button type="submit" form="fbv-posting-form" className="inv-analysis" disabled={postingSaving}>
+                                    {postingSaving && <Loader2 size={15} className="fbx-spin" />} {t("save")}
+                                </button>
+                            </div>
+                        </section>
                     </div>
                 </div>
 
@@ -368,25 +387,10 @@ export default function FbWorkspace({
                             <button type="button" className="btn btn-ghost btn-sm btn-icon-only" onClick={closeSettings} aria-label={t("close")}><X size={18} /></button>
                         </div>
                         <div className="fbv-drawer-body">
-                            <GroupPostingSettings
-                                formId="fbv-settings-form"
-                                groups={groupsSnapshot}
-                                frequency={account.defaultFrequency}
-                                maxPostsPerDay={account.maxPostsPerDay}
-                                onBusyChange={setSettingsSaving}
-                                onSaved={(groups, patch) => {
-                                    setGroupsSnapshot(groups);
-                                    setAccount((a) => ({ ...a, ...patch }));
-                                    closeSettings();
-                                }}
-                            />
                             <FbSettings initialAccount={account} initialJob={connectJob} compact />
                         </div>
                         <div className="fbv-drawer-foot">
-                            <button type="button" className="btn btn-outline" onClick={closeSettings}>{t("cancel")}</button>
-                            <button type="submit" form="fbv-settings-form" className="btn btn-primary" disabled={settingsSaving}>
-                                {settingsSaving && <Loader2 size={15} className="fbx-spin" />} {t("save")}
-                            </button>
+                            <button type="button" className="btn btn-outline" onClick={closeSettings}>{t("close")}</button>
                         </div>
                     </div>
                 </div>
