@@ -15,20 +15,20 @@ type Props = {
 export default function CarFields({ values, onChange, disabled, decodedKeys }: Props) {
     const t = useTranslations("facebook.fields");
     const set = (key: keyof CarFormValues) => (e: { target: { value: string } }) => onChange({ ...values, [key]: e.target.value });
-    const cls = (key: string) => "input" + (decodedKeys?.has(key) ? " fbm-decoded" : "");
+    const cls = (key: string) => "input" + (decodedKeys?.has(key) ? " fbx-decoded" : "");
 
     const text = (key: keyof CarFormValues, opts: { inputMode?: "numeric"; placeholder?: string; maxLength?: number } = {}) => (
-        <label className="fbm-field">
+        <label className="fbx-field">
             <span className="field-label">{t(key)}</span>
             <input className={cls(key)} value={values[key]} onChange={set(key)} disabled={disabled} inputMode={opts.inputMode} placeholder={opts.placeholder} maxLength={opts.maxLength} />
         </label>
     );
 
     return (
-        <div className="fbm-fields">
-            <fieldset className="fbm-fieldset">
-                <legend className="fbm-legend">{t("vehicle")}</legend>
-                <div className="fbm-field-grid">
+        <div className="fbx-fields">
+            <fieldset className="fbx-fieldset">
+                <legend className="fbx-legend">{t("vehicle")}</legend>
+                <div className="fbx-field-grid">
                     {text("year", { inputMode: "numeric", maxLength: 4 })}
                     {text("make")}
                     {text("model")}
@@ -41,21 +41,21 @@ export default function CarFields({ values, onChange, disabled, decodedKeys }: P
                 </div>
             </fieldset>
 
-            <fieldset className="fbm-fieldset">
-                <legend className="fbm-legend">{t("listing")}</legend>
-                <div className="fbm-field-grid">
+            <fieldset className="fbx-fieldset">
+                <legend className="fbx-legend">{t("listing")}</legend>
+                <div className="fbx-field-grid">
                     {text("price", { inputMode: "numeric", placeholder: "$" })}
                     {text("mileage", { inputMode: "numeric", placeholder: "mi" })}
                     {text("zip", { inputMode: "numeric", maxLength: 5 })}
                     {text("city")}
-                    <label className="fbm-field">
+                    <label className="fbx-field">
                         <span className="field-label">{t("condition")}</span>
                         <select className="input" value={values.condition} onChange={set("condition")} disabled={disabled}>
                             <option value="">—</option>
                             {FB_CONDITIONS.map((c) => <option key={c} value={c}>{t(`conditions.${c}`)}</option>)}
                         </select>
                     </label>
-                    <label className="fbm-field">
+                    <label className="fbx-field">
                         <span className="field-label">{t("titleStatus")}</span>
                         <select className="input" value={values.titleStatus} onChange={set("titleStatus")} disabled={disabled}>
                             <option value="">—</option>
@@ -63,7 +63,7 @@ export default function CarFields({ values, onChange, disabled, decodedKeys }: P
                         </select>
                     </label>
                     {(["exteriorColor", "interiorColor"] as const).map((key) => (
-                        <label key={key} className="fbm-field">
+                        <label key={key} className="fbx-field">
                             <span className="field-label">{t(key)}</span>
                             <select className="input" value={values[key]} onChange={set(key)} disabled={disabled}>
                                 <option value="">—</option>
@@ -72,7 +72,7 @@ export default function CarFields({ values, onChange, disabled, decodedKeys }: P
                         </label>
                     ))}
                 </div>
-                <label className="fbm-field fbm-field--wide">
+                <label className="fbx-field fbx-field--wide">
                     <span className="field-label">{t("notes")}</span>
                     <textarea className="input" rows={3} value={values.notes} onChange={set("notes")} disabled={disabled} placeholder={t("notesPlaceholder")} maxLength={2000} />
                 </label>

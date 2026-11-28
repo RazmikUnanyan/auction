@@ -134,7 +134,7 @@ export default function PublishSheet({
                                     const state = failedJob ? (i < currentIdx ? "done" : i === currentIdx ? "error" : "todo") : i < currentIdx || current === "done" ? "done" : i === currentIdx ? "now" : "todo";
                                     return (
                                         <li key={s} className={`fbp-step is-${state}`}>
-                                            <span className="fbp-step-icon">{state === "done" ? <Check size={13} /> : state === "now" ? <Loader2 size={13} className="fbm-spin" /> : state === "error" ? <X size={13} /> : i + 1}</span>
+                                            <span className="fbp-step-icon">{state === "done" ? <Check size={13} /> : state === "now" ? <Loader2 size={13} className="fbx-spin" /> : state === "error" ? <X size={13} /> : i + 1}</span>
                                             <span>{s === "photos" && state === "now" && job.progress?.message ? job.progress.message.replace(/…$/, "") : t(`steps.${s}`)}</span>
                                         </li>
                                     );
@@ -152,15 +152,15 @@ export default function PublishSheet({
                                     <Check size={18} aria-hidden />
                                     <div>
                                         <strong>{t("done")}</strong>
-                                        {job.userMessage && <div className="fbm-small">{job.userMessage}</div>}
+                                        {job.userMessage && <div className="fbx-small">{job.userMessage}</div>}
                                     </div>
                                 </div>
                             )}
                             {(job.status === "failed" || job.status === "rejected") && (
                                 <div className="fbp-result is-error">
                                     <CircleAlert size={18} aria-hidden />
-                                    <div className="fbm-small">{job.userMessage ?? t("failed")}</div>
-                                    {job.screenshotUrl && <a className="fbm-link fbm-small" href={job.screenshotUrl} target="_blank" rel="noreferrer">{t("screenshot")}</a>}
+                                    <div className="fbx-small">{job.userMessage ?? t("failed")}</div>
+                                    {job.screenshotUrl && <a className="fbx-link fbx-small" href={job.screenshotUrl} target="_blank" rel="noreferrer">{t("screenshot")}</a>}
                                 </div>
                             )}
                         </section>
@@ -177,7 +177,7 @@ export default function PublishSheet({
                                                 {missing.length ? t("missing", { fields: missing.map((f) => t(`field.${f.key}`)).join(", ") }) : t("planListingSub")}
                                             </div>
                                             {missing.length > 0 && (
-                                                <button type="button" className="fbv-linkbtn fbm-small" onClick={onEdit}><Pencil size={12} /> {t("edit")}</button>
+                                                <button type="button" className="fbv-linkbtn fbx-small" onClick={onEdit}><Pencil size={12} /> {t("edit")}</button>
                                             )}
                                             <details className="fbv-details">
                                                 <summary>{t("showFields", { count: fields.length - 1 })}</summary>
@@ -192,7 +192,7 @@ export default function PublishSheet({
                                                         ))}
                                                     </ol>
                                                 ) : (
-                                                    <p className="fbm-error fbm-small">{t("noPhotos")}</p>
+                                                    <p className="fbx-error fbx-small">{t("noPhotos")}</p>
                                                 )}
                                                 <dl className="fbp-fields" style={{ marginTop: 10 }}>
                                                     {fields.filter((f) => f.key !== "photos" && f.key !== "description").map((f) => (
@@ -202,7 +202,7 @@ export default function PublishSheet({
                                                         </div>
                                                     ))}
                                                 </dl>
-                                                {car.description ? <p className="fbp-desc" style={{ marginTop: 10 }}>{car.description}</p> : <p className="fbm-error fbm-small">{t("noDescription")}</p>}
+                                                {car.description ? <p className="fbp-desc" style={{ marginTop: 10 }}>{car.description}</p> : <p className="fbx-error fbx-small">{t("noDescription")}</p>}
                                             </details>
                                         </div>
                                     </li>
@@ -240,7 +240,7 @@ export default function PublishSheet({
                         <>
                             <button type="button" className="btn btn-outline" onClick={onClose}>{t("cancel")}</button>
                             <button type="button" className="btn btn-primary" onClick={confirm} disabled={blocked || starting}>
-                                {starting ? <Loader2 size={16} className="fbm-spin" /> : <Send size={16} />} {t("confirm")}
+                                {starting ? <Loader2 size={16} className="fbx-spin" /> : <Send size={16} />} {t("confirm")}
                             </button>
                         </>
                     )}

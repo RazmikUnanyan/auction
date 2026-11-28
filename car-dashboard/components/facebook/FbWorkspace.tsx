@@ -275,12 +275,12 @@ export default function FbWorkspace({
                     >
                         {!connected && !connectJob && (
                             <button type="button" className="btn btn-primary" onClick={connect} disabled={busy}>
-                                {busy ? <Loader2 size={16} className="fbm-spin" /> : <LogIn size={16} />} {account.everConnected ? t("reconnect") : t("connect")}
+                                {busy ? <Loader2 size={16} className="fbx-spin" /> : <LogIn size={16} />} {account.everConnected ? t("reconnect") : t("connect")}
                             </button>
                         )}
                         {connectJob && (
                             <div className="fbv-note fbv-inline">
-                                <Loader2 size={15} className="fbm-spin" aria-hidden />
+                                <Loader2 size={15} className="fbx-spin" aria-hidden />
                                 <span style={{ flex: 1 }}>{connectJob.status === "queued" ? t("waitingBot") : t("loginHere")}</span>
                                 <button type="button" className="btn btn-sm btn-ghost" onClick={() => cancelJob(connectJob)}>{t("cancel")}</button>
                             </div>
@@ -301,7 +301,7 @@ export default function FbWorkspace({
                                         <li key={j.id}>
                                             <span className={failed ? "is-error" : isActive(j) ? "is-running" : undefined}>
                                                 {text}
-                                                {j.screenshotUrl && <> · <a className="fbm-link" href={j.screenshotUrl} target="_blank" rel="noreferrer">{t("screenshot")}</a></>}
+                                                {j.screenshotUrl && <> · <a className="fbx-link" href={j.screenshotUrl} target="_blank" rel="noreferrer">{t("screenshot")}</a></>}
                                             </span>
                                             <time dateTime={when.toISOString()}>{format.relativeTime(when, now)}</time>
                                         </li>
@@ -332,7 +332,7 @@ export default function FbWorkspace({
                                 }}
                             />
                         ) : (
-                            <div className="fbw-loading"><Loader2 size={20} className="fbm-spin" /></div>
+                            <div className="fbw-loading"><Loader2 size={20} className="fbx-spin" /></div>
                         )}
                     </div>
                 </div>
@@ -385,7 +385,7 @@ export default function FbWorkspace({
                         <div className="fbv-drawer-foot">
                             <button type="button" className="btn btn-outline" onClick={closeSettings}>{t("cancel")}</button>
                             <button type="submit" form="fbv-settings-form" className="btn btn-primary" disabled={settingsSaving}>
-                                {settingsSaving && <Loader2 size={15} className="fbm-spin" />} {t("save")}
+                                {settingsSaving && <Loader2 size={15} className="fbx-spin" />} {t("save")}
                             </button>
                         </div>
                     </div>

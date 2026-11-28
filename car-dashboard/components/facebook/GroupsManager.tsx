@@ -140,7 +140,7 @@ export default function GroupsManager({
                     </button>
                 )}
                 <button type="button" className="inv-btn" onClick={sync} disabled={syncing || !connected || paused} title={!connected ? t("connectFirst") : paused ? t("pausedHint") : undefined}>
-                    {syncing ? <Loader2 size={16} className="fbm-spin" /> : <RefreshCw size={16} />} {groups.length ? t("resync") : t("sync")}
+                    {syncing ? <Loader2 size={16} className="fbx-spin" /> : <RefreshCw size={16} />} {groups.length ? t("resync") : t("sync")}
                 </button>
             </div>
 
@@ -225,7 +225,7 @@ export default function GroupsManager({
                                         <td className="fbv-muted-cell fbv-td-last">
                                             {g.lastPostedAt ? format.relativeTime(new Date(g.lastPostedAt), now) : t("never")}
                                             {g.lastResult === "pending_moderation" && <div className="fbv-faint">{t("result.pending_moderation")}</div>}
-                                            {g.lastResult === "failed" && <div className="fbv-faint fbm-danger">{t("result.failed")}</div>}
+                                            {g.lastResult === "failed" && <div className="fbv-faint fbx-danger">{t("result.failed")}</div>}
                                         </td>
                                     </tr>
                                 ))}

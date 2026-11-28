@@ -136,45 +136,45 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
     const connectLabel = statusKey === "checkpoint" ? t("resolve") : statusKey === "connected" ? t("reconnect") : t("connect");
 
     return (
-        <div className="fbm-stack">
-            <section className="card fbm-card">
-                <div className="fbm-card-head">
-                    <h2 className="fbm-h2">{t("accountTitle")}</h2>
-                    <span className={`fbm-chip fbm-chip--${statusKey === "connected" ? "connected" : statusKey === "not_connected" ? "not_connected" : "needs_attention"}`}>
+        <div className="fbx-stack">
+            <section className="card fbx-card">
+                <div className="fbx-card-head">
+                    <h2 className="fbx-h2">{t("accountTitle")}</h2>
+                    <span className={`fbx-chip fbx-chip--${statusKey === "connected" ? "connected" : statusKey === "not_connected" ? "not_connected" : "needs_attention"}`}>
                         {t(`status.${statusKey}`)}
                     </span>
                 </div>
 
                 {statusKey === "checkpoint" && (
-                    <div className="fbm-banner fbm-banner--danger">
+                    <div className="fbx-banner fbx-banner--danger">
                         <CircleAlert size={16} />
                         <span>{t("checkpointBanner")}</span>
-                        {account.checkpointShotUrl && <a href={account.checkpointShotUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("screenshot")}</a>}
+                        {account.checkpointShotUrl && <a href={account.checkpointShotUrl} target="_blank" rel="noreferrer" className="fbx-link">{t("screenshot")}</a>}
                     </div>
                 )}
-                {statusKey === "needs_login" && <p className="fbm-banner fbm-banner--warn">{t("needsLoginBanner")}</p>}
+                {statusKey === "needs_login" && <p className="fbx-banner fbx-banner--warn">{t("needsLoginBanner")}</p>}
 
                 {statusKey === "connected" && !jobActive && (
-                    <div className="fbm-connected">
-                        <div className="fbm-connected-head">
-                            <CheckCircle2 size={22} className="fbm-ok" />
+                    <div className="fbx-connected">
+                        <div className="fbx-connected-head">
+                            <CheckCircle2 size={22} className="fbx-ok" />
                             <div>
-                                <div className="fbm-connected-title">{t("connectedTitle")}</div>
+                                <div className="fbx-connected-title">{t("connectedTitle")}</div>
                                 {account.lastVerifiedAt && (
-                                    <div className="fbm-muted fbm-small">
+                                    <div className="fbx-muted fbx-small">
                                         {t("lastChecked", { when: format.dateTime(new Date(account.lastVerifiedAt), { dateStyle: "medium", timeStyle: "short", timeZone: account.timezone }) })}
                                     </div>
                                 )}
                             </div>
                         </div>
-                        <ul className="fbm-facts">
+                        <ul className="fbx-facts">
                             <li><KeyRound size={14} /> {t("factSession")}</li>
                             <li><Hand size={14} /> {t("factWhitelist")}</li>
                             <li>{account.paused ? <PauseCircle size={14} /> : <PlayCircle size={14} />} {account.paused ? t("factPaused") : t("factActive")}</li>
                         </ul>
-                        {!compact && <div className="fbm-next">
-                            <div className="fbm-next-title">{t("nextTitle")}</div>
-                            <ol className="fbm-next-list">
+                        {!compact && <div className="fbx-next">
+                            <div className="fbx-next-title">{t("nextTitle")}</div>
+                            <ol className="fbx-next-list">
                                 <li>
                                     <span>{t("nextAddCar")}</span>
                                     <Link href="/facebook/cars" className="btn btn-sm btn-primary">{t("nextAddCarAction")}</Link>
@@ -185,47 +185,47 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
                                 </li>
                                 <li>
                                     <span>{t("nextPublish")}</span>
-                                    <span className="fbm-soon">{t("soon")}</span>
+                                    <span className="fbx-soon">{t("soon")}</span>
                                 </li>
                             </ol>
                         </div>}
                     </div>
                 )}
 
-                <p className="fbm-muted fbm-small fbm-privacy"><ShieldCheck size={14} /> {t("privacy")}</p>
+                <p className="fbx-muted fbx-small fbx-privacy"><ShieldCheck size={14} /> {t("privacy")}</p>
 
                 {jobActive && job ? (
-                    <div className="fbm-job">
-                        <div className="fbm-job-row">
-                            <Loader2 size={16} className="fbm-spin" />
+                    <div className="fbx-job">
+                        <div className="fbx-job-row">
+                            <Loader2 size={16} className="fbx-spin" />
                             <span>{job.progress?.message ?? t("waiting")}</span>
                         </div>
-                        <div className="fbm-progress fbm-progress--inline" role="progressbar" aria-valuenow={job.progress?.percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
-                            <div className="fbm-progress-bar" style={{ width: `${job.progress?.percent ?? 5}%` }} />
+                        <div className="fbx-progress fbx-progress--inline" role="progressbar" aria-valuenow={job.progress?.percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                            <div className="fbx-progress-bar" style={{ width: `${job.progress?.percent ?? 5}%` }} />
                         </div>
-                        {workerLooksDown && <p className="fbm-banner fbm-banner--warn">{t.rich("workerDown", { code: (chunks) => <code>{chunks}</code> })}</p>}
+                        {workerLooksDown && <p className="fbx-banner fbx-banner--warn">{t.rich("workerDown", { code: (chunks) => <code>{chunks}</code> })}</p>}
                         {job.status === "queued" && <button type="button" className="btn btn-sm btn-ghost" onClick={cancel}>{t("cancel")}</button>}
                     </div>
                 ) : (
-                    <div className="fbm-actions-row">
+                    <div className="fbx-actions-row">
                         <button type="button" className={"btn " + (statusKey === "connected" ? "btn-outline" : "btn-primary")} onClick={connect} disabled={busy !== null}>
                             <LogIn size={16} /> {connectLabel}
                         </button>
                         {account.everConnected && (
-                            <button type="button" className="btn btn-ghost fbm-danger" onClick={disconnect} disabled={busy !== null}>
+                            <button type="button" className="btn btn-ghost fbx-danger" onClick={disconnect} disabled={busy !== null}>
                                 <Unplug size={16} /> {t("disconnect")}
                             </button>
                         )}
                     </div>
                 )}
-                {!jobActive && job && job.status !== "succeeded" && job.userMessage && <p className="fbm-muted fbm-small">{t("lastAttempt")}: {job.userMessage}</p>}
+                {!jobActive && job && job.status !== "succeeded" && job.userMessage && <p className="fbx-muted fbx-small">{t("lastAttempt")}: {job.userMessage}</p>}
             </section>
 
-            <section className="card fbm-card">
-                <div className="fbm-card-head">
+            <section className="card fbx-card">
+                <div className="fbx-card-head">
                     <div>
-                        <h2 className="fbm-h2">{t("pauseTitle")}</h2>
-                        <p className="fbm-muted fbm-small">{t("pauseHint")}</p>
+                        <h2 className="fbx-h2">{t("pauseTitle")}</h2>
+                        <p className="fbx-muted fbx-small">{t("pauseHint")}</p>
                     </div>
                     <button type="button" className={"btn " + (account.paused ? "btn-primary" : "btn-outline")} onClick={() => setPaused(!account.paused)} disabled={busy === "pause"}>
                         {account.paused ? <><PlayCircle size={16} /> {t("resumeAll")}</> : <><PauseCircle size={16} /> {t("pauseAll")}</>}
@@ -233,24 +233,24 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
                 </div>
             </section>
 
-            <section className="card fbm-card">
-                <h2 className="fbm-h2">{t("prefsTitle")}</h2>
-                <div className="fbm-field-grid fbm-prefs">
-                    <label className="fbm-field">
+            <section className="card fbx-card">
+                <h2 className="fbx-h2">{t("prefsTitle")}</h2>
+                <div className="fbx-field-grid fbx-prefs">
+                    <label className="fbx-field">
                         <span className="field-label">{t("timezone")}</span>
                         <select className="input" value={prefs.timezone} onChange={(e) => setPrefs({ ...prefs, timezone: e.target.value })}>
                             {timezones.map((tz) => <option key={tz} value={tz}>{tz}</option>)}
                         </select>
                     </label>
-                    <label className="fbm-field">
+                    <label className="fbx-field">
                         <span className="field-label">{t("defaultZip")}</span>
                         <input className="input" inputMode="numeric" maxLength={5} value={prefs.defaultZip} onChange={(e) => setPrefs({ ...prefs, defaultZip: e.target.value })} />
                     </label>
-                    <label className="fbm-field">
+                    <label className="fbx-field">
                         <span className="field-label">{t("defaultCity")}</span>
                         <input className="input" value={prefs.defaultCity} onChange={(e) => setPrefs({ ...prefs, defaultCity: e.target.value })} />
                     </label>
-                    <label className="fbm-field">
+                    <label className="fbx-field">
                         <span className="field-label">{t("defaultCondition")}</span>
                         <select className="input" value={prefs.defaultCondition} onChange={(e) => setPrefs({ ...prefs, defaultCondition: e.target.value })}>
                             <option value="">—</option>
@@ -258,7 +258,7 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
                         </select>
                     </label>
                     {!compact && (
-                    <label className="fbm-field">
+                    <label className="fbx-field">
                         <span className="field-label">{t("defaultFrequency")}</span>
                         <select className="input" value={prefs.defaultFrequency} onChange={(e) => setPrefs({ ...prefs, defaultFrequency: e.target.value })}>
                             {FREQUENCIES.map((f) => <option key={f} value={f}>{t(`frequencies.${f}`)}</option>)}
@@ -266,7 +266,7 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
                     </label>
                     )}
                 </div>
-                <div className="fbm-save-bar">
+                <div className="fbx-save-bar">
                     <button type="button" className="btn btn-primary btn-sm" onClick={savePrefs} disabled={busy === "prefs"}>{busy === "prefs" ? t("saving") : t("save")}</button>
                 </div>
             </section>

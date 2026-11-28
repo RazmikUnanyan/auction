@@ -102,10 +102,10 @@ export default function DescriptionEditor({ carId, initial, hasAiText, onSaved }
     const lenClass = len === 0 ? "" : len < FB_DESCRIPTION_TARGET.min || len > FB_DESCRIPTION_TARGET.max ? " is-off" : " is-ok";
 
     return (
-        <section className="fbm-desc">
-            <div className="fbm-desc-head">
+        <section className="fbx-desc">
+            <div className="fbx-desc-head">
                 <span className="field-label">{t("title")}</span>
-                <div className="fbm-desc-actions">
+                <div className="fbx-desc-actions">
                     {history.length > 0 && !streaming && (
                         <button type="button" className="btn btn-sm btn-ghost" onClick={undo}>
                             <Undo2 size={14} /> {t("undo")}
@@ -132,7 +132,7 @@ export default function DescriptionEditor({ carId, initial, hasAiText, onSaved }
                 </div>
             </div>
             <textarea
-                className={"input fbm-desc-text" + (streaming ? " is-streaming" : "")}
+                className={"input fbx-desc-text" + (streaming ? " is-streaming" : "")}
                 value={text}
                 onChange={(e) => {
                     setText(e.target.value);
@@ -145,11 +145,11 @@ export default function DescriptionEditor({ carId, initial, hasAiText, onSaved }
                 placeholder={t("placeholder")}
                 aria-busy={streaming}
             />
-            <div className="fbm-desc-foot">
-                <span className={"fbm-counter" + lenClass}>
+            <div className="fbx-desc-foot">
+                <span className={"fbx-counter" + lenClass}>
                     {t("counter", { count: len, min: FB_DESCRIPTION_TARGET.min, max: FB_DESCRIPTION_TARGET.max })}
                 </span>
-                <span className="fbm-muted">{streaming ? t("writing") : saveState === "saving" ? t("saving") : saveState === "saved" ? t("saved") : ""}</span>
+                <span className="fbx-muted">{streaming ? t("writing") : saveState === "saving" ? t("saving") : saveState === "saved" ? t("saved") : ""}</span>
             </div>
         </section>
     );

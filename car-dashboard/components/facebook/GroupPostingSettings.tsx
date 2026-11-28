@@ -79,7 +79,7 @@ export default function GroupPostingSettings({
             <label className="fbv-field">
                 {t("maxPerDay")}
                 <input className="input" type="number" inputMode="numeric" min={1} max={100} value={maxPerDay} onChange={(e) => setMaxPerDay(e.target.value)} aria-invalid={maxInvalid} />
-                {maxInvalid && <span className="fbm-error fbm-xs">{t("maxInvalid")}</span>}
+                {maxInvalid && <span className="fbx-error fbx-xs">{t("maxInvalid")}</span>}
             </label>
             <div className="fbv-field">
                 <span id={`${formId}-hours`}>{t("hours")}</span>
@@ -91,9 +91,9 @@ export default function GroupPostingSettings({
                         {HOURS.slice(1).map((h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
                     </select>
                 </div>
-                {hoursInvalid && <span className="fbm-error fbm-xs">{t("invalidHours")}</span>}
+                {hoursInvalid && <span className="fbx-error fbx-xs">{t("invalidHours")}</span>}
             </div>
-            <p className="fbm-muted fbm-small fbv-m0">{t("hint")}</p>
+            <p className="fbx-muted fbx-small fbv-m0">{t("hint")}</p>
         </form>
     );
 }

@@ -141,23 +141,23 @@ export default function AddCarDrawer({
             : t("vinCheckDigit");
 
     return (
-        <div className="fbm-drawer-overlay" onMouseDown={(e) => e.target === e.currentTarget && !car && onClose()}>
-            <aside className="fbm-drawer" role="dialog" aria-modal="true" aria-labelledby="fbm-add-title">
-                <header className="fbm-drawer-head">
-                    <h2 id="fbm-add-title" className="fbm-h2">{car ? t("detailsTitle", { vin: car.vin }) : t("title")}</h2>
+        <div className="fbx-drawer-overlay" onMouseDown={(e) => e.target === e.currentTarget && !car && onClose()}>
+            <aside className="fbx-drawer" role="dialog" aria-modal="true" aria-labelledby="fbx-add-title">
+                <header className="fbx-drawer-head">
+                    <h2 id="fbx-add-title" className="fbx-h2">{car ? t("detailsTitle", { vin: car.vin }) : t("title")}</h2>
                     <button type="button" className="btn btn-ghost btn-icon" onClick={car ? discard : onClose} aria-label={t("close")}>
                         <X size={18} />
                     </button>
                 </header>
 
-                <div className="fbm-drawer-body">
+                <div className="fbx-drawer-body">
                     {!car ? (
-                        <div className="fbm-vin-step">
-                            <label className="fbm-field">
+                        <div className="fbx-vin-step">
+                            <label className="fbx-field">
                                 <span className="field-label">VIN</span>
                                 <input
                                     ref={vinRef}
-                                    className={"input fbm-vin-input" + (vinInput && !check.ok ? " is-invalid" : "")}
+                                    className={"input fbx-vin-input" + (vinInput && !check.ok ? " is-invalid" : "")}
                                     value={vinInput}
                                     onChange={(e) => onVinChange(e.target.value)}
                                     onKeyDown={(e) => {
@@ -168,33 +168,33 @@ export default function AddCarDrawer({
                                     spellCheck={false}
                                     autoComplete="off"
                                     aria-invalid={Boolean(vinInput) && !check.ok}
-                                    aria-describedby="fbm-vin-msg"
+                                    aria-describedby="fbx-vin-msg"
                                 />
                             </label>
-                            <p id="fbm-vin-msg" className={"fbm-vin-msg" + (check.ok ? (check.checkDigitOk ? " is-ok" : " is-warn") : vinInput ? " is-error" : "")}>
+                            <p id="fbx-vin-msg" className={"fbx-vin-msg" + (check.ok ? (check.checkDigitOk ? " is-ok" : " is-warn") : vinInput ? " is-error" : "")}>
                                 {check.ok && check.checkDigitOk ? <CircleCheck size={14} /> : vinInput ? <CircleAlert size={14} /> : null}
                                 {vinMessage}
                             </p>
                             <button type="button" className="btn btn-primary" disabled={!check.ok || decoding} onClick={() => check.ok && decodeAndCreate(check.vin)}>
-                                {decoding ? <><Loader2 size={15} className="fbm-spin" /> {t("decoding")}</> : t("continue")}
+                                {decoding ? <><Loader2 size={15} className="fbx-spin" /> {t("decoding")}</> : t("continue")}
                             </button>
                         </div>
                     ) : (
                         values && (
                             <>
-                                {warning && <p className="fbm-banner fbm-banner--warn">{warning}</p>}
+                                {warning && <p className="fbx-banner fbx-banner--warn">{warning}</p>}
                                 <PhotoManager carId={car.id} photos={photos} onChange={setPhotos} />
                                 <CarFields values={values} onChange={setValues} decodedKeys={decodedKeys} disabled={saving} />
-                                <p className="fbm-muted">{t("descriptionLater")}</p>
+                                <p className="fbx-muted">{t("descriptionLater")}</p>
                             </>
                         )
                     )}
                 </div>
 
                 {car && (
-                    <footer className="fbm-drawer-foot">
+                    <footer className="fbx-drawer-foot">
                         <button type="button" className="btn btn-ghost" onClick={discard} disabled={saving}>{t("discard")}</button>
-                        <div className="fbm-spacer" />
+                        <div className="fbx-spacer" />
                         <button type="button" className="btn btn-outline" onClick={() => save("another")} disabled={saving}>{t("saveAnother")}</button>
                         <button type="button" className="btn btn-primary" onClick={() => save("open")} disabled={saving}>{saving ? t("saving") : t("saveOpen")}</button>
                     </footer>

@@ -147,7 +147,7 @@ export default function PhotoManager({ carId, photos, onChange, capturePaste = t
 
     return (
         <div
-            className={"fbm-photos" + (dragOver ? " is-dragover" : "")}
+            className={"fbx-photos" + (dragOver ? " is-dragover" : "")}
             onDragOver={(e) => {
                 if (e.dataTransfer.types.includes("Files")) {
                     e.preventDefault();
@@ -162,13 +162,13 @@ export default function PhotoManager({ carId, photos, onChange, capturePaste = t
                 addFiles(Array.from(e.dataTransfer.files));
             }}
         >
-            <div className="fbm-photos-head">
+            <div className="fbx-photos-head">
                 <span className="field-label">{t("title", { count: photos.length, max: FB_MAX_PHOTOS })}</span>
-                <span className="fbm-muted">{t("hint")}</span>
+                <span className="fbx-muted">{t("hint")}</span>
             </div>
-            <div className="fbm-photo-grid">
+            <div className="fbx-photo-grid">
                 {total < FB_MAX_PHOTOS && (
-                    <button type="button" className="fbm-photo-add" onClick={() => inputRef.current?.click()}>
+                    <button type="button" className="fbx-photo-add" onClick={() => inputRef.current?.click()}>
                         <ImagePlus size={22} />
                         <span>{t("add")}</span>
                     </button>
@@ -176,7 +176,7 @@ export default function PhotoManager({ carId, photos, onChange, capturePaste = t
                 {photos.map((p, i) => (
                     <figure
                         key={p.id}
-                        className={"fbm-photo" + (dragIndex === i ? " is-dragging" : "")}
+                        className={"fbx-photo" + (dragIndex === i ? " is-dragging" : "")}
                         draggable
                         onDragStart={(e) => {
                             setDragIndex(i);
@@ -196,8 +196,8 @@ export default function PhotoManager({ carId, photos, onChange, capturePaste = t
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element -- Blob URLs, already sized */}
                         <img src={p.url} alt={t("alt", { n: i + 1 })} loading="lazy" draggable={false} />
-                        {i === 0 && <span className="fbm-photo-cover"><Star size={11} /> {t("cover")}</span>}
-                        <div className="fbm-photo-tools">
+                        {i === 0 && <span className="fbx-photo-cover"><Star size={11} /> {t("cover")}</span>}
+                        <div className="fbx-photo-tools">
                             {i > 0 && (
                                 <button type="button" onClick={() => move(i, 0)} title={t("makeCover")} aria-label={t("makeCover")}>
                                     <Star size={14} />
@@ -210,19 +210,19 @@ export default function PhotoManager({ carId, photos, onChange, capturePaste = t
                     </figure>
                 ))}
                 {pending.map((p) => (
-                    <figure key={p.key} className={"fbm-photo is-pending" + (p.error ? " is-error" : "")} title={p.error ?? p.name}>
+                    <figure key={p.key} className={"fbx-photo is-pending" + (p.error ? " is-error" : "")} title={p.error ?? p.name}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
                         <img src={p.previewUrl} alt="" />
                         {p.error ? (
-                            <div className="fbm-photo-error">
+                            <div className="fbx-photo-error">
                                 <span>{p.error}</span>
                                 <button type="button" className="btn btn-sm btn-outline" onClick={() => dropPending(p.key)}>
                                     {t("dismiss")}
                                 </button>
                             </div>
                         ) : (
-                            <div className="fbm-progress" role="progressbar" aria-valuenow={p.progress} aria-valuemin={0} aria-valuemax={100}>
-                                <div className="fbm-progress-bar" style={{ width: `${p.progress}%` }} />
+                            <div className="fbx-progress" role="progressbar" aria-valuenow={p.progress} aria-valuemin={0} aria-valuemax={100}>
+                                <div className="fbx-progress-bar" style={{ width: `${p.progress}%` }} />
                             </div>
                         )}
                     </figure>

@@ -1,13 +1,13 @@
 /* =====================================================================
    Facebook module, redesign v2 (Claude Design canvas "Facebook Autoposter
-   — Redesign", Desktop board). Tokens are scoped to .fbm, so the rest of
+   — Redesign", Desktop board). Tokens are scoped to .fbx, so the rest of
    the app keeps its look. Loaded after facebook.css.
    ===================================================================== */
 /* Uses the app tokens from app/globals.css (--primary, --border, --radius, …)
    so the page looks like every other page of the app. */
-.fbm .fbv-vin { font-family: var(--font-plex-mono, ui-monospace, monospace); font-size: 12px; color: var(--text-muted); }
-.fbm .btn-icon-only { width: 38px; height: 38px; padding: 0; justify-content: center; }
-.fbm .btn-icon-sm { width: 30px; height: 30px; padding: 0; justify-content: center; }
+.fbx .fbv-vin { font-family: var(--font-plex-mono, ui-monospace, monospace); font-size: 12px; color: var(--text-muted); }
+.fbx .btn-icon-only { width: 38px; height: 38px; padding: 0; justify-content: center; }
+.fbx .btn-icon-sm { width: 30px; height: 30px; padding: 0; justify-content: center; }
 
 /* Page header */
 .fbv { display: flex; flex-direction: column; gap: 20px; }
@@ -59,11 +59,11 @@
 .fbv-addprice { color: var(--primary); font-weight: 600; }
 .fbv-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .fbv-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--text-muted); display: inline-block; }
-.fbv-dot--publishing, .fbv-dot--busy { background: #2E90FA; animation: fbm-pulse 1.4s ease-in-out infinite; }
+.fbv-dot--publishing, .fbv-dot--busy { background: #2E90FA; animation: fbx-pulse 1.4s ease-in-out infinite; }
 .fbv-dot--listed, .fbv-dot--idle, .fbv-dot--high { background: #17B26A; }
 .fbv-dot--sold { background: var(--primary); }
 .fbv-dot--paused, .fbv-dot--medium { background: #F79009; }
-.fbv-dot--you { background: #F79009; animation: fbm-pulse 1.1s ease-in-out infinite; }
+.fbv-dot--you { background: #F79009; animation: fbx-pulse 1.1s ease-in-out infinite; }
 .fbv-dot--off, .fbv-dot--low { background: var(--border-strong); }
 .fbv-muted-cell { color: var(--text-muted); font-size: 13px; }
 .fbv-faint { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
@@ -105,7 +105,7 @@
 /* Drawer chrome */
 .fbv-overlay { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: flex-end; }
 .fbv-overlay-bg { position: absolute; inset: 0; border: none; background: rgba(16, 24, 40, 0.35); cursor: default; padding: 0; }
-.fbv-drawer { position: relative; width: 440px; max-width: 100%; height: 100%; background: var(--surface); box-shadow: -12px 0 32px rgba(16, 24, 40, 0.16); display: flex; flex-direction: column; animation: fbm-slide 0.18s ease-out; }
+.fbv-drawer { position: relative; width: 440px; max-width: 100%; height: 100%; background: var(--surface); box-shadow: -12px 0 32px rgba(16, 24, 40, 0.16); display: flex; flex-direction: column; animation: fbx-slide 0.18s ease-out; }
 .fbv-drawer--wide { width: 560px; }
 .fbv-drawer-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .fbv-drawer-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
@@ -134,16 +134,16 @@
 .fbv-mini { display: flex; align-items: center; gap: 12px; }
 
 /* Older pieces inside the new chrome */
-.fbm .fbm-banner--warn { background: #fef3c7; color: #92400e; }
-.fbm .fbm-drawer { width: 440px; box-shadow: -12px 0 32px rgba(16, 24, 40, 0.16); }
-.fbm .fbm-drawer-overlay { background: rgba(16, 24, 40, 0.35); }
-.fbm .fbm-drawer-head { padding: 18px 20px; border-bottom-color: var(--border); }
-.fbm .fbm-drawer-foot { padding: 16px 20px; border-top-color: var(--border); justify-content: flex-end; flex-wrap: wrap; }
-.fbm .fbm-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fbm .fbm-bot-screen { aspect-ratio: 16 / 10; background: #0f172a; border-radius: 10px; }
-.fbm .fbm-bot-empty { color: var(--text-muted); font-size: 13px; }
-.fbm .fbm-detail-head { flex-direction: column; align-items: stretch; gap: 10px; }
-.fbm .fbm-detail-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.fbx .fbx-banner--warn { background: #fef3c7; color: #92400e; }
+.fbx .fbx-drawer { width: 440px; box-shadow: -12px 0 32px rgba(16, 24, 40, 0.16); }
+.fbx .fbx-drawer-overlay { background: rgba(16, 24, 40, 0.35); }
+.fbx .fbx-drawer-head { padding: 18px 20px; border-bottom-color: var(--border); }
+.fbx .fbx-drawer-foot { padding: 16px 20px; border-top-color: var(--border); justify-content: flex-end; flex-wrap: wrap; }
+.fbx .fbx-field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fbx .fbx-bot-screen { aspect-ratio: 16 / 10; background: #0f172a; border-radius: 10px; }
+.fbx .fbx-bot-empty { color: var(--text-muted); font-size: 13px; }
+.fbx .fbx-detail-head { flex-direction: column; align-items: stretch; gap: 10px; }
+.fbx .fbx-detail-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .fbp-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fbv-inline { display: flex; align-items: center; gap: 8px; }
 .fbv-toolbar--tight { padding-top: 0; }
@@ -157,7 +157,7 @@
 .fbv-car-actions { margin-top: 12px; }
 .fbv-gap-b { margin-bottom: 8px; }
 .btn-icon-sm { width: 32px; padding: 0; justify-content: center; }
-.fbm .fbm-bot-hint { margin: 0; }
+.fbx .fbx-bot-hint { margin: 0; }
 .fbv-m0 { margin: 0; }
 .fbv-banner--info { background: var(--primary-soft); color: var(--text); border: 1px solid var(--border); }
 .fbv-banner-text { flex: 1 1 240px; min-width: 0; font-weight: 500; }
@@ -169,9 +169,9 @@
   .fbv-layout { flex-direction: column; align-items: stretch; }
   .fbv-bot { order: -1; position: static; max-width: none; width: 100%; flex: none; }
   .fbv-botcard { padding: 10px 14px; gap: 8px; }
-  .fbv-botcard > .fbm-bot-screen,
+  .fbv-botcard > .fbx-bot-screen,
   .fbv-botcard > .fbv-kv,
-  .fbv-botcard > .fbm-bot-hint { display: none; }
+  .fbv-botcard > .fbx-bot-hint { display: none; }
   .fbv-activity-card { display: none; }
   .fbv-only-compact { display: inline-flex; }
   .fbv-hide-compact { display: none; }
@@ -199,7 +199,7 @@
 .fbv-page-header { margin-bottom: 0; }
 
 /* ---- Same look as the My Cars page: .inv palette, Manrope, warm background ---- */
-.fbm.inv {
+.fbx.inv {
   --primary: var(--inv-accent);
   --primary-hover: oklch(0.5 0.15 265);
   --primary-soft: var(--inv-accent-soft);
@@ -213,33 +213,33 @@
   --radius: 12px;
   --shadow-sm: none;
 }
-.fbm.inv .fbv,
+.fbx.inv .fbv,
 .fbv-overlay,
-.fbm-drawer-overlay,
-.fbm-bot-modal { font-family: var(--inv-sans, var(--font-manrope), system-ui, sans-serif); color: var(--inv-text, #1c1c1a); }
-.fbm.inv .fbv-vin,
-.fbm.inv .fbm-mono { font-family: var(--inv-mono); }
+.fbx-drawer-overlay,
+.fbx-bot-modal { font-family: var(--inv-sans, var(--font-manrope), system-ui, sans-serif); color: var(--inv-text, #1c1c1a); }
+.fbx.inv .fbv-vin,
+.fbx.inv .fbx-mono { font-family: var(--inv-mono); }
 .fbv-inv-header { margin-bottom: 0; }
 .fbv-seg { align-self: flex-start; }
 .fbv-inv-search { flex: 1 1 240px; width: auto; max-width: 360px; }
-.fbm.inv .fbv-toolbar { padding: 12px 14px; }
-.fbm.inv .fbv-table thead tr { background: #fafaf8; }
-.fbm.inv .fbv-table th { font-weight: 500; color: var(--inv-muted); }
-.fbm.inv .fbv-table td { border-bottom-color: var(--inv-divider); }
-.fbm.inv .fbv-row:hover { background: #fafaf8; }
-.fbm.inv .fbv-panel,
-.fbm.inv .fbv-card { border-color: var(--inv-border); }
-.fbm.inv .fbv-foot { background: #fafaf8; }
-.fbm.inv .btn-primary { background: var(--inv-accent); }
-.fbm.inv .btn-primary:hover:not(:disabled) { background: oklch(0.5 0.15 265); }
-.fbm.inv .fbv-switch[aria-checked="true"] { background: var(--inv-accent); }
-.fbm.inv .fbm-bot-screen { background: #1c1c1a; }
+.fbx.inv .fbv-toolbar { padding: 12px 14px; }
+.fbx.inv .fbv-table thead tr { background: #fafaf8; }
+.fbx.inv .fbv-table th { font-weight: 500; color: var(--inv-muted); }
+.fbx.inv .fbv-table td { border-bottom-color: var(--inv-divider); }
+.fbx.inv .fbv-row:hover { background: #fafaf8; }
+.fbx.inv .fbv-panel,
+.fbx.inv .fbv-card { border-color: var(--inv-border); }
+.fbx.inv .fbv-foot { background: #fafaf8; }
+.fbx.inv .btn-primary { background: var(--inv-accent); }
+.fbx.inv .btn-primary:hover:not(:disabled) { background: oklch(0.5 0.15 265); }
+.fbx.inv .fbv-switch[aria-checked="true"] { background: var(--inv-accent); }
+.fbx.inv .fbx-bot-screen { background: #1c1c1a; }
 
 /* No shadows or panel backgrounds: content sits on the page background, like My Cars. */
-.fbm.inv .fbv-panel,
-.fbm.inv .fbv-card,
-.fbm.inv .fbv-foot,
-.fbm.inv .fbv-table thead tr,
-.fbm.inv .fbv-banner--info { background: transparent; box-shadow: none; }
-.fbm.inv .fbv-row:hover { background: rgba(0, 0, 0, 0.025); }
-.fbm.inv .seg-btn.is-active { box-shadow: none; }
+.fbx.inv .fbv-panel,
+.fbx.inv .fbv-card,
+.fbx.inv .fbv-foot,
+.fbx.inv .fbv-table thead tr,
+.fbx.inv .fbv-banner--info { background: transparent; box-shadow: none; }
+.fbx.inv .fbv-row:hover { background: rgba(0, 0, 0, 0.025); }
+.fbx.inv .seg-btn.is-active { box-shadow: none; }

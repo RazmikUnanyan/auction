@@ -30,12 +30,12 @@ export function FbToastProvider({ children }: { children: ReactNode }) {
     return (
         <ToastContext.Provider value={api}>
             {children}
-            <div className="fbm-toasts" aria-live="polite">
+            <div className="fbx-toasts" aria-live="polite">
                 {toasts.map((t) => (
-                    <div key={t.id} className={`fbm-toast fbm-toast--${t.kind}`} role={t.kind === "error" ? "alert" : "status"}>
+                    <div key={t.id} className={`fbx-toast fbx-toast--${t.kind}`} role={t.kind === "error" ? "alert" : "status"}>
                         {t.kind === "error" ? <CircleAlert size={16} /> : <CheckCircle2 size={16} />}
                         <span>{t.text}</span>
-                        <button type="button" className="fbm-toast-x" onClick={() => dismiss(t.id)} aria-label="Dismiss">
+                        <button type="button" className="fbx-toast-x" onClick={() => dismiss(t.id)} aria-label="Dismiss">
                             <X size={14} />
                         </button>
                     </div>

@@ -20,7 +20,7 @@ export default async function FacebookLayout({ children }: { children: ReactNode
     if (!user) notFound();
     return (
         <FbToastProvider>
-            <main className={`page inv fbm ${manrope.variable} ${jetbrainsMono.variable}`} style={{ maxWidth: 1500 }}>{children}</main>
+            <main className={`page inv fbx ${manrope.variable} ${jetbrainsMono.variable}`} style={{ maxWidth: 1500 }}>{children}</main>
         </FbToastProvider>
     );
 }

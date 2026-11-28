@@ -122,20 +122,20 @@ export default function CarDetail({
                         </div>
                         <span className="fbv-status"><span className={`fbv-dot fbv-dot--${car.status}`} aria-hidden />{tStatus(car.status)}</span>
                     </div>
-                    <div className="fbm-detail-actions fbv-car-actions">
+                    <div className="fbx-detail-actions fbv-car-actions">
                         {car.status === "listed" && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus("paused")}><Pause size={14} /> {t("pause")}</button>}
                         {car.status === "paused" && car.marketplaceUrl && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus("listed")}><Play size={14} /> {t("resume")}</button>}
                         {car.status !== "sold" && car.status !== "publishing" && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus("sold")}><Tag size={14} /> {t("markSold")}</button>}
                         {car.status === "sold" && <button type="button" className="btn btn-sm btn-outline" onClick={() => setStatus(car.marketplaceUrl ? "listed" : "draft")}>{t("unsell")}</button>}
-                        <button type="button" className="btn btn-sm btn-ghost fbm-danger" onClick={remove} disabled={car.status === "publishing"}><Trash2 size={14} /> {t("delete")}</button>
+                        <button type="button" className="btn btn-sm btn-ghost fbx-danger" onClick={remove} disabled={car.status === "publishing"}><Trash2 size={14} /> {t("delete")}</button>
                     </div>
                 </div>
 
                 <section>
                     <CarFields values={values} onChange={setValues} disabled={saving} />
                     {dirty && (
-                        <div className="fbm-save-bar">
-                            <span className="fbm-muted">{t("unsaved")}</span>
+                        <div className="fbx-save-bar">
+                            <span className="fbx-muted">{t("unsaved")}</span>
                             <button type="button" className="btn btn-ghost btn-sm" disabled={saving} onClick={() => setValues(saved)}>{t("revert")}</button>
                             <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={saveFields}>{saving ? t("saving") : t("save")}</button>
                         </div>
@@ -144,14 +144,14 @@ export default function CarDetail({
 
                 <section>
                     <DescriptionEditor carId={car.id} initial={car.description ?? ""} hasAiText={Boolean(car.descriptionAi)} />
-                    {dirty && <p className="fbm-muted fbm-small">{t("saveBeforeGenerate")}</p>}
+                    {dirty && <p className="fbx-muted fbx-small">{t("saveBeforeGenerate")}</p>}
                 </section>
 
                 <div className="fbv-note">
                     {t("marketplace")}:{" "}
                     {car.marketplaceUrl ? (
                         <>
-                            <a href={car.marketplaceUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("view")} <ExternalLink size={12} /></a>
+                            <a href={car.marketplaceUrl} target="_blank" rel="noreferrer" className="fbx-link">{t("view")} <ExternalLink size={12} /></a>
                             {car.listedAt && <> · {format.dateTime(new Date(car.listedAt), { dateStyle: "medium" })}</>}
                         </>
                     ) : (
@@ -163,14 +163,14 @@ export default function CarDetail({
 
                 <section>
                     <div className="fbv-section-title">{t("groups")}</div>
-                    <p className="fbm-muted fbm-small fbv-gap-b">{t("groupsHint")}</p>
+                    <p className="fbx-muted fbx-small fbv-gap-b">{t("groupsHint")}</p>
                     {groups.length === 0 ? (
-                        <p className="fbm-muted fbm-small">{t("groupsEmpty")}</p>
+                        <p className="fbx-muted fbx-small">{t("groupsEmpty")}</p>
                     ) : (
-                        <ul className="fbm-toggle-list">
+                        <ul className="fbx-toggle-list">
                             {groups.map((g) => (
                                 <li key={g.id}>
-                                    <label className="fbm-toggle">
+                                    <label className="fbx-toggle">
                                         <input type="checkbox" checked={!g.excluded} onChange={() => toggleGroup(g)} />
                                         <span>{g.name}</span>
                                     </label>
@@ -183,17 +183,17 @@ export default function CarDetail({
                 <section>
                     <div className="fbv-section-title">{t("postHistory")}</div>
                     {posts.length === 0 ? (
-                        <p className="fbm-muted fbm-small">{t("postHistoryEmpty")}</p>
+                        <p className="fbx-muted fbx-small">{t("postHistoryEmpty")}</p>
                     ) : (
                         <ul className="fbv-activity">
                             {posts.map((p) => (
                                 <li key={p.id}>
                                     <span>
-                                        <a href={p.groupUrl} target="_blank" rel="noreferrer" className="fbm-link">{p.groupName}</a>
+                                        <a href={p.groupUrl} target="_blank" rel="noreferrer" className="fbx-link">{p.groupName}</a>
                                         {" · "}
-                                        <span className={p.status === "failed" ? "fbm-danger" : undefined}>{t(`postStatus.${p.status}`)}</span>
-                                        {p.postUrl && <> · <a href={p.postUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("open")}</a></>}
-                                        {p.screenshotUrl && <> · <a href={p.screenshotUrl} target="_blank" rel="noreferrer" className="fbm-link">{t("col.screenshot")}</a></>}
+                                        <span className={p.status === "failed" ? "fbx-danger" : undefined}>{t(`postStatus.${p.status}`)}</span>
+                                        {p.postUrl && <> · <a href={p.postUrl} target="_blank" rel="noreferrer" className="fbx-link">{t("open")}</a></>}
+                                        {p.screenshotUrl && <> · <a href={p.screenshotUrl} target="_blank" rel="noreferrer" className="fbx-link">{t("col.screenshot")}</a></>}
                                     </span>
                                     <time dateTime={p.postedAt}>{format.relativeTime(new Date(p.postedAt), now)}</time>
                                 </li>

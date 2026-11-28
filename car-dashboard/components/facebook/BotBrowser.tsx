@@ -168,7 +168,7 @@ export default function BotBrowser({
     const screen = (
         <div
             ref={screenRef}
-            className={"fbm-bot-screen" + (interactive ? " is-interactive" : "") + (focused ? " is-focused" : "")}
+            className={"fbx-bot-screen" + (interactive ? " is-interactive" : "") + (focused ? " is-focused" : "")}
             tabIndex={interactive ? 0 : -1}
             onClick={onClick}
             onWheel={onWheel}
@@ -183,14 +183,14 @@ export default function BotBrowser({
                 // eslint-disable-next-line @next/next/no-img-element -- live JPEG frames from the worker
                 <img src={`data:image/jpeg;base64,${frame.data}`} alt="" draggable={false} />
             ) : (
-                <div className="fbm-bot-empty">
+                <div className="fbx-bot-empty">
                     <MonitorOff size={26} />
                     <span>{conn === "offline" ? t("offlineHint") : t("idleHint")}</span>
                     {conn === "offline" && <code>npm run worker</code>}
                 </div>
             )}
             {interactive && !focused && frame && (
-                <div className="fbm-bot-overlay">
+                <div className="fbx-bot-overlay">
                     <MousePointerClick size={18} /> {t("clickToType")}
                 </div>
             )}
@@ -198,11 +198,11 @@ export default function BotBrowser({
     );
 
     return (
-        <section className="fbv-card fbv-botcard" aria-labelledby="fbm-bot-title">
+        <section className="fbv-card fbv-botcard" aria-labelledby="fbx-bot-title">
             <div className="fbv-card-head">
                 <div className="fbv-card-title">
                     <span className={`fbv-dot fbv-dot--${dot}`} aria-hidden />
-                    <strong id="fbm-bot-title">{t("title")}</strong>
+                    <strong id="fbx-bot-title">{t("title")}</strong>
                     <span>{label}</span>
                 </div>
                 <div className="fbv-inline">
@@ -223,19 +223,19 @@ export default function BotBrowser({
             </div>
             {!expanded && screen}
             {interactive && (
-                <p className="fbm-bot-hint fbm-xs"><Keyboard size={13} /> {t("interactiveHint")}</p>
+                <p className="fbx-bot-hint fbx-xs"><Keyboard size={13} /> {t("interactiveHint")}</p>
             )}
-            {inputError && <p className="fbm-error fbm-xs">{inputError}</p>}
+            {inputError && <p className="fbx-error fbx-xs">{inputError}</p>}
             {children}
             <dl className="fbv-kv">
                 <div><dt>{t("now")}</dt><dd>{state.active && statusText ? statusText : t("nothingRunning")}</dd></div>
                 <div><dt>{t("next")}</dt><dd>{nextText ?? t("nothingNext")}</dd></div>
-                {state.url && <div><dt>{t("page")}</dt><dd className="fbm-mono" title={state.url}>{state.url.replace(/^https:\/\/(www\.)?/, "")}</dd></div>}
+                {state.url && <div><dt>{t("page")}</dt><dd className="fbx-mono" title={state.url}>{state.url.replace(/^https:\/\/(www\.)?/, "")}</dd></div>}
             </dl>
 
             {expanded && (
-                <div className="fbm-bot-modal" role="dialog" aria-modal="true" aria-label={t("title")} onMouseDown={(e) => e.target === e.currentTarget && setExpanded(false)}>
-                    <div className="fbm-bot-modal-inner">
+                <div className="fbx-bot-modal" role="dialog" aria-modal="true" aria-label={t("title")} onMouseDown={(e) => e.target === e.currentTarget && setExpanded(false)}>
+                    <div className="fbx-bot-modal-inner">
                         <div className="fbv-card-head">
                             <div className="fbv-card-title">
                                 <span className={`fbv-dot fbv-dot--${dot}`} aria-hidden />
@@ -245,7 +245,7 @@ export default function BotBrowser({
                             <button type="button" className="btn btn-sm btn-outline" onClick={() => setExpanded(false)}><Shrink size={15} /> {t("collapse")}</button>
                         </div>
                         {screen}
-                        {interactive && <p className="fbm-bot-hint fbm-xs"><Keyboard size={13} /> {t("interactiveHint")}</p>}
+                        {interactive && <p className="fbx-bot-hint fbx-xs"><Keyboard size={13} /> {t("interactiveHint")}</p>}
                     </div>
                 </div>
             )}
