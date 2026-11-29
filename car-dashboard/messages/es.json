@@ -966,7 +966,7 @@
       },
       "add": "Agregar auto",
       "emptyTitle": "Aún no hay autos",
-      "emptyText": "Agrega uno por VIN o envía autos desde la lista de subastas con “Agregar a Facebook”.",
+      "emptyText": "Los autos que agregues en Mis autos aparecen aquí.",
       "col": {
         "photo": "Foto",
         "car": "Auto",
@@ -976,7 +976,8 @@
         "marketplace": "Marketplace",
         "groups": "Grupos",
         "lastPost": "Última publicación",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "demand": "Demanda"
       },
       "view": "Ver",
       "groupsHint": "Publicadas (+ en moderación)",

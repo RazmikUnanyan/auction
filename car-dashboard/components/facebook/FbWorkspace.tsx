@@ -14,10 +14,11 @@ import BotBrowser from "@/components/facebook/BotBrowser";
 import GroupPostingSettings from "@/components/facebook/GroupPostingSettings";
 import FbSyncButton from "@/components/FbSyncButton";
 
-// Everything Facebook on one page, no tabs: the dashboard's cars with
-// "Publish to Facebook" (button + modal), Facebook sync and demand (the `cars`
-// slot, a <CarTable facebook>), then group posting and the bot (live view,
-// now/next, recent activity).
+// Everything Facebook on one page: Cars | Groups tabs on the left, the bot
+// (live view, now/next, recent activity) on the right. Cars are the cars of
+// My Cars with only the Facebook columns (the `cars` slot, <FbCarsTable>).
+
+type Tab = "cars" | "groups";
 
 function isActive(j: JobDto) {
     return j.status === "queued" || j.status === "running";
@@ -30,6 +31,7 @@ export default function FbWorkspace({
     carCount,
     cars,
     openSettings,
+    initialTab,
 }: {
     initialAccount: AccountDto;
     initialGroups: FbGroupDto[];
@@ -37,6 +39,7 @@ export default function FbWorkspace({
     carCount: number;
     cars: ReactNode;
     openSettings: boolean;
+    initialTab: Tab;
 }) {
     const t = useTranslations("facebook.workspace");
     const tJob = useTranslations("facebook.overview.jobTypes");
@@ -51,6 +54,16 @@ export default function FbWorkspace({
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
     const [busy, setBusy] = useState(false);
     const [syncMessage, setSyncMessage] = useState<string | null>(null);
+    const [tab, setTab] = useState<Tab>(initialTab);
+
+    // The tab lives in ?tab= so a reload keeps it. History API only: no server round trip.
+    const selectTab = useCallback((next: Tab) => {
+        setTab(next);
+        const url = new URL(window.location.href);
+        if (next === "cars") url.searchParams.delete("tab");
+        else url.searchParams.set("tab", next);
+        window.history.replaceState(window.history.state, "", url);
+    }, []);
 
     const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
     const anyActive = activeJobs.length > 0;
@@ -133,7 +146,7 @@ export default function FbWorkspace({
         }
     }
 
-    const scrollToGroups = () => document.getElementById("fbv-groups")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const scrollToGroups = () => selectTab("groups");
     const connected = account.status === "connected";
     const problem = account.status === "checkpoint" ? "checkpoint" : !connected && account.everConnected ? "needs_login" : null;
 
@@ -175,9 +188,7 @@ export default function FbWorkspace({
                 </div>
             )}
 
-            {cars}
-
-            <div className="fbv-layout fbv-section" id="fbv-groups">
+            <div className="fbv-layout">
                 <div className="fbv-work">
                     {onboarding && (
                         <div className="fbv-banner fbv-banner--info" role="status">
@@ -187,9 +198,19 @@ export default function FbWorkspace({
                             </button>
                         </div>
                     )}
-                    <h2 className="fbv-section-heading">
-                        {t("tabGroups")} <span className="inv-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
-                    </h2>
+                    <div className="seg fbv-seg" role="tablist" aria-label={t("sections")}>
+                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className={"seg-btn" + (tab === "cars" ? " is-active" : "")} onClick={() => selectTab("cars")}>
+                            {t("tabCars")} <span className="seg-count">{carCount}</span>
+                        </button>
+                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className={"seg-btn" + (tab === "groups" ? " is-active" : "")} onClick={() => selectTab("groups")}>
+                            {t("tabGroups")} <span className="seg-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
+                        </button>
+                    </div>
+
+                    <div role="tabpanel" id="fbv-panel-cars" aria-labelledby="fbv-tab-cars" hidden={tab !== "cars"}>
+                        {cars}
+                    </div>
+                    <div role="tabpanel" id="fbv-panel-groups" aria-labelledby="fbv-tab-groups" hidden={tab !== "groups"}>
                     <GroupsManager
                         initialGroups={initialGroups}
                         initialJob={initialJobs.find((j) => j.type === "sync_groups" && isActive(j)) ?? null}
@@ -218,6 +239,7 @@ export default function FbWorkspace({
                             </button>
                         </div>
                     </section>
+                    </div>
                 </div>
 
                 <aside className="fbv-bot" aria-label={t("botColumn")}>

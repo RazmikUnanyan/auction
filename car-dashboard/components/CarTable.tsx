@@ -5,10 +5,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutGrid, List, RectangleHorizontal, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import type { CarWithParsed } from "@/lib/car";
-import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import { parseLine, toNumber } from "@/lib/car-line";
 import VehicleCard, { VehicleListHeader, visibleStatuses, type CarsLayout } from "@/components/VehicleCard";
-import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import AutoCheckDetailsModal from "@/components/AutoCheckDetailsModal";
 import FbDemandModal from "@/components/FbDemandModal";
 import type { Heat } from "@/lib/fb-heat";
@@ -43,7 +41,6 @@ const LAYOUTS: CarsLayout[] = ["horizontal", "vertical", "list"];
 // запоминается на вкладку браузера: после перехода в карточку машины и
 // "Назад" список открывается в том же виде (см. lib/use-session-state.ts).
 const STATE_KEY = "af.cars.";
-const FB_STATE_KEY = "af.fbcars."; // the Facebook page keeps its own list state
 const isString = (v: unknown) => (typeof v === "string" ? v : undefined);
 
 // Сколько держим карточку "удалено — Отменить", прежде чем реально архивировать машину.
@@ -56,20 +53,15 @@ export default function CarTable({
   inquiryCounts = {},
   heat = {},
   fbPrices = {},
-  isAdmin = false,
   fbFeatures = false,
-  facebook = false,
   analysisSettings: initialAnalysisSettings,
 }: {
   cars: CarWithParsed[];
   inquiryCounts?: Record<string, number>;
   heat?: Record<string, Heat>;
   fbPrices?: Record<string, number>;
-  isAdmin?: boolean;
   // функции синхронизации с Facebook (админы и роль FB, см. canUseFbFeatures)
   fbFeatures?: boolean;
-  // Facebook page: publish button + modal, Facebook listing links, "search similar".
-  facebook?: boolean;
   analysisSettings: AnalysisSettings;
 }) {
   const t = useTranslations("carTable");
@@ -77,13 +69,12 @@ export default function CarTable({
   const tAnalysis = useTranslations("analysis");
   const tCard = useTranslations("vehicleCard");
   const [cars, setCars] = useState(initialCars);
-  const stateKey = facebook ? FB_STATE_KEY : STATE_KEY;
+  const stateKey = STATE_KEY;
   const [selected, setSelected] = useSessionState<Set<string>>(stateKey + "selected", new Set(), {
     // Машины, которых больше нет в списке (удалены в другой вкладке), отбрасываем.
     parse: (raw) => (Array.isArray(raw) ? new Set(raw.filter((id) => initialCars.some((c) => c.id === id))) : undefined),
     serialize: (value) => Array.from(value),
   });
-  const [fbModalCarId, setFbModalCarId] = useState<string | null>(null);
   const [autoCheckCarId, setAutoCheckCarId] = useState<string | null>(null);
   const [demandCarId, setDemandCarId] = useState<string | null>(null);
   const [analysisOpen, setAnalysisOpen] = useState(false);
@@ -565,17 +556,14 @@ export default function CarTable({
               selected={selected.has(car.id)}
               busy={statusUpdatingId === car.id}
               layout={layout}
-              facebook={facebook}
               onToggleSelect={() => toggleSelect(car.id)}
               onStatusChange={(status) => updateStatus(car.id, status)}
               onFieldSave={(patch) => updateField(car.id, patch)}
               onNotesSave={(notes) => saveNotes(car.id, notes)}
-              onPublish={() => setFbModalCarId(car.id)}
               onDelete={() => deleteCar(car.id)}
               onOpenRisk={() => setAnalysisDetailsCarId(car.id)}
               onOpenDemand={() => setDemandCarId(car.id)}
               onOpenAutoCheck={() => setAutoCheckCarId(car.id)}
-              onSearchSimilar={() => searchOnFacebookMarketplace(car)}
             />
           )
         )}
@@ -586,9 +574,6 @@ export default function CarTable({
         )}
       </div>
 
-      {facebook && fbModalCarId && (
-        <PublishToFacebookModal carId={fbModalCarId} isAdmin={isAdmin} onClose={() => setFbModalCarId(null)} />
-      )}
 
       {autoCheckCarId && (() => {
         const car = cars.find((c) => c.id === autoCheckCarId);

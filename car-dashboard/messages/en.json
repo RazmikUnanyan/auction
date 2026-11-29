@@ -966,7 +966,7 @@
       },
       "add": "Add car",
       "emptyTitle": "No cars yet",
-      "emptyText": "Add one by VIN, or send cars from the auction list with “Add to Facebook”.",
+      "emptyText": "Cars you add on My Cars show up here.",
       "col": {
         "photo": "Photo",
         "car": "Car",
@@ -976,7 +976,8 @@
         "marketplace": "Marketplace",
         "groups": "Group posts",
         "lastPost": "Last post",
-        "actions": "Actions"
+        "actions": "Actions",
+        "demand": "Demand"
       },
       "view": "View",
       "groupsHint": "Published (+ pending moderation)",

@@ -4,7 +4,6 @@ import CarTable from "@/components/CarTable";
 import DashboardHeader from "@/components/DashboardHeader";
 import { JetBrains_Mono, Manrope } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { isAdminEmail } from "@/lib/auth/admin";
 import { loadCarTableData } from "@/lib/car-table-data";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +28,7 @@ export default async function DashboardPage() {
       <DashboardHeader title={t("title")} count={data.cars.length} email={user.email} />
 
       <div>
-        <CarTable {...data} isAdmin={isAdminEmail(user.email)} />
+        <CarTable {...data} />
       </div>
     </main>
   );

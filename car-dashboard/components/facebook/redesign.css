@@ -246,3 +246,10 @@
 /* ---- One page, no tabs: cars on top, then groups + bot ---- */
 .fbv-section { margin-top: 28px; }
 .fbv-section-heading { margin: 0; font-size: 18px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+.fbv-row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.fbv-table--fbcars .fbv-car-title { color: inherit; text-decoration: none; }
+.fbv-table--fbcars .fbv-car-title:hover { text-decoration: underline; }
+.fbv-table--fbcars .fbv-status { display: inline-flex; align-items: center; gap: 6px; }
+.fbv-table--fbcars .vr-status-dot { position: static; transform: none; flex: none; }
+.fbv-table--fbcars .vc-demand { flex-wrap: nowrap; white-space: nowrap; }
+.fbv-table--fbcars .vr-status-dot.is-sold { background: oklch(0.6 0.13 150); }

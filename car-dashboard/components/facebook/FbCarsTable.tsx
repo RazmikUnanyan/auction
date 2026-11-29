@@ -1,0 +1,163 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { CarFront, ExternalLink, Search, Share2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import type { CarWithParsed } from "@/lib/car";
+import type { Heat } from "@/lib/fb-heat";
+import { toNumber } from "@/lib/car-line";
+import { searchOnFacebookMarketplace } from "@/lib/facebook";
+import CarThumb from "@/components/ui/CarThumb";
+import { DemandValue, fbListingHref } from "@/components/VehicleCard";
+import PublishToFacebookModal from "@/components/PublishToFacebookModal";
+import FbDemandModal from "@/components/FbDemandModal";
+
+// "Cars" tab of the Facebook page: the cars of My Cars, with only what matters
+// for Facebook — price on Facebook, status, demand (messages / saves / clicks
+// synced by the extension) and the actions: "Publish to Facebook" (the same
+// button + modal as My Cars had) or the listing link, and "See similar".
+
+const STATUS_ORDER = ["new", "bought", "listed", "testing", "sold"];
+
+function carName(c: CarWithParsed) {
+    return [c.year, c.make, c.model].filter(Boolean).join(" ") || c.vin || "—";
+}
+
+export default function FbCarsTable({
+    cars,
+    fbPrices,
+    inquiryCounts,
+    heat,
+    isAdmin,
+}: {
+    cars: CarWithParsed[];
+    fbPrices: Record<string, number>;
+    inquiryCounts: Record<string, number>;
+    heat: Record<string, Heat>;
+    isAdmin: boolean;
+}) {
+    const t = useTranslations("facebook.cars");
+    const tStatus = useTranslations("statuses");
+    const tAnalysis = useTranslations("analysis");
+    const tCard = useTranslations("vehicleCard");
+    const format = useFormatter();
+    const [query, setQuery] = useState("");
+    const [status, setStatus] = useState<string>("all");
+    const [publishId, setPublishId] = useState<string | null>(null);
+    const [demandId, setDemandId] = useState<string | null>(null);
+
+    const counts = useMemo(() => {
+        const m: Record<string, number> = { all: cars.length };
+        for (const c of cars) m[c.status] = (m[c.status] ?? 0) + 1;
+        return m;
+    }, [cars]);
+
+    const visible = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        return cars.filter((c) => {
+            if (status !== "all" && c.status !== status) return false;
+            return !q || [c.vin, c.year, c.make, c.model, c.trim].filter(Boolean).join(" ").toLowerCase().includes(q);
+        });
+    }, [cars, query, status]);
+
+    const price = (c: CarWithParsed) => fbPrices[c.id] ?? c.aiTargetPrice ?? (toNumber(c.price) || null);
+    const money = (n: number) => format.number(n, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    const demandCar = demandId ? cars.find((c) => c.id === demandId) : null;
+
+    return (
+        <section className="fbv-panel" aria-label={t("panelLabel")}>
+            <div className="fbv-toolbar">
+                <div className="seg" role="group" aria-label={t("statusFilter")}>
+                    {["all", ...STATUS_ORDER].filter((s) => s === "all" || counts[s]).map((s) => (
+                        <button key={s} type="button" className={"seg-btn" + (status === s ? " is-active" : "")} aria-pressed={status === s} onClick={() => setStatus(s)}>
+                            {s === "all" ? t("all") : tStatus(s)} <span className="seg-count">{counts[s] ?? 0}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="inv-spacer" />
+                <div className="inv-search fbv-inv-search">
+                    <Search size={15} className="inv-search-icon" aria-hidden />
+                    <input className="inv-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} />
+                </div>
+            </div>
+
+            {cars.length === 0 ? (
+                <div className="fbv-empty">
+                    <CarFront size={28} aria-hidden />
+                    <strong>{t("emptyTitle")}</strong>
+                    <span>{t("emptyText")}</span>
+                </div>
+            ) : (
+                <div className="fbv-table-wrap">
+                    <table className="fbv-table fbv-table--fbcars">
+                        <colgroup>
+                            <col />
+                            <col style={{ width: 120 }} />
+                            <col style={{ width: 120 }} />
+                            <col style={{ width: 300 }} />
+                            <col style={{ width: 96 }} />
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col">{t("col.car")}</th>
+                                <th scope="col" className="num">{t("col.price")}</th>
+                                <th scope="col">{t("col.status")}</th>
+                                <th scope="col">{t("col.demand")}</th>
+                                <th scope="col"><span className="sr-only">{t("col.actions")}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {visible.map((c) => {
+                                const href = fbListingHref(c);
+                                const p = price(c);
+                                return (
+                                    <tr key={c.id} className="fbv-row">
+                                        <td>
+                                            <div className="fbv-car">
+                                                <CarThumb carId={c.id} className="fbv-thumb" />
+                                                <div className="fbv-car-text">
+                                                    <Link href={`/cars/${c.id}`} className="fbv-car-title">{carName(c)}{c.trim ? ` ${c.trim}` : ""}</Link>
+                                                    <div className="fbv-vin">{c.vin}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="num fbv-td-price">{p ? <strong>{money(p)}</strong> : <span className="fbv-muted-cell">—</span>}</td>
+                                        <td className="fbv-td-status">
+                                            <span className="fbv-status"><span className={`vr-status-dot is-${c.status}`} aria-hidden />{tStatus(c.status)}</span>
+                                        </td>
+                                        <td>
+                                            <DemandValue value={inquiryCounts[c.id] ?? 0} heat={heat[c.id] ?? null} onOpen={() => setDemandId(c.id)} />
+                                        </td>
+                                        <td>
+                                            <div className="fbv-row-actions">
+                                                {href ? (
+                                                    <a className="vr-icon vr-icon--accent" href={href} target="_blank" rel="noreferrer" title={tCard("openFbListing")} aria-label={tCard("openFbListing")}>
+                                                        <ExternalLink size={15} />
+                                                    </a>
+                                                ) : (
+                                                    <button type="button" className="vr-icon vr-icon--accent" onClick={() => setPublishId(c.id)} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
+                                                        <Share2 size={15} />
+                                                    </button>
+                                                )}
+                                                <button type="button" className="vr-icon" onClick={() => searchOnFacebookMarketplace(c)} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
+                                                    <Search size={15} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            {visible.length === 0 && (
+                                <tr><td colSpan={5} className="fbv-muted-cell">{t("noMatches")}</td></tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {publishId && <PublishToFacebookModal carId={publishId} isAdmin={isAdmin} onClose={() => setPublishId(null)} />}
+            {demandCar && <FbDemandModal carId={demandCar.id} title={carName(demandCar)} onClose={() => setDemandId(null)} />}
+        </section>
+    );
+}

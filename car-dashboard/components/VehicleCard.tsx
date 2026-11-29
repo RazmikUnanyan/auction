@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowDown, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, CircleAlert, Copy, ExternalLink, Eye, Flame, LineChart, MessageCircle, MoreVertical, Search, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, CircleAlert, Copy, Eye, Flame, LineChart, MessageCircle, MoreVertical, Trash2 } from "lucide-react";
 import type { Heat } from "@/lib/fb-heat";
 import type { CarWithParsed } from "@/lib/car";
 import { normalizeLine, parseLine, placeFromLocation, toNumber, withLine } from "@/lib/car-line";
@@ -224,7 +224,7 @@ function SourceLink({ sourceUrl, location }: { sourceUrl: string | null; locatio
 // /api/cars/[id]/fb-listing), иначе — на "Ваши объявления". У остальных
 // статусов null — вместо неё кнопка публикации. Чтобы опубликовать машину
 // заново, достаточно вернуть ей статус New.
-function fbListingHref(car: CarWithParsed): string | null {
+export function fbListingHref(car: CarWithParsed): string | null {
   if (car.status !== "listed" && car.status !== "testing" && car.status !== "sold") return null;
   return car.fbListingId
     ? `https://www.facebook.com/marketplace/item/${car.fbListingId}/`
@@ -483,7 +483,7 @@ export function VehicleListHeader({ sortKey, sortDir, onSort, showDemand = false
 // Спрос: сообщения / сохранения / клики с иконками, огонь у горячих и тёплых
 // предложений (lib/fb-heat.ts) и отдельная кнопка графика (FbDemandModal).
 // Без данных с Facebook (heat нет) — только число диалогов.
-function DemandValue({ value, heat, onOpen }: { value: number; heat: Heat | null; onOpen: () => void }) {
+export function DemandValue({ value, heat, onOpen }: { value: number; heat: Heat | null; onOpen: () => void }) {
   const t = useTranslations("vehicleCard");
   const hint = heat
     ? t("heatHint", { messages: heat.messages, saves: heat.saves, clicks: heat.clicks, days: heat.days, perDay: heat.perDay })
@@ -523,18 +523,14 @@ type VehicleCardProps = {
   selected: boolean;
   busy: boolean;
   layout?: CarsLayout;
-  // Facebook actions (publish, open the listing, search similar): the Facebook page only.
-  facebook?: boolean;
   onToggleSelect: () => void;
   onStatusChange: (status: string) => void;
   onFieldSave: (patch: { mmr: string | null } | { location: string | null }) => void;
   onNotesSave: (notes: string | null) => void;
-  onPublish: () => void;
   onDelete: () => void;
   onOpenRisk: () => void;
   onOpenDemand: () => void;
   onOpenAutoCheck: () => void;
-  onSearchSimilar: () => void;
 };
 
 function StatusSelect({ status, disabled, onChange, className, withDot = false, fbFeatures = false }: { status: string; disabled: boolean; onChange: (s: string) => void; className: string; withDot?: boolean; fbFeatures?: boolean }) {
@@ -566,12 +562,9 @@ function VehicleRow(props: VehicleCardProps) {
   const { car, price, demand, selected, busy } = props;
   const t = useTranslations("vehicleCard");
   const tRisk = useTranslations("riskLevels");
-  const tAnalysis = useTranslations("analysis");
   const profit = car.aiExpectedProfit;
   const profitText = formatMoney(profit);
   const source = auctionSource(car.sourceUrl);
-  const fbHref = fbListingHref(car);
-
   return (
     <div className={"vr" + (selected ? " is-selected" : "")}>
       <div className="vr-cell vr-check-cell vr-sticky">
@@ -629,20 +622,6 @@ function VehicleRow(props: VehicleCardProps) {
         <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" withDot fbFeatures={props.showDemand} />
       </div>
       <div className="vr-cell vr-actions vr-sticky">
-        {props.facebook && (fbHref ? (
-          <a className="vr-icon vr-icon--accent" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")} aria-label={t("openFbListing")}>
-            <ExternalLink size={15} />
-          </a>
-        ) : (
-          <button type="button" className="vr-icon vr-icon--accent" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
-            <Share2 size={15} />
-          </button>
-        ))}
-        {props.facebook && (
-          <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
-            <Search size={15} />
-          </button>
-        )}
         <button type="button" className="vr-icon vr-icon--danger" onClick={props.onDelete} title={t("deleteVehicle")} aria-label={t("deleteVehicle")}>
           <Trash2 size={15} />
         </button>
@@ -668,22 +647,17 @@ function VehicleCardBlock({
   onStatusChange,
   onFieldSave,
   onNotesSave,
-  onPublish,
   onDelete,
   onOpenRisk,
   onOpenDemand,
   onOpenAutoCheck,
-  onSearchSimilar,
   layout = "horizontal",
-  facebook = false,
 }: VehicleCardProps) {
   const t = useTranslations("vehicleCard");
   const tRisk = useTranslations("riskLevels");
-  const tAnalysis = useTranslations("analysis");
   const profit = car.aiExpectedProfit;
   const profitText = formatMoney(profit);
 
-  const fbHref = fbListingHref(car);
   return (
     <div className={"vc" + (layout === "vertical" ? " vc--vertical" : "") + (selected ? " is-selected" : "")}>
       <div className="vc-main">
@@ -712,20 +686,6 @@ function VehicleCardBlock({
             </div>
             <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
           </div>
-          {facebook && <div className="vc-actions">
-            {fbHref ? (
-              <a className="vc-btn vc-btn--fb" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")}>
-                <ExternalLink size={16} /> {t("onFacebook")}
-              </a>
-            ) : (
-              <button type="button" className="vc-btn vc-btn--primary" onClick={onPublish}>
-                <Share2 size={16} /> {tAnalysis("publishToFacebook")}
-              </button>
-            )}
-            <button type="button" className="vc-btn vc-btn--secondary" onClick={onSearchSimilar} title={tAnalysis("marketSearch")}>
-              <Search size={16} /> {t("seeSimilar")}
-            </button>
-          </div>}
         </div>
 
         <div className="vc-metrics">
