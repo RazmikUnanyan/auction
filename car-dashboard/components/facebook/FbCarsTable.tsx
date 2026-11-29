@@ -2,8 +2,8 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { CarFront, ExternalLink, Flame, LineChart, Search, Share2, Users } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { CarFront, ExternalLink, Flame, LineChart, Loader2, Search, ScanSearch, Share2, Users } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { CarWithParsed } from "@/lib/car";
 import type { Heat } from "@/lib/fb-heat";
 import { toNumber } from "@/lib/car-line";
@@ -15,7 +15,10 @@ import FbDemandModal from "@/components/FbDemandModal";
 import CarShareModal from "@/components/facebook/CarShareModal";
 import type { FbGroupDto } from "@/lib/facebook/groups";
 import type { ShareSummary } from "@/lib/facebook/share";
-import { isPublished, listingUrl } from "@/lib/facebook/shareRules";
+import { SHAREABLE_STATUSES, isPublished, listingUrl } from "@/lib/facebook/shareRules";
+import type { JobDto } from "@/lib/facebook/account";
+import { useJobPolling } from "@/components/facebook/useJobPolling";
+import { useFbToast } from "@/components/facebook/FbToast";
 
 // "Cars" tab of the Facebook page: the cars of My Cars, with only what matters
 // for Facebook — price on Facebook, status, demand (messages / saves / clicks
@@ -41,6 +44,18 @@ function DemandIndicator({ heat, messages }: { heat: Heat | null; messages: numb
         <span className={"vc-heat is-" + heat.level} title={hint}>
             {heat.level !== "cold" && <Flame size={13} />} {heat.level === "hot" ? tCard("heatHot") : heat.level === "warm" ? tCard("heatWarm") : t("heatCold")}
         </span>
+    );
+}
+
+// A published car (listed / testing) whose listing link isn't known yet: the
+// bot reads Your listings on Marketplace and saves the link itself.
+function FindListingButton({ finding, disabled, onFind }: { finding: boolean; disabled: boolean; onFind: () => void }) {
+    const t = useTranslations("facebook.share");
+    return (
+        <button type="button" className="fbv-share-btn is-find" onClick={onFind} disabled={finding || disabled} title={disabled ? t("findNeedsBot") : t("findHint")}>
+            {finding ? <Loader2 size={14} className="fbv-spin" /> : <ScanSearch size={14} />}
+            {finding ? t("finding") : t("find")}
+        </button>
     );
 }
 
@@ -88,6 +103,24 @@ export default function FbCarsTable({
     const [shares, setShares] = useState(initialShares);
     const [groups, setGroups] = useState(initialGroups);
     const [shareId, setShareId] = useState<string | null>(null);
+    const router = useRouter();
+    const toast = useFbToast();
+    const [findJob, setFindJob] = useState<JobDto | null>(null);
+    const findCurrent = useJobPolling(findJob, (job) => {
+        toast.show(job.userMessage ?? (job.status === "succeeded" ? tShare("findDone") : tShare("findFailed")), job.status === "succeeded" ? "success" : "error");
+        router.refresh();
+    });
+    const finding = findCurrent?.status === "queued" || findCurrent?.status === "running";
+    const findListing = async () => {
+        try {
+            const resp = await fetch("/api/facebook/listings/find", { method: "POST" });
+            const body = (await resp.json().catch(() => null)) as { job?: JobDto; error?: string } | null;
+            if (!resp.ok || !body?.job) throw new Error(body?.error ?? tShare("findFailed"));
+            setFindJob(body.job);
+        } catch (e) {
+            toast.show(e instanceof Error ? e.message : tShare("findFailed"), "error");
+        }
+    };
     const t = useTranslations("facebook.cars");
     const tStatus = useTranslations("statuses");
     const tAnalysis = useTranslations("analysis");
@@ -190,7 +223,11 @@ export default function FbCarsTable({
                                             </div>
                                         </td>
                                         <td>
-                                            <ShareButton summary={shares[c.id]} published={isPublished(c)} onOpen={() => setShareId(c.id)} />
+                                            {(SHAREABLE_STATUSES as readonly string[]).includes(c.status) && !c.fbListingId ? (
+                                                <FindListingButton finding={finding} disabled={!connected} onFind={findListing} />
+                                            ) : (
+                                                <ShareButton summary={shares[c.id]} published={isPublished(c)} onOpen={() => setShareId(c.id)} />
+                                            )}
                                         </td>
                                         <td>
                                             <div className="fbv-row-actions">

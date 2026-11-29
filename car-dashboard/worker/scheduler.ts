@@ -164,3 +164,36 @@ export async function scheduleGroupPosts(db: PrismaClient, maxPostsPerHour: numb
     }
     return queued;
 }
+
+// While a published car (listed / testing) has no listing link, the bot reads
+// "Your listings" by itself at most every 6 hours to find it (find_listings,
+// read-only). A user click runs it right away instead (POST /api/facebook/listings/find).
+const LISTING_LOOKUP_EVERY_MS = 6 * 3_600_000;
+
+export async function scheduleListingLookups(db: PrismaClient, now: Date = new Date()): Promise<number> {
+    const accounts = await db.fbAccount.findMany({ where: { status: "connected", paused: false }, select: { userId: true } });
+    let queued = 0;
+    for (const a of accounts) {
+        const missing = await db.car.count({ where: { userId: a.userId, status: { in: [...SHAREABLE_STATUSES] }, fbListingId: null } });
+        if (!missing) continue;
+        const recent = await db.fbJob.count({
+            where: { userId: a.userId, type: "find_listings", OR: [{ status: { in: ["queued", "running"] } }, { createdAt: { gte: new Date(now.getTime() - LISTING_LOOKUP_EVERY_MS) } }] },
+        });
+        if (recent) continue;
+        try {
+            await db.fbJob.create({
+                data: {
+                    userId: a.userId,
+                    type: "find_listings",
+                    payload: {},
+                    dedupeKey: `find_listings:${a.userId}:${Math.floor(now.getTime() / LISTING_LOOKUP_EVERY_MS)}`,
+                    progress: { step: "queued", percent: 5, message: "Scheduled" },
+                },
+            });
+            queued++;
+        } catch (e) {
+            if (!(e instanceof Error && /Unique constraint/i.test(e.message))) throw e;
+        }
+    }
+    return queued;
+}

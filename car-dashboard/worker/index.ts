@@ -7,7 +7,7 @@ import { claimNextJob, finishJob, recoverStaleJobs, releaseOwnJobsOnStart, reque
 import { HANDLERS } from "./handlers";
 import { closeAccountContext, closeBrowser, releaseAccountContext } from "./browser";
 import { startLiveServer } from "./liveView";
-import { scheduleGroupPosts } from "./scheduler";
+import { scheduleGroupPosts, scheduleListingLookups } from "./scheduler";
 import { cleanupScreenshots } from "./cleanup";
 import { CancelledError, CheckpointError, GuardViolationError, JobError, NeedsLoginError, TransientError } from "./errors";
 
@@ -96,6 +96,7 @@ async function main() {
                 lastSchedule = Date.now();
                 const n = await scheduleGroupPosts(db, env.maxPostsPerHour);
                 if (n) log(`scheduled ${n} group post(s)`);
+                if (await scheduleListingLookups(db)) log("scheduled a listing lookup");
             }
             if (Date.now() - lastCleanup > 6 * 3_600_000) {
                 lastCleanup = Date.now();

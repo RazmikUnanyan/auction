@@ -847,7 +847,8 @@
         "marketplace_publish": "Publish",
         "marketplace_update": "Listing update",
         "group_post": "Group post",
-        "sync_groups": "Group sync"
+        "sync_groups": "Group sync",
+        "find_listings": "Listing lookup"
       }
     },
     "fields": {
@@ -1476,7 +1477,13 @@
       "save": "Save",
       "saved": "Saved. The car will be shared to {count, plural, one {# group} other {# groups}}.",
       "savedOff": "Saved. This car isn't shared to groups.",
-      "saveFailed": "Couldn't save. Try again."
+      "saveFailed": "Couldn't save. Try again.",
+      "find": "Find listing",
+      "finding": "Looking…",
+      "findHint": "The bot opens Your listings on Marketplace, finds this car's listing and saves the link. Nothing on Facebook is changed.",
+      "findNeedsBot": "Connect Facebook in Settings first.",
+      "findDone": "Listing lookup finished.",
+      "findFailed": "Couldn't look up the listing. Try again."
     }
   }
 }

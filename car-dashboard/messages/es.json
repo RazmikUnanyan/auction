@@ -847,7 +847,8 @@
         "marketplace_publish": "Publicar",
         "marketplace_update": "Actualización",
         "group_post": "Publicación en grupo",
-        "sync_groups": "Sincronización"
+        "sync_groups": "Sincronización",
+        "find_listings": "Búsqueda de anuncios"
       }
     },
     "fields": {
@@ -1476,7 +1477,13 @@
       "save": "Guardar",
       "saved": "Guardado. El auto se compartirá en {count, plural, one {# grupo} other {# grupos}}.",
       "savedOff": "Guardado. Este auto no se comparte en grupos.",
-      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "find": "Buscar anuncio",
+      "finding": "Buscando…",
+      "findHint": "El bot abre Tus publicaciones en Marketplace, encuentra el anuncio de este auto y guarda el enlace. No se cambia nada en Facebook.",
+      "findNeedsBot": "Primero conecta Facebook en Ajustes.",
+      "findDone": "Búsqueda de anuncios terminada.",
+      "findFailed": "No se pudo buscar el anuncio. Inténtalo de nuevo."
     }
   }
 }

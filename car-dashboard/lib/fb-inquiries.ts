@@ -12,27 +12,7 @@ export type InboxThread = {
   lastMessageAt?: string | null;
 };
 
-type MatchableCar = { id: string; year: string | null; make: string | null; model: string | null; status: string };
-
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-
-// Возвращает id машины, только если совпадение однозначное. Заголовок должен
-// содержать год, марку и слова модели — в любом порядке и с любыми добавками
-// ("2015 Chevrolet Suburban LT · 120K miles" подходит). Если под заголовок
-// подходит несколько машин (две одинаковые Camry) — считаем тред неоднозначным
-// и не привязываем, чтобы не приписать спрос не той машине; сначала пробуем
-// сузить до опубликованных (listed/testing) — неопубликованные машины покупатели видеть не могут.
-export function matchCarByTitle(title: string, cars: MatchableCar[]): { carId: string | null; ambiguous: boolean } {
-  const words = new Set(norm(title).split(" ").filter(Boolean));
-  const hits = cars.filter((c) => {
-    if (!c.year || !c.make || !c.model) return false;
-    return norm(`${c.year} ${c.make} ${c.model}`).split(" ").filter(Boolean).every((w) => words.has(w));
-  });
-  const listed = hits.filter((c) => c.status === "listed" || c.status === "testing");
-  const pool = listed.length ? listed : hits;
-  if (pool.length === 1) return { carId: pool[0].id, ambiguous: false };
-  return { carId: null, ambiguous: pool.length > 1 };
-}
+export { matchCarByTitle } from "@/lib/facebook/listingLink";
 
 // Покупателей храним только как инициалы ("John Smith" -> "J.S.") — полные
 // имена не нужны для оценки спроса и в базу попадать не должны. Применяется и

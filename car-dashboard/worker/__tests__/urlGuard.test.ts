@@ -36,8 +36,15 @@ describe("URL guard", () => {
         expect(classifyUrl("https://www.facebook.com/groups/555", c)).toBe("forbidden");
     });
 
+    it("find_listings: only Your listings", () => {
+        const c = ctx("find_listings");
+        expect(classifyUrl("https://www.facebook.com/marketplace/you/selling", c)).toBe("allowed");
+        expect(classifyUrl("https://www.facebook.com/marketplace/item/123/", c)).toBe("forbidden");
+        expect(classifyUrl("https://www.facebook.com/marketplace/create/vehicle", c)).toBe("forbidden");
+    });
+
     it("never allows the feed, profiles, messages or friends for bot jobs", () => {
-        for (const t of ["marketplace_publish", "marketplace_update", "group_post", "sync_groups"] as const) {
+        for (const t of ["marketplace_publish", "marketplace_update", "group_post", "sync_groups", "find_listings"] as const) {
             for (const u of ["https://www.facebook.com/", "https://www.facebook.com/me", "https://www.facebook.com/friends", "https://www.facebook.com/messages", "https://www.facebook.com/settings"]) {
                 expect(classifyUrl(u, ctx(t))).toBe("forbidden");
             }

@@ -61,6 +61,8 @@ export function classifyUrl(raw: string, ctx: GuardContext): UrlClass {
         }
         case "sync_groups":
             return path === "/groups/joins" ? "allowed" : "forbidden";
+        case "find_listings":
+            return path === "/marketplace/you/selling" ? "allowed" : "forbidden";
     }
 }
 

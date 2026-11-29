@@ -103,6 +103,7 @@ export function assertJobAllowed(job: GuardJob, data: GuardData, now: Date = new
     switch (type) {
         case "connect_account":
         case "sync_groups":
+        case "find_listings":
             return { ok: true, type };
 
         case "marketplace_publish":

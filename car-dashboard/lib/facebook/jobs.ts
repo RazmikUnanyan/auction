@@ -8,7 +8,7 @@ import { z } from "zod";
 // worker opens facebook.com/login in a visible Chromium window, the user logs in
 // themselves, and the worker only reads the resulting cookies (storageState).
 
-export const JOB_TYPES = ["connect_account", "marketplace_publish", "marketplace_update", "group_post", "sync_groups"] as const;
+export const JOB_TYPES = ["connect_account", "marketplace_publish", "marketplace_update", "group_post", "sync_groups", "find_listings"] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 
 export const JOB_STATUSES = ["queued", "running", "succeeded", "failed", "rejected", "cancelled"] as const;
@@ -26,6 +26,8 @@ export const PAYLOAD_SCHEMAS = {
     marketplace_update: z.object({ carId: id, action: z.enum(["mark_sold", "delete"]) }).strict(),
     group_post: z.object({ carId: id, groupId: id }).strict(),
     sync_groups: z.object({}).strict(),
+    // Read-only: reads "Your listings" and saves listing links on cars that have none.
+    find_listings: z.object({}).strict(),
 } satisfies Record<JobType, z.ZodType>;
 
 export type JobPayload<T extends JobType> = z.infer<(typeof PAYLOAD_SCHEMAS)[T]>;
