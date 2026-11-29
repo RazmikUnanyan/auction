@@ -1410,24 +1410,32 @@
       "cancel": "Cancelar"
     },
     "groupPosting": {
-      "title": "Publicación en grupos",
+      "title": "Publicaciones en grupos",
       "frequency": "Compartir cada auto en un grupo como máximo",
       "freq": {
         "daily": "Una vez al día",
         "every_2_days": "Una vez cada 2 días",
         "every_3_days": "Una vez cada 3 días",
-        "weekly": "Una vez por semana"
+        "weekly": "Una vez por semana",
+        "custom": "Días elegidos"
       },
       "hours": "Publicar solo entre",
       "from": "Desde",
       "to": "Hasta",
       "invalidHours": "El fin debe ser posterior al inicio.",
-      "hint": "Se aplica a todos tus grupos, en tu zona horaria. Cada grupo recibe como máximo una publicación al día; el máximo diario cuenta todos los grupos juntos.",
+      "hint": "Cada grupo recibe como máximo una publicación al día; el máximo diario cuenta todos los grupos juntos. El bot espacia las publicaciones y nunca publica fuera de este horario.",
       "save": "Guardar",
       "saved": "Ajustes de publicación guardados.",
       "failed": "No se pudo guardar. Inténtalo de nuevo.",
       "maxPerDay": "Máx. publicaciones en grupos por día",
-      "maxInvalid": "Ingresa un número del 1 al 100."
+      "maxInvalid": "Ingresa un número del 1 al 100.",
+      "subtitle": "Un horario para los {count} grupos · horas en {timezone}",
+      "days": "Días de publicación",
+      "pickDays": "Elige al menos un día.",
+      "calendarTitle": "Cuándo va un auto a un grupo",
+      "calendarHint": "Resaltado: días en que un auto puede compartirse en un grupo, desde hoy.",
+      "calendarHintCustom": "Resaltado: días de publicación. Haz clic en una fecha para activar o desactivar ese día de la semana.",
+      "cancel": "Cancelar"
     }
   }
 }

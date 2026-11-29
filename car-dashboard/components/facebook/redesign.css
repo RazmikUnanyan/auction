@@ -260,3 +260,61 @@
 .fbv-th-switch { display: inline-flex; vertical-align: middle; }
 .fbv-switch[aria-checked="mixed"] { background: color-mix(in oklch, var(--inv-accent, var(--primary)) 45%, var(--border-strong)); }
 .fbv-switch[aria-checked="mixed"]::after { left: 11px; }
+
+/* ---- Group posting modal (GroupScheduleModal) ---- */
+.fbsch-modal-overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; }
+.fbsch-modal { position: relative; width: min(860px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: #fff; border-radius: 16px; box-shadow: 0 24px 64px rgba(16, 24, 40, 0.22); animation: fbsch-in 0.16s ease-out; font-family: var(--font-manrope, inherit); }
+@keyframes fbsch-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.fbsch-modal-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 24px 16px; border-bottom: 1px solid #ecebe6; }
+.fbsch-modal-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.fbsch-modal-head p { margin: 2px 0 0; font-size: 13px; color: #6b6a64; }
+.fbsch-modal-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: oklch(0.95 0.03 265); color: oklch(0.5 0.15 265); flex: none; }
+.fbsch-modal-body { display: grid; grid-template-columns: 1fr 320px; gap: 28px; padding: 20px 24px; overflow: auto; }
+.fbsch-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.fbsch-field { display: flex; flex-direction: column; gap: 8px; }
+.fbsch-label { font-size: 13px; font-weight: 600; color: #3a3935; }
+.fbsch-row { display: flex; align-items: center; gap: 10px; }
+.fbsch-row > button { flex: 1; }
+.fbsch-dash { color: #a3a29c; }
+.fbsch-hint { margin: 0; font-size: 12px; line-height: 1.5; color: #6b6a64; display: flex; gap: 8px; align-items: flex-start; }
+.fbsch-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fbsch-chip { min-width: 46px; height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid #e2e1dc; background: #fff; font: inherit; font-size: 13px; font-weight: 500; color: #3a3935; cursor: pointer; text-transform: capitalize; transition: background 0.12s, border-color 0.12s, color 0.12s; }
+.fbsch-chip:hover { border-color: oklch(0.7 0.1 265); }
+.fbsch-chip.is-on { background: oklch(0.55 0.15 265); border-color: oklch(0.55 0.15 265); color: #fff; }
+.fbsch-stepper { display: inline-flex; align-items: center; border: 1px solid #e2e1dc; border-radius: 10px; overflow: hidden; width: fit-content; }
+.fbsch-stepper button { width: 38px; height: 38px; border: none; background: #fafaf8; display: grid; place-items: center; cursor: pointer; color: #3a3935; }
+.fbsch-stepper button:hover:not(:disabled) { background: #f1f0ec; }
+.fbsch-stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+.fbsch-stepper input { width: 64px; height: 38px; border: none; border-left: 1px solid #e2e1dc; border-right: 1px solid #e2e1dc; text-align: center; font: inherit; font-size: 15px; font-weight: 600; -moz-appearance: textfield; }
+.fbsch-stepper input::-webkit-inner-spin-button, .fbsch-stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.fbsch-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px; border-top: 1px solid #ecebe6; background: #fafaf8; border-radius: 0 0 16px 16px; }
+
+/* Calendar (react-day-picker) */
+.fbsch-calendar { background: #fafaf8; border: 1px solid #ecebe6; border-radius: 12px; padding: 14px; }
+.fbsch-calendar .rdp-root { --rdp-accent-color: oklch(0.55 0.15 265); --rdp-accent-background-color: oklch(0.95 0.03 265); --rdp-day-height: 38px; --rdp-day-width: 38px; --rdp-day_button-height: 34px; --rdp-day_button-width: 34px; --rdp-day_button-border-radius: 10px; font-size: 13px; margin: 0; }
+.fbsch-calendar .rdp-month_caption { font-size: 14px; font-weight: 600; text-transform: capitalize; }
+.fbsch-calendar .rdp-weekday { font-size: 11px; font-weight: 500; color: #8a8983; text-transform: uppercase; }
+.fbsch-calendar .rdp-today:not(.rdp-outside) .rdp-day_button { font-weight: 700; color: oklch(0.5 0.15 265); }
+.fbsch-calendar .fbsch-day-posting .rdp-day_button { background: oklch(0.93 0.05 265); color: oklch(0.4 0.15 265); font-weight: 600; }
+.fbsch-calendar .rdp-selected .rdp-day_button { border: none; }
+.fbsch-calendar .rdp-disabled { opacity: 0.35; }
+.fbsch-calendar .rdp-outside { opacity: 0.3; }
+.fbsch-legend { width: 12px; height: 12px; border-radius: 4px; background: oklch(0.93 0.05 265); flex: none; margin-top: 2px; }
+
+/* Select (Radix) — rendered in a portal, so not scoped under .fbx */
+.fbs-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 40px; padding: 0 12px; border: 1px solid #e2e1dc; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; color: #1c1c1a; cursor: pointer; text-align: left; transition: border-color 0.12s, box-shadow 0.12s; }
+.fbs-trigger:hover { border-color: #cfcec8; }
+.fbs-trigger:focus-visible, .fbs-trigger[data-state="open"] { outline: none; border-color: oklch(0.55 0.15 265); box-shadow: 0 0 0 3px oklch(0.55 0.15 265 / 0.15); }
+.fbs-icon { color: #8a8983; display: flex; }
+.fbs-content { z-index: 200; min-width: var(--radix-select-trigger-width); max-height: min(320px, var(--radix-select-content-available-height)); overflow: hidden; background: #fff; border: 1px solid #ecebe6; border-radius: 12px; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16); font-family: var(--font-manrope, inherit); animation: fbsch-in 0.12s ease-out; }
+.fbs-viewport { padding: 6px; }
+.fbs-item { position: relative; display: flex; align-items: center; height: 36px; padding: 0 32px 0 10px; border-radius: 8px; font-size: 14px; color: #1c1c1a; cursor: pointer; user-select: none; outline: none; }
+.fbs-item[data-highlighted] { background: oklch(0.96 0.02 265); }
+.fbs-item[data-state="checked"] { font-weight: 600; color: oklch(0.45 0.15 265); }
+.fbs-check { position: absolute; right: 10px; display: flex; color: oklch(0.55 0.15 265); }
+
+@media (max-width: 760px) {
+  .fbsch-modal-body { grid-template-columns: 1fr; }
+  .fbsch-modal-overlay { padding: 0; place-items: end stretch; }
+  .fbsch-modal { width: 100%; max-height: 92vh; border-radius: 16px 16px 0 0; }
+}

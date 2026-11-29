@@ -1416,18 +1416,26 @@
         "daily": "Once a day",
         "every_2_days": "Once every 2 days",
         "every_3_days": "Once every 3 days",
-        "weekly": "Once a week"
+        "weekly": "Once a week",
+        "custom": "On chosen days"
       },
       "hours": "Post only between",
       "from": "From",
       "to": "To",
       "invalidHours": "The end must be after the start.",
-      "hint": "Applies to all your groups, in your timezone. Each group gets at most one post per day; the daily maximum counts all groups together.",
+      "hint": "Each group gets at most one post per day; the daily maximum counts all groups together. The bot spaces posts out and never posts outside these hours.",
       "save": "Save",
       "saved": "Group posting settings saved.",
       "failed": "Couldn't save. Try again.",
       "maxPerDay": "Max group posts per day",
-      "maxInvalid": "Enter a number from 1 to 100."
+      "maxInvalid": "Enter a number from 1 to 100.",
+      "subtitle": "One schedule for all {count} groups · times in {timezone}",
+      "days": "Posting days",
+      "pickDays": "Pick at least one day.",
+      "calendarTitle": "When a car goes to a group",
+      "calendarHint": "Highlighted: days one car can be shared to one group, starting today.",
+      "calendarHintCustom": "Highlighted: posting days. Click a date to switch its weekday on or off.",
+      "cancel": "Cancel"
     }
   }
 }

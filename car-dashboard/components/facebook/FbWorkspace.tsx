@@ -11,7 +11,7 @@ import { useFbToast } from "@/components/facebook/FbToast";
 import GroupsManager from "@/components/facebook/GroupsManager";
 import FbSettings from "@/components/facebook/FbSettings";
 import BotBrowser from "@/components/facebook/BotBrowser";
-import GroupPostingSettings from "@/components/facebook/GroupPostingSettings";
+import GroupScheduleModal from "@/components/facebook/GroupScheduleModal";
 import FbSyncButton from "@/components/FbSyncButton";
 
 // Everything Facebook on one page: Cars | Groups tabs on the left, the bot
@@ -50,7 +50,7 @@ export default function FbWorkspace({
     const [account, setAccount] = useState(initialAccount);
     const [groupsSnapshot, setGroupsSnapshot] = useState(initialGroups);
     const [jobs, setJobs] = useState(initialJobs);
-    const [postingSaving, setPostingSaving] = useState(false);
+    const [scheduleOpen, setScheduleOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
     const [busy, setBusy] = useState(false);
     const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -216,29 +216,10 @@ export default function FbWorkspace({
                         initialJob={initialJobs.find((j) => j.type === "sync_groups" && isActive(j)) ?? null}
                         connected={connected}
                         paused={account.paused}
-                        frequency={account.defaultFrequency}
+                        frequency={(groupsSnapshot.find((g) => g.enabled) ?? groupsSnapshot[0])?.frequency ?? account.defaultFrequency}
                         onGroupsChange={setGroupsSnapshot}
-                        onOpenSettings={() => document.getElementById("fbv-posting")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                        onOpenSettings={() => setScheduleOpen(true)}
                     />
-                    <section className="fbv-card fbv-posting" id="fbv-posting">
-                        <GroupPostingSettings
-                            key={`${account.defaultFrequency}-${account.maxPostsPerDay}`}
-                            formId="fbv-posting-form"
-                            groups={groupsSnapshot}
-                            frequency={account.defaultFrequency}
-                            maxPostsPerDay={account.maxPostsPerDay}
-                            onBusyChange={setPostingSaving}
-                            onSaved={(groups, patch) => {
-                                setGroupsSnapshot(groups);
-                                setAccount((a) => ({ ...a, ...patch }));
-                            }}
-                        />
-                        <div>
-                            <button type="submit" form="fbv-posting-form" className="inv-analysis" disabled={postingSaving}>
-                                {postingSaving && <Loader2 size={15} className="fbx-spin" />} {t("save")}
-                            </button>
-                        </div>
-                    </section>
                     </div>
                 </div>
 
@@ -288,6 +269,20 @@ export default function FbWorkspace({
                     </section>
                 </aside>
             </div>
+
+            {scheduleOpen && (
+                <GroupScheduleModal
+                    groups={groupsSnapshot}
+                    accountFrequency={account.defaultFrequency}
+                    maxPostsPerDay={account.maxPostsPerDay}
+                    timezone={account.timezone}
+                    onClose={() => setScheduleOpen(false)}
+                    onSaved={(groups, patch) => {
+                        setGroupsSnapshot(groups);
+                        setAccount((acc) => ({ ...acc, ...patch }));
+                    }}
+                />
+            )}
 
             {settingsOpen && (
                 <div className="fbv-overlay">
