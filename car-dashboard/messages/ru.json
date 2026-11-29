@@ -999,7 +999,10 @@
       "publishing": "Публикуется…",
       "panelLabel": "Машины",
       "addPrice": "Указать цену",
-      "openCar": "Открыть {car}"
+      "openCar": "Открыть {car}",
+      "demandOpen": "Спрос",
+      "heatCold": "Холодно",
+      "noDemand": "Нет данных"
     },
     "detail": {
       "back": "Все машины",

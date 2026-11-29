@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { CarFront, ExternalLink, Search, Share2 } from "lucide-react";
+import { CarFront, ExternalLink, Flame, LineChart, Search, Share2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { CarWithParsed } from "@/lib/car";
 import type { Heat } from "@/lib/fb-heat";
 import { toNumber } from "@/lib/car-line";
 import { searchOnFacebookMarketplace } from "@/lib/facebook";
 import CarThumb from "@/components/ui/CarThumb";
-import { DemandValue, fbListingHref } from "@/components/VehicleCard";
+import { fbListingHref } from "@/components/VehicleCard";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import FbDemandModal from "@/components/FbDemandModal";
 
@@ -22,6 +22,21 @@ const STATUS_ORDER = ["new", "bought", "listed", "testing", "sold"];
 
 function carName(c: CarWithParsed) {
     return [c.year, c.make, c.model].filter(Boolean).join(" ") || c.vin || "—";
+}
+
+// Hot / Warm / Cold from lib/fb-heat.ts; the numbers themselves are in the demand modal.
+function DemandIndicator({ heat, messages }: { heat: Heat | null; messages: number }) {
+    const t = useTranslations("facebook.cars");
+    const tCard = useTranslations("vehicleCard");
+    if (!heat) {
+        return messages > 0 ? <span className="vc-heat is-cold">{t("heatCold")}</span> : <span className="fbv-muted-cell">{t("noDemand")}</span>;
+    }
+    const hint = tCard("heatHint", { messages: heat.messages, saves: heat.saves, clicks: heat.clicks, days: heat.days, perDay: heat.perDay });
+    return (
+        <span className={"vc-heat is-" + heat.level} title={hint}>
+            {heat.level !== "cold" && <Flame size={13} />} {heat.level === "hot" ? tCard("heatHot") : heat.level === "warm" ? tCard("heatWarm") : t("heatCold")}
+        </span>
+    );
 }
 
 export default function FbCarsTable({
@@ -95,7 +110,7 @@ export default function FbCarsTable({
                             <col />
                             <col style={{ width: 120 }} />
                             <col style={{ width: 120 }} />
-                            <col style={{ width: 300 }} />
+                            <col style={{ width: 220 }} />
                             <col style={{ width: 96 }} />
                         </colgroup>
                         <thead>
@@ -127,7 +142,12 @@ export default function FbCarsTable({
                                             <span className="fbv-status"><span className={`vr-status-dot is-${c.status}`} aria-hidden />{tStatus(c.status)}</span>
                                         </td>
                                         <td>
-                                            <DemandValue value={inquiryCounts[c.id] ?? 0} heat={heat[c.id] ?? null} onOpen={() => setDemandId(c.id)} />
+                                            <div className="fbv-demand">
+                                                <DemandIndicator heat={heat[c.id] ?? null} messages={inquiryCounts[c.id] ?? 0} />
+                                                <button type="button" className="btn btn-sm btn-outline" onClick={() => setDemandId(c.id)}>
+                                                    <LineChart size={14} /> {t("demandOpen")}
+                                                </button>
+                                            </div>
                                         </td>
                                         <td>
                                             <div className="fbv-row-actions">
@@ -157,7 +177,7 @@ export default function FbCarsTable({
             )}
 
             {publishId && <PublishToFacebookModal carId={publishId} isAdmin={isAdmin} onClose={() => setPublishId(null)} />}
-            {demandCar && <FbDemandModal carId={demandCar.id} title={carName(demandCar)} onClose={() => setDemandId(null)} />}
+            {demandCar && <FbDemandModal carId={demandCar.id} title={carName(demandCar)} heat={heat[demandCar.id] ?? null} onClose={() => setDemandId(null)} />}
         </section>
     );
 }

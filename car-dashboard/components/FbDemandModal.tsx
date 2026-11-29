@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { fbTotals } from "@/lib/fb-heat";
+import { fbTotals, type Heat } from "@/lib/fb-heat";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Data = { prices: { price: number; at: string; source: string }[]; inquiries: string[]; clicks: { at: string; clicks: number; saves: number | null; messages: number | null }[] };
@@ -111,8 +111,9 @@ function ChartTooltip({ active, payload, label, format, name }: {
   );
 }
 
-export default function FbDemandModal({ carId, title, onClose }: { carId: string; title: string; onClose: () => void }) {
+export default function FbDemandModal({ carId, title, heat = null, onClose }: { carId: string; title: string; heat?: Heat | null; onClose: () => void }) {
   const t = useTranslations("fbDemand");
+  const tCard = useTranslations("vehicleCard");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const [data, setData] = useState<Data | null>(null);
@@ -187,19 +188,26 @@ export default function FbDemandModal({ carId, title, onClose }: { carId: string
 
           {data && days.length === 0 && <p style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("noData")}</p>}
 
-          {latest && (
+          {heat && heat.level !== "cold" && (
+            <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 12px", fontSize: 12, color: "var(--text-muted)" }}>
+              <span className={"vc-heat is-" + heat.level} style={{ cursor: "default" }}>{tCard(heat.level === "hot" ? "heatHot" : "heatWarm")}</span>
+              <span>{tCard("heatHint", { messages: heat.messages, saves: heat.saves, clicks: heat.clicks, days: heat.days, perDay: heat.perDay })}</span>
+            </div>
+          )}
+
+          {data && (latest || data.inquiries.length > 0) && (
             <div style={{ marginBottom: 14 }}>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                {([["statClicks", totals?.clicks], ["statSaves", totals?.saves], ["statMessages", totals?.messages]] as const).map(([key, value]) => (
+                {([["statClicks", totals?.clicks], ["statSaves", totals?.saves], ["statMessages", Math.max(totals?.messages ?? 0, data.inquiries.length)]] as const).map(([key, value]) => (
                   <div key={key} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px" }}>
                     <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t(key)}</div>
                     <div style={{ fontSize: 20, fontWeight: 700 }}>{value ?? "—"}</div>
                   </div>
                 ))}
               </div>
-              <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
+              {latest && <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
                 {t("statsAsOf", { date: new Date(latest.at).toLocaleString(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) })}
-              </div>
+              </div>}
             </div>
           )}
 

@@ -253,3 +253,6 @@
 .fbv-table--fbcars .vr-status-dot { position: static; transform: none; flex: none; }
 .fbv-table--fbcars .vc-demand { flex-wrap: nowrap; white-space: nowrap; }
 .fbv-table--fbcars .vr-status-dot.is-sold { background: oklch(0.6 0.13 150); }
+.fbv-demand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fbv-demand .btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.vc-heat.is-cold { background: #f1f0ec; color: var(--inv-muted, #6b6a64); }

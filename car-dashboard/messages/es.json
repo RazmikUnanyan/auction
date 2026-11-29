@@ -999,7 +999,10 @@
       "publishing": "Publicando…",
       "panelLabel": "Autos",
       "addPrice": "Agregar precio",
-      "openCar": "Abrir {car}"
+      "openCar": "Abrir {car}",
+      "demandOpen": "Demanda",
+      "heatCold": "Frío",
+      "noDemand": "Sin datos"
     },
     "detail": {
       "back": "Todos los autos",

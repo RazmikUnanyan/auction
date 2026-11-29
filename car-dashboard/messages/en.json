@@ -999,7 +999,10 @@
       "publishing": "Publishing…",
       "panelLabel": "Cars",
       "addPrice": "Add price",
-      "openCar": "Open {car}"
+      "openCar": "Open {car}",
+      "demandOpen": "Demand",
+      "heatCold": "Cold",
+      "noDemand": "No data"
     },
     "detail": {
       "back": "All cars",
