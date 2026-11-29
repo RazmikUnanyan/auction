@@ -1221,8 +1221,6 @@
       "noCarText": "{count, plural, one {Tu # grupo no es sobre autos.} other {Ninguno de tus # grupos es sobre autos.}} Únete a grupos de venta de autos en Facebook y luego sincroniza de nuevo.",
       "panelLabel": "Grupos",
       "introShort": "Grupos de autos a los que ya perteneces. El bot nunca se une ni sale de grupos: solo comparte el enlace de tu anuncio en los que actives.",
-      "turnOnRecommended": "Activar {count} recomendados",
-      "recommendedOn": "{count, plural, one {# grupo activado.} other {# grupos activados.}}",
       "never": "Nunca",
       "change": "Cambiar",
       "showAll": "Ver los {count} grupos",
@@ -1234,7 +1232,12 @@
         "every_3_days": "una vez cada 3 días",
         "weekly": "una vez por semana",
         "custom": "en los días elegidos"
-      }
+      },
+      "schedule": "Configurar horario",
+      "allOn": "Activar todos",
+      "allOff": "Desactivar todos",
+      "allOnDone": "{count, plural, one {# grupo activado} other {# grupos activados}}",
+      "allOffDone": "{count, plural, one {# grupo desactivado} other {# grupos desactivados}}"
     },
     "workspace": {
       "title": "Facebook",

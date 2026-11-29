@@ -1221,8 +1221,6 @@
       "noCarText": "{count, plural, one {Your # group isn't about cars.} other {None of your # groups are about cars.}} Join car sale groups on Facebook, then click Sync again.",
       "panelLabel": "Groups",
       "introShort": "Car groups you already belong to. The bot never joins or leaves groups — it only shares your listing link in the ones you turn on.",
-      "turnOnRecommended": "Turn on {count} recommended",
-      "recommendedOn": "{count, plural, one {# group turned on.} other {# groups turned on.}}",
       "never": "Never",
       "change": "Change",
       "showAll": "Show all {count} groups",
@@ -1234,7 +1232,12 @@
         "every_3_days": "once every 3 days",
         "weekly": "once a week",
         "custom": "on the days you chose"
-      }
+      },
+      "schedule": "Set schedule",
+      "allOn": "Turn all on",
+      "allOff": "Turn all off",
+      "allOnDone": "{count, plural, one {# group turned on} other {# groups turned on}}",
+      "allOffDone": "{count, plural, one {# group turned off} other {# groups turned off}}"
     },
     "workspace": {
       "title": "Facebook",

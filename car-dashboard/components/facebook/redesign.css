@@ -256,3 +256,7 @@
 .fbv-demand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fbv-demand .btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .vc-heat.is-cold { background: #f1f0ec; color: var(--inv-muted, #6b6a64); }
+/* Header "all groups" switch: some on = knob in the middle */
+.fbv-th-switch { display: inline-flex; vertical-align: middle; }
+.fbv-switch[aria-checked="mixed"] { background: color-mix(in oklch, var(--inv-accent, var(--primary)) 45%, var(--border-strong)); }
+.fbv-switch[aria-checked="mixed"]::after { left: 11px; }

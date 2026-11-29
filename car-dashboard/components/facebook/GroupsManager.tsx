@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
-import { ExternalLink, Loader2, RefreshCw, Search, Sparkles, Users } from "lucide-react";
+import { CalendarClock, ExternalLink, Loader2, RefreshCw, Search, Users } from "lucide-react";
 import type { FbGroupDto } from "@/lib/facebook/groups";
 import type { JobDto } from "@/lib/facebook/account";
 import { isCarGroup } from "@/lib/facebook/constants";
@@ -11,9 +11,9 @@ import { useFbToast } from "@/components/facebook/FbToast";
 import { useJobPolling } from "@/components/facebook/useJobPolling";
 
 // Groups panel (redesign v2). Only car-themed groups the user already belongs
-// to. A switch saves at once; "Turn on N recommended" enables every
-// high-relevance group. Posting frequency and hours live in Settings and apply
-// to all groups.
+// to. A switch saves at once; the switch in the header turns every listed
+// group (or every search match) on, or off when all of them are on.
+// "Set schedule" goes to the posting settings (frequency, daily cap, hours).
 
 const COLLAPSED = 8;
 
@@ -109,7 +109,6 @@ export default function GroupsManager({
     const carGroups = useMemo(() => groups.filter((g) => g.status === "active" && isCarGroup(g.category)), [groups]);
     const hidden = groups.filter((g) => g.status === "active" && g.category !== null && !isCarGroup(g.category)).length;
     const unrated = groups.filter((g) => g.status === "active" && g.category === null).length;
-    const recommended = carGroups.filter((g) => g.relevance === "high" && !g.enabled);
 
     const ordered = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -118,6 +117,14 @@ export default function GroupsManager({
         return [...list].sort((a, b) => Number(b.enabled) - Number(a.enabled));
     }, [carGroups, query]);
     const shown = expanded || query ? ordered : ordered.slice(0, COLLAPSED);
+    // Header switch: all on -> turn all off; otherwise turn all on (search matches only while searching).
+    const allOn = ordered.length > 0 && ordered.every((g) => g.enabled);
+    const someOn = ordered.some((g) => g.enabled);
+    const toggleAll = () => {
+        const target = !allOn;
+        const changes = ordered.filter((g) => g.enabled !== target).map((g) => ({ id: g.id, enabled: target }));
+        if (changes.length) void save(changes, t(target ? "allOnDone" : "allOffDone", { count: changes.length }));
+    };
 
     return (
         <section className="fbv-panel" aria-label={t("panelLabel")}>
@@ -134,9 +141,9 @@ export default function GroupsManager({
                         </div>
                     )}
                 </div>
-                {recommended.length > 0 && (
-                    <button type="button" className="inv-analysis" onClick={() => save(recommended.map((g) => ({ id: g.id, enabled: true })), t("recommendedOn", { count: recommended.length }))}>
-                        <Sparkles size={16} /> {t("turnOnRecommended", { count: recommended.length })}
+                {carGroups.length > 0 && (
+                    <button type="button" className="inv-analysis" onClick={onOpenSettings}>
+                        <CalendarClock size={16} /> {t("schedule")}
                     </button>
                 )}
                 <button type="button" className="inv-btn" onClick={sync} disabled={syncing || !connected || paused} title={!connected ? t("connectFirst") : paused ? t("pausedHint") : undefined}>
@@ -186,7 +193,20 @@ export default function GroupsManager({
                             </colgroup>
                             <thead>
                                 <tr>
-                                    <th scope="col">{t("col.post")}</th>
+                                    <th scope="col">
+                                        <span className="fbv-th-switch">
+                                            <button
+                                                type="button"
+                                                role="switch"
+                                                className={"fbv-switch" + (someOn && !allOn ? " is-mixed" : "")}
+                                                aria-checked={allOn ? true : someOn ? "mixed" : false}
+                                                aria-label={t(allOn ? "allOff" : "allOn")}
+                                                title={t(allOn ? "allOff" : "allOn")}
+                                                disabled={ordered.length === 0 || busy.size > 0}
+                                                onClick={toggleAll}
+                                            />
+                                        </span>
+                                    </th>
                                     <th scope="col">{t("col.name")}</th>
                                     <th scope="col">{t("col.match")}</th>
                                     <th scope="col">{t("col.lastPost")}</th>
