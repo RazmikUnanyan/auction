@@ -72,9 +72,9 @@ export default function CarDetail({
         const prev = car.status;
         setCar((c) => ({ ...c, status: next }));
         try {
-            await fbApi(`/cars/${car.id}`, { method: "PATCH", body: { status: next } });
+            const res = await fbApi<{ markSoldQueued?: boolean }>(`/cars/${car.id}`, { method: "PATCH", body: { status: next } });
             onChanged?.({ ...car, status: next, photos });
-            toast.show(t(`statusChanged.${next}`));
+            toast.show(res.markSoldQueued ? t("soldOnFacebook") : t(`statusChanged.${next}`));
         } catch (e) {
             setCar((c) => ({ ...c, status: prev }));
             toast.show(e instanceof FbApiError ? e.message : t("saveFailed"), "error");

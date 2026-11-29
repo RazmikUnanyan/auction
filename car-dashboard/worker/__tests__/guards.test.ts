@@ -24,6 +24,9 @@ const data = (over: Partial<GuardData> = {}): GuardData => ({
     excluded: false,
     groupPostsToday: 0,
     accountPostsToday: 0,
+    accountPostsLastHour: 0,
+    maxPostsPerHour: 6,
+    pairLastPostedAt: null,
     ...over,
 });
 
@@ -59,6 +62,7 @@ describe("assertJobAllowed — group_post", () => {
         // The account-wide cap across all groups.
         expect(reason(assertJobAllowed(job(), data({ accountPostsToday: 20 }), NOW))).toMatch(/daily limit of group posts/);
         expect(assertJobAllowed(job(), data({ accountPostsToday: 19 }), NOW).ok).toBe(true);
+        expect(reason(assertJobAllowed(job(), data({ accountPostsLastHour: 6 }), NOW))).toMatch(/hourly limit/);
     });
 
     it("respects the time window in the account timezone", () => {
@@ -69,8 +73,11 @@ describe("assertJobAllowed — group_post", () => {
     it("respects the frequency", () => {
         const twoDaysAgo = new Date("2026-11-26T18:00:00Z");
         const threeDaysAgo = new Date("2026-11-25T18:00:00Z");
-        expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, lastPostedAt: twoDaysAgo } }), NOW))).toMatch(/Too soon/);
-        expect(assertJobAllowed(job(), data({ group: { ...data().group!, lastPostedAt: threeDaysAgo } }), NOW).ok).toBe(true);
+        expect(reason(assertJobAllowed(job(), data({ pairLastPostedAt: twoDaysAgo }), NOW))).toMatch(/too recently/);
+        expect(reason(assertJobAllowed(job(), data({ pairLastPostedAt: NOW }), NOW))).toMatch(/too recently/);
+        expect(assertJobAllowed(job(), data({ pairLastPostedAt: threeDaysAgo }), NOW).ok).toBe(true);
+        // Another car posted to the group two days ago doesn't block this car.
+        expect(assertJobAllowed(job(), data({ group: { ...data().group!, lastPostedAt: twoDaysAgo } }), NOW).ok).toBe(true);
         // Saturday = 6
         expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, frequency: "custom", daysOfWeek: [1, 3] } }), NOW))).toMatch(/Not a posting day/);
         expect(assertJobAllowed(job(), data({ group: { ...data().group!, frequency: "custom", daysOfWeek: [6] } }), NOW).ok).toBe(true);

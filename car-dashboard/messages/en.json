@@ -1050,7 +1050,8 @@
       "drawerTitle": "Car",
       "close": "Close",
       "publishCta": "Publish…",
-      "postsCount": "{count, plural, =0 {Group posts: 0} one {Group posts: #} other {Group posts: #}}"
+      "postsCount": "{count, plural, =0 {Group posts: 0} one {Group posts: #} other {Group posts: #}}",
+      "soldOnFacebook": "Marked as sold. Group posts stopped; the bot will mark it sold on Facebook too."
     },
     "banner": {
       "checkpoint": "Facebook asked to verify your account. The bot stopped all jobs until you resolve it.",

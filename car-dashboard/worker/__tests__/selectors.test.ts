@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser, type Page } from "playwright";
-import { DROPDOWN_OPTION, PHOTO_INPUT, VEHICLE_FORM } from "../selectors";
+import { DROPDOWN_OPTION, GROUP_COMPOSER, GROUP_PENDING_TEXT, GROUP_POST_BUTTON, PHOTO_INPUT, VEHICLE_FORM } from "../selectors";
 import { MARK, markByLabel } from "../marketplace/locate";
 import { extractSellingListings } from "../marketplace/selling";
 import { bestOptionIndex, findMatchingListing } from "../marketplace/match";
@@ -85,5 +85,31 @@ describe("selling page fixture", () => {
             { listingId: "2222222222", title: "2018 Ford Focus SE", price: 9000 },
         ]);
         expect(findMatchingListing(listings, { year: 2013, make: "Toyota", model: "Highlander", price: 12500 })).toBe("1111111111");
+    });
+});
+
+describe("group composer fixture", () => {
+    it("opens the composer, types, finds Post and detects moderation", async () => {
+        await page.setContent(fixture("group.html"));
+        const opener = GROUP_COMPOSER.openTexts.map((re) => page.getByRole("button", { name: re }));
+        const visible = [];
+        for (const o of opener) if (await o.first().isVisible().catch(() => false)) visible.push(o);
+        expect(visible.length).toBeGreaterThan(0);
+        await visible[0].first().click();
+
+        const box = page.locator('[role="dialog"] [role="textbox"][contenteditable="true"]').first();
+        await expect.poll(() => box.isVisible()).toBe(true);
+        await box.click();
+        await page.keyboard.insertText("2013 Toyota Highlander");
+        await page.keyboard.press("Shift+Enter");
+        await page.keyboard.insertText("https://www.facebook.com/marketplace/item/1/");
+
+        const dialog = page.locator('[role="dialog"]').filter({ has: page.locator('[contenteditable="true"]') }).last();
+        const post = dialog.getByRole("button", { name: GROUP_POST_BUTTON[0] }).first();
+        expect(await post.getAttribute("aria-disabled")).toBe("false");
+        await post.click();
+        await dialog.waitFor({ state: "hidden", timeout: 2000 });
+        const text = (await page.locator('[role="dialog"], [role="alert"], [role="status"]').allInnerTexts()).join("\n");
+        expect(GROUP_PENDING_TEXT.some((re) => re.test(text))).toBe(true);
     });
 });

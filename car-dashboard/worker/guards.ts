@@ -40,6 +40,11 @@ export type GuardData = {
     groupPostsToday: number;
     // Group posts already made today (account timezone) across all groups.
     accountPostsToday: number;
+    // Group posts in the last 60 minutes and the hourly cap (FB_MAX_POSTS_PER_HOUR).
+    accountPostsLastHour: number;
+    maxPostsPerHour: number;
+    // Last post of this car in this group: the frequency is per car x group.
+    pairLastPostedAt: Date | null;
 };
 
 export type GuardResult = { ok: true; type: JobType } | { ok: false; reason: string };
@@ -126,6 +131,7 @@ export function assertJobAllowed(job: GuardJob, data: GuardData, now: Date = new
             if (data.excluded) return reject("This car is excluded from this group.");
             if (data.groupPostsToday >= group.maxPerDay) return reject("The daily post limit for this group is reached.");
             if (data.accountPostsToday >= account.maxPostsPerDay) return reject("The daily limit of group posts is reached.");
+            if (data.accountPostsLastHour >= data.maxPostsPerHour) return reject("The hourly limit of group posts is reached.");
 
             const today = zonedParts(now, account.timezone);
             if (today.minutes < group.windowStart || today.minutes >= group.windowEnd) return reject("Outside the group's posting time window.");
@@ -134,11 +140,9 @@ export function assertJobAllowed(job: GuardJob, data: GuardData, now: Date = new
             } else {
                 const every = FREQUENCY_DAYS[group.frequency];
                 if (!every) return reject("Unknown posting frequency.");
-                if (group.lastPostedAt) {
-                    const last = zonedParts(group.lastPostedAt, account.timezone);
-                    // Same day is governed by maxPerDay above.
-                    const gap = daysBetween(last.ymd, today.ymd);
-                    if (gap > 0 && gap < every) return reject("Too soon for this group's frequency.");
+                if (data.pairLastPostedAt) {
+                    const last = zonedParts(data.pairLastPostedAt, account.timezone);
+                    if (daysBetween(last.ymd, today.ymd) < every) return reject("This car was shared to this group too recently.");
                 }
             }
             return { ok: true, type };
@@ -147,7 +151,7 @@ export function assertJobAllowed(job: GuardJob, data: GuardData, now: Date = new
 }
 
 // Loads the snapshot for assertJobAllowed. Every query is scoped by job.userId.
-export async function loadGuardData(db: PrismaClient, job: GuardJob, now: Date = new Date()): Promise<GuardData> {
+export async function loadGuardData(db: PrismaClient, job: GuardJob, maxPostsPerHour: number, now: Date = new Date()): Promise<GuardData> {
     const payload = (job.payload ?? {}) as { carId?: unknown; groupId?: unknown };
     const carId = typeof payload.carId === "string" ? payload.carId : null;
     const groupId = typeof payload.groupId === "string" ? payload.groupId : null;
@@ -166,6 +170,8 @@ export async function loadGuardData(db: PrismaClient, job: GuardJob, now: Date =
     let excluded = false;
     let groupPostsToday = 0;
     let accountPostsToday = 0;
+    let accountPostsLastHour = 0;
+    let pairLastPostedAt: Date | null = null;
     if (car && group) {
         excluded = (await db.fbCarGroupExclusion.count({ where: { carId: car.id, groupId: group.id } })) > 0;
         const since = new Date(now.getTime() - 26 * 3_600_000);
@@ -175,6 +181,9 @@ export async function loadGuardData(db: PrismaClient, job: GuardJob, now: Date =
         const today = recent.filter((p) => zonedParts(p.postedAt, tz).ymd === todayYmd);
         groupPostsToday = today.filter((p) => p.groupId === group.id).length;
         accountPostsToday = today.length;
+        accountPostsLastHour = recent.filter((p) => now.getTime() - p.postedAt.getTime() < 3_600_000).length;
+        const last = await db.fbPost.findFirst({ where: { carId: car.id, groupId: group.id, status: { not: "failed" } }, orderBy: { postedAt: "desc" }, select: { postedAt: true } });
+        pairLastPostedAt = last?.postedAt ?? null;
     }
-    return { account, car, group, excluded, groupPostsToday, accountPostsToday };
+    return { account, car, group, excluded, groupPostsToday, accountPostsToday, accountPostsLastHour, maxPostsPerHour, pairLastPostedAt };
 }

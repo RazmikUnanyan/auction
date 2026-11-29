@@ -7,6 +7,8 @@ import { claimNextJob, finishJob, recoverStaleJobs, releaseOwnJobsOnStart, reque
 import { HANDLERS } from "./handlers";
 import { closeAccountContext, closeBrowser, releaseAccountContext } from "./browser";
 import { startLiveServer } from "./liveView";
+import { scheduleGroupPosts } from "./scheduler";
+import { cleanupScreenshots } from "./cleanup";
 import { CancelledError, CheckpointError, GuardViolationError, JobError, NeedsLoginError, TransientError } from "./errors";
 
 // Worker entry point: `npm run worker`. Polls FbJob, runs one job at a time,
@@ -30,7 +32,7 @@ function isTransient(e: unknown): boolean {
 async function runJob(job: FbJob) {
     log(`job ${job.id} ${job.type} (attempt ${job.attempts})`);
 
-    const data = await loadGuardData(db, job);
+    const data = await loadGuardData(db, job, env.maxPostsPerHour);
     const guard = assertJobAllowed(job, data);
     if (!guard.ok) {
         log(`job ${job.id} rejected: ${guard.reason}`);
@@ -81,12 +83,25 @@ async function main() {
     startLiveServer();
     await releaseOwnJobsOnStart();
     let lastRecovery = 0;
+    let lastSchedule = 0;
+    let lastCleanup = 0;
 
     while (!stopping) {
         try {
             if (Date.now() - lastRecovery > 60_000) {
                 await recoverStaleJobs();
                 lastRecovery = Date.now();
+            }
+            if (Date.now() - lastSchedule > 60_000) {
+                lastSchedule = Date.now();
+                const n = await scheduleGroupPosts(db, env.maxPostsPerHour);
+                if (n) log(`scheduled ${n} group post(s)`);
+            }
+            if (Date.now() - lastCleanup > 6 * 3_600_000) {
+                lastCleanup = Date.now();
+                cleanupScreenshots()
+                    .then((n) => n && log(`deleted ${n} old screenshot(s)`))
+                    .catch((e) => log("screenshot cleanup failed", e));
             }
             const job = await claimNextJob();
             if (!job) {

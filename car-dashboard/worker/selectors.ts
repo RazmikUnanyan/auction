@@ -9,6 +9,7 @@ export const URLS = {
     vehicleCreate: "https://www.facebook.com/marketplace/create/vehicle",
     selling: "https://www.facebook.com/marketplace/you/selling",
     item: (id: string) => `https://www.facebook.com/marketplace/item/${id}/`,
+    group: (fbId: string) => `https://www.facebook.com/groups/${encodeURIComponent(fbId)}/`,
 } as const;
 
 // ---- Marketplace "Vehicle for sale" form ----------------------------------
@@ -53,6 +54,40 @@ export const DROPDOWN_OPTION = '[role="option"], [role="menuitem"]';
 export const PUBLISHED_TEXT: readonly RegExp[] = [/your listing is (now )?(live|published)/i, /listing (is )?pending/i, /we.?re reviewing your listing/i, /listed in marketplace/i];
 // Texts that mean Facebook refused the listing (shown in the form).
 export const PUBLISH_REFUSED_TEXT: readonly RegExp[] = [/you can.?t (list|sell)/i, /this listing (goes against|may violate)/i, /limit(ed)? (on|for) listings/i];
+
+// ---- Group composer ----------------------------------------------------------
+// The "Write something…" box at the top of a group opens a dialog with a
+// contenteditable textbox and a Post button. English, Spanish and Russian UIs.
+export const GROUP_COMPOSER = {
+    openTexts: [/^write something/i, /^create a (public )?post/i, /^what'?s on your mind/i, /^escribe algo/i, /^crea una publicaci/i, /^напишите что-нибудь/i, /^создайте (общедоступную )?публикацию/i] as RegExp[],
+    openStep: {
+        step: "gp.composer",
+        kind: "button",
+        label: "Write something...",
+        role: "button",
+        description: "The 'Write something...' box at the top of a Facebook group that opens the post composer",
+    } as FormStep,
+};
+export const GROUP_POST_BUTTON: readonly RegExp[] = [/^post$/i, /^publicar$/i, /^опубликовать$/i];
+// After Post: the group holds the post for admin approval.
+export const GROUP_PENDING_TEXT: readonly RegExp[] = [/pending/i, /admin(istrator)?s? (will )?(review|approv)/i, /submitted for approval/i, /pendiente/i, /на рассмотрении/i, /ожида\S* (одобрения|проверки)/i];
+
+// ---- Own listing actions (marketplace_update) --------------------------------
+export const LISTING_ACTIONS = {
+    markSold: [/^mark as sold$/i, /^marcar como vendido$/i, /^отметить как проданн/i] as RegExp[],
+    // Confirmation dialogs after "Mark as sold" (e.g. "Who bought it?" → skip).
+    confirm: [/^mark as sold$/i, /^done$/i, /^skip$/i, /^not now$/i, /^listo$/i, /^omitir$/i, /^готово$/i, /^пропустить$/i] as RegExp[],
+    sold: [/mark as available/i, /^sold$/i, /marcar como disponible/i, /продано/i] as RegExp[],
+    more: [/^more( options)?$/i, /^see more options/i, /^más opciones$/i, /^ещё$/i] as RegExp[],
+    delete: [/^delete( listing)?$/i, /^eliminar( publicación)?$/i, /^удалить( объявление)?$/i] as RegExp[],
+    markSoldStep: {
+        step: "mu.markSold",
+        kind: "button",
+        label: "Mark as sold",
+        role: "button",
+        description: "The 'Mark as sold' button on the seller's own Marketplace listing",
+    } as FormStep,
+};
 
 // /groups/{slug} paths that are Facebook sections, not groups.
 export const GROUP_RESERVED_SLUGS = new Set([

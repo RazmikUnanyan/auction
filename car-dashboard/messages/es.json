@@ -1050,7 +1050,8 @@
       "drawerTitle": "Auto",
       "close": "Cerrar",
       "publishCta": "Publicar…",
-      "postsCount": "{count, plural, =0 {Publicaciones en grupos: 0} one {Publicaciones en grupos: #} other {Publicaciones en grupos: #}}"
+      "postsCount": "{count, plural, =0 {Publicaciones en grupos: 0} one {Publicaciones en grupos: #} other {Publicaciones en grupos: #}}",
+      "soldOnFacebook": "Marcado como vendido. Se detuvieron las publicaciones en grupos; el bot también lo marcará como vendido en Facebook."
     },
     "banner": {
       "checkpoint": "Facebook pidió verificar tu cuenta. El bot detuvo todas las tareas hasta que lo resuelvas.",

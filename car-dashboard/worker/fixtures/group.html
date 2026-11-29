@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Sanitized shape of a Facebook group page: the composer opener at the top
+     of the feed, a dialog with a contenteditable textbox and a Post button that
+     is aria-disabled until there is text. Other posts in the feed have their
+     own buttons ("Like", "Comment", "Share"). -->
+<html>
+<body>
+<div role="banner"><div role="button" tabindex="0" aria-label="Facebook">f</div></div>
+<div role="main">
+  <h1>Houston Cars For Sale</h1>
+  <div>
+    <div role="button" tabindex="0" id="opener"><span>Write something...</span></div>
+  </div>
+  <div role="article">
+    <span>Someone posted a car. Pending approval is not shown here.</span>
+    <div role="button" tabindex="0">Like</div>
+    <div role="button" tabindex="0">Comment</div>
+    <div role="button" tabindex="0">Share</div>
+  </div>
+</div>
+<div role="dialog" id="dialog" aria-label="Create post" style="display:none">
+  <h2>Create post</h2>
+  <div contenteditable="true" role="textbox" aria-label="Create a public post…" id="box" style="min-height:40px;border:1px solid #ccc"></div>
+  <div role="button" tabindex="0" aria-label="Post" aria-disabled="true" id="post"><span>Post</span></div>
+</div>
+<script>
+  document.getElementById("opener").addEventListener("click", () => { document.getElementById("dialog").style.display = "block"; });
+  document.getElementById("box").addEventListener("input", (e) => {
+    document.getElementById("post").setAttribute("aria-disabled", e.target.textContent.trim() ? "false" : "true");
+  });
+  document.getElementById("post").addEventListener("click", (e) => {
+    if (e.currentTarget.getAttribute("aria-disabled") === "true") return;
+    document.getElementById("dialog").style.display = "none";
+    const alert = document.createElement("div");
+    alert.setAttribute("role", "alert");
+    alert.textContent = "Your post is pending. Admins will review it.";
+    document.body.appendChild(alert);
+  });
+</script>
+</body>
+</html>
