@@ -523,6 +523,8 @@ type VehicleCardProps = {
   selected: boolean;
   busy: boolean;
   layout?: CarsLayout;
+  // Facebook actions (publish, open the listing, search similar): the Facebook page only.
+  facebook?: boolean;
   onToggleSelect: () => void;
   onStatusChange: (status: string) => void;
   onFieldSave: (patch: { mmr: string | null } | { location: string | null }) => void;
@@ -627,7 +629,7 @@ function VehicleRow(props: VehicleCardProps) {
         <StatusSelect status={car.status} disabled={busy} onChange={props.onStatusChange} className="vr-status" withDot fbFeatures={props.showDemand} />
       </div>
       <div className="vr-cell vr-actions vr-sticky">
-        {fbHref ? (
+        {props.facebook && (fbHref ? (
           <a className="vr-icon vr-icon--accent" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")} aria-label={t("openFbListing")}>
             <ExternalLink size={15} />
           </a>
@@ -635,10 +637,12 @@ function VehicleRow(props: VehicleCardProps) {
           <button type="button" className="vr-icon vr-icon--accent" onClick={props.onPublish} title={tAnalysis("publishToFacebook")} aria-label={tAnalysis("publishToFacebook")}>
             <Share2 size={15} />
           </button>
+        ))}
+        {props.facebook && (
+          <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
+            <Search size={15} />
+          </button>
         )}
-        <button type="button" className="vr-icon" onClick={props.onSearchSimilar} title={tAnalysis("marketSearch")} aria-label={tAnalysis("marketSearch")}>
-          <Search size={15} />
-        </button>
         <button type="button" className="vr-icon vr-icon--danger" onClick={props.onDelete} title={t("deleteVehicle")} aria-label={t("deleteVehicle")}>
           <Trash2 size={15} />
         </button>
@@ -671,6 +675,7 @@ function VehicleCardBlock({
   onOpenAutoCheck,
   onSearchSimilar,
   layout = "horizontal",
+  facebook = false,
 }: VehicleCardProps) {
   const t = useTranslations("vehicleCard");
   const tRisk = useTranslations("riskLevels");
@@ -707,7 +712,7 @@ function VehicleCardBlock({
             </div>
             <SourceLink sourceUrl={car.sourceUrl} location={car.location} />
           </div>
-          <div className="vc-actions">
+          {facebook && <div className="vc-actions">
             {fbHref ? (
               <a className="vc-btn vc-btn--fb" href={fbHref} target="_blank" rel="noreferrer" title={t("openFbListing")}>
                 <ExternalLink size={16} /> {t("onFacebook")}
@@ -720,7 +725,7 @@ function VehicleCardBlock({
             <button type="button" className="vc-btn vc-btn--secondary" onClick={onSearchSimilar} title={tAnalysis("marketSearch")}>
               <Search size={16} /> {t("seeSimilar")}
             </button>
-          </div>
+          </div>}
         </div>
 
         <div className="vc-metrics">

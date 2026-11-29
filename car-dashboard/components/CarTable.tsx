@@ -43,6 +43,7 @@ const LAYOUTS: CarsLayout[] = ["horizontal", "vertical", "list"];
 // запоминается на вкладку браузера: после перехода в карточку машины и
 // "Назад" список открывается в том же виде (см. lib/use-session-state.ts).
 const STATE_KEY = "af.cars.";
+const FB_STATE_KEY = "af.fbcars."; // the Facebook page keeps its own list state
 const isString = (v: unknown) => (typeof v === "string" ? v : undefined);
 
 // Сколько держим карточку "удалено — Отменить", прежде чем реально архивировать машину.
@@ -57,6 +58,7 @@ export default function CarTable({
   fbPrices = {},
   isAdmin = false,
   fbFeatures = false,
+  facebook = false,
   analysisSettings: initialAnalysisSettings,
 }: {
   cars: CarWithParsed[];
@@ -66,6 +68,8 @@ export default function CarTable({
   isAdmin?: boolean;
   // функции синхронизации с Facebook (админы и роль FB, см. canUseFbFeatures)
   fbFeatures?: boolean;
+  // Facebook page: publish button + modal, Facebook listing links, "search similar".
+  facebook?: boolean;
   analysisSettings: AnalysisSettings;
 }) {
   const t = useTranslations("carTable");
@@ -73,7 +77,8 @@ export default function CarTable({
   const tAnalysis = useTranslations("analysis");
   const tCard = useTranslations("vehicleCard");
   const [cars, setCars] = useState(initialCars);
-  const [selected, setSelected] = useSessionState<Set<string>>(STATE_KEY + "selected", new Set(), {
+  const stateKey = facebook ? FB_STATE_KEY : STATE_KEY;
+  const [selected, setSelected] = useSessionState<Set<string>>(stateKey + "selected", new Set(), {
     // Машины, которых больше нет в списке (удалены в другой вкладке), отбрасываем.
     parse: (raw) => (Array.isArray(raw) ? new Set(raw.filter((id) => initialCars.some((c) => c.id === id))) : undefined),
     serialize: (value) => Array.from(value),
@@ -84,17 +89,17 @@ export default function CarTable({
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [analysisDetailsCarId, setAnalysisDetailsCarId] = useState<string | null>(null);
   const [analysisSettings, setAnalysisSettings] = useState(initialAnalysisSettings);
-  const [search, setSearch] = useSessionState(STATE_KEY + "search", "", { parse: isString });
-  const [statusFilter, setStatusFilter] = useSessionState(STATE_KEY + "status", "all", {
+  const [search, setSearch] = useSessionState(stateKey + "search", "", { parse: isString });
+  const [statusFilter, setStatusFilter] = useSessionState(stateKey + "status", "all", {
     // Запомненный фильтр по скрытому для пользователя статусу (testing) сбрасываем.
     parse: (raw) => (typeof raw === "string" && (raw === "all" || (visibleStatuses(fbFeatures) as readonly string[]).includes(raw)) ? raw : undefined),
   });
-  const [makeFilter, setMakeFilter] = useSessionState(STATE_KEY + "make", "all", { parse: isString });
+  const [makeFilter, setMakeFilter] = useSessionState(stateKey + "make", "all", { parse: isString });
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
-  const [sortKey, setSortKey] = useSessionState<SortKey>(STATE_KEY + "sortKey", "createdAt", {
+  const [sortKey, setSortKey] = useSessionState<SortKey>(stateKey + "sortKey", "createdAt", {
     parse: (raw) => (SORT_KEYS.includes(raw as SortKey) ? (raw as SortKey) : undefined),
   });
-  const [sortDir, setSortDir] = useSessionState<SortDir>(STATE_KEY + "sortDir", "desc", {
+  const [sortDir, setSortDir] = useSessionState<SortDir>(stateKey + "sortDir", "desc", {
     parse: (raw) => (raw === "asc" || raw === "desc" ? raw : undefined),
   });
   // По умолчанию — список; выбранный вид запоминается (см. ниже).
@@ -102,10 +107,10 @@ export default function CarTable({
   // Строка фильтров (марка, сортировка, "выбрать все") под тулбаром —
   // сворачивается кнопкой "Filters". Открыта по умолчанию: раньше эти
   // контролы были видны всегда.
-  const [filtersOpen, setFiltersOpen] = useSessionState(STATE_KEY + "filtersOpen", true, {
+  const [filtersOpen, setFiltersOpen] = useSessionState(stateKey + "filtersOpen", true, {
     parse: (raw) => (typeof raw === "boolean" ? raw : undefined),
   });
-  useSessionScroll(STATE_KEY + "scroll");
+  useSessionScroll(stateKey + "scroll");
   // Тени у закреплённых колонок списка: справа от Max bid — когда таблица
   // прокручена вправо, слева от действий — пока не докручена до конца.
   const listRef = useRef<HTMLDivElement>(null);
@@ -560,6 +565,7 @@ export default function CarTable({
               selected={selected.has(car.id)}
               busy={statusUpdatingId === car.id}
               layout={layout}
+              facebook={facebook}
               onToggleSelect={() => toggleSelect(car.id)}
               onStatusChange={(status) => updateStatus(car.id, status)}
               onFieldSave={(patch) => updateField(car.id, patch)}
@@ -580,7 +586,7 @@ export default function CarTable({
         )}
       </div>
 
-      {fbModalCarId && (
+      {facebook && fbModalCarId && (
         <PublishToFacebookModal carId={fbModalCarId} isAdmin={isAdmin} onClose={() => setFbModalCarId(null)} />
       )}
 

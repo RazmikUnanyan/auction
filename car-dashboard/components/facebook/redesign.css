@@ -242,3 +242,7 @@
 .fbx.inv .fbv-row:hover { background: #fafaf8; }
 .fbx.inv .seg-btn.is-active { box-shadow: none; }
 .fbv-posting { margin-top: 16px; }
+
+/* ---- One page, no tabs: cars on top, then groups + bot ---- */
+.fbv-section { margin-top: 28px; }
+.fbv-section-heading { margin: 0; font-size: 18px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }

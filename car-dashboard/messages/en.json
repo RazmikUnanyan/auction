@@ -563,7 +563,7 @@
     ],
     "statusChecking": "Checking the browser extension…",
     "statusOk": "Browser extension installed and connected",
-    "statusMissing": "The browser extension isn’t installed — without it cars don’t get into the dashboard and Facebook listings can’t be filled in. After installing it, refresh this page.",
+    "statusMissing": "The browser extension isn’t installed — without it cars don’t get into the dashboard. After installing it, refresh this page.",
     "statusUnpaired": "The browser extension is installed but not connected to this account.",
     "faqLink": "FAQ",
     "faqPageTitle": "FAQ",

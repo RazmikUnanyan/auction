@@ -563,7 +563,7 @@
     ],
     "statusChecking": "Comprobando la extensión del navegador…",
     "statusOk": "Extensión del navegador instalada y conectada",
-    "statusMissing": "La extensión del navegador no está instalada: sin ella los autos no llegan al panel y no se pueden rellenar los anuncios de Facebook. Después de instalarla, actualiza esta página.",
+    "statusMissing": "La extensión del navegador no está instalada: sin ella los autos no llegan al panel. Después de instalarla, actualiza esta página.",
     "statusUnpaired": "La extensión del navegador está instalada, pero no está conectada a esta cuenta.",
     "faqLink": "FAQ",
     "faqPageTitle": "FAQ",

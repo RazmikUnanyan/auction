@@ -1,29 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { CircleAlert, Loader2, LogIn, Settings, X } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
-import type { FbCarDto, FbCarListItem } from "@/lib/facebook/cars";
 import type { FbGroupDto } from "@/lib/facebook/groups";
-import type { CarDetailData } from "@/lib/facebook/carDetail";
 import { isCarGroup } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import { useFbToast } from "@/components/facebook/FbToast";
-import CarsTable from "@/components/facebook/CarsTable";
-import CarDetail from "@/components/facebook/CarDetail";
 import GroupsManager from "@/components/facebook/GroupsManager";
 import FbSettings from "@/components/facebook/FbSettings";
 import BotBrowser from "@/components/facebook/BotBrowser";
-import PublishSheet from "@/components/facebook/PublishSheet";
 import GroupPostingSettings from "@/components/facebook/GroupPostingSettings";
+import FbSyncButton from "@/components/FbSyncButton";
 
-// The whole Facebook module on one page (redesign v2): Cars | Groups tabs on
-// the left, the bot (live view, now/next, recent activity) on the right, and
-// every detail in a 440 px drawer.
-
-type Defaults = { zip: string; city: string; condition: string };
-type Tab = "cars" | "groups";
+// Everything Facebook on one page, no tabs: the dashboard's cars with
+// "Publish to Facebook" (button + modal), Facebook sync and demand (the `cars`
+// slot, a <CarTable facebook>), then group posting and the bot (live view,
+// now/next, recent activity).
 
 function isActive(j: JobDto) {
     return j.status === "queued" || j.status === "running";
@@ -31,22 +25,18 @@ function isActive(j: JobDto) {
 
 export default function FbWorkspace({
     initialAccount,
-    initialCars,
     initialGroups,
     initialJobs,
-    defaults,
-    openCarId,
+    carCount,
+    cars,
     openSettings,
-    initialTab,
 }: {
     initialAccount: AccountDto;
-    initialCars: FbCarListItem[];
     initialGroups: FbGroupDto[];
     initialJobs: JobDto[];
-    defaults: Defaults;
-    openCarId: string | null;
+    carCount: number;
+    cars: ReactNode;
     openSettings: boolean;
-    initialTab: Tab;
 }) {
     const t = useTranslations("facebook.workspace");
     const tJob = useTranslations("facebook.overview.jobTypes");
@@ -55,27 +45,12 @@ export default function FbWorkspace({
     const now = useNow({ updateInterval: 60_000 });
     const toast = useFbToast();
     const [account, setAccount] = useState(initialAccount);
-    const [cars, setCars] = useState(initialCars);
     const [groupsSnapshot, setGroupsSnapshot] = useState(initialGroups);
     const [jobs, setJobs] = useState(initialJobs);
-    const [tab, setTab] = useState<Tab>(initialTab);
     const [postingSaving, setPostingSaving] = useState(false);
-
-    // The tab lives in ?tab= so a reload or a shared link keeps it. History API
-    // only: no server round trip.
-    const selectTab = useCallback((next: Tab) => {
-        setTab(next);
-        const url = new URL(window.location.href);
-        if (next === "cars") url.searchParams.delete("tab");
-        else url.searchParams.set("tab", next);
-        window.history.replaceState(window.history.state, "", url);
-    }, []);
-    const [adding, setAdding] = useState(false);
-    const [carId, setCarId] = useState<string | null>(openCarId);
-    const [carData, setCarData] = useState<CarDetailData | null>(null);
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
     const [busy, setBusy] = useState(false);
-    const [publishCar, setPublishCar] = useState<FbCarDto | null>(null);
+    const [syncMessage, setSyncMessage] = useState<string | null>(null);
 
     const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
     const anyActive = activeJobs.length > 0;
@@ -86,15 +61,6 @@ export default function FbWorkspace({
     const refreshAccount = useCallback(async () => {
         const res = await fbApi<{ account: AccountDto }>("/account").catch(() => null);
         if (res) setAccount(res.account);
-    }, []);
-
-    // Reloads one car (after publish progress) into the list, the drawer and the sheet.
-    const reloadCar = useCallback(async (id: string) => {
-        const d = await fbApi<CarDetailData>(`/cars/${id}/detail`).catch(() => null);
-        if (!d) return;
-        setCars((list) => list.map((c) => (c.id === id ? { ...c, ...d.car } : c)));
-        setCarData((cur) => (cur && cur.car.id === id ? d : cur));
-        setPublishCar((cur) => (cur && cur.id === id ? d.car : cur));
     }, []);
 
     // Activity feed: every 3 s while the bot works, every 20 s otherwise.
@@ -120,42 +86,19 @@ export default function FbWorkspace({
         };
     }, [anyActive, refreshAccount, t, toast]);
 
-    // Car drawer: load its data whenever a car is opened.
-    useEffect(() => {
-        if (!carId) return;
-        let stopped = false;
-        fbApi<CarDetailData>(`/cars/${carId}/detail`)
-            .then((d) => !stopped && setCarData(d))
-            .catch(() => {
-                if (stopped) return;
-                toast.show(t("carNotFound"), "error");
-                setCarId(null);
-            });
-        return () => {
-            stopped = true;
-        };
-    }, [carId, t, toast]);
-
-    const closeCar = useCallback(() => {
-        setCarId(null);
-        setCarData(null);
-    }, []);
     const closeSettings = useCallback(() => {
         setSettingsOpen(false);
         void refreshAccount();
     }, [refreshAccount]);
 
-    // Escape closes the top-most drawer (the publish sheet handles its own).
     useEffect(() => {
-        if ((!carId && !settingsOpen) || publishCar) return;
+        if (!settingsOpen) return;
         const onKey = (e: KeyboardEvent) => {
-            if (e.key !== "Escape") return;
-            if (settingsOpen) closeSettings();
-            else closeCar();
+            if (e.key === "Escape") closeSettings();
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [carId, settingsOpen, publishCar, closeCar, closeSettings]);
+    }, [settingsOpen, closeSettings]);
 
     async function connect() {
         setBusy(true);
@@ -190,18 +133,19 @@ export default function FbWorkspace({
         }
     }
 
+    const scrollToGroups = () => document.getElementById("fbv-groups")?.scrollIntoView({ behavior: "smooth", block: "start" });
     const connected = account.status === "connected";
     const problem = account.status === "checkpoint" ? "checkpoint" : !connected && account.everConnected ? "needs_login" : null;
 
     const carGroups = groupsSnapshot.filter((g) => g.status === "active" && isCarGroup(g.category));
     const groupsOn = carGroups.filter((g) => g.enabled).length;
-    // One next step instead of a stepper, only while setup is incomplete.
+    // One next step for the bot, only while its setup is incomplete.
     const onboarding: { key: "connect" | "sync" | "pick"; action: () => void } | null = !connected
         ? { key: "connect", action: connect }
         : groupsSnapshot.length === 0
-          ? { key: "sync", action: () => selectTab("groups") }
+          ? { key: "sync", action: scrollToGroups }
           : groupsOn === 0
-            ? { key: "pick", action: () => selectTab("groups") }
+            ? { key: "pick", action: scrollToGroups }
             : null;
 
     return (
@@ -209,11 +153,12 @@ export default function FbWorkspace({
             <header className="inv-header fbv-inv-header">
                 <div className="inv-header-main">
                     <h1 className="inv-title">
-                        {t("title")} <span className="inv-count">{cars.length}</span>
+                        {t("title")} <span className="inv-count">{carCount}</span>
                     </h1>
-                    <div className="inv-sync-msg">{connected ? t("subtitleConnected") : t("subtitle")}</div>
+                    <div className="inv-sync-msg">{syncMessage ?? (connected ? t("subtitleConnected") : t("subtitle"))}</div>
                 </div>
                 <div className="inv-header-side">
+                    <FbSyncButton onMessage={setSyncMessage} />
                     <button type="button" className="inv-btn" onClick={() => setSettingsOpen(true)}>
                         <Settings size={15} /> {t("settings")}
                     </button>
@@ -230,7 +175,9 @@ export default function FbWorkspace({
                 </div>
             )}
 
-            <div className="fbv-layout">
+            {cars}
+
+            <div className="fbv-layout fbv-section" id="fbv-groups">
                 <div className="fbv-work">
                     {onboarding && (
                         <div className="fbv-banner fbv-banner--info" role="status">
@@ -240,49 +187,37 @@ export default function FbWorkspace({
                             </button>
                         </div>
                     )}
-
-                    <div className="seg fbv-seg" role="tablist" aria-label={t("sections")}>
-                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className={"seg-btn" + (tab === "cars" ? " is-active" : "")} onClick={() => selectTab("cars")}>
-                            {t("tabCars")} <span className="seg-count">{cars.length}</span>
-                        </button>
-                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className={"seg-btn" + (tab === "groups" ? " is-active" : "")} onClick={() => selectTab("groups")}>
-                            {t("tabGroups")} <span className="seg-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
-                        </button>
-                    </div>
-
-                    <div role="tabpanel" id="fbv-panel-cars" aria-labelledby="fbv-tab-cars" hidden={tab !== "cars"}>
-                        <CarsTable cars={cars} setCars={setCars} defaults={defaults} adding={adding} setAdding={setAdding} onOpenCar={(id) => setCarId(id)} />
-                    </div>
-                    <div role="tabpanel" id="fbv-panel-groups" aria-labelledby="fbv-tab-groups" hidden={tab !== "groups"}>
-                        <GroupsManager
-                            initialGroups={initialGroups}
-                            initialJob={initialJobs.find((j) => j.type === "sync_groups" && isActive(j)) ?? null}
-                            connected={connected}
-                            paused={account.paused}
+                    <h2 className="fbv-section-heading">
+                        {t("tabGroups")} <span className="inv-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
+                    </h2>
+                    <GroupsManager
+                        initialGroups={initialGroups}
+                        initialJob={initialJobs.find((j) => j.type === "sync_groups" && isActive(j)) ?? null}
+                        connected={connected}
+                        paused={account.paused}
+                        frequency={account.defaultFrequency}
+                        onGroupsChange={setGroupsSnapshot}
+                        onOpenSettings={() => document.getElementById("fbv-posting")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                    />
+                    <section className="fbv-card fbv-posting" id="fbv-posting">
+                        <GroupPostingSettings
+                            key={`${account.defaultFrequency}-${account.maxPostsPerDay}`}
+                            formId="fbv-posting-form"
+                            groups={groupsSnapshot}
                             frequency={account.defaultFrequency}
-                            onGroupsChange={setGroupsSnapshot}
-                            onOpenSettings={() => document.getElementById("fbv-posting")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                            maxPostsPerDay={account.maxPostsPerDay}
+                            onBusyChange={setPostingSaving}
+                            onSaved={(groups, patch) => {
+                                setGroupsSnapshot(groups);
+                                setAccount((a) => ({ ...a, ...patch }));
+                            }}
                         />
-                        <section className="fbv-card fbv-posting" id="fbv-posting">
-                            <GroupPostingSettings
-                                key={`${account.defaultFrequency}-${account.maxPostsPerDay}`}
-                                formId="fbv-posting-form"
-                                groups={groupsSnapshot}
-                                frequency={account.defaultFrequency}
-                                maxPostsPerDay={account.maxPostsPerDay}
-                                onBusyChange={setPostingSaving}
-                                onSaved={(groups, patch) => {
-                                    setGroupsSnapshot(groups);
-                                    setAccount((a) => ({ ...a, ...patch }));
-                                }}
-                            />
-                            <div>
-                                <button type="submit" form="fbv-posting-form" className="inv-analysis" disabled={postingSaving}>
-                                    {postingSaving && <Loader2 size={15} className="fbx-spin" />} {t("save")}
-                                </button>
-                            </div>
-                        </section>
-                    </div>
+                        <div>
+                            <button type="submit" form="fbv-posting-form" className="inv-analysis" disabled={postingSaving}>
+                                {postingSaving && <Loader2 size={15} className="fbx-spin" />} {t("save")}
+                            </button>
+                        </div>
+                    </section>
                 </div>
 
                 <aside className="fbv-bot" aria-label={t("botColumn")}>
@@ -331,52 +266,6 @@ export default function FbWorkspace({
                     </section>
                 </aside>
             </div>
-
-            {carId && (
-                <div className="fbv-overlay">
-                    <button type="button" className="fbv-overlay-bg" aria-label={t("close")} onClick={closeCar} />
-                    <div className="fbv-drawer fbv-drawer--wide" role="dialog" aria-modal="true" aria-labelledby="fbv-car-title">
-                        {carData && carData.car.id === carId ? (
-                            <CarDetail
-                                key={carId}
-                                initialCar={carData.car}
-                                posts={carData.posts}
-                                groups={carData.groups}
-                                onClose={closeCar}
-                                onChanged={(car) => setCars((list) => list.map((c) => (c.id === car.id ? { ...c, ...car } : c)))}
-                                onPublish={(car) => setPublishCar(car)}
-                                onDeleted={(id) => {
-                                    setCars((list) => list.filter((c) => c.id !== id));
-                                    closeCar();
-                                }}
-                            />
-                        ) : (
-                            <div className="fbw-loading"><Loader2 size={20} className="fbx-spin" /></div>
-                        )}
-                    </div>
-                </div>
-            )}
-
-            {publishCar && (
-                <PublishSheet
-                    car={publishCar}
-                    connected={connected}
-                    paused={account.paused}
-                    groupsOn={groupsOn}
-                    onClose={() => setPublishCar(null)}
-                    onEdit={() => {
-                        const id = publishCar.id;
-                        setPublishCar(null);
-                        setCarId(id);
-                    }}
-                    onEditGroups={() => {
-                        setPublishCar(null);
-                        closeCar();
-                        selectTab("groups");
-                    }}
-                    onPublished={(id) => void reloadCar(id)}
-                />
-            )}
 
             {settingsOpen && (
                 <div className="fbv-overlay">

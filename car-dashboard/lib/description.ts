@@ -1,7 +1,7 @@
 // Общая сборка "шапки" авто-генерируемого описания — используется и в
 // модалке "Опубликовать в Facebook" (PublishToFacebookModal.tsx), и в
 // авто-генерации car.description на странице машины
-// (components/CarDescriptionSection.tsx). Формат фиксирован под пример:
+// (раньше components/CarDescriptionSection.tsx). Формат фиксирован под пример:
 // "2017 Nissan Pathfinder S - Clean Title" / "Price: $6,750" / "VIN: ..." / "93,869 miles",
 // затем пустая строка и "Features: ABS Brakes, Air Conditioning, ..." — см.
 // buildFbDescription.
