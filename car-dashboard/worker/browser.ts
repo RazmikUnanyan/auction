@@ -1,14 +1,18 @@
 import { chromium, type Browser, type BrowserContext } from "playwright";
 import { env } from "./env";
+import type { BrowserProfile, ProxySettings } from "./proxy";
 
 // One Chromium for the worker, one context per Facebook account, reused across
-// that account's jobs and closed after 10 idle minutes. No stealth plugins, no
-// fingerprint tricks: a plain Chromium in the user's own session.
+// that account's jobs and closed after 10 idle minutes. Each account's context
+// goes out through the account's own proxy (if set) with the account's fixed
+// timezone / locale / window size. No stealth plugins, no fingerprint spoofing.
+
+export type AccountBrowserOptions = { proxy: ProxySettings | null; profile: BrowserProfile };
 
 type StorageState = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
 let browser: Browser | null = null;
-const contexts = new Map<string, { context: BrowserContext; timer: NodeJS.Timeout | null }>();
+const contexts = new Map<string, { context: BrowserContext; timer: NodeJS.Timeout | null; signature: string }>();
 
 async function getBrowser(): Promise<Browser> {
     if (browser?.isConnected()) return browser;
@@ -29,26 +33,37 @@ async function getBrowser(): Promise<Browser> {
     return browser;
 }
 
-export async function newContext(storageState?: StorageState): Promise<BrowserContext> {
+export async function newContext(opts: AccountBrowserOptions, storageState?: StorageState): Promise<BrowserContext> {
     const b = await getBrowser();
     return b.newContext({
         storageState,
-        viewport: { width: 1280, height: 900 },
-        locale: "en-US",
+        viewport: opts.profile.viewport,
+        locale: opts.profile.locale,
+        timezoneId: opts.profile.timezoneId,
+        proxy: opts.proxy ?? undefined,
     });
 }
 
+function signatureOf(opts: AccountBrowserOptions): string {
+    return JSON.stringify([opts.proxy?.server ?? null, opts.proxy?.username ?? null, opts.profile]);
+}
+
 // Reused context for an account (jobs of one account run strictly one at a time).
-export async function accountContext(userId: string, storageState: StorageState): Promise<BrowserContext> {
+// A changed proxy or profile opens a fresh context.
+export async function accountContext(userId: string, storageState: StorageState, opts: AccountBrowserOptions): Promise<BrowserContext> {
+    const signature = signatureOf(opts);
     const entry = contexts.get(userId);
-    if (entry) {
+    if (entry && entry.signature === signature) {
         if (entry.timer) clearTimeout(entry.timer);
         entry.timer = null;
         return entry.context;
     }
-    const context = await newContext(storageState);
-    context.on("close", () => contexts.delete(userId));
-    contexts.set(userId, { context, timer: null });
+    if (entry) await closeAccountContext(userId);
+    const context = await newContext(opts, storageState);
+    context.on("close", () => {
+        if (contexts.get(userId)?.context === context) contexts.delete(userId);
+    });
+    contexts.set(userId, { context, timer: null, signature });
     return context;
 }
 

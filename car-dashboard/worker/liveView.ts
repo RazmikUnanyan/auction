@@ -5,11 +5,13 @@ import { z } from "zod";
 import { env } from "./env";
 
 // Live view of the bot's browser inside the app (local replacement for noVNC).
-// The worker streams CDP screencast frames over Server-Sent Events on
-// 127.0.0.1 and accepts clicks/keys only while the page is marked interactive
-// (connect_account: the user logs in or resolves a checkpoint themselves).
-// The app proxies both through /api/facebook/live with the user's session, so
-// this server is never exposed to the browser directly.
+// The worker streams CDP screencast frames over Server-Sent Events and accepts
+// clicks/keys only while the page is marked interactive (connect_account: the
+// user logs in or resolves a checkpoint themselves). The app proxies both
+// through /api/facebook/live with the user's session, so this server is never
+// opened by a browser directly. Locally it listens on 127.0.0.1; on a server on
+// 0.0.0.0 behind HTTPS (Caddy), and then every request needs WORKER_SECRET.
+// GET /health (no secret, no data) is for the container health check.
 
 type Target = { page: Page; interactive: boolean; label: string; cdp: CDPSession | null; casting: boolean };
 type Frame = { data: string; width: number; height: number };
@@ -118,8 +120,10 @@ async function handleInput(userId: string, input: LiveInput): Promise<{ ok: bool
     return { ok: true };
 }
 
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1"]);
+
 function authorized(req: IncomingMessage): boolean {
-    if (!env.workerSecret) return true; // bound to 127.0.0.1 only
+    if (!env.workerSecret) return LOOPBACK.has(env.liveHost); // local only
     const got = Buffer.from(String(req.headers["x-worker-secret"] ?? ""));
     const want = Buffer.from(env.workerSecret);
     return got.length === want.length && timingSafeEqual(got, want);
@@ -134,9 +138,16 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
     return JSON.parse(raw || "null");
 }
 
-export function startLiveServer() {
+export function startLiveServer(health: () => Record<string, unknown> = () => ({})) {
+    if (!LOOPBACK.has(env.liveHost) && env.workerSecret.length < 32) {
+        throw new Error(`WORKER_LIVE_HOST=${env.liveHost} exposes the live view: set WORKER_SECRET (32+ random characters, the same value in the app).`);
+    }
     const server = createServer(async (req, res) => {
         const url = new URL(req.url ?? "/", "http://localhost");
+        if (req.method === "GET" && url.pathname === "/health") {
+            res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ ok: true, ...health() }));
+            return;
+        }
         const userId = url.searchParams.get("userId") ?? "";
         if (!authorized(req) || !/^[\w-]{5,40}$/.test(userId)) {
             res.writeHead(403).end();
@@ -173,6 +184,6 @@ export function startLiveServer() {
         res.writeHead(404).end();
     });
     server.on("error", (e) => console.warn("[worker] live view server error:", e.message));
-    server.listen(env.livePort, "127.0.0.1", () => console.log(`[worker] live view on http://127.0.0.1:${env.livePort}`));
+    server.listen(env.livePort, env.liveHost, () => console.log(`[worker] live view on http://${env.liveHost}:${env.livePort}`));
     return server;
 }

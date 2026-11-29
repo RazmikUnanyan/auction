@@ -18,6 +18,8 @@ export type AccountDto = {
     defaultCondition: string | null;
     defaultFrequency: string;
     maxPostsPerDay: number;
+    // Where the bot reaches Facebook from for this account ("Houston, TX · 203.0.113.7"), null = no dedicated connection.
+    connection: string | null;
     lastVerifiedAt: string | null;
 };
 
@@ -50,6 +52,7 @@ export function toAccountDto(a: Awaited<ReturnType<typeof getOrCreateAccount>>):
         defaultCondition: a.defaultCondition,
         defaultFrequency: a.defaultFrequency,
         maxPostsPerDay: a.maxPostsPerDay,
+        connection: a.proxyEnc ? a.proxyLabel ?? "" : null,
         lastVerifiedAt: a.lastVerifiedAt?.toISOString() ?? null,
     };
 }

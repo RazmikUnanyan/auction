@@ -106,10 +106,12 @@ auction part of the app is never used.
 | `AI_DAILY_TOKEN_LIMIT` | app, worker | Hard daily token cap per user. Defaults to 200000. Once it's reached, the AI features say so and everything else keeps working. |
 | `BLOB_READ_WRITE_TOKEN` | app | **Required in production too.** Client photo uploads sign their tokens with it; OIDC alone is not enough. |
 | `FB_SESSION_KEY` | worker | 32-byte hex key (`openssl rand -hex 32`) for AES-256-GCM encryption of the Facebook session. |
-| `WORKER_SECRET` | app, worker | Shared secret between the app and the worker. |
-| `WORKER_PUBLIC_URL` | app | Public URL of the worker, used for noVNC. |
+| `WORKER_SECRET` | app, worker | Shared secret between the app and the worker's live view server (32+ characters). Required once the worker runs on a server. |
+| `WORKER_PUBLIC_URL` | app | HTTPS URL of the worker's live view (e.g. `https://bot.example.com`). Unset = `http://127.0.0.1:3101` (worker on the same machine). |
 | `DATABASE_URL` | worker | Direct Postgres connection (`FOR UPDATE SKIP LOCKED`). |
-| `FB_MAX_POSTS_PER_HOUR` | worker | Global cap on group posts per hour. Defaults to 6. |
+| `FB_MAX_POSTS_PER_HOUR` | worker | Cap on group posts per account per hour. Defaults to 6. |
+| `WORKER_LIVE_HOST` | worker | Address of the live view server. `127.0.0.1` locally, `0.0.0.0` in Docker (then `WORKER_SECRET` is enforced). |
+| `WORKER_REQUIRE_PROXY` | worker | `true` on servers: an account without its own proxy never reaches Facebook. |
 
 ### Token economy (implemented so far)
 
@@ -164,6 +166,45 @@ npm run lint
 
 Without `npm run worker`, a queued job stays queued, and after 15 s the UI shows
 "Is the worker running?".
+
+### Run the bot on a server (works while users are offline)
+
+The bot posts on schedule only while a worker runs. On a server it runs 24/7,
+independently of the users' computers. One server serves many accounts; every
+account goes out through **its own static residential proxy** (a steady home
+IP in the user's city) with fixed browser parameters, so Facebook always sees
+the same "computer" for the account, never the server's data-centre IP.
+
+1. **Server.** Any Linux VPS with Docker (2 vCPU / 4 GB RAM is plenty for a
+   start), plus a DNS A record, e.g. `bot.example.com`, pointing at it.
+2. **Configure.** On the server, in `car-dashboard/`:
+   ```bash
+   cp deploy/worker/worker.env.example deploy/worker/worker.env   # fill it in
+   docker compose -f deploy/worker/docker-compose.yml up -d --build
+   ```
+   This starts the worker (headed Chromium on a virtual display, restarts on
+   failure) and Caddy, which gets an HTTPS certificate for `WORKER_DOMAIN`.
+   `https://<WORKER_DOMAIN>/health` answers `{"ok":true,…}`.
+3. **Connect the app.** In Vercel env set `WORKER_PUBLIC_URL=https://<WORKER_DOMAIN>`
+   and `WORKER_SECRET` (the same value as in `worker.env`), then redeploy. The
+   **Bot browser** panel on the site now shows the server's browser; users log
+   in to Facebook and resolve checks there, from any device.
+4. **Give each account its proxy** before it connects (`WORKER_REQUIRE_PROXY=true`
+   blocks accounts without one):
+   ```bash
+   npm run fb:proxy -- list
+   npm run fb:proxy -- set user@example.com http://login:pass@gate.provider.com:7000
+   ```
+   `set` checks the proxy and prints where its IP is; the proxy is stored
+   encrypted with `FB_SESSION_KEY`. Keep one proxy per account for its whole
+   life: changing it needs `--force`. Settings → Facebook shows the account's
+   connection ("Houston, TX · 203.0.113.7").
+5. **Exactly one worker per database for now.** Stop `npm run worker` on your
+   computer once the server worker runs. (The queue already supports several
+   workers, but the live view panel talks to one `WORKER_PUBLIC_URL`; more
+   servers need live-view routing per account first.)
+
+Updating: `git pull`, then the same `docker compose … up -d --build`.
 
 ### Bot safety (worker/)
 

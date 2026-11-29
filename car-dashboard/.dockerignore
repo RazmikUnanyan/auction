@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env*
+!deploy/worker/worker.env.example
+worker/.shots
+*.html
+coverage
+tsconfig.tsbuildinfo

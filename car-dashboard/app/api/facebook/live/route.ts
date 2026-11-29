@@ -2,6 +2,8 @@ import { FB_UNAUTHORIZED, getFbUser } from "@/lib/facebook/auth";
 import { workerBaseUrl, workerHeaders } from "@/lib/facebook/worker";
 
 export const dynamic = "force-dynamic";
+// The stream is long-lived; the panel's EventSource reconnects when the function ends.
+export const maxDuration = 300;
 
 // Server-Sent Events: the bot browser's screen for the live view panel,
 // proxied from the worker for the signed-in user only.

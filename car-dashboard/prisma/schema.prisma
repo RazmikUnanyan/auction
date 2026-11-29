@@ -330,6 +330,14 @@ model FbAccount {
   defaultFrequency  String    @default("every_3_days")
   // Cap on group posts per day across all groups (account timezone).
   maxPostsPerDay    Int       @default(20)
+  // The account's own exit IP (static residential proxy), AES-GCM encrypted
+  // with FB_SESSION_KEY like the session; set by the operator (npm run fb:proxy).
+  proxyEnc          String?   @db.Text
+  // Non-secret description for the UI, e.g. "Houston, TX · 203.0.113.7".
+  proxyLabel        String?
+  // Browser parameters fixed at first use (timezone, locale, viewport), so
+  // Facebook always sees the same "computer" for this account.
+  browserProfile    Json?
   lastVerifiedAt    DateTime?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt

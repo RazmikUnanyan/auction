@@ -1131,7 +1131,10 @@
       "soon": "Coming soon",
       "nextGroupsAction": "Open Groups",
       "maxPostsPerDay": "Max group posts per day",
-      "maxPostsPerDayHint": "Across all cars and groups, in your timezone."
+      "maxPostsPerDayHint": "Across all cars and groups, in your timezone.",
+      "factConnection": "The bot reaches Facebook through this account's own connection: {where}.",
+      "factConnectionUnknown": "dedicated IP",
+      "factConnectionNone": "The bot reaches Facebook from the computer it runs on."
     },
     "groups": {
       "title": "Your Facebook groups",

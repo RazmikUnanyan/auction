@@ -1131,7 +1131,10 @@
       "soon": "Próximamente",
       "nextGroupsAction": "Abrir grupos",
       "maxPostsPerDay": "Máximo de publicaciones en grupos al día",
-      "maxPostsPerDayHint": "Entre todos los autos y grupos, en tu zona horaria."
+      "maxPostsPerDayHint": "Entre todos los autos y grupos, en tu zona horaria.",
+      "factConnection": "El bot entra a Facebook por la conexión propia de esta cuenta: {where}.",
+      "factConnectionUnknown": "IP dedicada",
+      "factConnectionNone": "El bot entra a Facebook desde la computadora donde se ejecuta."
     },
     "groups": {
       "title": "Tus grupos de Facebook",

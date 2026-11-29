@@ -1,0 +1,35 @@
+# The Facebook bot on a server: the worker plus Caddy (automatic HTTPS) in
+# front of its live view, so the app on Vercel can show the bot's browser.
+# Run from car-dashboard/:
+#   cp deploy/worker/worker.env.example deploy/worker/worker.env   # fill it in
+#   docker compose -f deploy/worker/docker-compose.yml up -d --build
+services:
+  worker:
+    build:
+      context: ../..
+      dockerfile: worker/Dockerfile
+    env_file: worker.env
+    restart: unless-stopped
+    init: true
+    # Chromium needs more than Docker's default 64 MB of shared memory.
+    shm_size: 1gb
+    expose:
+      - "3101"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - worker
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file: worker.env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

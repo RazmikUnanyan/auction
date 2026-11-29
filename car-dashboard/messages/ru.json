@@ -1131,7 +1131,10 @@
       "soon": "Скоро",
       "nextGroupsAction": "Открыть группы",
       "maxPostsPerDay": "Максимум постов в группы в день",
-      "maxPostsPerDayHint": "По всем машинам и группам вместе, в вашем часовом поясе."
+      "maxPostsPerDayHint": "По всем машинам и группам вместе, в вашем часовом поясе.",
+      "factConnection": "Бот заходит в Facebook через отдельное подключение этого аккаунта: {where}.",
+      "factConnectionUnknown": "выделенный IP",
+      "factConnectionNone": "Бот заходит в Facebook с компьютера, на котором он запущен."
     },
     "groups": {
       "title": "Ваши группы Facebook",

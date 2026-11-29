@@ -18,6 +18,8 @@ import { CancelledError, CheckpointError, GuardViolationError, JobError, NeedsLo
 const MAX_ATTEMPTS = 3; // first try + 2 retries
 let stopping = false;
 let currentJob: FbJob | null = null;
+// Last time the main loop came round; the container health check reads it via /health.
+let lastLoopAt = Date.now();
 
 function log(...args: unknown[]) {
     console.log(new Date().toISOString().slice(11, 19), "[worker]", ...args);
@@ -80,13 +82,14 @@ async function runJob(job: FbJob) {
 
 async function main() {
     log(`started as ${env.workerId}, browser ${env.headless ? "headless" : env.showWindow ? "visible window" : "shown in the app (live view)"}, polling every ${env.pollMs} ms`);
-    startLiveServer();
+    startLiveServer(() => ({ worker: env.workerId, uptimeSec: Math.round(process.uptime()), busy: Boolean(currentJob), loopAgeSec: Math.round((Date.now() - lastLoopAt) / 1000) }));
     await releaseOwnJobsOnStart();
     let lastRecovery = 0;
     let lastSchedule = 0;
     let lastCleanup = 0;
 
     while (!stopping) {
+        lastLoopAt = Date.now();
         try {
             if (Date.now() - lastRecovery > 60_000) {
                 await recoverStaleJobs();
