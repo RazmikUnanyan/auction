@@ -6,8 +6,8 @@ const NOW = new Date("2026-11-28T18:00:00Z"); // 12:00 Chicago, Saturday
 const H = 3_600_000;
 const D = 24 * H;
 
-const group = (id: string, over: Partial<PlanInput["groups"][number]> = {}) => ({
-    id, frequency: "every_3_days", daysOfWeek: [], windowStart: 540, windowEnd: 1200, maxPerDay: 1, ...over,
+const car = (id: string, listedDaysAgo: number, over: Partial<PlanInput["cars"][number]> = {}) => ({
+    id, listedAt: new Date(NOW.getTime() - listedDaysAgo * D), frequency: "every_3_days", daysOfWeek: [], windowStart: 540, windowEnd: 1200, groupIds: ["g1", "g2"], ...over,
 });
 
 const input = (over: Partial<PlanInput> = {}): PlanInput => ({
@@ -15,9 +15,8 @@ const input = (over: Partial<PlanInput> = {}): PlanInput => ({
     timezone: "America/Chicago",
     maxPostsPerDay: 20,
     maxPostsPerHour: 6,
-    groups: [group("g1"), group("g2")],
-    cars: [{ id: "c1", listedAt: new Date(NOW.getTime() - 5 * D) }, { id: "c2", listedAt: new Date(NOW.getTime() - D) }],
-    excluded: new Set(),
+    groups: [{ id: "g1", maxPerDay: 1 }, { id: "g2", maxPerDay: 1 }],
+    cars: [car("c1", 5), car("c2", 1)],
     posts: [],
     failures: [],
     random: () => 0,
@@ -29,10 +28,10 @@ describe("pickNextGroupPost", () => {
         expect(pickNextGroupPost(input())).toEqual({ carId: "c2", groupId: "g1", plannedAt: NOW });
     });
 
-    it("skips excluded, recently shared and recently failed pairs", () => {
+    it("skips groups not chosen for the car, recently shared and recently failed pairs", () => {
         const r = pickNextGroupPost(
             input({
-                excluded: new Set(["c2:g1"]),
+                cars: [car("c1", 5), car("c2", 1, { groupIds: ["g2"] })],
                 posts: [{ carId: "c2", groupId: "g2", postedAt: new Date(NOW.getTime() - 2 * D) }],
                 failures: [{ carId: "c1", groupId: "g1", at: new Date(NOW.getTime() - H) }],
             })
@@ -63,26 +62,33 @@ describe("pickNextGroupPost", () => {
     });
 
     it("honours custom days of the week", () => {
-        expect(pickNextGroupPost(input({ groups: [group("g1", { frequency: "custom", daysOfWeek: [1] })] }))).toBeNull();
-        expect(pickNextGroupPost(input({ groups: [group("g1", { frequency: "custom", daysOfWeek: [6] })] }))).toMatchObject({ groupId: "g1" });
+        expect(pickNextGroupPost(input({ cars: [car("c1", 5, { frequency: "custom", daysOfWeek: [1] })] }))).toBeNull();
+        expect(pickNextGroupPost(input({ cars: [car("c1", 5, { frequency: "custom", daysOfWeek: [6] })] }))).toMatchObject({ carId: "c1" });
+    });
+
+    it("uses each car's own posting hours", () => {
+        // 12:00 Chicago: c2's window is 14:00-20:00, so c1 (09:00-20:00) goes first.
+        const r = pickNextGroupPost(input({ cars: [car("c1", 5), car("c2", 1, { windowStart: 840 })] }));
+        expect(r).toMatchObject({ carId: "c1" });
     });
 });
 
 describe("buildGroupPostText", () => {
-    const car = {
-        year: 2013, make: "Toyota", model: "Highlander", trim: null, price: 6000, vin: "5TDZK3EHXDS131148", mileage: 183212,
-        titleStatus: "clean", description: null, descriptionAi: null, marketplaceUrl: "https://www.facebook.com/marketplace/item/1/",
+    const src = {
+        header: { year: "2013", make: "Toyota", model: "Highlander", trim: "", price: "6000", vin: "5TDZK3EHXDS131148", mileage: "183212" },
+        titleStatus: "Clean title",
+        description: null,
+        listingUrl: "https://www.facebook.com/marketplace/item/1/",
     };
 
     it("uses the header lines when there is no description", () => {
-        expect(buildGroupPostText(car)).toBe(
+        expect(buildGroupPostText(src)).toBe(
             "2013 Toyota Highlander - Clean Title\nPrice: $6,000\nVIN: 5TDZK3EHXDS131148\n183,212 miles\n\nhttps://www.facebook.com/marketplace/item/1/"
         );
     });
 
     it("prefers the saved description and shortens it", () => {
-        const long = "Great SUV. ".repeat(200);
-        const text = buildGroupPostText({ ...car, description: long });
+        const text = buildGroupPostText({ ...src, description: "Great SUV. ".repeat(200) });
         expect(text.endsWith("\n\nhttps://www.facebook.com/marketplace/item/1/")).toBe(true);
         expect(text.length).toBeLessThan(1000);
     });

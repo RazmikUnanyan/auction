@@ -4,21 +4,15 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { CircleAlert, Loader2, LogIn, Settings, X } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
-import type { FbGroupDto } from "@/lib/facebook/groups";
-import { isCarGroup } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import { useFbToast } from "@/components/facebook/FbToast";
-import GroupsManager from "@/components/facebook/GroupsManager";
 import FbSettings from "@/components/facebook/FbSettings";
 import BotBrowser from "@/components/facebook/BotBrowser";
-import GroupScheduleModal from "@/components/facebook/GroupScheduleModal";
 import FbSyncButton from "@/components/FbSyncButton";
 
-// Everything Facebook on one page: Cars | Groups tabs on the left, the bot
-// (live view, now/next, recent activity) on the right. Cars are the cars of
-// My Cars with only the Facebook columns (the `cars` slot, <FbCarsTable>).
-
-type Tab = "cars" | "groups";
+// Everything Facebook on one page: the cars of My Cars with only the Facebook
+// columns on the left (the `cars` slot, <FbCarsTable>; group posting is set up
+// per car from there), the bot (live view, now/next, recent activity) on the right.
 
 function isActive(j: JobDto) {
     return j.status === "queued" || j.status === "running";
@@ -26,20 +20,16 @@ function isActive(j: JobDto) {
 
 export default function FbWorkspace({
     initialAccount,
-    initialGroups,
     initialJobs,
     carCount,
     cars,
     openSettings,
-    initialTab,
 }: {
     initialAccount: AccountDto;
-    initialGroups: FbGroupDto[];
     initialJobs: JobDto[];
     carCount: number;
     cars: ReactNode;
     openSettings: boolean;
-    initialTab: Tab;
 }) {
     const t = useTranslations("facebook.workspace");
     const tJob = useTranslations("facebook.overview.jobTypes");
@@ -48,23 +38,10 @@ export default function FbWorkspace({
     const now = useNow({ updateInterval: 60_000 });
     const toast = useFbToast();
     const [account, setAccount] = useState(initialAccount);
-    const [groupsSnapshot, setGroupsSnapshot] = useState(initialGroups);
     const [jobs, setJobs] = useState(initialJobs);
-    const [scheduleOpen, setScheduleOpen] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
     const [busy, setBusy] = useState(false);
     const [syncMessage, setSyncMessage] = useState<string | null>(null);
-    const [tab, setTab] = useState<Tab>(initialTab);
-
-    // The tab lives in ?tab= so a reload keeps it. History API only: no server round trip.
-    const selectTab = useCallback((next: Tab) => {
-        setTab(next);
-        const url = new URL(window.location.href);
-        if (next === "cars") url.searchParams.delete("tab");
-        else url.searchParams.set("tab", next);
-        window.history.replaceState(window.history.state, "", url);
-    }, []);
-
     const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
     const anyActive = activeJobs.length > 0;
     const connectJob = activeJobs.find((j) => j.type === "connect_account") ?? null;
@@ -146,20 +123,11 @@ export default function FbWorkspace({
         }
     }
 
-    const scrollToGroups = () => selectTab("groups");
     const connected = account.status === "connected";
     const problem = account.status === "checkpoint" ? "checkpoint" : !connected && account.everConnected ? "needs_login" : null;
 
-    const carGroups = groupsSnapshot.filter((g) => g.status === "active" && isCarGroup(g.category));
-    const groupsOn = carGroups.filter((g) => g.enabled).length;
-    // One next step for the bot, only while its setup is incomplete.
-    const onboarding: { key: "connect" | "sync" | "pick"; action: () => void } | null = !connected
-        ? { key: "connect", action: connect }
-        : groupsSnapshot.length === 0
-          ? { key: "sync", action: scrollToGroups }
-          : groupsOn === 0
-            ? { key: "pick", action: scrollToGroups }
-            : null;
+    // The bot needs a connected Facebook account before anything else.
+    const onboarding: { key: "connect"; action: () => void } | null = !connected ? { key: "connect", action: connect } : null;
 
     return (
         <div className="fbv">
@@ -198,29 +166,7 @@ export default function FbWorkspace({
                             </button>
                         </div>
                     )}
-                    <div className="seg fbv-seg" role="tablist" aria-label={t("sections")}>
-                        <button type="button" role="tab" id="fbv-tab-cars" aria-controls="fbv-panel-cars" aria-selected={tab === "cars"} className={"seg-btn" + (tab === "cars" ? " is-active" : "")} onClick={() => selectTab("cars")}>
-                            {t("tabCars")} <span className="seg-count">{carCount}</span>
-                        </button>
-                        <button type="button" role="tab" id="fbv-tab-groups" aria-controls="fbv-panel-groups" aria-selected={tab === "groups"} className={"seg-btn" + (tab === "groups" ? " is-active" : "")} onClick={() => selectTab("groups")}>
-                            {t("tabGroups")} <span className="seg-count">{t("groupsOn", { on: groupsOn, total: carGroups.length })}</span>
-                        </button>
-                    </div>
-
-                    <div role="tabpanel" id="fbv-panel-cars" aria-labelledby="fbv-tab-cars" hidden={tab !== "cars"}>
-                        {cars}
-                    </div>
-                    <div role="tabpanel" id="fbv-panel-groups" aria-labelledby="fbv-tab-groups" hidden={tab !== "groups"}>
-                    <GroupsManager
-                        initialGroups={initialGroups}
-                        initialJob={initialJobs.find((j) => j.type === "sync_groups" && isActive(j)) ?? null}
-                        connected={connected}
-                        paused={account.paused}
-                        frequency={(groupsSnapshot.find((g) => g.enabled) ?? groupsSnapshot[0])?.frequency ?? account.defaultFrequency}
-                        onGroupsChange={setGroupsSnapshot}
-                        onOpenSettings={() => setScheduleOpen(true)}
-                    />
-                    </div>
+                    {cars}
                 </div>
 
                 <aside className="fbv-bot" aria-label={t("botColumn")}>
@@ -269,20 +215,6 @@ export default function FbWorkspace({
                     </section>
                 </aside>
             </div>
-
-            {scheduleOpen && (
-                <GroupScheduleModal
-                    groups={groupsSnapshot}
-                    accountFrequency={account.defaultFrequency}
-                    maxPostsPerDay={account.maxPostsPerDay}
-                    timezone={account.timezone}
-                    onClose={() => setScheduleOpen(false)}
-                    onSaved={(groups, patch) => {
-                        setGroupsSnapshot(groups);
-                        setAccount((acc) => ({ ...acc, ...patch }));
-                    }}
-                />
-            )}
 
             {settingsOpen && (
                 <div className="fbv-overlay">

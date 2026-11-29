@@ -140,6 +140,11 @@ model Car {
 
   fbInquiries FbInquiry[]
   fbPrices    FbPriceSnapshot[]
+  // Group posting of this car (Facebook page → "Group posts"): schedule,
+  // chosen groups and the posts made.
+  fbShare       FbCarShare?
+  fbShareGroups FbCarShareGroup[]
+  fbPosts       FbPost[]
   fbClicks    FbClickSnapshot[]
 
   @@unique([userId, vin])
@@ -364,7 +369,6 @@ model FbCar {
   // копирования записи независимы.
   sourceAuctionCarId   String?
   photos               FbCarPhoto[]
-  posts                FbPost[]
   exclusions           FbCarGroupExclusion[]
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
@@ -411,6 +415,7 @@ model FbGroup {
   lastPostedAt       DateTime?
   posts              FbPost[]
   exclusions         FbCarGroupExclusion[]
+  carShares          FbCarShareGroup[]
   createdAt          DateTime              @default(now())
   updatedAt          DateTime              @updatedAt
 
@@ -467,7 +472,8 @@ model FbPost {
   carId         String
   groupId       String
   jobId         String   @unique
-  car           FbCar    @relation(fields: [carId], references: [id], onDelete: Cascade)
+  // Car.id: a car from My Cars (the dashboard).
+  car           Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
   group         FbGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
   job           FbJob    @relation(fields: [jobId], references: [id], onDelete: Cascade)
   status        String // published | pending_moderation | failed
@@ -478,6 +484,37 @@ model FbPost {
   @@index([carId])
   @@index([groupId, postedAt])
   @@index([userId, postedAt])
+}
+
+// Group posting schedule of one car from My Cars (Car). The bot shares the
+// car's Marketplace listing to the chosen groups (FbCarShareGroup) on this
+// schedule; times are minutes from midnight in the account's timezone.
+model FbCarShare {
+  id          String   @id @default(cuid())
+  userId      String
+  carId       String   @unique
+  car         Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  enabled     Boolean  @default(true)
+  frequency   String   @default("every_3_days") // daily | every_2_days | every_3_days | weekly | custom
+  daysOfWeek  Int[] // 0-6, for frequency = custom
+  windowStart Int      @default(540)
+  windowEnd   Int      @default(1200)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, enabled])
+}
+
+// Groups chosen for one car.
+model FbCarShareGroup {
+  carId     String
+  groupId   String
+  car       Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  group     FbGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([carId, groupId])
+  @@index([groupId])
 }
 
 // Ответы NHTSA vPIC — VIN декодируется один раз навсегда.

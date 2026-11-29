@@ -1,4 +1,5 @@
 import { isCarGroup } from "@/lib/facebook/constants";
+import { SHAREABLE_STATUSES, listingUrl } from "@/lib/facebook/shareRules";
 import type { PrismaClient } from "@prisma/client";
 import { PAYLOAD_SCHEMAS, USER_TRIGGERED, isJobType, type JobType } from "@/lib/facebook/jobs";
 
@@ -17,25 +18,25 @@ export type GuardJob = {
 
 export type GuardAccount = { userId: string; status: string; paused: boolean; timezone: string; maxPostsPerDay: number };
 export type GuardCar = { id: string; userId: string; status: string; marketplaceUrl: string | null; marketplaceListingId: string | null };
+// For group_post the car is a car from My Cars (Car): marketplaceListingId is
+// its fbListingId. For marketplace_* jobs it is the module's own FbCar.
 export type GuardGroup = {
     id: string;
     userId: string;
-    enabled: boolean;
     status: string;
-    frequency: string;
-    daysOfWeek: number[];
-    windowStart: number;
-    windowEnd: number;
     maxPerDay: number;
-    lastPostedAt: Date | null;
     category: string | null;
 };
+// The car's group posting schedule (FbCarShare).
+export type GuardShare = { enabled: boolean; frequency: string; daysOfWeek: number[]; windowStart: number; windowEnd: number };
 
 export type GuardData = {
     account: GuardAccount | null;
     car: GuardCar | null;
     group: GuardGroup | null;
-    excluded: boolean;
+    share: GuardShare | null;
+    // The group is one of the groups chosen for this car.
+    selected: boolean;
     // Posts already made today (account timezone) to this group, any car.
     groupPostsToday: number;
     // Group posts already made today (account timezone) across all groups.
@@ -120,25 +121,25 @@ export function assertJobAllowed(job: GuardJob, data: GuardData, now: Date = new
         case "group_post": {
             if (!car) return reject("Car not found.");
             if (car.status === "sold") return reject("The car is marked as sold.");
-            if (car.status === "paused") return reject("The car is paused.");
-            if (car.status !== "listed" || !car.marketplaceUrl) return reject("The car is not listed on Marketplace yet.");
+            if (!(SHAREABLE_STATUSES as readonly string[]).includes(car.status) || !car.marketplaceListingId) return reject("The car is not listed on Marketplace yet.");
             const { groupId } = PAYLOAD_SCHEMAS.group_post.parse(job.payload);
             const group = data.group;
             if (!group || group.id !== groupId || group.userId !== job.userId) return reject("Group not found.");
             if (group.status !== "active") return reject("You are no longer a member of this group.");
-            if (!group.enabled) return reject("The group is disabled.");
             if (!isCarGroup(group.category)) return reject("Only car-themed groups can receive posts.");
-            if (data.excluded) return reject("This car is excluded from this group.");
+            const share = data.share;
+            if (!share || !share.enabled) return reject("Group posting is turned off for this car.");
+            if (!data.selected) return reject("This group is not chosen for this car.");
             if (data.groupPostsToday >= group.maxPerDay) return reject("The daily post limit for this group is reached.");
             if (data.accountPostsToday >= account.maxPostsPerDay) return reject("The daily limit of group posts is reached.");
             if (data.accountPostsLastHour >= data.maxPostsPerHour) return reject("The hourly limit of group posts is reached.");
 
             const today = zonedParts(now, account.timezone);
-            if (today.minutes < group.windowStart || today.minutes >= group.windowEnd) return reject("Outside the group's posting time window.");
-            if (group.frequency === "custom") {
-                if (!group.daysOfWeek.includes(today.dow)) return reject("Not a posting day for this group.");
+            if (today.minutes < share.windowStart || today.minutes >= share.windowEnd) return reject("Outside the car's posting hours.");
+            if (share.frequency === "custom") {
+                if (!share.daysOfWeek.includes(today.dow)) return reject("Not a posting day for this car.");
             } else {
-                const every = FREQUENCY_DAYS[group.frequency];
+                const every = FREQUENCY_DAYS[share.frequency];
                 if (!every) return reject("Unknown posting frequency.");
                 if (data.pairLastPostedAt) {
                     const last = zonedParts(data.pairLastPostedAt, account.timezone);
@@ -155,25 +156,36 @@ export async function loadGuardData(db: PrismaClient, job: GuardJob, maxPostsPer
     const payload = (job.payload ?? {}) as { carId?: unknown; groupId?: unknown };
     const carId = typeof payload.carId === "string" ? payload.carId : null;
     const groupId = typeof payload.groupId === "string" ? payload.groupId : null;
+    const isGroupPost = job.type === "group_post";
+
+    const loadCar = async (): Promise<GuardCar | null> => {
+        if (!carId) return null;
+        if (isGroupPost) {
+            const c = await db.car.findFirst({ where: { id: carId, userId: job.userId }, select: { id: true, userId: true, status: true, fbListingId: true } });
+            return c ? { id: c.id, userId: c.userId, status: c.status, marketplaceListingId: c.fbListingId, marketplaceUrl: c.fbListingId ? listingUrl(c.fbListingId) : null } : null;
+        }
+        return db.fbCar.findFirst({ where: { id: carId, userId: job.userId }, select: { id: true, userId: true, status: true, marketplaceUrl: true, marketplaceListingId: true } });
+    };
 
     const [account, car, group] = await Promise.all([
         db.fbAccount.findUnique({ where: { userId: job.userId }, select: { userId: true, status: true, paused: true, timezone: true, maxPostsPerDay: true } }),
-        carId ? db.fbCar.findFirst({ where: { id: carId, userId: job.userId }, select: { id: true, userId: true, status: true, marketplaceUrl: true, marketplaceListingId: true } }) : null,
-        groupId
-            ? db.fbGroup.findFirst({
-                  where: { id: groupId, userId: job.userId },
-                  select: { id: true, userId: true, enabled: true, status: true, frequency: true, daysOfWeek: true, windowStart: true, windowEnd: true, maxPerDay: true, lastPostedAt: true, category: true },
-              })
-            : null,
+        loadCar(),
+        groupId ? db.fbGroup.findFirst({ where: { id: groupId, userId: job.userId }, select: { id: true, userId: true, status: true, maxPerDay: true, category: true } }) : null,
     ]);
 
-    let excluded = false;
+    let share: GuardShare | null = null;
+    let selected = false;
     let groupPostsToday = 0;
     let accountPostsToday = 0;
     let accountPostsLastHour = 0;
     let pairLastPostedAt: Date | null = null;
-    if (car && group) {
-        excluded = (await db.fbCarGroupExclusion.count({ where: { carId: car.id, groupId: group.id } })) > 0;
+    if (isGroupPost && car && group) {
+        const [s, link] = await Promise.all([
+            db.fbCarShare.findFirst({ where: { carId: car.id, userId: job.userId }, select: { enabled: true, frequency: true, daysOfWeek: true, windowStart: true, windowEnd: true } }),
+            db.fbCarShareGroup.findUnique({ where: { carId_groupId: { carId: car.id, groupId: group.id } }, select: { carId: true } }),
+        ]);
+        share = s;
+        selected = Boolean(link);
         const since = new Date(now.getTime() - 26 * 3_600_000);
         const tz = account?.timezone ?? "UTC";
         const todayYmd = zonedParts(now, tz).ymd;
@@ -185,5 +197,5 @@ export async function loadGuardData(db: PrismaClient, job: GuardJob, maxPostsPer
         const last = await db.fbPost.findFirst({ where: { carId: car.id, groupId: group.id, status: { not: "failed" } }, orderBy: { postedAt: "desc" }, select: { postedAt: true } });
         pairLastPostedAt = last?.postedAt ?? null;
     }
-    return { account, car, group, excluded, groupPostsToday, accountPostsToday, accountPostsLastHour, maxPostsPerHour, pairLastPostedAt };
+    return { account, car, group, share, selected, groupPostsToday, accountPostsToday, accountPostsLastHour, maxPostsPerHour, pairLastPostedAt };
 }

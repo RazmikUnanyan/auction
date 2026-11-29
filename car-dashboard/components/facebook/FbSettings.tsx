@@ -32,6 +32,7 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
         defaultCity: initialAccount.defaultCity ?? "",
         defaultCondition: initialAccount.defaultCondition ?? "",
         defaultFrequency: initialAccount.defaultFrequency,
+        maxPostsPerDay: String(initialAccount.maxPostsPerDay),
     });
     const [now, setNow] = useState(() => Date.now());
 
@@ -121,7 +122,7 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
         try {
             const res = await fbApi<{ account: AccountDto }>("/account", {
                 method: "PATCH",
-                body: { ...prefs, defaultCondition: prefs.defaultCondition || null },
+                body: { ...prefs, defaultCondition: prefs.defaultCondition || null, maxPostsPerDay: Math.min(100, Math.max(1, Math.round(Number(prefs.maxPostsPerDay) || 20))) },
             });
             setAccount(res.account);
             toast.show(t("prefsSaved"));
@@ -256,6 +257,11 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
                             <option value="">—</option>
                             {FB_CONDITIONS.map((c) => <option key={c} value={c}>{t(`conditions.${c}`)}</option>)}
                         </select>
+                    </label>
+                    <label className="fbx-field">
+                        <span className="field-label">{t("maxPostsPerDay")}</span>
+                        <input className="input" type="number" inputMode="numeric" min={1} max={100} value={prefs.maxPostsPerDay} onChange={(e) => setPrefs({ ...prefs, maxPostsPerDay: e.target.value })} />
+                        <span className="fbx-muted fbx-xs">{t("maxPostsPerDayHint")}</span>
                     </label>
                     {!compact && (
                     <label className="fbx-field">

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { CarFront, ExternalLink, Flame, LineChart, Search, Share2 } from "lucide-react";
+import { CarFront, ExternalLink, Flame, LineChart, Search, Share2, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { CarWithParsed } from "@/lib/car";
 import type { Heat } from "@/lib/fb-heat";
@@ -12,11 +12,16 @@ import CarThumb from "@/components/ui/CarThumb";
 import { fbListingHref } from "@/components/VehicleCard";
 import PublishToFacebookModal from "@/components/PublishToFacebookModal";
 import FbDemandModal from "@/components/FbDemandModal";
+import CarShareModal from "@/components/facebook/CarShareModal";
+import type { FbGroupDto } from "@/lib/facebook/groups";
+import type { ShareSummary } from "@/lib/facebook/share";
+import { isPublished, listingUrl } from "@/lib/facebook/shareRules";
 
 // "Cars" tab of the Facebook page: the cars of My Cars, with only what matters
 // for Facebook — price on Facebook, status, demand (messages / saves / clicks
-// synced by the extension) and the actions: "Publish to Facebook" (the same
-// button + modal as My Cars had) or the listing link, and "See similar".
+// synced by the extension), "Group posts" (opens the car's group posting,
+// disabled until the car is published) and the actions: "Publish to Facebook"
+// (the same button + modal as My Cars had) or the listing link, "See similar".
 
 const STATUS_ORDER = ["new", "bought", "listed", "testing", "sold"];
 
@@ -39,19 +44,50 @@ function DemandIndicator({ heat, messages }: { heat: Heat | null; messages: numb
     );
 }
 
+// "Group posts" button: disabled until the car is published on Marketplace;
+// once set up it shows how many groups and whether sharing is on.
+function ShareButton({ summary, published, onOpen }: { summary: ShareSummary | undefined; published: boolean; onOpen: () => void }) {
+    const t = useTranslations("facebook.share");
+    const active = Boolean(summary && summary.groups > 0);
+    return (
+        <button
+            type="button"
+            className={"fbv-share-btn" + (active && summary?.enabled ? " is-on" : "")}
+            onClick={onOpen}
+            disabled={!published}
+            title={published ? undefined : t("notPublished")}
+        >
+            {active ? <span className={"fbv-share-dot" + (summary?.enabled ? "" : " is-off")} aria-hidden /> : <Users size={14} />}
+            {active ? (summary?.enabled ? t("buttonCount", { count: summary.groups }) : t("buttonOff")) : t("button")}
+        </button>
+    );
+}
+
 export default function FbCarsTable({
     cars,
     fbPrices,
     inquiryCounts,
     heat,
     isAdmin,
+    shares: initialShares,
+    groups: initialGroups,
+    timezone,
+    connected,
 }: {
     cars: CarWithParsed[];
     fbPrices: Record<string, number>;
     inquiryCounts: Record<string, number>;
     heat: Record<string, Heat>;
     isAdmin: boolean;
+    shares: Record<string, ShareSummary>;
+    groups: FbGroupDto[];
+    timezone: string;
+    connected: boolean;
 }) {
+    const tShare = useTranslations("facebook.share");
+    const [shares, setShares] = useState(initialShares);
+    const [groups, setGroups] = useState(initialGroups);
+    const [shareId, setShareId] = useState<string | null>(null);
     const t = useTranslations("facebook.cars");
     const tStatus = useTranslations("statuses");
     const tAnalysis = useTranslations("analysis");
@@ -79,6 +115,8 @@ export default function FbCarsTable({
     const price = (c: CarWithParsed) => fbPrices[c.id] ?? c.aiTargetPrice ?? (toNumber(c.price) || null);
     const money = (n: number) => format.number(n, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
     const demandCar = demandId ? cars.find((c) => c.id === demandId) : null;
+    const shareCar = shareId ? cars.find((c) => c.id === shareId) : null;
+    const closeShare = useCallback(() => setShareId(null), []);
 
     return (
         <section className="fbv-panel" aria-label={t("panelLabel")}>
@@ -111,6 +149,7 @@ export default function FbCarsTable({
                             <col style={{ width: 120 }} />
                             <col style={{ width: 120 }} />
                             <col style={{ width: 220 }} />
+                            <col style={{ width: 160 }} />
                             <col style={{ width: 96 }} />
                         </colgroup>
                         <thead>
@@ -119,6 +158,7 @@ export default function FbCarsTable({
                                 <th scope="col" className="num">{t("col.price")}</th>
                                 <th scope="col">{t("col.status")}</th>
                                 <th scope="col">{t("col.demand")}</th>
+                                <th scope="col">{tShare("col")}</th>
                                 <th scope="col"><span className="sr-only">{t("col.actions")}</span></th>
                             </tr>
                         </thead>
@@ -150,6 +190,9 @@ export default function FbCarsTable({
                                             </div>
                                         </td>
                                         <td>
+                                            <ShareButton summary={shares[c.id]} published={isPublished(c)} onOpen={() => setShareId(c.id)} />
+                                        </td>
+                                        <td>
                                             <div className="fbv-row-actions">
                                                 {href ? (
                                                     <a className="vr-icon vr-icon--accent" href={href} target="_blank" rel="noreferrer" title={tCard("openFbListing")} aria-label={tCard("openFbListing")}>
@@ -169,7 +212,7 @@ export default function FbCarsTable({
                                 );
                             })}
                             {visible.length === 0 && (
-                                <tr><td colSpan={5} className="fbv-muted-cell">{t("noMatches")}</td></tr>
+                                <tr><td colSpan={6} className="fbv-muted-cell">{t("noMatches")}</td></tr>
                             )}
                         </tbody>
                     </table>
@@ -177,6 +220,19 @@ export default function FbCarsTable({
             )}
 
             {publishId && <PublishToFacebookModal carId={publishId} isAdmin={isAdmin} onClose={() => setPublishId(null)} />}
+            {shareCar && (
+                <CarShareModal
+                    carId={shareCar.id}
+                    carTitle={`${carName(shareCar)}${shareCar.trim ? ` ${shareCar.trim}` : ""}`}
+                    listingHref={shareCar.fbListingId ? listingUrl(shareCar.fbListingId) : null}
+                    timezone={timezone}
+                    connected={connected}
+                    groups={groups}
+                    onGroupsChange={setGroups}
+                    onClose={closeShare}
+                    onSaved={(summary) => setShares((m) => ({ ...m, [shareCar.id]: summary }))}
+                />
+            )}
             {demandCar && <FbDemandModal carId={demandCar.id} title={carName(demandCar)} heat={heat[demandCar.id] ?? null} onClose={() => setDemandId(null)} />}
         </section>
     );

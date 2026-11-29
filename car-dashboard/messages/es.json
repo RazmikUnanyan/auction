@@ -1128,7 +1128,9 @@
       "nextGroups": "Sincroniza tus grupos y elige dónde publicar",
       "nextPublish": "Publicar en Marketplace",
       "soon": "Próximamente",
-      "nextGroupsAction": "Abrir grupos"
+      "nextGroupsAction": "Abrir grupos",
+      "maxPostsPerDay": "Máximo de publicaciones en grupos al día",
+      "maxPostsPerDayHint": "Entre todos los autos y grupos, en tu zona horaria."
     },
     "groups": {
       "title": "Tus grupos de Facebook",
@@ -1237,7 +1239,8 @@
       "allOn": "Activar todos",
       "allOff": "Desactivar todos",
       "allOnDone": "{count, plural, one {# grupo activado} other {# grupos activados}}",
-      "allOffDone": "{count, plural, one {# grupo desactivado} other {# grupos desactivados}}"
+      "allOffDone": "{count, plural, one {# grupo desactivado} other {# grupos desactivados}}",
+      "open": "Abrir el grupo en Facebook"
     },
     "workspace": {
       "title": "Facebook",
@@ -1436,6 +1439,44 @@
       "calendarHint": "Resaltado: días en que un auto puede compartirse en un grupo, desde hoy.",
       "calendarHintCustom": "Resaltado: días de publicación. Haz clic en una fecha para activar o desactivar ese día de la semana.",
       "cancel": "Cancelar"
+    },
+    "share": {
+      "button": "Publicar en grupos",
+      "buttonCount": "{count, plural, one {# grupo} other {# grupos}}",
+      "buttonOff": "En pausa",
+      "notPublished": "Primero publica el auto en Marketplace: las publicaciones en grupos enlazan a su anuncio.",
+      "col": "Grupos",
+      "title": "Publicaciones en grupos",
+      "listing": "Anuncio en Marketplace",
+      "enabled": "Compartir este auto en grupos",
+      "enabledOn": "Compartiendo",
+      "enabledOff": "Sin compartir",
+      "close": "Cerrar",
+      "loadFailed": "No se pudo cargar. Inténtalo de nuevo.",
+      "groupsTitle": "Grupos",
+      "groupsCount": "{chosen} de {total} elegidos",
+      "selectAll": "Seleccionar todos",
+      "selectNone": "Quitar todos",
+      "noCarGroups": "Ninguno de tus grupos es de autos.",
+      "scheduleTitle": "Horario",
+      "scheduleHint": "Horas en {timezone}",
+      "rulesHint": "Cada grupo recibe como máximo una publicación al día. El bot espacia las publicaciones, nunca publica fuera de este horario y respeta el máximo diario de Ajustes.",
+      "historyTitle": "Publicaciones de este auto",
+      "historyEmpty": "Aún no hay publicaciones. Aparecen aquí cuando el bot comparte el auto.",
+      "postStatus": {
+        "published": "Publicado",
+        "pending_moderation": "Esperando a los admins",
+        "failed": "Falló"
+      },
+      "screenshot": "Captura",
+      "summary": "{count, plural, one {# grupo} other {# grupos}} · {frequency} · {from}–{to}",
+      "summaryNone": "Aún no hay grupos elegidos",
+      "summaryOff": "Este auto no se comparte",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saved": "Guardado. El auto se compartirá en {count, plural, one {# grupo} other {# grupos}}.",
+      "savedOff": "Guardado. Este auto no se comparte en grupos.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
     }
   }
 }

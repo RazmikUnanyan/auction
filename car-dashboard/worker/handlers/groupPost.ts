@@ -1,6 +1,7 @@
 import type { Locator, Page } from "playwright";
 import { PAYLOAD_SCHEMAS } from "@/lib/facebook/jobs";
 import { buildGroupPostText } from "@/lib/facebook/groupPostText";
+import { listingUrl } from "@/lib/facebook/shareRules";
 import { db } from "../db";
 import { JobError, TransientError } from "../errors";
 import { humanPause, openGuardedSession } from "../accountSession";
@@ -9,7 +10,7 @@ import { healSelector } from "../marketplace/heal";
 import { groupIdFromHref } from "../groupsParse";
 import type { Handler } from "./types";
 
-// Shares one listed car to one group: open the group → open the composer →
+// Shares one published car from My Cars (Car) to one group: open the group → open the composer →
 // type the description and the Marketplace link → Post. Never retried after
 // the Post click (a retry could post twice): any error from there on is final.
 
@@ -38,7 +39,10 @@ async function openComposer(page: Page, ctx: { userId: string; jobId: string }):
 export const groupPost: Handler = async ({ job, progress }) => {
     const { carId, groupId } = PAYLOAD_SCHEMAS.group_post.parse(job.payload);
     const [car, group] = await Promise.all([
-        db.fbCar.findFirst({ where: { id: carId, userId: job.userId } }),
+        db.car.findFirst({
+            where: { id: carId, userId: job.userId },
+            select: { id: true, year: true, make: true, model: true, trim: true, price: true, vin: true, mileage: true, aiTitleStatus: true, aiTargetPrice: true, description: true, fbListingId: true },
+        }),
         db.fbGroup.findFirst({ where: { id: groupId, userId: job.userId } }),
     ]);
     if (!car || !group) throw new JobError("The car or the group was removed.");
@@ -46,7 +50,16 @@ export const groupPost: Handler = async ({ job, progress }) => {
         throw new JobError("An earlier attempt may already have posted this car. Not posting again.");
     }
 
-    const text = buildGroupPostText(car);
+    if (!car.fbListingId) throw new JobError("The car is not listed on Marketplace yet.");
+    // Price: the latest one read from Facebook, else the target price from the analysis.
+    const fbPrice = await db.fbPriceSnapshot.findFirst({ where: { carId: car.id, userId: job.userId }, orderBy: { observedAt: "desc" }, select: { price: true } });
+    const price = fbPrice?.price ?? (car.aiTargetPrice ? Math.round(car.aiTargetPrice) : null);
+    const text = buildGroupPostText({
+        header: { year: car.year ?? "", make: car.make ?? "", model: car.model ?? "", trim: car.trim ?? "", price: price !== null ? String(price) : (car.price ?? ""), vin: car.vin ?? "", mileage: car.mileage ?? "" },
+        titleStatus: car.aiTitleStatus,
+        description: car.description,
+        listingUrl: listingUrl(car.fbListingId),
+    });
     // The group's own address may use a slug instead of the id; both are allowed.
     const slug = groupIdFromHref(group.url);
     const ctx = { jobType: "group_post" as const, ownListingIds: [], enabledGroupFbIds: [group.fbId, ...(slug && slug !== group.fbId ? [slug] : [])] };

@@ -318,3 +318,63 @@
   .fbsch-modal-overlay { padding: 0; place-items: end stretch; }
   .fbsch-modal { width: 100%; max-height: 92vh; border-radius: 16px 16px 0 0; }
 }
+
+/* ---- Car group posts, full screen (CarShareModal) ---- */
+.fbsh { position: fixed; inset: 0; z-index: 100; background: #f7f6f2; display: flex; flex-direction: column; font-family: var(--font-manrope, inherit); animation: fbsch-in 0.16s ease-out; }
+.fbsh-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; background: #fff; border-bottom: 1px solid #ecebe6; }
+.fbsh-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fbsh-title h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.fbsh-title p { margin: 2px 0 0; font-size: 13px; color: #6b6a64; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbsh-head-side { display: flex; align-items: center; gap: 16px; }
+.fbsh-enable { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.fbsh-loading { flex: 1; display: grid; place-items: center; color: #8a8983; }
+.fbsh-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(360px, 1fr) minmax(520px, 1.25fr); gap: 20px; padding: 20px 28px; }
+.fbsh-body.is-off .fbsh-groups, .fbsh-body.is-off .fbsh-schedule-grid { opacity: 0.55; }
+.fbsh-groups, .fbsh-schedule { background: #fff; border: 1px solid #ecebe6; border-radius: 14px; padding: 18px 20px; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.fbsh-schedule { overflow: auto; }
+.fbsh-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.fbsh-section-head h3, .fbsh-history h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.fbsh-section-head p { margin: 2px 0 0; font-size: 13px; color: #6b6a64; }
+.fbsh-toolbar { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+.fbsh-toolbar-label { font-size: 13px; color: #3a3935; white-space: nowrap; }
+.fbsh-search { margin-left: auto; flex: 1; max-width: 300px; }
+.fbsh-check { width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1.5px solid #cfcec8; background: #fff; display: grid; place-items: center; color: #fff; padding: 0; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.fbsh-check.is-on, .fbsh-check.is-mixed { background: oklch(0.55 0.15 265); border-color: oklch(0.55 0.15 265); }
+.fbsh-list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; min-height: 0; border: 1px solid #ecebe6; border-radius: 10px; }
+.fbsh-list li + li { border-top: 1px solid #f1f0ec; }
+.fbsh-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; transition: background 0.1s; }
+.fbsh-row:hover { background: #fafaf8; }
+.fbsh-row.is-on { background: oklch(0.97 0.015 265); }
+.fbsh-row:focus-within { outline: 2px solid oklch(0.55 0.15 265 / 0.4); outline-offset: -2px; }
+.fbsh-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fbsh-row-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbsh-row-meta { font-size: 12px; color: #8a8983; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbsh-row-link { color: #a3a29c; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; }
+.fbsh-row-link:hover { background: #f1f0ec; color: #3a3935; }
+.fbsh-empty { padding: 24px 16px; font-size: 13px; color: #6b6a64; text-align: center; }
+.fbsh-schedule-grid { display: grid; grid-template-columns: 1fr 320px; gap: 24px; }
+.fbsh-history { border-top: 1px solid #ecebe6; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.fbsh-history ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fbsh-history li { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.fbsh-history li a:first-child { flex: 1; min-width: 0; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbsh-history time { color: #8a8983; white-space: nowrap; }
+.fbsh-muted { margin: 0; font-size: 13px; color: #6b6a64; }
+.fbsh-post-status { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f1f0ec; white-space: nowrap; }
+.fbsh-post-status.is-published { background: oklch(0.95 0.05 150); color: oklch(0.45 0.12 150); }
+.fbsh-post-status.is-pending_moderation { background: oklch(0.96 0.045 70); color: oklch(0.55 0.13 60); }
+.fbsh-post-status.is-failed { background: oklch(0.95 0.04 30); color: oklch(0.55 0.19 30); }
+.fbsh-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 28px; background: #fff; border-top: 1px solid #ecebe6; }
+.fbsh-summary { margin-right: auto; font-size: 13px; color: #6b6a64; }
+@media (max-width: 1100px) {
+  .fbsh-body { grid-template-columns: 1fr; overflow: auto; }
+  .fbsh-groups { max-height: 60vh; }
+  .fbsh-schedule-grid { grid-template-columns: 1fr; }
+}
+
+/* Cars table: the "Group posts" button */
+.fbv-share-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #e2e1dc; background: #fff; font: inherit; font-size: 13px; font-weight: 500; color: #3a3935; cursor: pointer; white-space: nowrap; }
+.fbv-share-btn:hover:not(:disabled) { border-color: oklch(0.7 0.1 265); color: oklch(0.45 0.15 265); }
+.fbv-share-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.fbv-share-btn.is-on { border-color: oklch(0.85 0.06 265); background: oklch(0.97 0.015 265); color: oklch(0.45 0.15 265); }
+.fbv-share-dot { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.6 0.15 150); }
+.fbv-share-dot.is-off { background: #c4c3bd; }

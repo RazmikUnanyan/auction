@@ -17,11 +17,9 @@ const job = (over: Partial<GuardJob> = {}): GuardJob => ({
 const data = (over: Partial<GuardData> = {}): GuardData => ({
     account: { userId: USER, status: "connected", paused: false, timezone: "America/Chicago", maxPostsPerDay: 20 },
     car: { id: "car1", userId: USER, status: "listed", marketplaceUrl: "https://www.facebook.com/marketplace/item/123", marketplaceListingId: "123" },
-    group: {
-        id: "g1", userId: USER, enabled: true, status: "active", frequency: "every_3_days", daysOfWeek: [],
-        windowStart: 540, windowEnd: 1200, maxPerDay: 1, lastPostedAt: null, category: "car_sales",
-    },
-    excluded: false,
+    group: { id: "g1", userId: USER, status: "active", maxPerDay: 1, category: "car_sales" },
+    share: { enabled: true, frequency: "every_3_days", daysOfWeek: [], windowStart: 540, windowEnd: 1200 },
+    selected: true,
     groupPostsToday: 0,
     accountPostsToday: 0,
     accountPostsLastHour: 0,
@@ -37,8 +35,10 @@ describe("assertJobAllowed — group_post", () => {
         expect(assertJobAllowed(job(), data(), NOW)).toEqual({ ok: true, type: "group_post" });
     });
 
-    it("rejects a disabled, left or foreign group", () => {
-        expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, enabled: false } }), NOW))).toMatch(/disabled/);
+    it("rejects a group not chosen for the car, sharing off, a left or foreign group", () => {
+        expect(reason(assertJobAllowed(job(), data({ selected: false }), NOW))).toMatch(/not chosen/);
+        expect(reason(assertJobAllowed(job(), data({ share: null }), NOW))).toMatch(/turned off/);
+        expect(reason(assertJobAllowed(job(), data({ share: { ...data().share!, enabled: false } }), NOW))).toMatch(/turned off/);
         expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, status: "left" } }), NOW))).toMatch(/no longer a member/);
         expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, userId: "user-b" } }), NOW))).toMatch(/Group not found/);
         expect(reason(assertJobAllowed(job(), data({ group: null }), NOW))).toMatch(/Group not found/);
@@ -48,16 +48,16 @@ describe("assertJobAllowed — group_post", () => {
         expect(assertJobAllowed(job(), data({ group: { ...data().group!, category: "auto_enthusiasts" } }), NOW).ok).toBe(true);
     });
 
-    it("rejects a sold, paused, unlisted or foreign car", () => {
+    it("rejects a sold, unlisted or foreign car", () => {
         const car = data().car!;
         expect(reason(assertJobAllowed(job(), data({ car: { ...car, status: "sold" } }), NOW))).toMatch(/sold/);
-        expect(reason(assertJobAllowed(job(), data({ car: { ...car, status: "paused" } }), NOW))).toMatch(/paused/);
-        expect(reason(assertJobAllowed(job(), data({ car: { ...car, status: "draft", marketplaceUrl: null } }), NOW))).toMatch(/not listed/);
+        expect(reason(assertJobAllowed(job(), data({ car: { ...car, status: "new" } }), NOW))).toMatch(/not listed/);
+        expect(reason(assertJobAllowed(job(), data({ car: { ...car, marketplaceListingId: null } }), NOW))).toMatch(/not listed/);
+        expect(assertJobAllowed(job(), data({ car: { ...car, status: "testing" } }), NOW).ok).toBe(true);
         expect(reason(assertJobAllowed(job(), data({ car: { ...car, userId: "user-b" } }), NOW))).toMatch(/Car not found/);
     });
 
-    it("rejects an excluded pair and the daily limit", () => {
-        expect(reason(assertJobAllowed(job(), data({ excluded: true }), NOW))).toMatch(/excluded/);
+    it("rejects the daily and hourly limits", () => {
         expect(reason(assertJobAllowed(job(), data({ groupPostsToday: 1 }), NOW))).toMatch(/daily post limit/);
         // The account-wide cap across all groups.
         expect(reason(assertJobAllowed(job(), data({ accountPostsToday: 20 }), NOW))).toMatch(/daily limit of group posts/);
@@ -67,7 +67,7 @@ describe("assertJobAllowed — group_post", () => {
 
     it("respects the time window in the account timezone", () => {
         const early = new Date("2026-11-28T13:00:00Z"); // 07:00 Chicago
-        expect(reason(assertJobAllowed(job(), data(), early))).toMatch(/time window/);
+        expect(reason(assertJobAllowed(job(), data(), early))).toMatch(/posting hours/);
     });
 
     it("respects the frequency", () => {
@@ -76,11 +76,9 @@ describe("assertJobAllowed — group_post", () => {
         expect(reason(assertJobAllowed(job(), data({ pairLastPostedAt: twoDaysAgo }), NOW))).toMatch(/too recently/);
         expect(reason(assertJobAllowed(job(), data({ pairLastPostedAt: NOW }), NOW))).toMatch(/too recently/);
         expect(assertJobAllowed(job(), data({ pairLastPostedAt: threeDaysAgo }), NOW).ok).toBe(true);
-        // Another car posted to the group two days ago doesn't block this car.
-        expect(assertJobAllowed(job(), data({ group: { ...data().group!, lastPostedAt: twoDaysAgo } }), NOW).ok).toBe(true);
         // Saturday = 6
-        expect(reason(assertJobAllowed(job(), data({ group: { ...data().group!, frequency: "custom", daysOfWeek: [1, 3] } }), NOW))).toMatch(/Not a posting day/);
-        expect(assertJobAllowed(job(), data({ group: { ...data().group!, frequency: "custom", daysOfWeek: [6] } }), NOW).ok).toBe(true);
+        expect(reason(assertJobAllowed(job(), data({ share: { ...data().share!, frequency: "custom", daysOfWeek: [1, 3] } }), NOW))).toMatch(/Not a posting day/);
+        expect(assertJobAllowed(job(), data({ share: { ...data().share!, frequency: "custom", daysOfWeek: [6] } }), NOW).ok).toBe(true);
     });
 });
 

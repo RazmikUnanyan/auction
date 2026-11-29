@@ -1,28 +1,31 @@
 import type { PrismaClient } from "@prisma/client";
 import { CAR_GROUP_CATEGORIES } from "@/lib/facebook/constants";
+import { SHAREABLE_STATUSES } from "@/lib/facebook/shareRules";
 import { zonedParts } from "./guards";
 
 // Plans group posts. Every minute the worker asks, per account, "which car x
 // group pair is due next?" and queues exactly one group_post job for it (the
-// next one is planned only after that job finishes). Pacing comes from the
-// plannedAt gap: at most maxPostsPerHour posts an hour, plus a random jitter so
-// posts don't land on round minutes. assertJobAllowed checks everything again
-// right before the job runs.
+// next one is planned only after that job finishes). Each car from My Cars has
+// its own schedule and chosen groups (FbCarShare / FbCarShareGroup). Pacing
+// comes from the plannedAt gap: at most maxPostsPerHour posts an hour, plus a
+// random jitter so posts don't land on round minutes. assertJobAllowed checks
+// everything again right before the job runs.
 
 const FREQUENCY_DAYS: Record<string, number> = { daily: 1, every_2_days: 2, every_3_days: 3, weekly: 7 };
 const JITTER_MS = 4 * 60_000;
 // A pair whose job failed or was rejected is not retried for this long.
 const FAILED_COOLDOWN_MS = 24 * 3_600_000;
 
-export type PlanGroup = {
+export type PlanGroup = { id: string; maxPerDay: number };
+export type PlanCar = {
     id: string;
+    listedAt: Date | null;
     frequency: string;
     daysOfWeek: number[];
     windowStart: number;
     windowEnd: number;
-    maxPerDay: number;
+    groupIds: string[];
 };
-export type PlanCar = { id: string; listedAt: Date | null };
 export type PlanPost = { carId: string; groupId: string; postedAt: Date };
 export type PlanFailure = { carId: string; groupId: string; at: Date };
 
@@ -31,9 +34,8 @@ export type PlanInput = {
     timezone: string;
     maxPostsPerDay: number;
     maxPostsPerHour: number;
-    groups: PlanGroup[]; // enabled, active, car-themed
-    cars: PlanCar[]; // listed on Marketplace, not paused or sold
-    excluded: ReadonlySet<string>; // `${carId}:${groupId}`
+    groups: PlanGroup[]; // active, car-themed
+    cars: PlanCar[]; // published, sharing on
     posts: PlanPost[]; // successful or pending posts of the last 8 days
     failures: PlanFailure[]; // failed / rejected group_post jobs of the last day
     random?: () => number;
@@ -43,11 +45,6 @@ export type PlannedPost = { carId: string; groupId: string; plannedAt: Date };
 
 function daysBetween(aYmd: string, bYmd: string): number {
     return Math.round((Date.parse(`${bYmd}T00:00:00Z`) - Date.parse(`${aYmd}T00:00:00Z`)) / 86_400_000);
-}
-
-// Minutes from local midnight -> the Date of that moment today (account timezone).
-function atLocalMinutes(now: Date, nowMinutes: number, minutes: number): Date {
-    return new Date(now.getTime() + (minutes - nowMinutes) * 60_000);
 }
 
 export function pickNextGroupPost(input: PlanInput): PlannedPost | null {
@@ -71,35 +68,38 @@ export function pickNextGroupPost(input: PlanInput): PlannedPost | null {
         lastPair.set(k, Math.max(lastPair.get(k) ?? 0, p.postedAt.getTime()));
     }
     const failed = new Set(input.failures.filter((f) => now.getTime() - f.at.getTime() < FAILED_COOLDOWN_MS).map((f) => `${f.carId}:${f.groupId}`));
+    const groups = new Map(input.groups.map((g) => [g.id, g]));
+    const groupToday = (id: string) => todayPosts.filter((p) => p.groupId === id).length;
 
     type Candidate = { carId: string; groupId: string; last: number; listedAt: number; plannedAt: number };
     const candidates: Candidate[] = [];
-    for (const g of input.groups) {
-        if (todayPosts.filter((p) => p.groupId === g.id).length >= g.maxPerDay) continue;
-        if (g.frequency === "custom" ? !g.daysOfWeek.includes(today.dow) : !FREQUENCY_DAYS[g.frequency]) continue;
-        const windowStart = atLocalMinutes(now, today.minutes, g.windowStart).getTime();
-        const windowEnd = atLocalMinutes(now, today.minutes, g.windowEnd).getTime();
-        // Leave a few minutes before the window closes for the post itself.
+    for (const c of input.cars) {
+        if (c.frequency === "custom" ? !c.daysOfWeek.includes(today.dow) : !FREQUENCY_DAYS[c.frequency]) continue;
+        // The car's posting hours today (account timezone); leave 10 minutes for the post itself.
+        const windowStart = now.getTime() + (c.windowStart - today.minutes) * 60_000;
+        const windowEnd = now.getTime() + (c.windowEnd - today.minutes) * 60_000;
         const plannedAt = Math.max(earliest, windowStart);
         if (plannedAt >= windowEnd - 10 * 60_000) continue;
 
-        for (const c of input.cars) {
+        for (const groupId of c.groupIds) {
+            const g = groups.get(groupId);
+            if (!g || groupToday(g.id) >= g.maxPerDay) continue;
             const k = `${c.id}:${g.id}`;
-            if (input.excluded.has(k) || failed.has(k)) continue;
+            if (failed.has(k)) continue;
             const last = lastPair.get(k) ?? 0;
-            if (last && g.frequency !== "custom") {
+            if (last) {
                 const gap = daysBetween(zonedParts(new Date(last), timezone).ymd, today.ymd);
-                if (gap < FREQUENCY_DAYS[g.frequency]) continue;
-            } else if (last && zonedParts(new Date(last), timezone).ymd === today.ymd) {
-                continue;
+                if (gap < (c.frequency === "custom" ? 1 : FREQUENCY_DAYS[c.frequency])) continue;
             }
             candidates.push({ carId: c.id, groupId: g.id, last, listedAt: c.listedAt?.getTime() ?? 0, plannedAt });
         }
     }
     if (!candidates.length) return null;
 
-    // Never-shared pairs first, then the longest wait; newer listings first on ties.
-    candidates.sort((a, b) => a.last - b.last || b.listedAt - a.listedAt || a.plannedAt - b.plannedAt);
+    // The earliest possible slot first (a car whose hours start later doesn't
+    // hold up one that can post now); then never-shared pairs and the longest
+    // wait; newer listings first on ties.
+    candidates.sort((a, b) => a.plannedAt - b.plannedAt || a.last - b.last || b.listedAt - a.listedAt);
     const best = candidates[0];
     return { carId: best.carId, groupId: best.groupId, plannedAt: new Date(best.plannedAt + Math.floor(random() * JITTER_MS)) };
 }
@@ -112,18 +112,24 @@ export async function scheduleGroupPosts(db: PrismaClient, maxPostsPerHour: numb
         const pending = await db.fbJob.count({ where: { userId: a.userId, type: "group_post", status: { in: ["queued", "running"] } } });
         if (pending) continue;
 
-        const [groups, cars] = await Promise.all([
-            db.fbGroup.findMany({
-                where: { userId: a.userId, enabled: true, status: "active", category: { in: [...CAR_GROUP_CATEGORIES] } },
-                select: { id: true, frequency: true, daysOfWeek: true, windowStart: true, windowEnd: true, maxPerDay: true },
-            }),
-            db.fbCar.findMany({ where: { userId: a.userId, status: "listed", marketplaceUrl: { not: null } }, select: { id: true, listedAt: true } }),
-        ]);
-        if (!groups.length || !cars.length) continue;
+        const shares = await db.fbCarShare.findMany({
+            where: { userId: a.userId, enabled: true, car: { userId: a.userId, status: { in: [...SHAREABLE_STATUSES] }, fbListingId: { not: null } } },
+            select: {
+                frequency: true,
+                daysOfWeek: true,
+                windowStart: true,
+                windowEnd: true,
+                car: { select: { id: true, listedAt: true, fbShareGroups: { select: { groupId: true } } } },
+            },
+        });
+        const cars: PlanCar[] = shares
+            .map((s) => ({ id: s.car.id, listedAt: s.car.listedAt, frequency: s.frequency, daysOfWeek: s.daysOfWeek, windowStart: s.windowStart, windowEnd: s.windowEnd, groupIds: s.car.fbShareGroups.map((g) => g.groupId) }))
+            .filter((c) => c.groupIds.length > 0);
+        if (!cars.length) continue;
 
         const since = new Date(now.getTime() - 8 * 86_400_000);
-        const [exclusions, posts, failedJobs] = await Promise.all([
-            db.fbCarGroupExclusion.findMany({ where: { car: { userId: a.userId } }, select: { carId: true, groupId: true } }),
+        const [groups, posts, failedJobs] = await Promise.all([
+            db.fbGroup.findMany({ where: { userId: a.userId, status: "active", category: { in: [...CAR_GROUP_CATEGORIES] } }, select: { id: true, maxPerDay: true } }),
             db.fbPost.findMany({ where: { userId: a.userId, status: { not: "failed" }, postedAt: { gte: since } }, select: { carId: true, groupId: true, postedAt: true } }),
             db.fbJob.findMany({
                 where: { userId: a.userId, type: "group_post", status: { in: ["failed", "rejected"] }, finishedAt: { gte: new Date(now.getTime() - FAILED_COOLDOWN_MS) } },
@@ -135,17 +141,7 @@ export async function scheduleGroupPosts(db: PrismaClient, maxPostsPerHour: numb
             return p.carId && p.groupId && j.finishedAt ? [{ carId: p.carId, groupId: p.groupId, at: j.finishedAt }] : [];
         });
 
-        const next = pickNextGroupPost({
-            now,
-            timezone: a.timezone,
-            maxPostsPerDay: a.maxPostsPerDay,
-            maxPostsPerHour,
-            groups,
-            cars,
-            excluded: new Set(exclusions.map((e) => `${e.carId}:${e.groupId}`)),
-            posts,
-            failures,
-        });
+        const next = pickNextGroupPost({ now, timezone: a.timezone, maxPostsPerDay: a.maxPostsPerDay, maxPostsPerHour, groups, cars, posts, failures });
         if (!next) continue;
 
         const ymd = zonedParts(now, a.timezone).ymd;

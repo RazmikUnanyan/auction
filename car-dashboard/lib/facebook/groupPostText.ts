@@ -1,24 +1,18 @@
-import { buildHeaderLines } from "@/lib/description";
+import { buildHeaderLines, type DescriptionHeaderFields } from "@/lib/description";
 
-// Text of a group post: the car's description (the one saved for Marketplace,
-// header + paragraph, see app/api/facebook/cars/[id]/description), shortened
-// for a feed post, then the Marketplace link (Facebook shows it as a card with
-// the photos). Without a description, the fixed header lines only.
+// Text of a group post: the car's description (the one prepared for the
+// Marketplace listing), shortened for a feed post, then the listing link
+// (Facebook shows it as a card with the photos). Without a description, the
+// fixed header lines only ("2015 Mercedes-Benz GLK350 - Clean Title / Price /
+// VIN / miles").
 
 const MAX_BODY = 900;
 
-export type GroupPostCar = {
-    year: number | null;
-    make: string | null;
-    model: string | null;
-    trim: string | null;
-    price: number | null;
-    vin: string;
-    mileage: number | null;
+export type GroupPostSource = {
+    header: DescriptionHeaderFields;
     titleStatus: string | null;
     description: string | null;
-    descriptionAi: string | null;
-    marketplaceUrl: string | null;
+    listingUrl: string;
 };
 
 function shorten(text: string, max: number): string {
@@ -30,21 +24,8 @@ function shorten(text: string, max: number): string {
     return cut.slice(0, cut.lastIndexOf(" ")).trim() + "…";
 }
 
-export function buildGroupPostText(car: GroupPostCar): string {
-    const saved = (car.description || car.descriptionAi || "").trim();
-    const body = saved
-        ? shorten(saved, MAX_BODY)
-        : buildHeaderLines(
-              {
-                  year: car.year ? String(car.year) : "",
-                  make: car.make ?? "",
-                  model: car.model ?? "",
-                  trim: car.trim ?? "",
-                  price: car.price !== null ? String(car.price) : "",
-                  vin: car.vin,
-                  mileage: car.mileage !== null ? String(car.mileage) : "",
-              },
-              car.titleStatus
-          ).join("\n");
-    return [body, car.marketplaceUrl].filter(Boolean).join("\n\n");
+export function buildGroupPostText(src: GroupPostSource): string {
+    const saved = (src.description ?? "").trim();
+    const body = saved ? shorten(saved, MAX_BODY) : buildHeaderLines(src.header, src.titleStatus).join("\n");
+    return [body, src.listingUrl].filter(Boolean).join("\n\n");
 }
