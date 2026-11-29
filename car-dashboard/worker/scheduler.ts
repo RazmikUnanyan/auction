@@ -145,24 +145,41 @@ export async function scheduleGroupPosts(db: PrismaClient, maxPostsPerHour: numb
         if (!next) continue;
 
         const ymd = zonedParts(now, a.timezone).ymd;
-        try {
-            await db.fbJob.create({
+        const dedupeKey = `group_post:${next.carId}:${next.groupId}:${ymd}`;
+        const create = () =>
+            db.fbJob.create({
                 data: {
                     userId: a.userId,
                     type: "group_post",
                     payload: { carId: next.carId, groupId: next.groupId },
-                    dedupeKey: `group_post:${next.carId}:${next.groupId}:${ymd}`,
+                    dedupeKey,
                     plannedAt: next.plannedAt,
                     progress: { step: "queued", percent: 5, message: "Scheduled" },
                 },
             });
+        try {
+            await create();
             queued++;
         } catch (e) {
-            // Unique dedupeKey: this pair already had a job today.
-            if (!(e instanceof Error && /Unique constraint/i.test(e.message))) throw e;
+            // Unique dedupeKey: this pair already had a job today. A job that was
+            // cancelled before it ran (the user changed the car's group posting)
+            // must not block the pair for the rest of the day: free its key, retry once.
+            if (!isUniqueError(e)) throw e;
+            const freed = await db.fbJob.updateMany({ where: { dedupeKey, status: "cancelled" }, data: { dedupeKey: `${dedupeKey}:cancelled:${now.getTime()}` } });
+            if (!freed.count) continue;
+            try {
+                await create();
+                queued++;
+            } catch (e2) {
+                if (!isUniqueError(e2)) throw e2;
+            }
         }
     }
     return queued;
+}
+
+function isUniqueError(e: unknown): boolean {
+    return e instanceof Error && /Unique constraint/i.test(e.message);
 }
 
 // The bot reads "Your listings" by itself (find_listings, read-only) to find
@@ -198,7 +215,7 @@ export async function scheduleListingLookups(db: PrismaClient, now: Date = new D
             });
             queued++;
         } catch (e) {
-            if (!(e instanceof Error && /Unique constraint/i.test(e.message))) throw e;
+            if (!isUniqueError(e)) throw e;
         }
     }
     return queued;
