@@ -1483,7 +1483,9 @@
       "findHint": "El bot abre Tus publicaciones en Marketplace, encuentra el anuncio de este auto y guarda el enlace. No se cambia nada en Facebook.",
       "findNeedsBot": "Primero conecta Facebook en Ajustes.",
       "findDone": "Búsqueda de anuncios terminada.",
-      "findFailed": "No se pudo buscar el anuncio. Inténtalo de nuevo."
+      "findFailed": "No se pudo buscar el anuncio. Inténtalo de nuevo.",
+      "check": "Comprobar enlace del anuncio",
+      "checkHint": "Comprobar enlace: el bot abre Tus publicaciones en Marketplace y corrige el enlace si apunta a otro anuncio. No se cambia nada en Facebook."
     }
   }
 }

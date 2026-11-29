@@ -9,17 +9,18 @@ import type { Handler } from "./types";
 
 // "Find listings" (read-only): opens marketplace/you/selling, scrolls the
 // seller's own listings, matches them to the cars of My Cars by title (year +
-// make + model) and saves the listing id on published cars that have none, so
-// group posts can link to the listing. Nothing on Facebook is clicked or changed;
-// a link already saved on a car is never overwritten.
+// make + model) and checks the listing link of every published car: a missing
+// link is saved, a wrong one (not this car's listing) is replaced, a right one
+// is kept. Group posts link to it. Nothing on Facebook is clicked or changed.
+// The rules are in planListingLinks (lib/facebook/listingLink.ts, unit-tested).
 
 const MAX_SCROLLS = 25;
 const STABLE_ROUNDS = 2;
 
 export const findListings: Handler = async ({ job, progress }) => {
     const cars = await db.car.findMany({ where: { userId: job.userId }, select: { id: true, year: true, make: true, model: true, status: true, fbListingId: true } });
-    const missing = cars.filter((c) => (SHAREABLE_STATUSES as readonly string[]).includes(c.status) && !c.fbListingId);
-    if (!missing.length) return { message: "Every published car already has its listing link.", result: { found: 0, linked: 0 } };
+    const published = cars.filter((c) => (SHAREABLE_STATUSES as readonly string[]).includes(c.status));
+    if (!published.length) return { message: "No published cars to check.", result: { found: 0, changed: 0 } };
 
     const s = await openGuardedSession(job.userId, job.id, { jobType: "find_listings", ownListingIds: [], enabledGroupFbIds: [] });
     try {
@@ -48,15 +49,28 @@ export const findListings: Handler = async ({ job, progress }) => {
 
         await progress({ step: "match", percent: 85, message: `Matching ${listings.length} listings to your cars…` });
         const plan = planListingLinks(listings, cars);
-        for (const l of plan.links) {
-            // Only if still empty: the extension may have saved one meanwhile.
-            await db.car.updateMany({ where: { id: l.carId, userId: job.userId, fbListingId: null }, data: { fbListingId: l.listingId } });
+        let added = 0;
+        let fixed = 0;
+        for (const c of plan.changes) {
+            // Only if the link is still what was checked: the extension may have saved one meanwhile.
+            const r = await db.car.updateMany({ where: { id: c.carId, userId: job.userId, fbListingId: c.previous }, data: { fbListingId: c.listingId } });
+            if (r.count) {
+                if (c.previous) fixed++;
+                else added++;
+            }
         }
-        const left = missing.length - plan.links.length;
-        const message = plan.links.length
-            ? `Found ${plan.links.length} listing link${plan.links.length === 1 ? "" : "s"} and saved ${plan.links.length === 1 ? "it" : "them"} on the car${plan.links.length === 1 ? "" : "s"}.${left > 0 ? ` ${left} car${left === 1 ? "" : "s"} still without a link.` : ""}`
-            : `Read ${listings.length} listings, but none matched a published car without a link${plan.ambiguous ? " (some matched more than one car)" : ""}.`;
-        return { message, result: { found: listings.length, linked: plan.links.length, ambiguous: plan.ambiguous, carIds: plan.links.map((l) => l.carId) } };
+        const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+        const parts = [
+            added ? `${plural(added, "link", "links")} found and saved` : "",
+            fixed ? `${plural(fixed, "wrong link", "wrong links")} fixed` : "",
+            plan.verified.length ? `${plural(plan.verified.length, "link", "links")} checked and correct` : "",
+            plan.unsure.length ? `${plural(plan.unsure.length, "car", "cars")} not found unambiguously, left as is` : "",
+        ].filter(Boolean);
+        const message = `Read ${plural(listings.length, "listing", "listings")}: ${parts.join("; ") || "nothing to change"}.`;
+        return {
+            message,
+            result: { found: listings.length, added, fixed, verified: plan.verified.length, unsure: plan.unsure.length, changes: plan.changes },
+        };
     } finally {
         await s.close();
     }

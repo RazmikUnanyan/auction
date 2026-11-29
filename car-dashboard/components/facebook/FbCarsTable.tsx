@@ -183,7 +183,7 @@ export default function FbCarsTable({
                             <col style={{ width: 120 }} />
                             <col style={{ width: 220 }} />
                             <col style={{ width: 160 }} />
-                            <col style={{ width: 96 }} />
+                            <col style={{ width: 130 }} />
                         </colgroup>
                         <thead>
                             <tr>
@@ -231,6 +231,11 @@ export default function FbCarsTable({
                                         </td>
                                         <td>
                                             <div className="fbv-row-actions">
+                                                {href && isPublished(c) && (
+                                                    <button type="button" className="vr-icon" onClick={findListing} disabled={finding || !connected} title={tShare("checkHint")} aria-label={tShare("check")}>
+                                                        {finding ? <Loader2 size={15} className="fbv-spin" /> : <ScanSearch size={15} />}
+                                                    </button>
+                                                )}
                                                 {href ? (
                                                     <a className="vr-icon vr-icon--accent" href={href} target="_blank" rel="noreferrer" title={tCard("openFbListing")} aria-label={tCard("openFbListing")}>
                                                         <ExternalLink size={15} />

@@ -7,27 +7,25 @@ const car = (id: string, title: string, status = "listed", fbListingId: string |
 };
 
 describe("planListingLinks", () => {
-    it("links a published car without a link", () => {
+    it("sets a missing link on a published car", () => {
         const plan = planListingLinks([{ listingId: "111", title: "2015 Mercedes-Benz GLK350 · 98K miles" }], [car("a", "2015 Mercedes-Benz GLK350")]);
-        expect(plan.links).toEqual([{ carId: "a", listingId: "111" }]);
+        expect(plan.changes).toEqual([{ carId: "a", listingId: "111", previous: null }]);
     });
-    it("never overwrites, reuses or links unpublished cars", () => {
-        const cars = [car("a", "2015 Mercedes-Benz GLK350", "listed", "999"), car("b", "2014 Honda Accord", "new"), car("c", "2018 Ford Focus")];
-        const plan = planListingLinks(
-            [
-                { listingId: "111", title: "2015 Mercedes-Benz GLK350" },
-                { listingId: "222", title: "2014 Honda Accord EX" },
-                { listingId: "999", title: "2018 Ford Focus SE" },
-            ],
-            cars
-        );
-        expect(plan.links).toEqual([]);
+    it("keeps a right link and replaces a wrong one", () => {
+        const listings = [{ listingId: "111", title: "2015 Mercedes-Benz GLK350" }, { listingId: "222", title: "2014 Honda Accord EX" }];
+        expect(planListingLinks(listings, [car("a", "2015 Mercedes-Benz GLK350", "listed", "111")])).toMatchObject({ changes: [], verified: ["a"] });
+        expect(planListingLinks(listings, [car("a", "2015 Mercedes-Benz GLK350", "listed", "222")]).changes).toEqual([{ carId: "a", listingId: "111", previous: "222" }]);
+        expect(planListingLinks(listings, [car("a", "2015 Mercedes-Benz GLK350", "listed", "999")]).changes).toEqual([{ carId: "a", listingId: "111", previous: "999" }]);
     });
-    it("skips a car matched by two listings and identical cars", () => {
-        const twoListings = planListingLinks([{ listingId: "1", title: "2018 Ford Focus" }, { listingId: "2", title: "2018 Ford Focus SE" }], [car("c", "2018 Ford Focus")]);
-        expect(twoListings.links).toEqual([]);
-        expect(twoListings.ambiguous).toBe(1);
+    it("leaves unpublished cars and links of other cars alone", () => {
+        const cars = [car("b", "2014 Honda Accord", "new"), car("c", "2018 Ford Focus"), car("d", "2016 Ford Explorer", "sold", "333")];
+        const plan = planListingLinks([{ listingId: "222", title: "2014 Honda Accord EX" }, { listingId: "333", title: "2018 Ford Focus SE" }], cars);
+        expect(plan.changes).toEqual([]);
+    });
+    it("no change when two listings match or the cars are twins", () => {
+        const two = planListingLinks([{ listingId: "1", title: "2018 Ford Focus" }, { listingId: "2", title: "2018 Ford Focus SE" }], [car("c", "2018 Ford Focus", "listed", "9")]);
+        expect(two).toMatchObject({ changes: [], unsure: ["c"] });
         const twins = planListingLinks([{ listingId: "1", title: "2018 Ford Focus" }], [car("c", "2018 Ford Focus"), car("d", "2018 Ford Focus")]);
-        expect(twins.links).toEqual([]);
+        expect(twins.changes).toEqual([]);
     });
 });

@@ -3,8 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { FB_UNAUTHORIZED, fbError, getFbUser } from "@/lib/facebook/auth";
 import { activeJob, createUserJob, toJobDto } from "@/lib/facebook/account";
 
-// "Find listing": queues a read-only find_listings job (or returns the active
-// one). The bot reads Your listings and saves the link on published cars without one.
+// "Find listing" / "Check link": queues a read-only find_listings job (or
+// returns the active one). The bot reads Your listings and saves or fixes the
+// listing links of published cars.
 export async function POST() {
     const user = await getFbUser();
     if (!user) return FB_UNAUTHORIZED();

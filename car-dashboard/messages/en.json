@@ -1483,7 +1483,9 @@
       "findHint": "The bot opens Your listings on Marketplace, finds this car's listing and saves the link. Nothing on Facebook is changed.",
       "findNeedsBot": "Connect Facebook in Settings first.",
       "findDone": "Listing lookup finished.",
-      "findFailed": "Couldn't look up the listing. Try again."
+      "findFailed": "Couldn't look up the listing. Try again.",
+      "check": "Check listing link",
+      "checkHint": "Check listing link: the bot opens Your listings on Marketplace and fixes the link if it points to the wrong listing. Nothing on Facebook is changed."
     }
   }
 }

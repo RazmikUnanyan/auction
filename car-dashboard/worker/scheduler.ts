@@ -165,19 +165,25 @@ export async function scheduleGroupPosts(db: PrismaClient, maxPostsPerHour: numb
     return queued;
 }
 
-// While a published car (listed / testing) has no listing link, the bot reads
-// "Your listings" by itself at most every 6 hours to find it (find_listings,
-// read-only). A user click runs it right away instead (POST /api/facebook/listings/find).
-const LISTING_LOOKUP_EVERY_MS = 6 * 3_600_000;
+// The bot reads "Your listings" by itself (find_listings, read-only) to find
+// and check the listing links of published cars (listed / testing): every 6
+// hours while one has no link, otherwise once a day. A user click runs it right
+// away instead (POST /api/facebook/listings/find).
+const LISTING_LOOKUP_MISSING_MS = 6 * 3_600_000;
+const LISTING_LOOKUP_CHECK_MS = 24 * 3_600_000;
 
 export async function scheduleListingLookups(db: PrismaClient, now: Date = new Date()): Promise<number> {
     const accounts = await db.fbAccount.findMany({ where: { status: "connected", paused: false }, select: { userId: true } });
     let queued = 0;
     for (const a of accounts) {
-        const missing = await db.car.count({ where: { userId: a.userId, status: { in: [...SHAREABLE_STATUSES] }, fbListingId: null } });
-        if (!missing) continue;
+        const [published, missing] = await Promise.all([
+            db.car.count({ where: { userId: a.userId, status: { in: [...SHAREABLE_STATUSES] } } }),
+            db.car.count({ where: { userId: a.userId, status: { in: [...SHAREABLE_STATUSES] }, fbListingId: null } }),
+        ]);
+        if (!published) continue;
+        const every = missing ? LISTING_LOOKUP_MISSING_MS : LISTING_LOOKUP_CHECK_MS;
         const recent = await db.fbJob.count({
-            where: { userId: a.userId, type: "find_listings", OR: [{ status: { in: ["queued", "running"] } }, { createdAt: { gte: new Date(now.getTime() - LISTING_LOOKUP_EVERY_MS) } }] },
+            where: { userId: a.userId, type: "find_listings", OR: [{ status: { in: ["queued", "running"] } }, { createdAt: { gte: new Date(now.getTime() - every) } }] },
         });
         if (recent) continue;
         try {
@@ -186,7 +192,7 @@ export async function scheduleListingLookups(db: PrismaClient, now: Date = new D
                     userId: a.userId,
                     type: "find_listings",
                     payload: {},
-                    dedupeKey: `find_listings:${a.userId}:${Math.floor(now.getTime() / LISTING_LOOKUP_EVERY_MS)}`,
+                    dedupeKey: `find_listings:${a.userId}:${Math.floor(now.getTime() / LISTING_LOOKUP_MISSING_MS)}`,
                     progress: { step: "queued", percent: 5, message: "Scheduled" },
                 },
             });
