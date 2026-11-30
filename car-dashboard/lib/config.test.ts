@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkTask, hostsInTask, isAllowedHost, startUrl } from "./config";
+import { isActionTask } from "./agent";
 
 describe("agent domain allowlist", () => {
     it("allows listed domains and their subdomains only", () => {
@@ -18,5 +19,14 @@ describe("agent domain allowlist", () => {
         expect(checkTask("Open example.com and return the title")).toBeNull();
         expect(checkTask("return the weather")).toMatch(/Name the site/);
         expect(checkTask("open example.com then google.com")).toMatch(/google\.com/);
+    });
+});
+
+describe("agent mode", () => {
+    it("reads by default and acts only on explicit action verbs", () => {
+        expect(isActionTask("Открой example.com и верни заголовок и первый абзац")).toBe(false);
+        expect(isActionTask("Open example.com and tell me the title")).toBe(false);
+        expect(isActionTask("Открой example.com и нажми на ссылку")).toBe(true);
+        expect(isActionTask("open example.com, click More information")).toBe(true);
     });
 });

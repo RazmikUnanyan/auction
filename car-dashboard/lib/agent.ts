@@ -1,4 +1,4 @@
-import { Stagehand, browserbase } from "@browserbasehq/stagehand";
+import type { Stagehand, StagehandBrowser } from "@browserbasehq/stagehand";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -6,9 +6,10 @@ import { browserbaseApiKey, createSession, releaseSession } from "@/lib/browserb
 import { ALLOWED_DOMAINS, MAX_CONCURRENT_SESSIONS, SESSION_TIMEOUT_SEC, STAGEHAND_MODEL, checkTask, startUrl } from "@/lib/config";
 
 // The AI agent in a cloud browser: opens the site named in the task, then
-// either extracts data (questions: "return / get / what …") or performs the
-// action (act). The Browserbase session is always ended afterwards, success
-// or not, and the task row goes running -> done { result } | failed { error }.
+// performs the action (act) when the task clearly asks to click / fill /
+// submit / post …, and otherwise only reads (extract) — reading is the safe
+// default. The Browserbase session is always ended afterwards, success or
+// not, and the task row goes running -> done { result } | failed { error }.
 
 export class TaskRejectedError extends Error {}
 
@@ -23,10 +24,11 @@ export type TaskOptions = {
 // logins) survived between sessions.
 const MARKER = "af_agent_last_run";
 
-const EXTRACT_RE = /(^|\s)(верни|вернуть|получи|достань|прочитай|скажи|найди|какой|какая|какие|что |сколько|return|extract|get |read |find |what |which |how many|list )/i;
+// Verbs that change something on the site. Anything else is a read-only task.
+const ACTION_RE = /(^|[\s,.;:!?])(нажми|кликни|щёлкни|щелкни|заполни|введи|напиши|отправь|опубликуй|выложи|поставь|выбери|удали|прокрути|загрузи|click|press|tap|fill|type|enter|submit|send|post|publish|select|choose|delete|remove|scroll|upload)/i;
 
-function isExtract(task: string): boolean {
-    return EXTRACT_RE.test(` ${task}`);
+export function isActionTask(task: string): boolean {
+    return ACTION_RE.test(task);
 }
 
 // Guards + a new cloud session + the task row. Throws TaskRejectedError with a
@@ -56,20 +58,21 @@ export async function executeBrowserTask(taskId: string, opts: Pick<TaskOptions,
     const sessionId = row.sessionId;
 
     let stagehand: Stagehand | null = null;
-    let browser: Awaited<ReturnType<typeof browserbase.connect>> | null = null;
+    let browser: StagehandBrowser | null = null;
     try {
+        // Stagehand 4 is ESM-only ("import" export only): load it with import()
+        // so it works from Next.js route bundles and from CommonJS scripts alike.
+        const { Stagehand, browserbase } = await import("@browserbasehq/stagehand");
         const url = startUrl(row.task);
         if (!url) throw new TaskRejectedError("Name the site to open.");
 
-        browser = await browserbase.connect({ apiKey: browserbaseApiKey(), sessionId });
-        // Second line of defence: the browser itself refuses other sites.
-        await browser.context
-            .setDomainPolicy({ allowedDomains: ALLOWED_DOMAINS.flatMap((d) => [d, `*.${d}`]) })
-            .catch(() => undefined);
-
         const apiKey = process.env.GEMINI_API_KEY;
         if (!apiKey) throw new Error("GEMINI_API_KEY is not set: the agent has no model.");
+        browser = await browserbase.connect({ apiKey: browserbaseApiKey(), sessionId });
         stagehand = await Stagehand.create({ browser, model: { modelName: STAGEHAND_MODEL, apiKey } });
+
+        // Second line of defence: the browser itself refuses other sites.
+        await browser.context.setDomainPolicy({ allowedDomains: ALLOWED_DOMAINS.flatMap((d) => [d, `*.${d}`]) });
 
         const page = (await browser.context.activePage()) ?? (await browser.context.newPage());
         await page.goto(url);
@@ -80,15 +83,14 @@ export async function executeBrowserTask(taskId: string, opts: Pick<TaskOptions,
         await browser.context.addCookies([{ name: MARKER, value: new Date().toISOString(), url, expires: Math.floor(Date.now() / 1000) + 90 * 24 * 3600 }]);
 
         let data: unknown;
-        if (isExtract(row.task)) {
+        if (isActionTask(row.task)) {
+            data = (await stagehand.act(row.task)).data;
+        } else {
             const res = opts.schema ? await stagehand.extract(row.task, opts.schema) : await stagehand.extract(row.task);
             data = res.data;
-        } else {
-            const res = await stagehand.act(row.task);
-            data = res;
         }
 
-        const result = { data, url: page.url(), contextRememberedFrom: rememberedFrom };
+        const result = { data, url: await page.url(), contextRememberedFrom: rememberedFrom };
         await prisma.browserTask.update({
             where: { id: taskId },
             data: { status: "done", result: JSON.parse(JSON.stringify(result)) as Prisma.InputJsonValue, finishedAt: new Date() },

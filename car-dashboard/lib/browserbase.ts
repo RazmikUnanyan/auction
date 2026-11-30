@@ -40,7 +40,13 @@ export async function getOrCreateContext(userId: string): Promise<string> {
 
 export async function createSession(userId: string, opts?: { proxies?: boolean }): Promise<{ sessionId: string; connectUrl: string }> {
     const contextId = await getOrCreateContext(userId);
-    const session = await bb().sessions.create({
+    // Created through Stagehand's launch(): Stagehand 4 drives the page through
+    // its own browser extension, which must be added when the session is
+    // created (a plain sessions.create() session can't run act/extract).
+    // ESM-only package, hence import().
+    const { browserbase } = await import("@browserbasehq/stagehand");
+    const browser = await browserbase.launch({
+        apiKey: credentials().apiKey,
         keepAlive: true,
         api_timeout: SESSION_TIMEOUT_SEC,
         browserSettings: { context: { id: contextId, persist: true } },
@@ -48,7 +54,13 @@ export async function createSession(userId: string, opts?: { proxies?: boolean }
         proxies: opts?.proxies ?? false,
         userMetadata: { app: "auction-flip", user: userId },
     });
-    return { sessionId: session.id, connectUrl: session.connectUrl };
+    const sessionId = browser.sessionId;
+    // keepAlive: the session keeps running after this handle lets go; the
+    // agent connects to it again (lib/agent.ts).
+    await browser.disconnect().catch(() => undefined);
+    if (!sessionId) throw new Error("Browserbase returned no session id");
+    const session = await bb().sessions.retrieve(sessionId);
+    return { sessionId, connectUrl: session.connectUrl ?? "" };
 }
 
 // Live view of the tab the agent is on (Session Live URLs API): the last
