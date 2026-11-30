@@ -14,7 +14,7 @@ export type CronTask = {
 export const CRON_TASKS: CronTask[] = [
     {
         name: "demo-example",
-        userEmail: "team@auction-flip.com",
+        userEmail: "razmik.unanyan29@gmail.com",
         task: "Open example.com and return the page title and the first paragraph",
         schema: z.object({ title: z.string(), paragraph: z.string() }),
     },
