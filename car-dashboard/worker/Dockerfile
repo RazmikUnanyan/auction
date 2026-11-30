@@ -27,8 +27,9 @@ ENV NODE_ENV=production \
 EXPOSE 3101
 
 # A normal headed Chromium on a virtual display (Xvfb): the same browser as on
-# a desktop; the user sees it in the app's live view panel.
-CMD ["xvfb-run", "-a", "--server-args=-screen 0 1920x1080x24", "npx", "tsx", "worker/index.ts"]
+# a desktop; the user sees it in the app's live view panel. worker/start.sh
+# starts the display and logs each step.
+CMD ["sh", "worker/start.sh"]
 
 HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
     CMD node -e "fetch('http://127.0.0.1:3101/health').then(r=>r.json()).then(h=>process.exit((h.busy?h.loopAgeSec<1500:h.loopAgeSec<300)?0:1)).catch(()=>process.exit(1))"
