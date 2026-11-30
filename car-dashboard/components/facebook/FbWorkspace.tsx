@@ -9,6 +9,7 @@ import { useFbToast } from "@/components/facebook/FbToast";
 import FbSettings from "@/components/facebook/FbSettings";
 import BotBrowser from "@/components/facebook/BotBrowser";
 import FbSyncButton from "@/components/FbSyncButton";
+import FbCloudConnect from "@/components/facebook/FbCloudConnect";
 
 // Everything Facebook on one page: the cars of My Cars with only the Facebook
 // columns on the left (the `cars` slot, <FbCarsTable>; group posting is set up
@@ -40,7 +41,7 @@ export default function FbWorkspace({
     const [account, setAccount] = useState(initialAccount);
     const [jobs, setJobs] = useState(initialJobs);
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
-    const [busy, setBusy] = useState(false);
+    const [cloudOpen, setCloudOpen] = useState(false);
     const [syncMessage, setSyncMessage] = useState<string | null>(null);
     const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
     const anyActive = activeJobs.length > 0;
@@ -90,16 +91,9 @@ export default function FbWorkspace({
         return () => window.removeEventListener("keydown", onKey);
     }, [settingsOpen, closeSettings]);
 
-    async function connect() {
-        setBusy(true);
-        try {
-            const res = await fbApi<{ job: JobDto }>("/account/connect", { method: "POST" });
-            setJobs((list) => [res.job, ...list.filter((j) => j.id !== res.job.id)]);
-        } catch (e) {
-            toast.show(e instanceof FbApiError ? e.message : t("jobFailed"), "error");
-        } finally {
-            setBusy(false);
-        }
+    // Connect Facebook in the cloud browser, shown live inside the app.
+    function connect() {
+        setCloudOpen(true);
     }
 
     async function cancelJob(job: JobDto) {
@@ -150,7 +144,7 @@ export default function FbWorkspace({
                 <div className="fbv-banner fbv-banner--danger" role="alert">
                     <CircleAlert size={16} aria-hidden />
                     <span style={{ flex: 1, minWidth: 200 }}>{t(problem === "checkpoint" ? "checkpointBanner" : "needsLoginBanner")}</span>
-                    <button type="button" className="btn btn-sm btn-primary" onClick={connect} disabled={busy || Boolean(connectJob)}>
+                    <button type="button" className="btn btn-sm btn-primary" onClick={connect} disabled={cloudOpen}>
                         <LogIn size={14} /> {t(problem === "checkpoint" ? "resolve" : "reconnect")}
                     </button>
                 </div>
@@ -161,7 +155,7 @@ export default function FbWorkspace({
                     {onboarding && (
                         <div className="fbv-banner fbv-banner--info" role="status">
                             <span className="fbv-banner-text">{t(`onboarding.${onboarding.key}`)}</span>
-                            <button type="button" className="btn btn-sm btn-primary" onClick={onboarding.action} disabled={busy || (onboarding.key === "connect" && Boolean(connectJob))}>
+                            <button type="button" className="btn btn-sm btn-primary" onClick={onboarding.action} disabled={cloudOpen}>
                                 {t(`onboardingAction.${onboarding.key}`)}
                             </button>
                         </div>
@@ -177,8 +171,8 @@ export default function FbWorkspace({
                         onTogglePause={togglePause}
                     >
                         {!connected && !connectJob && (
-                            <button type="button" className="btn btn-primary" onClick={connect} disabled={busy}>
-                                {busy ? <Loader2 size={16} className="fbx-spin" /> : <LogIn size={16} />} {account.everConnected ? t("reconnect") : t("connect")}
+                            <button type="button" className="btn btn-primary" onClick={connect} disabled={cloudOpen}>
+                                {cloudOpen ? <Loader2 size={16} className="fbx-spin" /> : <LogIn size={16} />} {account.everConnected ? t("reconnect") : t("connect")}
                             </button>
                         )}
                         {connectJob && (
@@ -232,6 +226,17 @@ export default function FbWorkspace({
                         </div>
                     </div>
                 </div>
+            )}
+
+            {cloudOpen && (
+                <FbCloudConnect
+                    onClose={() => setCloudOpen(false)}
+                    onConnected={(message) => {
+                        setCloudOpen(false);
+                        toast.show(message || t("connectedToast"));
+                        void refreshAccount();
+                    }}
+                />
             )}
         </div>
     );

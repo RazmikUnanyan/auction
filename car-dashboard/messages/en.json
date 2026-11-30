@@ -1486,6 +1486,17 @@
       "findFailed": "Couldn't look up the listing. Try again.",
       "check": "Check listing link",
       "checkHint": "Check listing link: the bot opens Your listings on Marketplace and fixes the link if it points to the wrong listing. Nothing on Facebook is changed."
+    },
+    "cloudConnect": {
+      "title": "Connect Facebook",
+      "opening": "Opening the cloud browser…",
+      "yourTurn": "Your turn: log in",
+      "hint": "Log in to Facebook in this window yourself (login, password, code). We never see your password. When you are logged in, the window closes by itself — or click “I’ve logged in”.",
+      "done": "I’ve logged in",
+      "cancel": "Cancel",
+      "startFailed": "Couldn’t open the cloud browser. Try again in a minute.",
+      "checkFailed": "Couldn’t check the login. Try again.",
+      "sessionEnded": "The browser session ended. Click “Connect Facebook” to try again."
     }
   },
   "browserAgent": {

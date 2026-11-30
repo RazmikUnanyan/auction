@@ -1486,6 +1486,17 @@
       "findFailed": "No se pudo buscar el anuncio. Inténtalo de nuevo.",
       "check": "Comprobar enlace del anuncio",
       "checkHint": "Comprobar enlace: el bot abre Tus publicaciones en Marketplace y corrige el enlace si apunta a otro anuncio. No se cambia nada en Facebook."
+    },
+    "cloudConnect": {
+      "title": "Conectar Facebook",
+      "opening": "Abriendo el navegador en la nube…",
+      "yourTurn": "Tu turno: inicia sesión",
+      "hint": "Inicia sesión en Facebook en esta ventana tú mismo (usuario, contraseña, código). Nunca vemos tu contraseña. Cuando hayas iniciado sesión, la ventana se cerrará sola, o pulsa «Ya inicié sesión».",
+      "done": "Ya inicié sesión",
+      "cancel": "Cancelar",
+      "startFailed": "No se pudo abrir el navegador en la nube. Inténtalo de nuevo en un minuto.",
+      "checkFailed": "No se pudo comprobar el inicio de sesión. Inténtalo de nuevo.",
+      "sessionEnded": "La sesión del navegador terminó. Pulsa «Conectar Facebook» para intentarlo de nuevo."
     }
   },
   "browserAgent": {

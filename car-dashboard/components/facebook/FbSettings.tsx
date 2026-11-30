@@ -9,6 +9,7 @@ import { FB_CONDITIONS } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import { useFbToast } from "@/components/facebook/FbToast";
 import { useJobPolling } from "@/components/facebook/useJobPolling";
+import FbCloudConnect from "@/components/facebook/FbCloudConnect";
 
 const FREQUENCIES = ["daily", "every_2_days", "every_3_days", "weekly"] as const;
 const COMMON_TIMEZONES = [
@@ -35,6 +36,7 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
         maxPostsPerDay: String(initialAccount.maxPostsPerDay),
     });
     const [now, setNow] = useState(() => Date.now());
+    const [cloudOpen, setCloudOpen] = useState(false);
 
     const onFinished = useCallback(
         async (job: JobDto) => {
@@ -65,15 +67,19 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
         return [...new Set([prefs.timezone, local, ...COMMON_TIMEZONES])];
     }, [prefs.timezone]);
 
-    async function connect() {
-        setBusy("connect");
+    // Connect Facebook in the cloud browser, shown live inside the app.
+    function connect() {
+        setCloudOpen(true);
+    }
+
+    async function onCloudConnected(message: string) {
+        setCloudOpen(false);
+        toast.show(message || t("connected"));
         try {
-            const res = await fbApi<{ job: JobDto }>("/account/connect", { method: "POST" });
-            setStartedJob(res.job);
-        } catch (e) {
-            toast.show(e instanceof FbApiError ? e.message : t("connectFailed"), "error");
+            const res = await fbApi<{ account: AccountDto }>("/account");
+            setAccount(res.account);
         } finally {
-            setBusy(null);
+            router.refresh(); // updates the status chip in the module nav
         }
     }
 
@@ -138,6 +144,7 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
 
     return (
         <div className="fbx-stack">
+            {cloudOpen && <FbCloudConnect onClose={() => setCloudOpen(false)} onConnected={onCloudConnected} />}
             <section className="card fbx-card">
                 <div className="fbx-card-head">
                     <h2 className="fbx-h2">{t("accountTitle")}</h2>
