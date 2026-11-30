@@ -1,40 +1,18 @@
-import { request } from "playwright";
 import { db } from "../db";
-import { env } from "../env";
-import { encryptJson, parseKey } from "../crypto";
-import { parseProxyUrl, proxyHost, type ProxySettings } from "../proxy";
-import { profileForProxy } from "../accountBrowser";
-import type { Prisma } from "@prisma/client";
+import { assignProxy, clearProxy } from "../proxyAdmin";
 
-// Operator tool: gives a Facebook account its own exit IP (static residential
-// proxy). Run where FB_SESSION_KEY and the database URL are set:
+// Operator tool, same as the proxy section on /admin. Run where FB_SESSION_KEY
+// and the database URL are set:
 //
 //   npm run fb:proxy -- list
+//   npm run fb:proxy -- check <user email> http://user:pass@host:port
 //   npm run fb:proxy -- set <user email> http://user:pass@host:port [--force]
 //   npm run fb:proxy -- clear <user email> [--force]
-//
-// `set` first checks the proxy works and where its IP is, then stores it
-// encrypted. An account's IP should stay the same for its whole life: replacing
-// or removing a working proxy needs --force.
 
-type IpInfo = { ip?: string; city?: string; region?: string; country?: string; org?: string; timezone?: string };
-
-async function checkProxy(proxy: ProxySettings): Promise<IpInfo> {
-    const ctx = await request.newContext({ proxy, timeout: 20_000 });
-    try {
-        const res = await ctx.get("https://ipinfo.io/json");
-        if (!res.ok()) throw new Error(`ipinfo.io answered ${res.status()}`);
-        return (await res.json()) as IpInfo;
-    } finally {
-        await ctx.dispose();
-    }
-}
-
-async function accountByEmail(email: string) {
+async function userByEmail(email: string) {
     const user = await db.user.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } }, select: { id: true, email: true } });
     if (!user) throw new Error(`No user with email ${email}`);
-    const account = await db.fbAccount.findUnique({ where: { userId: user.id }, select: { userId: true, proxyEnc: true, proxyLabel: true, status: true, browserProfile: true, lastVerifiedAt: true } });
-    return { user, account };
+    return user;
 }
 
 async function main() {
@@ -47,36 +25,21 @@ async function main() {
         return;
     }
 
-    if (cmd === "set" && email && value && value !== "--force") {
-        const proxy = parseProxyUrl(value);
-        const key = parseKey(env.sessionKeyHex);
-        const { user, account } = await accountByEmail(email);
-        if (account?.proxyEnc && !force) throw new Error(`${user.email} already has a proxy (${account.proxyLabel}). Changing an account's IP looks suspicious to Facebook; add --force if you really mean it.`);
-        console.log(`Checking ${proxyHost(proxy)}…`);
-        const info = await checkProxy(proxy);
-        const place = [info.city, info.region, info.country].filter(Boolean).join(", ");
-        const label = [place, info.ip].filter(Boolean).join(" · ") || proxyHost(proxy);
-        // The browser's clock matches where the IP is.
-        const profile = info.timezone ? (profileForProxy(account ?? null, info.timezone) as unknown as Prisma.InputJsonValue) : undefined;
-        await db.fbAccount.upsert({
-            where: { userId: user.id },
-            update: { proxyEnc: encryptJson(proxy, key), proxyLabel: label, ...(profile ? { browserProfile: profile } : {}) },
-            create: { userId: user.id, proxyEnc: encryptJson(proxy, key), proxyLabel: label, ...(profile ? { browserProfile: profile } : {}) },
-        });
-        console.log(`OK: ${user.email} now goes out via ${label}${info.org ? ` (${info.org})` : ""}; browser timezone ${info.timezone ?? "unchanged"}`);
+    if ((cmd === "set" || cmd === "check") && email && value && value !== "--force") {
+        const user = await userByEmail(email);
+        const c = await assignProxy(user.id, value, { force, save: cmd === "set" });
+        console.log(`${cmd === "set" ? "Saved" : "Checked"}: ${c.label} · ${c.org ?? "unknown network"} · timezone ${c.timezone ?? "?"}`);
+        if (c.looksHosting) console.log("WARNING: this IP looks like a data centre / hosting network, not a home ISP.");
         return;
     }
 
     if (cmd === "clear" && email) {
-        const { user, account } = await accountByEmail(email);
-        if (!account?.proxyEnc) return console.log(`${user.email} has no proxy.`);
-        if (!force) throw new Error(`Removing the proxy changes ${user.email}'s IP; add --force if you really mean it.`);
-        await db.fbAccount.update({ where: { userId: user.id }, data: { proxyEnc: null, proxyLabel: null } });
-        console.log(`OK: proxy removed for ${user.email}`);
+        const user = await userByEmail(email);
+        console.log((await clearProxy(user.id, force)) ? `OK: proxy removed for ${user.email}` : `${user.email} has no proxy.`);
         return;
     }
 
-    console.log("Usage:\n  npm run fb:proxy -- list\n  npm run fb:proxy -- set <email> http://user:pass@host:port [--force]\n  npm run fb:proxy -- clear <email> [--force]");
+    console.log("Usage:\n  npm run fb:proxy -- list\n  npm run fb:proxy -- check <email> http://user:pass@host:port\n  npm run fb:proxy -- set <email> http://user:pass@host:port [--force]\n  npm run fb:proxy -- clear <email> [--force]");
     process.exitCode = 1;
 }
 

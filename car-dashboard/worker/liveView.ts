@@ -12,6 +12,7 @@ import { env } from "./env";
 // opened by a browser directly. Locally it listens on 127.0.0.1; on a server on
 // 0.0.0.0 behind HTTPS (Caddy), and then every request needs WORKER_SECRET.
 // GET /health (no secret, no data) is for the container health check.
+// POST /admin/<action> (secret required) serves the admin page (proxy setup).
 
 type Target = { page: Page; interactive: boolean; label: string; cdp: CDPSession | null; casting: boolean };
 type Frame = { data: string; width: number; height: number };
@@ -138,7 +139,9 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
     return JSON.parse(raw || "null");
 }
 
-export function startLiveServer(health: () => Record<string, unknown> = () => ({})) {
+export type AdminHandler = (action: string, body: unknown) => Promise<{ status: number; body: unknown }>;
+
+export function startLiveServer(health: () => Record<string, unknown> = () => ({}), admin?: AdminHandler) {
     if (!LOOPBACK.has(env.liveHost) && env.workerSecret.length < 32) {
         throw new Error(`WORKER_LIVE_HOST=${env.liveHost} exposes the live view: set WORKER_SECRET (32+ random characters, the same value in the app).`);
     }
@@ -146,6 +149,20 @@ export function startLiveServer(health: () => Record<string, unknown> = () => ({
         const url = new URL(req.url ?? "/", "http://localhost");
         if (req.method === "GET" && url.pathname === "/health") {
             res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ ok: true, ...health() }));
+            return;
+        }
+        if (req.method === "POST" && url.pathname.startsWith("/admin/") && admin) {
+            if (!authorized(req)) {
+                res.writeHead(403).end();
+                return;
+            }
+            let out: { status: number; body: unknown };
+            try {
+                out = await admin(url.pathname.slice("/admin/".length), await readBody(req));
+            } catch (e) {
+                out = { status: 500, body: { error: e instanceof Error ? e.message : "Failed." } };
+            }
+            res.writeHead(out.status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(out.body));
             return;
         }
         const userId = url.searchParams.get("userId") ?? "";

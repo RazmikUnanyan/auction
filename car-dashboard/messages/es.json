@@ -473,6 +473,39 @@
       "signupGrowthMoM": "Crecimiento de registros MoM",
       "retention30d": "Retención a 30 días",
       "avgActiveDays": "Días activos de 30 (usuarios activos)"
+    },
+    "fbProxy": {
+      "title": "Cuentas de Facebook: conexiones",
+      "subtitle": "{count, plural, one {# cuenta} other {# cuentas}} · {missing} sin conexión",
+      "hint": "Cada cuenta necesita su propio proxy ISP estático (una IP fija de EE. UU., idealmente en el estado del usuario) antes de que el bot pueda trabajar para ella en el servidor. Compruébalo primero: la IP debe ser de un proveedor de internet doméstico, no de un centro de datos. Mantén la misma IP durante toda la vida de la cuenta.",
+      "empty": "Aún no hay cuentas de Facebook. Una cuenta aparece aquí cuando su usuario abre la página de Facebook.",
+      "headers": {
+        "email": "Usuario",
+        "status": "Facebook",
+        "connection": "Conexión",
+        "proxy": "Proxy"
+      },
+      "status": {
+        "connected": "Conectada",
+        "needs_login": "Sin iniciar sesión",
+        "checkpoint": "Requiere verificación"
+      },
+      "none": "Ninguna",
+      "set": "Configurada",
+      "check": "Comprobar",
+      "checking": "Comprobando…",
+      "save": "Guardar",
+      "replace": "Reemplazar",
+      "saving": "Guardando…",
+      "remove": "Quitar",
+      "checked": "Funciona:",
+      "saved": "Guardado:",
+      "removed": "Conexión eliminada.",
+      "failed": "Algo salió mal. Inténtalo de nuevo.",
+      "unknownNetwork": "red desconocida",
+      "hostingWarning": "Esta IP parece de un centro de datos / hosting. Facebook las trata como servidores: mejor pide al vendedor una IP de un proveedor doméstico.",
+      "confirmReplace": "¿Reemplazar la IP de esta cuenta? Facebook puede pedir al usuario que confirme el inicio de sesión de nuevo.",
+      "confirmRemove": "¿Quitar la conexión de esta cuenta? El bot dejará de trabajar para ella en el servidor."
     }
   },
   "apiErrors": {
@@ -1134,7 +1167,7 @@
       "maxPostsPerDayHint": "Entre todos los autos y grupos, en tu zona horaria.",
       "factConnection": "El bot entra a Facebook por la conexión propia de esta cuenta: {where}.",
       "factConnectionUnknown": "IP dedicada",
-      "factConnectionNone": "El bot entra a Facebook desde la computadora donde se ejecuta."
+      "factConnectionNone": "Aún no hay conexión propia: el soporte la configura antes de que el bot pueda trabajar para esta cuenta."
     },
     "groups": {
       "title": "Tus grupos de Facebook",
@@ -1331,8 +1364,8 @@
     },
     "bot": {
       "title": "Bot",
-      "offline": "El bot no está en marcha",
-      "offlineHint": "Inicia el bot en esta computadora:",
+      "offline": "El bot no está disponible",
+      "offlineHint": "El bot no está disponible por ahora. Las publicaciones programadas saldrán cuando vuelva.",
       "idle": "Inactivo",
       "idleHint": "La vista en vivo aparece aquí mientras el bot trabaja",
       "working": "Trabajando: solo vista",

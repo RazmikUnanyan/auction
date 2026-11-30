@@ -7,6 +7,7 @@ import { claimNextJob, finishJob, recoverStaleJobs, releaseOwnJobsOnStart, reque
 import { HANDLERS } from "./handlers";
 import { closeAccountContext, closeBrowser, releaseAccountContext } from "./browser";
 import { startLiveServer } from "./liveView";
+import { handleAdmin } from "./proxyAdmin";
 import { scheduleGroupPosts, scheduleListingLookups } from "./scheduler";
 import { cleanupScreenshots } from "./cleanup";
 import { CancelledError, CheckpointError, GuardViolationError, JobError, NeedsLoginError, TransientError } from "./errors";
@@ -82,7 +83,7 @@ async function runJob(job: FbJob) {
 
 async function main() {
     log(`started as ${env.workerId}, browser ${env.headless ? "headless" : env.showWindow ? "visible window" : "shown in the app (live view)"}, polling every ${env.pollMs} ms`);
-    startLiveServer(() => ({ worker: env.workerId, uptimeSec: Math.round(process.uptime()), busy: Boolean(currentJob), loopAgeSec: Math.round((Date.now() - lastLoopAt) / 1000) }));
+    startLiveServer(() => ({ worker: env.workerId, uptimeSec: Math.round(process.uptime()), busy: Boolean(currentJob), loopAgeSec: Math.round((Date.now() - lastLoopAt) / 1000) }), handleAdmin);
     await releaseOwnJobsOnStart();
     let lastRecovery = 0;
     let lastSchedule = 0;
