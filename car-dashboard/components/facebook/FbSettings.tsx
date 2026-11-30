@@ -3,7 +3,7 @@
 import { Link, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { CheckCircle2, CircleAlert, Globe, Hand, KeyRound, Loader2, LogIn, PauseCircle, PlayCircle, ShieldCheck, Unplug } from "lucide-react";
+import { CheckCircle2, CircleAlert, Hand, KeyRound, Loader2, LogIn, PauseCircle, PlayCircle, ShieldCheck, Unplug } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
 import { FB_CONDITIONS } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
@@ -171,7 +171,6 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
                         <ul className="fbx-facts">
                             <li><KeyRound size={14} /> {t("factSession")}</li>
                             <li><Hand size={14} /> {t("factWhitelist")}</li>
-                            <li><Globe size={14} /> {account.connection !== null ? t("factConnection", { where: account.connection || t("factConnectionUnknown") }) : t("factConnectionNone")}</li>
                             <li>{account.paused ? <PauseCircle size={14} /> : <PlayCircle size={14} />} {account.paused ? t("factPaused") : t("factActive")}</li>
                         </ul>
                         {!compact && <div className="fbx-next">

@@ -8,8 +8,6 @@ import { getAdminUsersList } from "@/lib/admin-users-list";
 import AdminUsersPage from "@/components/AdminUsersPage";
 import AdminArchivedCars from "@/components/AdminArchivedCars";
 import AdminUsersTable from "@/components/AdminUsersTable";
-import AdminFbProxies from "@/components/AdminFbProxies";
-import { getAdminFbAccounts } from "@/lib/admin-fb-accounts";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +17,10 @@ export default async function Admin() {
         redirect("/");
     }
 
-    const [stats, archivedCars, usersList, fbAccounts] = await Promise.all([
+    const [stats, archivedCars, usersList] = await Promise.all([
         getAdminUserStats(),
         getArchivedCars(),
         getAdminUsersList(),
-        getAdminFbAccounts(),
     ]);
     const t = await getTranslations("admin");
 
@@ -37,7 +34,6 @@ export default async function Admin() {
             </div>
             <AdminUsersPage stats={stats} />
             <AdminUsersTable users={usersList} />
-            <AdminFbProxies accounts={fbAccounts} />
             <AdminArchivedCars cars={archivedCars} />
         </main>
     );

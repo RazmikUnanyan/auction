@@ -1,9 +1,0 @@
-# HTTPS for the worker's live view (WORKER_DOMAIN from worker.env, e.g.
-# bot.auction-flip.com pointing at this server). Every request still needs the
-# x-worker-secret header, which only the app sends.
-{$WORKER_DOMAIN} {
-	reverse_proxy worker:3101 {
-		# Server-Sent Events: pass every frame through immediately.
-		flush_interval -1
-	}
-}

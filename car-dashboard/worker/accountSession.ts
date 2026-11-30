@@ -3,7 +3,6 @@ import { db } from "./db";
 import { env } from "./env";
 import { decryptJson, parseKey } from "./crypto";
 import { accountContext, type StorageState } from "./browser";
-import { loadAccountBrowserOptions } from "./accountBrowser";
 import { CheckpointError, NeedsLoginError } from "./errors";
 import { detectSessionState } from "./session";
 import { guardedGoto, installUrlGuard, type GuardContext } from "./urlGuard";
@@ -35,7 +34,7 @@ export async function openGuardedSession(userId: string, jobId: string, ctx: Gua
         throw new NeedsLoginError("Stored session can't be decrypted (FB_SESSION_KEY changed?)");
     }
 
-    const context = await accountContext(userId, state, await loadAccountBrowserOptions(userId));
+    const context = await accountContext(userId, state);
     const page = await context.newPage();
     const guard = await installUrlGuard(page, ctx);
     // View only: the user watches, the bot works.

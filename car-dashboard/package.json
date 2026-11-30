@@ -12,8 +12,7 @@
     "migrate:deploy": "prisma migrate deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "worker": "tsx worker/index.ts",
-    "fb:proxy": "tsx worker/cli/proxy.ts"
+    "worker": "tsx worker/index.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

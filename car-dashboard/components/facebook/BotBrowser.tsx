@@ -186,6 +186,7 @@ export default function BotBrowser({
                 <div className="fbx-bot-empty">
                     <MonitorOff size={26} />
                     <span>{conn === "offline" ? t("offlineHint") : t("idleHint")}</span>
+                    {conn === "offline" && <code>npm run worker</code>}
                 </div>
             )}
             {interactive && !focused && frame && (

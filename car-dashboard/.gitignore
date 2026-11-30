@@ -44,6 +44,3 @@ next-env.d.ts
 
 # Скриншоты воркера модуля /facebook без Blob-токена (worker/screenshots.ts)
 /worker/.shots/
-
-# Secrets of the server bot (deploy/worker/worker.env.example is the template)
-/deploy/worker/worker.env

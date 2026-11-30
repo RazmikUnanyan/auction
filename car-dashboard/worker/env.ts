@@ -27,11 +27,6 @@ export const env = {
     // window is kept off-screen. WORKER_SHOW_WINDOW=true shows it on the desktop.
     showWindow: process.env.WORKER_SHOW_WINDOW === "true",
     livePort: num("WORKER_LIVE_PORT", 3101),
-    // 127.0.0.1 locally. On a server 0.0.0.0 behind the HTTPS proxy (Caddy);
-    // then WORKER_SECRET is mandatory (checked at start).
-    liveHost: process.env.WORKER_LIVE_HOST || "127.0.0.1",
-    // Servers: an account without its own proxy never reaches Facebook.
-    requireProxy: process.env.WORKER_REQUIRE_PROXY === "true",
     workerSecret: process.env.WORKER_SECRET ?? "",
     pollMs: num("WORKER_POLL_MS", 3000),
     // Stable across restarts, so a restarted worker can release its own stuck jobs.

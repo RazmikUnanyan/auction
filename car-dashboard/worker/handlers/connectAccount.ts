@@ -4,7 +4,6 @@ import { env } from "../env";
 import { decryptJson, encryptJson, parseKey, SessionKeyError } from "../crypto";
 import { CancelledError, JobError } from "../errors";
 import { closeAccountContext, newContext, type StorageState } from "../browser";
-import { loadAccountBrowserOptions } from "../accountBrowser";
 import { detectSessionState } from "../session";
 import { guardedGoto, type GuardContext } from "../urlGuard";
 import { URLS } from "../selectors";
@@ -46,8 +45,7 @@ export const connectAccount: Handler = async ({ job, progress }) => {
 
     // One browser context per account: drop the cached one before opening the login window.
     await closeAccountContext(job.userId);
-    // The same proxy and browser parameters as every later job of this account.
-    const context = await newContext(await loadAccountBrowserOptions(job.userId), existing);
+    const context = await newContext(existing);
     let closedByUser = false;
     context.on("close", () => {
         closedByUser = true;

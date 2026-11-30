@@ -473,39 +473,6 @@
       "signupGrowthMoM": "Sign-up growth MoM",
       "retention30d": "30-day retention",
       "avgActiveDays": "Active days out of 30 (active users)"
-    },
-    "fbProxy": {
-      "title": "Facebook accounts: connections",
-      "subtitle": "{count, plural, one {# account} other {# accounts}} · {missing} without a connection",
-      "hint": "Each account needs its own static ISP proxy (a steady US IP, ideally in the user's state) before the bot can work for it on the server. Check first: the IP must belong to a home internet provider, not a data centre. Keep the same IP for the account's whole life.",
-      "empty": "No Facebook accounts yet. An account appears here once its user opens the Facebook page.",
-      "headers": {
-        "email": "User",
-        "status": "Facebook",
-        "connection": "Connection",
-        "proxy": "Proxy"
-      },
-      "status": {
-        "connected": "Connected",
-        "needs_login": "Not logged in",
-        "checkpoint": "Needs a check"
-      },
-      "none": "None",
-      "set": "Set",
-      "check": "Check",
-      "checking": "Checking…",
-      "save": "Save",
-      "replace": "Replace",
-      "saving": "Saving…",
-      "remove": "Remove",
-      "checked": "Works:",
-      "saved": "Saved:",
-      "removed": "Connection removed.",
-      "failed": "Something went wrong. Try again.",
-      "unknownNetwork": "unknown network",
-      "hostingWarning": "This IP looks like a data centre / hosting network. Facebook treats those as servers: better ask the seller for a home ISP IP.",
-      "confirmReplace": "Replace this account's IP? Facebook may ask the user to confirm the login again.",
-      "confirmRemove": "Remove this account's connection? The bot will stop working for it on the server."
     }
   },
   "apiErrors": {
@@ -1164,10 +1131,7 @@
       "soon": "Coming soon",
       "nextGroupsAction": "Open Groups",
       "maxPostsPerDay": "Max group posts per day",
-      "maxPostsPerDayHint": "Across all cars and groups, in your timezone.",
-      "factConnection": "The bot reaches Facebook through this account's own connection: {where}.",
-      "factConnectionUnknown": "dedicated IP",
-      "factConnectionNone": "No dedicated connection yet: support sets it up before the bot can work for this account."
+      "maxPostsPerDayHint": "Across all cars and groups, in your timezone."
     },
     "groups": {
       "title": "Your Facebook groups",
@@ -1364,8 +1328,8 @@
     },
     "bot": {
       "title": "Bot",
-      "offline": "Bot is unavailable",
-      "offlineHint": "The bot is temporarily unavailable. Scheduled posts will go out once it's back.",
+      "offline": "Bot is not running",
+      "offlineHint": "Start the bot on this computer:",
       "idle": "Idle",
       "idleHint": "Live view appears here while the bot works",
       "working": "Working — view only",
