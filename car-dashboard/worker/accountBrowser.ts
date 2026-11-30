@@ -3,7 +3,7 @@ import { db } from "./db";
 import { env } from "./env";
 import { decryptJson, parseKey } from "./crypto";
 import { JobError } from "./errors";
-import { newBrowserProfile, readBrowserProfile, type ProxySettings } from "./proxy";
+import { newBrowserProfile, readBrowserProfile, type BrowserProfile, type ProxySettings } from "./proxy";
 import type { AccountBrowserOptions } from "./browser";
 
 const LEGACY_PROFILE = { timezoneId: "America/Chicago", locale: "en-US", viewport: { width: 1280, height: 900 } };
@@ -31,10 +31,21 @@ export async function loadAccountBrowserOptions(userId: string): Promise<Account
 
     let profile = readBrowserProfile(account?.browserProfile);
     if (!profile) {
-        const timezone = account?.timezone ?? "America/Chicago";
-        // Accounts connected before profiles existed keep the window size they always had.
-        profile = account?.lastVerifiedAt ? { ...LEGACY_PROFILE, timezoneId: timezone } : newBrowserProfile(timezone);
+        profile = initialProfile(account, account?.timezone ?? "America/Chicago");
         if (account) await db.fbAccount.update({ where: { userId }, data: { browserProfile: profile as unknown as Prisma.InputJsonValue } });
     }
     return { proxy, profile };
+}
+
+// The browser's clock follows the exit IP, not the user: a New York IP gets a New
+// York clock even if the user sells in Houston (the posting schedule still uses
+// the user's own timezone). Called when an account gets its proxy.
+export function profileForProxy(account: { browserProfile: unknown; lastVerifiedAt: Date | null } | null, ipTimezone: string): BrowserProfile {
+    const current = readBrowserProfile(account?.browserProfile);
+    return current ? { ...current, timezoneId: ipTimezone } : initialProfile(account, ipTimezone);
+}
+
+function initialProfile(account: { lastVerifiedAt: Date | null } | null, timezone: string): BrowserProfile {
+    // Accounts connected before profiles existed keep the window size they always had.
+    return account?.lastVerifiedAt ? { ...LEGACY_PROFILE, timezoneId: timezone } : newBrowserProfile(timezone);
 }

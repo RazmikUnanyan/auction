@@ -3,6 +3,8 @@ import { db } from "../db";
 import { env } from "../env";
 import { encryptJson, parseKey } from "../crypto";
 import { parseProxyUrl, proxyHost, type ProxySettings } from "../proxy";
+import { profileForProxy } from "../accountBrowser";
+import type { Prisma } from "@prisma/client";
 
 // Operator tool: gives a Facebook account its own exit IP (static residential
 // proxy). Run where FB_SESSION_KEY and the database URL are set:
@@ -15,7 +17,7 @@ import { parseProxyUrl, proxyHost, type ProxySettings } from "../proxy";
 // encrypted. An account's IP should stay the same for its whole life: replacing
 // or removing a working proxy needs --force.
 
-type IpInfo = { ip?: string; city?: string; region?: string; country?: string };
+type IpInfo = { ip?: string; city?: string; region?: string; country?: string; org?: string; timezone?: string };
 
 async function checkProxy(proxy: ProxySettings): Promise<IpInfo> {
     const ctx = await request.newContext({ proxy, timeout: 20_000 });
@@ -31,7 +33,7 @@ async function checkProxy(proxy: ProxySettings): Promise<IpInfo> {
 async function accountByEmail(email: string) {
     const user = await db.user.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } }, select: { id: true, email: true } });
     if (!user) throw new Error(`No user with email ${email}`);
-    const account = await db.fbAccount.findUnique({ where: { userId: user.id }, select: { userId: true, proxyEnc: true, proxyLabel: true, status: true } });
+    const account = await db.fbAccount.findUnique({ where: { userId: user.id }, select: { userId: true, proxyEnc: true, proxyLabel: true, status: true, browserProfile: true, lastVerifiedAt: true } });
     return { user, account };
 }
 
@@ -54,12 +56,14 @@ async function main() {
         const info = await checkProxy(proxy);
         const place = [info.city, info.region, info.country].filter(Boolean).join(", ");
         const label = [place, info.ip].filter(Boolean).join(" · ") || proxyHost(proxy);
+        // The browser's clock matches where the IP is.
+        const profile = info.timezone ? (profileForProxy(account ?? null, info.timezone) as unknown as Prisma.InputJsonValue) : undefined;
         await db.fbAccount.upsert({
             where: { userId: user.id },
-            update: { proxyEnc: encryptJson(proxy, key), proxyLabel: label },
-            create: { userId: user.id, proxyEnc: encryptJson(proxy, key), proxyLabel: label },
+            update: { proxyEnc: encryptJson(proxy, key), proxyLabel: label, ...(profile ? { browserProfile: profile } : {}) },
+            create: { userId: user.id, proxyEnc: encryptJson(proxy, key), proxyLabel: label, ...(profile ? { browserProfile: profile } : {}) },
         });
-        console.log(`OK: ${user.email} now goes out via ${label}`);
+        console.log(`OK: ${user.email} now goes out via ${label}${info.org ? ` (${info.org})` : ""}; browser timezone ${info.timezone ?? "unchanged"}`);
         return;
     }
 
