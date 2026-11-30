@@ -21,14 +21,13 @@ No local Chromium is involved: the browser only runs in Browserbase.
 | `app/[locale]/browser` | The page |
 | DB | `browser_contexts` (userId → contextId), `browser_tasks` (running → done/failed) |
 
-## Keys and Project ID
+## Keys
 
 1. Sign up at [browserbase.com](https://www.browserbase.com).
-2. **Settings** → copy the **API Key** and the **Project ID**.
+2. **Settings** → copy the **API Key** (the key alone identifies the project; no project id is needed).
 3. Put them into `.env.local` and into Vercel → Settings → Environment Variables:
    ```
    BROWSERBASE_API_KEY=...
-   BROWSERBASE_PROJECT_ID=...
    CRON_SECRET=<any long random string>   # openssl rand -hex 32
    ```
 4. The model: Stagehand uses Gemini with the project's `GEMINI_API_KEY`

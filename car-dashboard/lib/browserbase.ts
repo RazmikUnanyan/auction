@@ -11,11 +11,11 @@ import { SESSION_TIMEOUT_SEC } from "@/lib/config";
 
 export class BrowserbaseConfigError extends Error {}
 
-function credentials(): { apiKey: string; projectId: string } {
+// The API key alone identifies the Browserbase project (no project id needed).
+function credentials(): { apiKey: string } {
     const apiKey = process.env.BROWSERBASE_API_KEY;
-    const projectId = process.env.BROWSERBASE_PROJECT_ID;
-    if (!apiKey || !projectId) throw new BrowserbaseConfigError("The cloud browser isn't configured: BROWSERBASE_API_KEY and BROWSERBASE_PROJECT_ID are missing.");
-    return { apiKey, projectId };
+    if (!apiKey) throw new BrowserbaseConfigError("The cloud browser isn't configured: BROWSERBASE_API_KEY is missing.");
+    return { apiKey };
 }
 
 let client: Browserbase | null = null;
@@ -31,7 +31,7 @@ export function browserbaseApiKey(): string {
 export async function getOrCreateContext(userId: string): Promise<string> {
     const existing = await prisma.browserContext.findUnique({ where: { userId } });
     if (existing) return existing.contextId;
-    const ctx = await bb().contexts.create({ projectId: credentials().projectId });
+    const ctx = await bb().contexts.create();
     // Two first runs at once: the unique userId keeps one row; the loser's
     // fresh (empty) Browserbase context is simply unused.
     const row = await prisma.browserContext.upsert({ where: { userId }, update: {}, create: { userId, contextId: ctx.id } });
@@ -41,7 +41,6 @@ export async function getOrCreateContext(userId: string): Promise<string> {
 export async function createSession(userId: string, opts?: { proxies?: boolean }): Promise<{ sessionId: string; connectUrl: string }> {
     const contextId = await getOrCreateContext(userId);
     const session = await bb().sessions.create({
-        projectId: credentials().projectId,
         keepAlive: true,
         api_timeout: SESSION_TIMEOUT_SEC,
         browserSettings: { context: { id: contextId, persist: true } },
@@ -67,7 +66,7 @@ export async function getLiveViewUrl(sessionId: string): Promise<string | null> 
 // Ends a keepAlive session (idempotent: an ended session is fine).
 export async function releaseSession(sessionId: string): Promise<void> {
     try {
-        await bb().sessions.update(sessionId, { projectId: credentials().projectId, status: "REQUEST_RELEASE" });
+        await bb().sessions.update(sessionId, { status: "REQUEST_RELEASE" });
     } catch {
         // already completed / timed out
     }
