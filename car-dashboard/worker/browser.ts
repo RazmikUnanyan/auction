@@ -22,9 +22,13 @@ async function getBrowser(): Promise<Browser> {
     const offscreen = !env.headless && !env.showWindow;
     browser = await chromium.launch({
         headless: env.headless,
-        args: offscreen
-            ? ["--window-position=-32000,-32000", "--window-size=1296,988", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling"]
-            : [],
+        args: [
+            // Containers (Railway, Docker) often give /dev/shm only 64 MB; Chromium crashes without this.
+            ...(process.platform === "linux" ? ["--disable-dev-shm-usage"] : []),
+            ...(offscreen
+                ? ["--window-position=-32000,-32000", "--window-size=1296,988", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling"]
+                : []),
+        ],
     });
     browser.on("disconnected", () => {
         browser = null;
