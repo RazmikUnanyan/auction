@@ -15,10 +15,13 @@
     "worker": "tsx worker/index.ts"
   },
   "dependencies": {
+    "@browserbasehq/sdk": "^2.29.0",
+    "@browserbasehq/stagehand": "^4.5.0",
     "@google/genai": "^3.6.1",
     "@prisma/client": "^6.19.3",
     "@radix-ui/react-select": "^2.4.1",
     "@vercel/blob": "^2.8.0",
+    "@vercel/functions": "^3.12.0",
     "lucide-react": "^1.45.0",
     "next": "16.3.5",
     "next-intl": "^4.14.5",
@@ -42,5 +45,10 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "@browserbasehq/stagehand": {
+      "zod": "$zod"
+    }
   }
 }

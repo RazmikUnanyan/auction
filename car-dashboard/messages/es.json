@@ -1487,5 +1487,27 @@
       "check": "Comprobar enlace del anuncio",
       "checkHint": "Comprobar enlace: el bot abre Tus publicaciones en Marketplace y corrige el enlace si apunta a otro anuncio. No se cambia nada en Facebook."
     }
+  },
+  "browserAgent": {
+    "pageTitle": "Navegador en la nube",
+    "pageSubtitle": "Un agente de IA trabaja en tu propio navegador en la nube; tus sesiones se guardan entre ejecuciones. Sitios permitidos: {domains}.",
+    "taskLabel": "Tarea",
+    "taskPlaceholder": "Abre example.com y devuelve el título y el primer párrafo",
+    "proxies": "A través de un proxy",
+    "proxiesHint": "El tráfico del proxy se cobra aparte: actívalo solo cuando haga falta.",
+    "start": "Ejecutar",
+    "starting": "Iniciando…",
+    "startFailed": "No se pudo iniciar la tarea. Inténtalo de nuevo.",
+    "statusRunning": "El agente está trabajando",
+    "statusDone": "Listo",
+    "statusFailed": "Error",
+    "modeLabel": "Quién controla el navegador",
+    "modeAgent": "Trabaja el agente",
+    "modeMe": "Controlo yo",
+    "modeAgentHint": "Solo observas: el agente está trabajando en este navegador.",
+    "modeMeHint": "Tú controlas el navegador: haz clic y escribe en la ventana. Mientras tanto el agente no recibe nuevas órdenes.",
+    "liveTitle": "Vista en vivo del navegador en la nube",
+    "liveLoading": "Abriendo el navegador…",
+    "failedGeneric": "La tarea falló."
   }
 }

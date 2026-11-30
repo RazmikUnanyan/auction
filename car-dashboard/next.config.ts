@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     typescript: {
         ignoreBuildErrors: true,
     },
+    // Stagehand (облачный браузер, lib/agent.ts) не собирается бандлером
+    // (динамические импорты внутри пакета) — грузим его из node_modules как есть.
+    serverExternalPackages: ["@browserbasehq/stagehand", "@browserbasehq/sdk"],
     // Лендинг временно скрыт (см. proxy.ts) — прямой адрес файла тоже ведёт на вход.
     async redirects() {
         return [{ source: "/auction-flip.html", destination: "/login", permanent: false }];

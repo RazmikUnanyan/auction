@@ -1487,5 +1487,27 @@
       "check": "Check listing link",
       "checkHint": "Check listing link: the bot opens Your listings on Marketplace and fixes the link if it points to the wrong listing. Nothing on Facebook is changed."
     }
+  },
+  "browserAgent": {
+    "pageTitle": "Cloud browser",
+    "pageSubtitle": "An AI agent works in your own cloud browser; your logins stay saved between runs. Allowed sites: {domains}.",
+    "taskLabel": "Task",
+    "taskPlaceholder": "Open example.com and return the title and the first paragraph",
+    "proxies": "Through a proxy",
+    "proxiesHint": "Proxy traffic is billed separately: turn it on only when needed.",
+    "start": "Run",
+    "starting": "Starting…",
+    "startFailed": "Couldn't start the task. Try again.",
+    "statusRunning": "The agent is working",
+    "statusDone": "Done",
+    "statusFailed": "Failed",
+    "modeLabel": "Who controls the browser",
+    "modeAgent": "Agent works",
+    "modeMe": "I control",
+    "modeAgentHint": "Watching only: the agent is working in this browser.",
+    "modeMeHint": "You control the browser: click and type in the window. The agent gets no new commands meanwhile.",
+    "liveTitle": "Live view of the cloud browser",
+    "liveLoading": "Opening the browser…",
+    "failedGeneric": "The task failed."
   }
 }

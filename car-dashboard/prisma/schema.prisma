@@ -570,3 +570,32 @@ model FbAiUsage {
   @@index([userId, createdAt])
   @@index([createdAt])
 }
+
+// Облачный браузер (Browserbase, lib/browserbase.ts): один Browserbase Context
+// на пользователя — в нём живут его куки и логины между сессиями.
+model BrowserContext {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  contextId String
+  createdAt DateTime @default(now())
+
+  @@map("browser_contexts")
+}
+
+// Задача AI-агента в облачном браузере (lib/agent.ts): running -> done | failed.
+model BrowserTask {
+  id         String    @id @default(cuid())
+  userId     String
+  task       String    @db.Text
+  status     String    @default("running") // running | done | failed
+  proxies    Boolean   @default(false)
+  sessionId  String?
+  result     Json?
+  error      String?   @db.Text
+  source     String    @default("user") // user | cron
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([userId, status])
+  @@map("browser_tasks")
+}
