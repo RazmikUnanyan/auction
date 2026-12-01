@@ -9,7 +9,6 @@ import { FB_CONDITIONS } from "@/lib/facebook/constants";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import { useFbToast } from "@/components/facebook/FbToast";
 import { useJobPolling } from "@/components/facebook/useJobPolling";
-import FbCloudConnect from "@/components/facebook/FbCloudConnect";
 
 const FREQUENCIES = ["daily", "every_2_days", "every_3_days", "weekly"] as const;
 const COMMON_TIMEZONES = [
@@ -19,7 +18,18 @@ const COMMON_TIMEZONES = [
 // A queued job not picked up within this time means the worker is probably not running.
 const WORKER_HINT_AFTER_MS = 15_000;
 
-export default function FbSettings({ initialAccount, initialJob, compact = false }: { initialAccount: AccountDto; initialJob: JobDto | null; compact?: boolean }) {
+export default function FbSettings({
+    initialAccount,
+    initialJob,
+    compact = false,
+    onConnect,
+}: {
+    initialAccount: AccountDto;
+    initialJob: JobDto | null;
+    compact?: boolean;
+    // Connect Facebook: the workspace opens the cloud browser in the bot panel.
+    onConnect: () => void;
+}) {
     const t = useTranslations("facebook.settings");
     const format = useFormatter();
     const toast = useFbToast();
@@ -36,7 +46,6 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
         maxPostsPerDay: String(initialAccount.maxPostsPerDay),
     });
     const [now, setNow] = useState(() => Date.now());
-    const [cloudOpen, setCloudOpen] = useState(false);
 
     const onFinished = useCallback(
         async (job: JobDto) => {
@@ -67,20 +76,8 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
         return [...new Set([prefs.timezone, local, ...COMMON_TIMEZONES])];
     }, [prefs.timezone]);
 
-    // Connect Facebook in the cloud browser, shown live inside the app.
     function connect() {
-        setCloudOpen(true);
-    }
-
-    async function onCloudConnected(message: string) {
-        setCloudOpen(false);
-        toast.show(message || t("connected"));
-        try {
-            const res = await fbApi<{ account: AccountDto }>("/account");
-            setAccount(res.account);
-        } finally {
-            router.refresh(); // updates the status chip in the module nav
-        }
+        onConnect();
     }
 
     async function cancel() {
@@ -144,7 +141,6 @@ export default function FbSettings({ initialAccount, initialJob, compact = false
 
     return (
         <div className="fbx-stack">
-            {cloudOpen && <FbCloudConnect onClose={() => setCloudOpen(false)} onConnected={onCloudConnected} />}
             <section className="card fbx-card">
                 <div className="fbx-card-head">
                     <h2 className="fbx-h2">{t("accountTitle")}</h2>

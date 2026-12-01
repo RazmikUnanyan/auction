@@ -1347,7 +1347,10 @@
       "page": "Page",
       "nothingRunning": "Nothing running",
       "nothingNext": "No posts scheduled",
-      "viewLive": "View live"
+      "viewLive": "View live",
+      "takeControl": "Take control",
+      "releaseControl": "Give control back",
+      "controlHint": "You are controlling the browser: click and type right in the window."
     },
     "publish": {
       "title": "Publish car",

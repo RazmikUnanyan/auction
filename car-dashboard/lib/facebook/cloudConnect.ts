@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { STAGEHAND_MODEL } from "@/lib/config";
-import { bb, browserbaseApiKey, createSession, getLiveViewUrl, releaseSession } from "@/lib/browserbase";
+import { bb, browserbaseApiKey, createSession, releaseSession } from "@/lib/browserbase";
 import { getOrCreateAccount } from "@/lib/facebook/account";
 
 // "Connect Facebook" in the cloud browser: a Browserbase session in the user's
@@ -37,7 +37,7 @@ async function ownTask(userId: string, taskId: string) {
     return task;
 }
 
-export async function startCloudConnect(userId: string): Promise<{ taskId: string; liveViewUrl: string | null }> {
+export async function startCloudConnect(userId: string): Promise<{ taskId: string; liveViewUrl: string | null; pageId: string | null }> {
     await getOrCreateAccount(userId);
     // One attempt at a time: end the previous one.
     const previous = await prisma.browserTask.findMany({ where: { userId, source: SOURCE, status: "running" } });
@@ -56,12 +56,16 @@ export async function startCloudConnect(userId: string): Promise<{ taskId: strin
         await failTask(task.id, sessionId, e instanceof Error ? e.message : String(e));
         throw e;
     }
-    return { taskId: task.id, liveViewUrl: await getLiveViewUrl(sessionId) };
+    const live = await cloudConnectStatus(userId, task.id);
+    return { taskId: task.id, liveViewUrl: live.liveViewUrl, pageId: live.pageId };
 }
 
 export type CloudConnectStatus = {
     status: "running" | "done" | "failed";
     liveViewUrl: string | null;
+    // The tab shown: the live URL changes on every call, so the client only
+    // swaps the iframe when the tab itself changes (otherwise it reloads).
+    pageId: string | null;
     url: string | null;
     looksLoggedIn: boolean;
     error: string | null;
@@ -70,21 +74,23 @@ export type CloudConnectStatus = {
 export async function cloudConnectStatus(userId: string, taskId: string): Promise<CloudConnectStatus> {
     const task = await ownTask(userId, taskId);
     if (task.status !== "running" || !task.sessionId) {
-        return { status: task.status as CloudConnectStatus["status"], liveViewUrl: null, url: null, looksLoggedIn: false, error: task.error };
+        return { status: task.status as CloudConnectStatus["status"], liveViewUrl: null, pageId: null, url: null, looksLoggedIn: false, error: task.error };
     }
     let url: string | null = null;
     let liveViewUrl: string | null = null;
+    let pageId: string | null = null;
     try {
         const live = await bb().sessions.debug(task.sessionId);
         const page = live.pages[live.pages.length - 1];
         url = page?.url ?? null;
+        pageId = page?.id ?? null;
         liveViewUrl = page?.debuggerFullscreenUrl ?? live.debuggerFullscreenUrl ?? null;
     } catch {
         await failTask(task.id, null, "The browser session ended (time limit). Click “Connect Facebook” to try again.");
-        return { status: "failed", liveViewUrl: null, url: null, looksLoggedIn: false, error: "The browser session ended (time limit). Click “Connect Facebook” to try again." };
+        return { status: "failed", liveViewUrl: null, pageId: null, url: null, looksLoggedIn: false, error: "The browser session ended (time limit). Click “Connect Facebook” to try again." };
     }
     const looksLoggedIn = !!url && /^https:\/\/([a-z0-9-]+\.)?facebook\.com(\/|$)/i.test(url) && !NOT_LOGGED_IN.test(new URL(url).pathname);
-    return { status: "running", liveViewUrl, url, looksLoggedIn, error: null };
+    return { status: "running", liveViewUrl, pageId, url, looksLoggedIn, error: null };
 }
 
 // Confirms the login by cookie; on success marks the account connected and ends the session.

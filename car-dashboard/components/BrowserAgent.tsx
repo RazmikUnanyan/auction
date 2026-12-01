@@ -37,7 +37,9 @@ export default function BrowserAgent() {
             const j = (await res.json()) as TaskState;
             setState((prev) => {
                 if (!prev || prev.taskId !== taskId) return prev;
-                const liveViewUrl = j.status === "running" ? j.liveViewUrl ?? prev.liveViewUrl : null;
+                // Browserbase returns a new live URL on every call: keep the first
+                // one, a new iframe src would reload the view every poll.
+                const liveViewUrl = j.status === "running" ? prev.liveViewUrl ?? j.liveViewUrl : null;
                 return { ...j, liveViewUrl };
             });
         }, POLL_MS);

@@ -313,6 +313,13 @@
 .fbx-bot-status { margin: 0; color: var(--text); }
 .fbx-bot-hint { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: #92400e; background: #fef3c7; padding: 6px 8px; border-radius: 8px; line-height: 1.4; }
 .fbx-bot-url { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-plex-mono, ui-monospace, monospace); }
+/* Cloud browser live view: the same iframe in the panel or stretched over the page. */
+.fbx-bot-stage { display: flex; flex-direction: column; gap: 8px; }
+.fbx-bot-stage.is-full { position: fixed; inset: 0; z-index: 200; background: var(--surface, #fff); padding: 12px 16px 16px; }
+.fbx-bot-stage.is-full .fbx-bot-screen { flex: 1; aspect-ratio: auto; min-height: 0; }
+.fbx-bot-stage-head { flex: none; }
+.fbx-bot-screen iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.fbx-bot-overlay--btn { pointer-events: auto; border: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; }
 .fbx-bot-modal { position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .fbx-bot-modal-inner { background: var(--surface); border-radius: 14px; padding: 14px; width: min(1320px, 100%); display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-md); }
 .fbx-bot-modal-inner .fbx-bot-screen { max-height: calc(100vh - 170px); width: auto; margin: 0 auto; max-width: 100%; }

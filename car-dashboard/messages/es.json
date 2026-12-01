@@ -1347,7 +1347,10 @@
       "page": "Página",
       "nothingRunning": "Nada en curso",
       "nothingNext": "Sin publicaciones programadas",
-      "viewLive": "Ver en vivo"
+      "viewLive": "Ver en vivo",
+      "takeControl": "Tomar el control",
+      "releaseControl": "Devolver el control",
+      "controlHint": "Tú controlas el navegador: haz clic y escribe directamente en la ventana."
     },
     "publish": {
       "title": "Publicar auto",

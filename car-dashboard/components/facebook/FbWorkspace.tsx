@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
-import { CircleAlert, Loader2, LogIn, Settings, X } from "lucide-react";
+import { CheckCircle2, CircleAlert, Loader2, LogIn, Settings, X } from "lucide-react";
 import type { AccountDto, JobDto } from "@/lib/facebook/account";
 import { fbApi, FbApiError } from "@/lib/facebook/client/api";
 import { useFbToast } from "@/components/facebook/FbToast";
 import FbSettings from "@/components/facebook/FbSettings";
 import BotBrowser from "@/components/facebook/BotBrowser";
 import FbSyncButton from "@/components/FbSyncButton";
-import FbCloudConnect from "@/components/facebook/FbCloudConnect";
+import { useCloudConnect } from "@/components/facebook/useCloudConnect";
 
 // Everything Facebook on one page: the cars of My Cars with only the Facebook
 // columns on the left (the `cars` slot, <FbCarsTable>; group posting is set up
@@ -33,6 +33,7 @@ export default function FbWorkspace({
     openSettings: boolean;
 }) {
     const t = useTranslations("facebook.workspace");
+    const tc = useTranslations("facebook.cloudConnect");
     const tJob = useTranslations("facebook.overview.jobTypes");
     const format = useFormatter();
     // Explicit "now" for relative times (next-intl warns without one); ticks every minute.
@@ -41,7 +42,6 @@ export default function FbWorkspace({
     const [account, setAccount] = useState(initialAccount);
     const [jobs, setJobs] = useState(initialJobs);
     const [settingsOpen, setSettingsOpen] = useState(openSettings);
-    const [cloudOpen, setCloudOpen] = useState(false);
     const [syncMessage, setSyncMessage] = useState<string | null>(null);
     const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
     const anyActive = activeJobs.length > 0;
@@ -91,18 +91,18 @@ export default function FbWorkspace({
         return () => window.removeEventListener("keydown", onKey);
     }, [settingsOpen, closeSettings]);
 
-    // Connect Facebook in the cloud browser, shown live inside the app.
+    // Connect Facebook: the cloud browser opens facebook.com/login in the bot panel.
+    const onConnected = useCallback(
+        (message: string) => {
+            toast.show(message || t("connectedToast"));
+            void refreshAccount();
+        },
+        [refreshAccount, t, toast]
+    );
+    const cloud = useCloudConnect(onConnected, { startFailed: tc("startFailed"), checkFailed: tc("checkFailed"), sessionEnded: tc("sessionEnded") });
     function connect() {
-        setCloudOpen(true);
-    }
-
-    async function cancelJob(job: JobDto) {
-        try {
-            const res = await fbApi<{ job: JobDto }>(`/jobs/${job.id}`, { method: "DELETE" });
-            setJobs((list) => list.map((j) => (j.id === job.id ? res.job : j)));
-        } catch (e) {
-            toast.show(e instanceof FbApiError ? e.message : t("jobFailed"), "error");
-        }
+        setSettingsOpen(false);
+        cloud.start();
     }
 
     async function togglePause() {
@@ -144,7 +144,7 @@ export default function FbWorkspace({
                 <div className="fbv-banner fbv-banner--danger" role="alert">
                     <CircleAlert size={16} aria-hidden />
                     <span style={{ flex: 1, minWidth: 200 }}>{t(problem === "checkpoint" ? "checkpointBanner" : "needsLoginBanner")}</span>
-                    <button type="button" className="btn btn-sm btn-primary" onClick={connect} disabled={cloudOpen}>
+                    <button type="button" className="btn btn-sm btn-primary" onClick={connect} disabled={cloud.active}>
                         <LogIn size={14} /> {t(problem === "checkpoint" ? "resolve" : "reconnect")}
                     </button>
                 </div>
@@ -155,7 +155,7 @@ export default function FbWorkspace({
                     {onboarding && (
                         <div className="fbv-banner fbv-banner--info" role="status">
                             <span className="fbv-banner-text">{t(`onboarding.${onboarding.key}`)}</span>
-                            <button type="button" className="btn btn-sm btn-primary" onClick={onboarding.action} disabled={cloudOpen}>
+                            <button type="button" className="btn btn-sm btn-primary" onClick={onboarding.action} disabled={cloud.active}>
                                 {t(`onboardingAction.${onboarding.key}`)}
                             </button>
                         </div>
@@ -165,23 +165,36 @@ export default function FbWorkspace({
 
                 <aside className="fbv-bot" aria-label={t("botColumn")}>
                     <BotBrowser
-                        statusText={runningJob?.progress?.message ?? null}
+                        liveViewUrl={cloud.liveViewUrl}
+                        controlByDefault={cloud.active}
+                        statusText={cloud.active ? tc(cloud.liveViewUrl ? "yourTurn" : "opening") : runningJob?.progress?.message ?? null}
                         nextText={nextJob ? tJob(nextJob.type) : null}
                         paused={connected ? account.paused : null}
                         onTogglePause={togglePause}
                     >
-                        {!connected && !connectJob && (
-                            <button type="button" className="btn btn-primary" onClick={connect} disabled={cloudOpen}>
-                                {cloudOpen ? <Loader2 size={16} className="fbx-spin" /> : <LogIn size={16} />} {account.everConnected ? t("reconnect") : t("connect")}
-                            </button>
+                        {cloud.active ? (
+                            <>
+                                {cloud.liveViewUrl && <p className="fbv-note fbv-m0">{tc("hint")}</p>}
+                                <div className="fbv-inline">
+                                    {cloud.liveViewUrl ? (
+                                        <button type="button" className="btn btn-sm btn-primary" onClick={cloud.finish} disabled={cloud.checking}>
+                                            {cloud.checking ? <Loader2 size={14} className="fbx-spin" /> : <CheckCircle2 size={14} />} {tc("done")}
+                                        </button>
+                                    ) : (
+                                        <span className="fbv-inline"><Loader2 size={15} className="fbx-spin" aria-hidden /> {tc("opening")}</span>
+                                    )}
+                                    <button type="button" className="btn btn-sm btn-ghost" onClick={cloud.cancel}>{tc("cancel")}</button>
+                                </div>
+                                {cloud.note && <p className="fbv-banner fbv-banner--warn fbv-m0">{cloud.note}</p>}
+                            </>
+                        ) : (
+                            !connected && (
+                                <button type="button" className="btn btn-primary" onClick={connect}>
+                                    <LogIn size={16} /> {account.everConnected ? t("reconnect") : t("connect")}
+                                </button>
+                            )
                         )}
-                        {connectJob && (
-                            <div className="fbv-note fbv-inline">
-                                <Loader2 size={15} className="fbx-spin" aria-hidden />
-                                <span style={{ flex: 1 }}>{connectJob.status === "queued" ? t("waitingBot") : t("loginHere")}</span>
-                                <button type="button" className="btn btn-sm btn-ghost" onClick={() => cancelJob(connectJob)}>{t("cancel")}</button>
-                            </div>
-                        )}
+                        {cloud.error && <p className="fbv-banner fbv-banner--danger fbv-m0">{cloud.error}</p>}
                     </BotBrowser>
 
                     <section className="fbv-card fbv-activity-card" aria-labelledby="fbv-activity-title">
@@ -219,7 +232,7 @@ export default function FbWorkspace({
                             <button type="button" className="btn btn-ghost btn-sm btn-icon-only" onClick={closeSettings} aria-label={t("close")}><X size={18} /></button>
                         </div>
                         <div className="fbv-drawer-body">
-                            <FbSettings initialAccount={account} initialJob={connectJob} compact />
+                            <FbSettings initialAccount={account} initialJob={connectJob} compact onConnect={connect} />
                         </div>
                         <div className="fbv-drawer-foot">
                             <button type="button" className="btn btn-outline" onClick={closeSettings}>{t("close")}</button>
@@ -228,16 +241,6 @@ export default function FbWorkspace({
                 </div>
             )}
 
-            {cloudOpen && (
-                <FbCloudConnect
-                    onClose={() => setCloudOpen(false)}
-                    onConnected={(message) => {
-                        setCloudOpen(false);
-                        toast.show(message || t("connectedToast"));
-                        void refreshAccount();
-                    }}
-                />
-            )}
         </div>
     );
 }
