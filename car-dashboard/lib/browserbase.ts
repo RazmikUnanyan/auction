@@ -1,6 +1,6 @@
 import Browserbase from "@browserbasehq/sdk";
 import { prisma } from "@/lib/prisma";
-import { SESSION_TIMEOUT_SEC } from "@/lib/config";
+import { BROWSER_REGION, BROWSER_VIEWPORT, SESSION_TIMEOUT_SEC } from "@/lib/config";
 
 // Browserbase: managed cloud Chromium. Server only — the API key never reaches
 // the browser and is never logged.
@@ -49,7 +49,8 @@ export async function createSession(userId: string, opts?: { proxies?: boolean }
         apiKey: credentials().apiKey,
         keepAlive: true,
         api_timeout: SESSION_TIMEOUT_SEC,
-        browserSettings: { context: { id: contextId, persist: true } },
+        region: BROWSER_REGION,
+        browserSettings: { context: { id: contextId, persist: true }, viewport: { ...BROWSER_VIEWPORT } },
         // Proxy traffic is billed per GB: only when the user asked for it.
         proxies: opts?.proxies ?? false,
         userMetadata: { app: "auction-flip", user: userId },

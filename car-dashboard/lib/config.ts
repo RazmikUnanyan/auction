@@ -12,6 +12,14 @@ export const MAX_CONCURRENT_SESSIONS = 2;
 // A session ends on its own after this many seconds, even if something hangs.
 export const SESSION_TIMEOUT_SEC = 600;
 
+// The same "computer" every time, so Facebook sees one stable device: a fixed
+// window size (Browserbase's default is 2560x1440, unreadable in the app's
+// panel; 16:10 matches the panel) and one fixed region, so the exit IP doesn't
+// jump between data centers. us-west-2 is Browserbase's default, where the
+// existing logins were made. (OS can't be changed: Linux only below Enterprise.)
+export const BROWSER_VIEWPORT = { width: 1280, height: 800 } as const;
+export const BROWSER_REGION = "us-west-2" as const;
+
 // The model Stagehand uses for act / extract / observe. Gemini, with the
 // project's existing GEMINI_API_KEY. Override with STAGEHAND_MODEL.
 export const STAGEHAND_MODEL = (process.env.STAGEHAND_MODEL || "google/gemini-3.1-flash-lite") as `google/${string}`;
