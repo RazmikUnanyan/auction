@@ -64,6 +64,34 @@ export async function createSession(userId: string, opts?: { proxies?: boolean }
     return { sessionId, connectUrl: session.connectUrl ?? "" };
 }
 
+// A session for the user to work in by hand (logging in), without Stagehand:
+// it carries the no-passkey extension instead (browser-extension/), because a
+// session holds only one extension. Driven with playwright-core over CDP.
+export async function createManualSession(userId: string): Promise<{ sessionId: string; connectUrl: string }> {
+    const contextId = await getOrCreateContext(userId);
+    const extensionId = process.env.BROWSERBASE_EXTENSION_ID || undefined;
+    const session = await bb().sessions.create({
+        keepAlive: true,
+        api_timeout: SESSION_TIMEOUT_SEC,
+        region: BROWSER_REGION,
+        browserSettings: { context: { id: contextId, persist: true }, viewport: { ...BROWSER_VIEWPORT }, ...(extensionId ? { extensionId } : {}) },
+        userMetadata: { app: "auction-flip", user: userId, kind: "manual" },
+    });
+    if (!session.connectUrl) throw new Error("Browserbase returned no connect URL");
+    return { sessionId: session.id, connectUrl: session.connectUrl };
+}
+
+// Connects to a running session over CDP (playwright-core). browser.close()
+// only drops this connection: keepAlive sessions keep running.
+export async function connectCdp(sessionId: string) {
+    const session = await bb().sessions.retrieve(sessionId);
+    if (!session.connectUrl || session.status !== "RUNNING") throw new Error("The browser session has ended");
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.connectOverCDP(session.connectUrl);
+    const context = browser.contexts()[0] ?? (await browser.newContext());
+    return { browser, context };
+}
+
 // Live view of the tab the agent is on (Session Live URLs API): the last
 // opened page, falling back to the session-wide URL while no tab exists yet.
 export async function getLiveViewUrl(sessionId: string): Promise<string | null> {

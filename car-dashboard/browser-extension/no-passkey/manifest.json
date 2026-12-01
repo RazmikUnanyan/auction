@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "No passkey prompt",
+  "version": "1.0.0",
+  "description": "Cloud browser: a passkey request is declined at once, as when the user closes Chrome's passkey sheet, so the site offers another way to sign in.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    }
+  ]
+}
