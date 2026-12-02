@@ -16,10 +16,12 @@ const nextConfig: NextConfig = {
     // Stagehand (облачный браузер, lib/agent.ts) не собирается бандлером
     // (динамические импорты внутри пакета) — грузим его из node_modules как есть.
     serverExternalPackages: ["@browserbasehq/stagehand", "@browserbasehq/sdk"],
-    // playwright-core (вход в Facebook в облачном браузере) читает свои файлы
-    // (browsers.json и др.) динамически — трассировка их не видит, кладём пакет целиком.
+    // playwright-core (бот и вход в Facebook в облачном браузере) читает свои
+    // файлы (browsers.json и др.) динамически — трассировка их не видит, кладём
+    // пакет целиком во все роуты, где может запуститься бот.
     outputFileTracingIncludes: {
-        "/api/facebook/account/cloud-connect": ["./node_modules/playwright-core/**/*"],
+        "/api/facebook/**/*": ["./node_modules/playwright-core/**/*"],
+        "/api/cron/**/*": ["./node_modules/playwright-core/**/*"],
     },
     // Лендинг временно скрыт (см. proxy.ts) — прямой адрес файла тоже ведёт на вход.
     async redirects() {

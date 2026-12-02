@@ -4,7 +4,7 @@
 export const FB_CAR_STATUSES = ["draft", "publishing", "listed", "sold", "paused"] as const;
 export type FbCarStatus = (typeof FB_CAR_STATUSES)[number];
 
-// Statuses the user may set directly. "publishing" is owned by the worker.
+// Statuses the user may set directly. "publishing" is owned by the bot.
 export const FB_USER_SETTABLE_STATUSES = ["draft", "listed", "sold", "paused"] as const;
 
 // Same wording as the Marketplace "Vehicle condition" dropdown.

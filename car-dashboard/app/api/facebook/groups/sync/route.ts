@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { FB_UNAUTHORIZED, fbError, getFbUser } from "@/lib/facebook/auth";
 import { activeJob, createUserJob, toJobDto } from "@/lib/facebook/account";
 
+// The bot runs the queued job in this function after the response (waitUntil).
+export const maxDuration = 300;
+
 // "Sync groups": queues a read-only sync_groups job (or returns the active one).
 export async function POST() {
     const user = await getFbUser();

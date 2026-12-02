@@ -4,6 +4,9 @@ import { FB_NOT_FOUND, FB_UNAUTHORIZED, fbError, getFbUser } from "@/lib/faceboo
 import { createUserJob, toJobDto } from "@/lib/facebook/account";
 import { missingRequired, toMarketplaceFields } from "@/lib/facebook/marketplaceMapping";
 
+// The bot runs the queued job in this function after the response (waitUntil).
+export const maxDuration = 300;
+
 type Ctx = { params: Promise<{ id: string }> };
 
 async function activePublishJob(userId: string, carId: string) {

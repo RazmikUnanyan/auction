@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig, type GenerateContentResponseUsageMetadata } from "@google/genai";
 import { prisma } from "@/lib/prisma";
 
-// The only entry point for Gemini in the Facebook module (the worker has a thin
+// The only entry point for Gemini in the Facebook module (the bot has a thin
 // copy). Rules: thinking off/minimal, maxOutputTokens always set, usage of every
 // call (and every cache hit) recorded in FbAiUsage, and a hard per-user daily
 // token cap (AI_DAILY_TOKEN_LIMIT). Deterministic features never go through here.

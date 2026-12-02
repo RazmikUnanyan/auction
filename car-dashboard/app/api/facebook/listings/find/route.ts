@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { FB_UNAUTHORIZED, fbError, getFbUser } from "@/lib/facebook/auth";
 import { activeJob, createUserJob, toJobDto } from "@/lib/facebook/account";
 
+// The bot runs the queued job in this function after the response (waitUntil).
+export const maxDuration = 300;
+
 // "Find listing" / "Check link": queues a read-only find_listings job (or
 // returns the active one). The bot reads Your listings and saves or fixes the
 // listing links of published cars.

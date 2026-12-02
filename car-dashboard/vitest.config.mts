@@ -6,7 +6,7 @@ export default defineConfig({
         alias: { "@": fileURLToPath(new URL("./", import.meta.url)) },
     },
     test: {
-        include: ["lib/**/*.test.ts", "worker/**/*.test.ts"],
+        include: ["lib/**/*.test.ts"],
         environment: "node",
     },
 });

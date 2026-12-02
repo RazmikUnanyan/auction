@@ -12,7 +12,6 @@
     "migrate:deploy": "prisma migrate deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "worker": "tsx worker/index.ts",
     "bb:extension": "tsx --env-file=.env.local browser-extension/upload.ts"
   },
   "dependencies": {

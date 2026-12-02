@@ -76,7 +76,7 @@ to Marketplace and sharing listings to the groups you pick. It works even if the
 auction part of the app is never used.
 
 - **Code:** `app/[locale]/(facebook)/facebook/`, `app/api/facebook/`, `lib/facebook/`,
-  `components/facebook/`, `worker/`.
+  `components/facebook/`, `lib/facebook/bot/` (the bot).
 - **Data:** Prisma models prefixed `Fb` and added by the migration
   `20261128120000_add_facebook_module`. The older `FbInquiry`, `FbPriceSnapshot`
   and `FbClickSnapshot` models belong to the auction flow, not to this module.
@@ -92,7 +92,7 @@ auction part of the app is never used.
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Schema, overview, cars (VIN decode + cache, photos, AI description), Add to Facebook | done |
-| 2 | Local worker, job claiming, guards + URL guard (tested), Connect Facebook, checkpoint handling | done (local; Railway/noVNC later) |
+| 2 | Bot in the cloud browser (Browserbase), job claiming, guards + URL guard (tested), Connect Facebook, checkpoint handling | done |
 | 3 | Sync groups, classification, groups page | — |
 | 4 | Publish to Marketplace | — |
 | 5 | Scheduler, group posts, queue, history | — |
@@ -101,15 +101,14 @@ auction part of the app is never used.
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | app, worker | Gemini key (already used by the app). |
-| `GEMINI_MODEL` | app, worker | Flash-class model. Defaults to `gemini-3.1-flash-lite`. |
-| `AI_DAILY_TOKEN_LIMIT` | app, worker | Hard daily token cap per user. Defaults to 200000. Once it's reached, the AI features say so and everything else keeps working. |
-| `BLOB_READ_WRITE_TOKEN` | app | **Required in production too.** Client photo uploads sign their tokens with it; OIDC alone is not enough. |
-| `FB_SESSION_KEY` | worker | 32-byte hex key (`openssl rand -hex 32`) for AES-256-GCM encryption of the Facebook session. |
-| `WORKER_SECRET` | app, worker | Shared secret between the app and the worker. |
-| `WORKER_PUBLIC_URL` | app | Public URL of the worker, used for noVNC. |
-| `DATABASE_URL` | worker | Direct Postgres connection (`FOR UPDATE SKIP LOCKED`). |
-| `FB_MAX_POSTS_PER_HOUR` | worker | Global cap on group posts per hour. Defaults to 6. |
+| `GEMINI_API_KEY` | app | Gemini key (already used by the app). |
+| `GEMINI_MODEL` | app | Flash-class model. Defaults to `gemini-3.1-flash-lite`. |
+| `AI_DAILY_TOKEN_LIMIT` | app | Hard daily token cap per user. Defaults to 200000. Once it's reached, the AI features say so and everything else keeps working. |
+| `BLOB_READ_WRITE_TOKEN` | app | **Required in production too.** Client photo uploads sign their tokens with it; OIDC alone is not enough. Bot screenshots go there too. |
+| `BROWSERBASE_API_KEY` | app | The cloud browser (Browserbase) the bot and Connect Facebook run in. |
+| `BROWSERBASE_EXTENSION_ID` | app | The no-passkey extension (`browser-extension/`, `npm run bb:extension`). |
+| `CRON_SECRET` | app | Vercel Cron auth (`/api/cron/fb-bot`). |
+| `FB_MAX_POSTS_PER_HOUR` | app | Global cap on group posts per hour. Defaults to 6. |
 
 ### Token economy (implemented so far)
 
@@ -126,57 +125,46 @@ auction part of the app is never used.
 
 ```bash
 npm run typecheck   # tsc --noEmit (next build ignores type errors, see next.config.ts)
-npm test            # vitest: lib/**/*.test.ts, worker/**/*.test.ts
+npm test            # vitest: lib/**/*.test.ts
 npm run lint
 ```
 
-### Run locally (all steps)
+### How the bot runs
 
-1. **Environment.** Put these in `car-dashboard/.env.local`, which is gitignored
-   and read by both Next.js and the worker:
-   ```bash
-   vercel env pull .env.local --environment=production   # GEMINI_API_KEY, BLOB_READ_WRITE_TOKEN, ...
-   ```
-   Then add:
-   ```
-   FB_FEATURES_EMAILS=you@example.com    # your login email: opens /facebook
-   FB_SESSION_KEY=<64 hex chars>         # node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-   The worker uses `PRISMA_DATABASE_URL` when `DATABASE_URL` is not set.
-2. **Browser for the worker** (one time): `npx playwright install chromium`.
-3. **Two terminals.** Run `npm run dev` for the app and `npm run worker` for the bot.
-4. **Connect Facebook.** Open `http://localhost:3000/facebook` (sidebar →
-   **Facebook**) and click **Connect Facebook**. The bot's browser appears in the
-   **Bot browser** panel on the right and opens large: log in there yourself
-   (clicks and typing go to the bot browser) and pass 2FA if Facebook asks. The
-   worker sees the logged-in cookie, saves the session encrypted with
-   AES-256-GCM, and closes the page. The status changes to *Connected*.
-   The Chromium window itself stays off-screen; set `WORKER_SHOW_WINDOW=true`
-   to see it on the desktop instead.
-5. **Checkpoint.** If Facebook shows a checkpoint, 2FA, captcha or
-   "suspicious activity" screen during a job, the account changes to
-   *Verification needed* and all its jobs wait. Click **Resolve now**: your
-   session opens in the Bot browser panel, you finish the check, and the bot
-   resumes. The bot never tries to bypass it. While the bot works on its own,
-   the panel is view-only.
-6. **Stop the worker** with Ctrl+C. A job that was running is marked failed with
-   "Retry it".
+There is no separate worker: the bot runs inside the app's Vercel functions, in
+the user's own cloud browser (a Browserbase session in the user's context, where
+the Facebook login lives).
 
-Without `npm run worker`, a queued job stays queued, and after 15 s the UI shows
-"Is the worker running?".
+1. **Connect Facebook.** Click **Connect Facebook**: facebook.com/login opens in
+   the **Bot browser** panel. Log in there yourself (2FA included); the window
+   closes once the login cookie is there. The login stays in your cloud browser
+   context; nothing is stored in the database.
+2. **Jobs.** A click (publish, mark sold, sync groups, find listing) queues a
+   job and the same function runs it right after responding (`waitUntil`,
+   up to 300 s). While it runs, the panel shows the bot's browser (view only,
+   **Take control** to step in).
+3. **Schedule.** Group posts and listing lookups are planned and run by
+   `/api/cron/fb-bot` (Vercel Cron, `vercel.json`) and, while the Facebook page
+   is open, by its activity poll.
+4. **Checkpoint.** If Facebook shows a checkpoint, 2FA, captcha or "suspicious
+   activity" screen during a job, the account changes to *Verification needed*
+   and all its jobs wait. Click **Resolve now**: your session opens in the panel,
+   you finish the check. The bot never tries to bypass it.
 
-### Bot safety (worker/)
+Locally: `npm run dev` with `BROWSERBASE_API_KEY`, `BROWSERBASE_EXTENSION_ID`
+and the database in `.env.local` (`vercel env pull .env.local`).
 
-- **Allowed jobs:** the whitelist lives in `lib/facebook/jobs.ts`.
-  `connect_account` is the local replacement for the noVNC login session: the
-  worker only opens the login page and reads cookies.
-- **Checks before the browser opens:** `worker/guards.ts`
+### Bot safety (lib/facebook/bot/)
+
+- **Allowed jobs:** the whitelist lives in `lib/facebook/jobs.ts`. The bot
+  never opens the login page: the user logs in themselves.
+- **Checks before the browser opens:** `lib/facebook/bot/guards.ts`
   (`assertJobAllowed`) checks ownership, car and group state, frequency,
   daily limit, exclusions, the user trigger, account status and pause. A
   failed check sets the job to `rejected` with a readable reason.
-- **URL guard:** `worker/urlGuard.ts` blocks main-frame navigations outside
+- **URL guard:** `lib/facebook/bot/urlGuard.ts` blocks main-frame navigations outside
   the per-job allowlist at the network level.
 - **Retries:** only timeouts and network errors are retried (2 retries,
   backoff). Checkpoints and guard violations are never retried.
-- **Tests:** `npm test` covers `worker/__tests__/guards.test.ts`,
-  `urlGuard.test.ts` and `crypto.test.ts`.
+- **Tests:** `npm test` covers `lib/facebook/bot/__tests__/` (guards, URL
+  guard, scheduler, selectors on saved page snapshots).

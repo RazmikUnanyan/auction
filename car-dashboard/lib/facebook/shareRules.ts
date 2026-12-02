@@ -1,4 +1,4 @@
-// Pure rules shared by the app and the worker (no DB access here).
+// Pure rules shared by the app and the bot (no DB access here).
 
 export const SHAREABLE_STATUSES = ["listed", "testing"] as const;
 

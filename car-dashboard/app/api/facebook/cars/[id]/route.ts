@@ -6,6 +6,9 @@ import { updateCarSchema } from "@/lib/facebook/schemas";
 import { CAR_INCLUDE, deleteBlobs, getOwnedCar, rememberDefaults, toCarDto } from "@/lib/facebook/cars";
 import { createUserJob } from "@/lib/facebook/account";
 
+// The bot runs the queued job in this function after the response (waitUntil).
+export const maxDuration = 300;
+
 // Queued (not yet running) group posts of a car: dropped when the car stops being shared.
 function cancelQueuedPosts(userId: string, carId: string) {
     return prisma.fbJob.updateMany({

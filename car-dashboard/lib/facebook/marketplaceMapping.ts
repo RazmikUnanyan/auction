@@ -5,7 +5,7 @@
 // TRANSMISSION_MAP, mapValue). Those are global-scope content scripts, not
 // modules, so they can't be imported; keep the two in sync when Facebook
 // renames a label or an option. Used by the pre-flight sheet (app) and the
-// publish handler (worker). Pure, no imports beyond types.
+// publish handler (lib/facebook/bot). Pure, no imports beyond types.
 
 export const FIELD_LABELS = {
     vehicleType: "Vehicle type",

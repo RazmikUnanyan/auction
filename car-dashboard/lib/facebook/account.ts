@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { waitUntil } from "@vercel/functions";
 import type { FbJob, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { JobProgress, JobStatus, JobType } from "@/lib/facebook/jobs";
 
-// Account + job helpers for the app side. The app never decrypts the stored
-// session: only the worker does (FB_SESSION_KEY lives on the worker).
+// Account + job helpers. The Facebook login lives in the user's cloud browser
+// context (Browserbase); the bot (lib/facebook/bot) runs jobs there.
 
 export type AccountDto = {
     status: "connected" | "needs_login" | "checkpoint";
@@ -73,8 +74,9 @@ export async function activeJob(userId: string, type: JobType) {
 }
 
 // User-triggered job: requestedByUserId/requestedAt are what assertJobAllowed checks.
+// The bot starts on it right away, after the response (the route's maxDuration applies).
 export async function createUserJob(userId: string, type: JobType, payload: Prisma.InputJsonValue, dedupeKey?: string) {
-    return prisma.fbJob.create({
+    const job = await prisma.fbJob.create({
         data: {
             userId,
             type,
@@ -85,4 +87,7 @@ export async function createUserJob(userId: string, type: JobType, payload: Pris
             progress: { step: "queued", percent: 5, message: "Waiting for the bot…" },
         },
     });
+    // Loaded lazily: the bot pulls in playwright-core, which pages don't need.
+    waitUntil(import("@/lib/facebook/bot/runner").then((m) => m.runBotQueue(userId)));
+    return job;
 }

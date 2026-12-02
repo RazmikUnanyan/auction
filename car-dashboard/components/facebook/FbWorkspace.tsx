@@ -45,7 +45,6 @@ export default function FbWorkspace({
     const [syncMessage, setSyncMessage] = useState<string | null>(null);
     const activeJobs = useMemo(() => jobs.filter(isActive), [jobs]);
     const anyActive = activeJobs.length > 0;
-    const connectJob = activeJobs.find((j) => j.type === "connect_account") ?? null;
     const runningJob = activeJobs.find((j) => j.status === "running") ?? null;
     const nextJob = activeJobs.find((j) => j.status === "queued" && j.id !== runningJob?.id) ?? null;
 
@@ -63,9 +62,10 @@ export default function FbWorkspace({
             setJobs((prev) => {
                 const wasActive = new Set(prev.filter(isActive).map((j) => j.id));
                 for (const j of res.jobs.filter((x) => wasActive.has(x.id) && !isActive(x))) {
-                    if (j.type === "connect_account") void refreshAccount();
-                    if (j.type === "connect_account" && j.status === "succeeded") toast.show(t("connectedToast"));
-                    if (j.status === "failed" || j.status === "rejected") toast.show(j.userMessage ?? t("jobFailed"), "error");
+                    if (j.status === "failed" || j.status === "rejected") {
+                        toast.show(j.userMessage ?? t("jobFailed"), "error");
+                        void refreshAccount(); // a job may have found Facebook logged out or asking for a check
+                    }
                 }
                 return res.jobs;
             });
@@ -76,6 +76,28 @@ export default function FbWorkspace({
             clearInterval(timer);
         };
     }, [anyActive, refreshAccount, t, toast]);
+
+    // The bot's cloud browser while a job runs (view only; "Take control" in the panel).
+    // Swapped only when the tab changes: the live URL is new on every poll.
+    const [botLive, setBotLive] = useState<{ url: string; pageId: string | null } | null>(null);
+    const botRunning = runningJob !== null;
+    useEffect(() => {
+        if (!botRunning) return;
+        let stopped = false;
+        const tick = async () => {
+            const r = await fbApi<{ liveViewUrl: string | null; pageId: string | null }>("/live").catch(() => null);
+            if (stopped || !r) return;
+            const url = r.liveViewUrl;
+            setBotLive((prev) => (!url ? null : prev && prev.pageId === r.pageId ? prev : { url, pageId: r.pageId }));
+        };
+        void tick();
+        const timer = setInterval(tick, 3000);
+        return () => {
+            stopped = true;
+            clearInterval(timer);
+            setBotLive(null);
+        };
+    }, [botRunning]);
 
     const closeSettings = useCallback(() => {
         setSettingsOpen(false);
@@ -165,7 +187,7 @@ export default function FbWorkspace({
 
                 <aside className="fbv-bot" aria-label={t("botColumn")}>
                     <BotBrowser
-                        liveViewUrl={cloud.liveViewUrl}
+                        liveViewUrl={cloud.liveViewUrl ?? botLive?.url ?? null}
                         controlByDefault={cloud.active}
                         statusText={cloud.active ? tc(cloud.liveViewUrl ? "yourTurn" : "opening") : runningJob?.progress?.message ?? null}
                         nextText={nextJob ? tJob(nextJob.type) : null}
@@ -232,7 +254,7 @@ export default function FbWorkspace({
                             <button type="button" className="btn btn-ghost btn-sm btn-icon-only" onClick={closeSettings} aria-label={t("close")}><X size={18} /></button>
                         </div>
                         <div className="fbv-drawer-body">
-                            <FbSettings initialAccount={account} initialJob={connectJob} compact onConnect={connect} />
+                            <FbSettings initialAccount={account} compact onConnect={connect} />
                         </div>
                         <div className="fbv-drawer-foot">
                             <button type="button" className="btn btn-outline" onClick={closeSettings}>{t("close")}</button>

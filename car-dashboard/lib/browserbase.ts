@@ -104,6 +104,19 @@ export async function getLiveViewUrl(sessionId: string): Promise<string | null> 
     }
 }
 
+// Live view with the id of the tab it shows. The URL is new on every call, so
+// the app swaps its iframe only when the tab changes (a new src reloads it).
+export async function getLiveView(sessionId: string): Promise<{ url: string; pageId: string | null } | null> {
+    try {
+        const live = await bb().sessions.debug(sessionId);
+        const page = live.pages[live.pages.length - 1];
+        const url = page?.debuggerFullscreenUrl ?? live.debuggerFullscreenUrl;
+        return url ? { url, pageId: page?.id ?? null } : null;
+    } catch {
+        return null; // session already ended
+    }
+}
+
 // Ends a keepAlive session (idempotent: an ended session is fine).
 export async function releaseSession(sessionId: string): Promise<void> {
     try {
