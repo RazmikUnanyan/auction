@@ -12,7 +12,8 @@
     "migrate:deploy": "prisma migrate deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "bb:extension": "tsx --env-file=.env.local browser-extension/upload.ts"
+    "bb:extension": "tsx --env-file=.env.local browser-extension/upload.ts",
+    "fb:proxy": "tsx --env-file=.env.local scripts/fb-proxy.ts"
   },
   "dependencies": {
     "@browserbasehq/sdk": "^2.29.0",

@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from "playwright-core";
 import { prisma as db } from "@/lib/prisma";
-import { connectCdp, createManualSession, releaseSession } from "@/lib/browserbase";
+import { applyBrowserProfile, connectCdp, createManualSession, releaseSession } from "@/lib/browserbase";
 import { CheckpointError, NeedsLoginError } from "./errors";
 import { detectSessionState } from "./session";
 import { guardedGoto, installUrlGuard, type GuardContext } from "./urlGuard";
@@ -28,7 +28,7 @@ export async function openGuardedSession(userId: string, jobId: string, ctx: Gua
     const account = await db.fbAccount.findUnique({ where: { userId }, select: { status: true } });
     if (account?.status !== "connected") throw new NeedsLoginError("Facebook is not connected");
 
-    const { sessionId } = await createManualSession(userId);
+    const { sessionId, profile } = await createManualSession(userId);
     let closed = false;
     const end = async () => {
         if (closed) return;
@@ -39,6 +39,8 @@ export async function openGuardedSession(userId: string, jobId: string, ctx: Gua
         await db.fbJob.update({ where: { id: jobId }, data: { lockedBy: sessionId } });
         const { browser, context } = await connectCdp(sessionId);
         const page = context.pages()[0] ?? (await context.newPage());
+        // The account's time zone and locale, before anything opens Facebook.
+        await applyBrowserProfile(context, profile);
         const guard = await installUrlGuard(page, ctx);
 
         const shot = (label: string) => takeScreenshot(page, userId, jobId, label);

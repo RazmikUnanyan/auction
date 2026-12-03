@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { bb, connectCdp, createManualSession, releaseSession } from "@/lib/browserbase";
+import { applyBrowserProfile, bb, connectCdp, createManualSession, releaseSession } from "@/lib/browserbase";
 import { getOrCreateAccount } from "@/lib/facebook/account";
 
 // "Connect Facebook" in the cloud browser: a Browserbase session in the user's
@@ -34,12 +34,16 @@ export async function startCloudConnect(userId: string): Promise<{ taskId: strin
     const previous = await prisma.browserTask.findMany({ where: { userId, source: SOURCE, status: "running" } });
     for (const p of previous) await cancelCloudConnect(userId, p.id);
 
-    const { sessionId } = await createManualSession(userId);
+    const { sessionId, profile } = await createManualSession(userId);
     const task = await prisma.browserTask.create({ data: { userId, task: "Connect Facebook", source: SOURCE, status: "running", sessionId } });
     try {
         const { browser, context } = await connectCdp(sessionId);
         try {
             const page = context.pages()[0] ?? (await context.newPage());
+            // The account's time zone and locale. They hold while this
+            // connection lives: during the bot's jobs, but not while the user
+            // logs in by hand in the live view (CDP overrides end with it).
+            await applyBrowserProfile(context, profile);
             // Already logged in from an earlier session? Open the home page instead.
             const loggedIn = (await context.cookies(FB_URL)).some((c) => c.name === "c_user");
             await page.goto(loggedIn ? FB_URL : LOGIN_URL, { waitUntil: "domcontentloaded" });
